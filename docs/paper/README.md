@@ -10,10 +10,11 @@
 | :--- | :--- | :--- |
 | **[`ogsystem-paper-zh.md`](ogsystem-paper-zh.md)** | **中文版工程实践论文** (完整文稿) | 面向多角色 AI 协作、智能体运行时治理与协同工作流相关期刊或会议。 |
 | **[`ogsystem-paper-en.md`](ogsystem-paper-en.md)** | **英文版工程实践论文** (完整文稿) | 面向多智能体系统、AI 协作治理与可信工作流相关期刊或会议。 |
-| **[`ogs-submission-paper-en.md`](ogs-submission-paper-en.md)** | **英文投稿稿（OGS）** | **当前主线：Regular Research Paper**（保留完整体系、四层架构、单工作区事务契约、40 单元受控实验与 6 项确定性消融，优先按常规研究长文投递 SCICO Regular / *JSS* / *IST*）；**后续衍生**：视需要再精简衍生为 **Elsevier SCICO OSP** 短文（含 Table 9 软件元数据）。 |
+| **[`ogs-submission-paper-en.md`](ogs-submission-paper-en.md)** | **英文投稿稿（OGS）** | **当前主线：Regular Research Paper**（保留完整体系、四层架构、单工作区事务契约、40 单元受控实验与 6 项确定性消融，优先按常规研究长文投递 SCICO Regular / *JSS* / *IST* / *SPE*）；**后续衍生**：视需要再精简衍生为 **Elsevier SCICO OSP** 短文（含 Table 9 软件元数据）。 |
+| **[`scico-osp-condensation-plan.md`](scico-osp-condensation-plan.md)** | **SCICO OSP 后续衍生精简蓝图** | 记录若后续按 Elsevier SCICO OSP 体例精简（~3,550–4,230 词）的章节预算、内容取舍与非重复发表伦理护栏。 |
 | **[`formal-model-and-proofs.md`](formal-model-and-proofs.md)** | **形式化模型与协议安全证明附录** | 责任席位 EFSM 代数、Context Map 字段封闭性、四值 Join 粘滞失败单调性、Expected-Head CAS 无覆盖一致性与有界循环终止性证明。 |
 | **[`experiment-benchmark-design.md`](experiment-benchmark-design.md)** | **延期实验设计目录** | 文献对标、历史 VDS/效率指标和外部框架扩展的设计记录；当前论文以 `paper-experiment-master-plan.md` 与 `benchmarks/CORE-EXPERIMENT-REPRO.md` 为准。 |
-| **[`paper-experiment-master-plan.md`](paper-experiment-master-plan.md)** | **论文核心实验执行方案（独立 Worktree）** | 统一模型 `gpt-6-luna`、A/B1/B2/C 四臂、5 个专项任务 × 2 个 seed、隐藏测试后置评估、四项审计维度、EFSM 消融与 Phase 0–4 路线图。外部框架和额外基准延期。 |
+| **[`paper-experiment-master-plan.md`](paper-experiment-master-plan.md)** | **论文核心实验执行与双轨发表方案** | 统一模型 `gpt-6-luna`、A/B1/B2/C 四臂、5 个专项任务 × 2 个 seed、隐藏测试后置评估、四项审计维度、EFSM 消融与 Phase 0–5 路线图（含 Regular Paper 主线、OSP 衍生与 Zenodo DOI 操作规程）。外部框架和额外基准延期。 |
 | **[`../../benchmarks/CORE-EXPERIMENT-REPRO.md`](../../benchmarks/CORE-EXPERIMENT-REPRO.md)** | **核心实验复现说明** | 固定模型、任务、seed、命令、原始 JSON 和汇总脚本；仅覆盖论文当前核心实验。 |
 | **[`../../benchmarks/run-efsm-ablation.mjs`](../../benchmarks/run-efsm-ablation.mjs)** | **确定性状态机消融** | 零 LLM 成本复现 TOCTOU、崩溃重放、粘滞 Join、非法引用、LoopBudget 和 digest 失败轨迹。 |
 | **[`experimental-validation-plan-bilingual.md`](experimental-validation-plan-bilingual.md)** | **中英双语实验设计** | 预注册导向的单 Agent / 通用多 Agent / OGS V2 对照方案；定义交付成功、Evidence 支持陈述、幻觉测量边界、故障恢复、样本量规划、统计方法和论文直达地址。 |
@@ -176,31 +177,44 @@ Role 不能直接 commit、push、update-ref、操作 LFS 锁或修改 checkpoin
 
 ---
 
-## 独立研究者 (Independent Researcher) 投稿行动路径
+## 独立研究者 (Independent Researcher) 投稿与 Zenodo DOI 操作手册
 
-对于无高校或大型科研院所背书的个人作者，推荐采用“**预印本锁定优先权 $\to$ 权威开源软件顶刊发表**”的最佳路径：
+对于独立研究者主投 **Regular Research Paper**（并保留后续衍生短文/软件归档选项），按以下规范路径执行（详细参数见 [`paper-experiment-master-plan.md`](paper-experiment-master-plan.md) §7 与 [`open-core-release-gate-checklist.md`](../development/open-core-release-gate-checklist.md)）：
 
 ```text
-┌────────────────────────────────────────────────────────┐
-│ 步骤 1: 注册个人终身学术 ID (ORCID)                     │
-│         - 免费注册: https://orcid.org                  │
-└───────────────────────────┬────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│ 步骤 1: 学术身份与作者元数据锁定 (已完成)                                │
+│   - 作者: Feng Zhou (Independent Researcher)                           │
+│   - ORCID: 0009-0009-6089-971X  |  Email: zhoufeng_nuaa@163.com        │
+└───────────────────────────┬────────────────────────────────────────────┘
                             │
                             ▼
-┌────────────────────────────────────────────────────────┐
-│ 步骤 2: 提交预印本 (Preprint) 锁定全球原创时间戳        │
-│         - 推荐平台: IEEE 官方 TechRxiv (techrxiv.org)  │
-│         - 优势: 个人零门槛、免背书推荐、自动分配永久 DOI │
-└───────────────────────────┬────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│ 步骤 2: 阶段 A 匿名/审稿复现包与 Zenodo 预留/受限归档                    │
+│   - 导出纯净包: node scripts/export-open-source-core.mjs \             │
+│                  --archive --verify-cleanroom                          │
+│   - 演练: 先在 sandbox.zenodo.org 确认无私有资产/本机路径/密钥泄露       │
+│   - 初投: SCICO 初投不强制先公开 Zenodo DOI，可保持 TBD 随附审稿包；    │
+│           或上传至 zenodo.org -> Reserve DOI -> 设 Restricted 共享链接  │
+└───────────────────────────┬────────────────────────────────────────────┘
                             │
          ┌──────────────────┴──────────────────┐
          ▼                                     ▼
-【方案 A: 国际高水平 SCI (推荐)】     【方案 B: 顶会工业演示轨 (高曝光)】
-  Elsevier SoftwareX (SCIE)             ICSE / FSE / ASE (Tool Track)
-  - 篇幅约 6~7 页，专收开源软件系统      - 4~5 页短文 + 3分钟 Demo 视频
-  - 纯 Gold OA，标准 APC 约 $1,200 USD  - 与全球顶尖学者同台展示系统
-    (无免费传统订阅模式；机构协议或 Research4Life 可减免)
-  - 审稿人极其看重代码与复现能力
+┌─────────────────────────────────┐   ┌──────────────────────────────────┐
+│ 步骤 3A: 主线 Regular Paper 投稿 │   │ 步骤 3B: 预印本时间戳确权 (可选)   │
+│  - 首选 Elsevier SCICO Regular   │   │  - arXiv (cs.SE / cs.MA) 或      │
+│  - 备选 JSS / IST / SPE（顺序）  │   │    IEEE TechRxiv（免背书拿 DOI） │
+│  - 附 formal-model-and-proofs   │   │  - 仅传作者原稿，遵守共享政策     │
+└────────────────┬────────────────┘   └──────────────────────────────────┘
+                 │
+                 ▼ (录用 / Open-Core GA Gates 1–8 全通后)
+┌────────────────────────────────────────────────────────────────────────┐
+│ 步骤 4: 阶段 B 正式开源与 Zenodo 永久 DOI 铸造                          │
+│   - 公开 GitHub 仓库打正式 Tag (如 v2.0.0)                              │
+│   - 通过 Zenodo GitHub Webhook 自动生成 Version DOI & Concept DOI      │
+│   - 确认已 Publish 生效后，将最终 DOI 回填论文 C2 与 Declarations       │
+│   - (红线: 正式站 Publish 永久不可逆；未 Publish 的 Reserve DOI 勿写入) │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---

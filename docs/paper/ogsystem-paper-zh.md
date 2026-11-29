@@ -1,9 +1,9 @@
 # 面向多角色 AI 协作的契约化运行治理：OGSystem V2 设计与工程证据
 
-**作者：** Fred [真实姓名]  
-**作者身份/单位：** 独立研究者（Independent Researcher），[省份/城市]，中国  
-**联系邮箱：** [your-email@domain.com]  
-**ORCID:** [https://orcid.org/0009-XXXX-XXXX-XXXX]  
+**作者：** Feng Zhou  
+**作者身份/单位：** 独立研究者（Independent Researcher）  
+**联系邮箱：** zhoufeng_nuaa@163.com  
+**ORCID:** [https://orcid.org/0009-0009-6089-971X](https://orcid.org/0009-0009-6089-971X)  
 **开源代码库与基准测试:** 同行评审阶段提供匿名复现包；正式录用后将在公开仓库与 Zenodo 永久归档发布（内核与可复现套件遵循 Apache-2.0 许可证；上层商业协作工作台与专有角色资产保持私有）
 
 ---

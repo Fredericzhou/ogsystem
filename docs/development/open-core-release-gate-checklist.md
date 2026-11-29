@@ -13,7 +13,7 @@
 | **Gate 2: Visualizer 细粒度解耦** | ❌ GA 待解耦（阶段 B）/ 阶段 A 临时包含 | 正式 GA 门禁要求将 Studio 拖拽编排与状态控制（Studio Authoring）剥离并保留在商业私有层；阶段 A 为保障审稿人单机开箱即用运行 `ogs vis`，暂作为本地研究辅助工具整包提供，不代表正式开源发布；阶段 B 正式发布前须完成物理拆分。 |
 | **Gate 3: 隔离复现验证** | ⚠️ 阶段 A 独立目录复现通过 | 阶段 A 候选包在全新独立目录（`dist/anonymous-artifact`）实测端到端通过依赖安装、构建、离线证据验证与 486 项无网络测试；生成压缩包并在仓库提交 SHA-256 清单与复现报告。真正无缓存干净机器/容器（Clean-Room）及云端流水线留待阶段 B。 |
 | **Gate 4: 运行证据与数据脱敏** | ⚠️ 阶段 A 导出扫描清零 | 阶段 A 导出管道实现全导出文件 100% 物理扫描（无扫描器自我排除例外），确认 0 处本地机主路径、0 处真实未脱敏 Session/Message ID、0 处未脱敏本地开发端口（52195/4173/4174/4177）及 0 处真实服务 PID 泄露；文档默认样例地址均已完成参数化。 |
-| **Gate 5: 论文链接真实化** | ⚠️ 审稿期合规 | 论文文稿已消除虚假占位符，统一为审稿期双盲声明（*Anonymized replication package provided during review*）；公开仓库与 Zenodo 永久 DOI 待录用后阶段 B 创建。 |
+| **Gate 5: 论文链接真实化** | ⚠️ 审稿期合规 | 论文作者（`Feng Zhou` / `Independent Researcher` / ORCID `0009-0009-6089-971X`）已补齐并消除虚假占位符；`C2` 保持 `TBD` 随附阶段 A 审稿包（或使用 `Restricted + Reserve DOI`），公开仓库与正式 Zenodo DOI 待阶段 B 创建。 |
 | **Gate 6: 评测数据分级与保密** | ⚠️ 阶段 A 已隔离 | 阶段 A 导出已自动剔除商业 persona（`og-roles/roles/imported.*`）、商业 UAT 测试与内部核验清单；独立的 Hidden Tests inventory 资产清单与审计报告留待阶段 B 补齐。 |
 | **Gate 7: 严格单向发布流水线** | ❌ 阶段 B 待落地 | 本地导出脚本 `scripts/export-open-source-core.mjs` 已成型并支持归档与独立目录复现；云端 GitHub Actions 自动发布待 GA 阶段实现。 |
 | **Gate 8: 依赖合规与 SBOM 清单** | ⚠️ 阶段 A 初步合规 | `NOTICE` 文件中已落地直接关键依赖的许可证声明（MIT / Apache-2.0 / EPL-2.0），无 GPL/AGPL 强传染协议；完整 SPDX/CycloneDX SBOM 清单待阶段 B 产出。 |
@@ -87,11 +87,11 @@ Open-Core 分层架构旨在同时满足**学术严谨可复现（Academic Repro
 - [ ] **Commit 历史清理**：导出的 Git 历史中不得包含包含敏感信息的旧 commit 节点。
 
 ### Gate 5: 论文链接真实化与消除占位符 (Real Repository & Zenodo DOI upon Publication)
-- [ ] **消除过度承诺与虚假链接**：
-  - 文稿中严禁出现组织/仓库占位符（如 `<org>/<repo>`）或未分配的 Zenodo DOI 记录号（如 `10.5281/zenodo.<placeholder>`）等占位符链接；
-- [ ] **分阶段规范表述**：
-  - **预印本 / 同行评审阶段**：严格使用标准双盲规范表述（*“Anonymized replication package provided during review; code and Zenodo DOI will be deposited upon formal publication”*）；
-  - **终稿录用阶段**：仅在公开仓库真实创建、Zenodo 实测打通生成永久 DOI 后，方可一次性回填真实地址。
+- [x] **作者信息实名化与消除虚假链接**：
+  - 论文主体（`ogs-submission-paper-en.md`、`ogsystem-paper-en.md`、`ogsystem-paper-zh.md`）已补齐作者（`Feng Zhou` / `Independent Researcher` / ORCID `0009-0009-6089-971X` / `zhoufeng_nuaa@163.com`），并清除 `<org>/<repo>` 与虚假 Zenodo DOI 占位符；
+- [ ] **分阶段 Zenodo DOI 铸造与回填规范**：
+  - **初投 / 评审阶段（阶段 A）**：保持 `C2` 永久链接/Zenodo DOI 为待定（`TBD`）并随附 `export-open-source-core.mjs` 脱敏复现包；如需审稿期间外链核查，先在 `sandbox.zenodo.org` 演练无敏感泄露后，于 `zenodo.org` 上传纯净包并通过 **Reserve DOI + Restricted** 生成受限共享链接（未点 Publish 的 Reserved DOI 不可写入正文）；
+  - **终稿录用 / Open-Core GA 阶段（阶段 B）**：仅在 Gate 1–8 全通、公开 GitHub 仓库创建正式 Release Tag 且 Zenodo Webhook（或正式 Open Access Publish）生成可解析的永久 DOI 后，方可一次性回填定稿。
 
 ### Gate 6: 评测数据分级与 Hidden Tests 保密 (Benchmark Tiering & Test Secrecy)
 - [ ] **公开与隐藏测试严格隔离**：

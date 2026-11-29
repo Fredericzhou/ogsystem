@@ -147,12 +147,13 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
    - **首选**：Elsevier *Science of Computer Programming*（SCICO）— **Regular Research Paper** 轨道（[Guide for Authors](https://www.sciencedirect.com/journal/science-of-computer-programming/publish/guide-for-authors)）；
    - **备选长文期刊**（仅在主投撤稿或拒稿后顺序改投）：*Journal of Systems and Software* (JSS)、*Information and Software Technology* (IST) 或 *Software: Practice and Experience* (SPE)。
 3. **Regular Paper 投前完善清单**：
-   - 补全作者姓名、单位、[ORCID](https://orcid.org/) 与通讯邮箱；
-   - 透明披露 `v3-seed1.json` / `v3-seed2.json` 中的局部 `recalibration` 范围与原因；
-   - 显式解释 `B1` (`10/10` RawPass) vs `B2` (`5/10` RawPass) 的并发冲突成因，并厘清 Arm `C` 中 fail-closed 门禁与有界 `reconcilerPrompt` 调用的各自作用；
-   - 坦诚标注 `run-live-pilot.mjs` 直接验证 Workspace/Release 契约、而 EFSM/ContextMap/Join 由确定性消融与回归套件验证的边界（并在后续扩展中规划补足经由 `graph-runner` 的端到端 live 跑通与第二模型验证）；
-   - 清理参考文献中的仓库内相对路径引用并核实所有 2026 年文献的永久 DOI/URL，将原 OSP 专属软件元数据表重组为适合 Regular Paper 的 Artifact Availability / Metadata 章节；
-   - 按 `elsarticle` 双栏/单栏官方模板排版并通过 [Editorial Manager](https://www.editorialmanager.com/scico/default.aspx) 提交。
+   - ✅ 补全作者姓名（`Feng Zhou`）、单位（`Independent Researcher`）、[ORCID](https://orcid.org/0009-0009-6089-971X) 与通讯邮箱（`zhoufeng_nuaa@163.com`）；
+   - ✅ 透明披露 `v3-seed1.json` / `v3-seed2.json` 中的局部 `recalibration` 范围与原因；
+   - ✅ 显式解释 `B1` (`10/10` RawPass) vs `B2` (`5/10` RawPass) 的并发冲突成因，并厘清 Arm `C` 中 fail-closed 门禁与有界 `reconcilerPrompt` 调用的各自作用（明确说明未跑 `B2+reconciler`）；
+   - ✅ 坦诚标注 `run-live-pilot.mjs` 直接验证 Workspace/Release 契约、而 EFSM/ContextMap/Join 由确定性消融与回归套件验证的边界（并在后续扩展中规划补足经由 `graph-runner` 的端到端 live 跑通与第二模型验证）；
+   - ✅ 清理参考文献中的仓库内相对路径引用并核实 52 篇文献的永久 DOI/URL，将原 OSP 专属软件元数据表重组为适合 Regular Paper 的 `Software Artifact and Reproducibility Metadata` 章节；
+   - ⏭️ 按 `elsarticle` 官方模板排版、将 Mermaid 图导出为矢量图，并随附 [`formal-model-and-proofs.md`](formal-model-and-proofs.md) 作为 Online Supplementary Appendix 通过 [Editorial Manager](https://www.editorialmanager.com/scico/default.aspx) 提交；
+   - ⏭️ 按第 7.3 节完成阶段 A 审稿复现包（或公开后生成正式 Zenodo DOI 并回填元数据 `C2`）。
 
 ### 7.2 后续衍生轨道：Elsevier SCICO OSP 短文（按需精简衍生）
 
@@ -167,7 +168,11 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 | **Step 2** | **Regular Research Paper 正式投稿** | 完成 7.1 全部投前修补并转 `elsarticle` 模板投稿；将 Mermaid 图导出为矢量图，[`formal-model-and-proofs.md`](formal-model-and-proofs.md) 作为 Online Supplementary Appendix 挂载。 | 评审模式、订阅/OA 选项与 APC 以投稿页面当日信息为准；如实申报预印本或 Zenodo 归档记录。 |
 | **Step 3** | **arXiv 预印本** | 按 [arXiv 分类表](https://arxiv.org/category_taxonomy) 选择 `cs.SE` 作为主分类，视内容关联 `cs.MA`，上传作者原稿（Author Original）并关联代码 Zenodo DOI。 | 遵循 [Elsevier sharing policy](https://www.elsevier.com/about/policies-and-standards/sharing)，仅上传作者原稿，不上传出版社排版终稿。 |
 
-> **DOI 前提说明：** 预先取得公开 Zenodo DOI **不是** Elsevier SCICO 初投或 arXiv 上传的硬性前提（arXiv 公开后会自动分配 arXiv DOI；SCICO 初投阶段允许先提供审稿复现包或受限访问链接，正式录用刊出前再按期刊要求固化永久归档链接/DOI）。若希望录用前暂不公开归档，可按 [Zenodo Reserve DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/) 在草稿中预占 DOI 编号，或使用 `Restricted` 链接供审稿人核查，并在正式公开记录后再将最终有效 DOI 写入定稿。
+> **Zenodo DOI 获取实操与红线规程：**
+> 1. **初投不阻塞**：预先取得公开 Zenodo DOI **不是** Elsevier SCICO 初投或 arXiv 上传的硬性前提（初投阶段可保留 `TBD`，随审稿系统提交阶段 A 脱敏复现包；arXiv 公开后会自动分配 arXiv DOI）。
+> 2. **方式 A — 上传脱敏压缩包（适合阶段 A 受限审稿包或独立实验数据包）**：先用 `node scripts/export-open-source-core.mjs --archive --verify-cleanroom` 导出并检验纯净包，在 [sandbox.zenodo.org](https://sandbox.zenodo.org/) 演练确认无私有资产/路径泄露后再登录 [zenodo.org](https://zenodo.org/)（ORCID `0009-0009-6089-971X`）；上传后在 DOI 栏选 **No → Reserve DOI** 预占编号，填好作者（`Zhou, Feng`）、`Apache-2.0` 与类型（`Software` / `Dataset`）。审稿期可选 `Restricted` 生成共享链接供审稿人验证；确认永久公开时再选 `Open Access` 并点击 `Publish`。
+> 3. **方式 B — GitHub 公开仓库自动铸造（适合阶段 B Open-Core GA）**：通过 [`open-core-release-gate-checklist.md`](../development/open-core-release-gate-checklist.md) 全部 8 项门禁并推送纯净公开仓库后，在 Zenodo **Account → GitHub** 绑定该仓库并创建正式 Release Tag（如 `v2.0.0`），由 Zenodo Webhook 自动生成 **Version DOI** 与 **Concept DOI**。
+> 4. **不可逆红线**：Zenodo 记录一旦点击正式站 **Publish** 即永久归档（无法像普通文件那样删除）；未点击 `Publish` 的 `Reserve DOI` 会返回 404，因此**禁止将未 Publish 的 Reserved DOI 或猜测号写入定稿正文**，且点击 `Publish` 前必须确认不含 `apps/team-site/`、专有商业角色或未脱敏日志。参见 [Zenodo Reserve DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/)。
 
 ### 7.4 备选期刊、顶会分轨与预印本通道（已按最新政策核实）
 

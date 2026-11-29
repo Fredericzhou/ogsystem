@@ -1,9 +1,9 @@
 # Contract-Based Runtime Governance for Multi-Role AI Collaboration: OGSystem V2 Design and Engineering Evidence
 
-**Author:** Fred [Your Surname]  
-**Affiliation:** Independent Researcher, [City], China  
-**Contact:** [your-email@domain.com]  
-**ORCID:** [https://orcid.org/0009-XXXX-XXXX-XXXX]  
+**Author:** Feng Zhou  
+**Affiliation:** Independent Researcher  
+**Contact:** zhoufeng_nuaa@163.com  
+**ORCID:** [https://orcid.org/0009-0009-6089-971X](https://orcid.org/0009-0009-6089-971X)  
 **Repository & Benchmark Artifacts:** Anonymized replication package provided during peer review; permanent public repository and Zenodo archive DOI will be assigned upon formal publication (Open-source core runtime under Apache-2.0; enterprise application suite proprietary)
 
 ---
