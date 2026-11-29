@@ -1,0 +1,403 @@
+{
+  "status": "complete",
+  "library_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials",
+  "status_scope": "仅表示扫描记录是否有已报告错误/缺项，不表示论文已完成四层分析。source_coverage仅表示全文获取范围。",
+  "records_found": 1,
+  "papers_indexed": 1,
+  "materials_indexed": 9,
+  "errors": [],
+  "warnings": [],
+  "papers": [
+    {
+      "id": "ogs-scico-2026",
+      "title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "authors": [
+        "Feng Zhou"
+      ],
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "doi": null,
+      "url": "https://github.com/ogsystem/ogsystem",
+      "version": "submission-draft",
+      "selection_reason": "当前代码仓库的核心学术投稿文稿（Regular Research Paper 主稿，目标 Elsevier SCICO Regular Track 或同级软件工程期刊；后续可按需衍生精简为 OSP），包含完整四层架构、单工作区事务契约、40单元受控实验与6场景确定性消融。",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "material_count": 9,
+      "record_status": "complete"
+    }
+  ],
+  "materials": [
+    {
+      "id": "lang-intro-divergence",
+      "kind": "language",
+      "function": "引入理论对比与核心分歧",
+      "section_id": "sec-1",
+      "paragraph_ids": [
+        "sec-1-p02",
+        "sec-1-p03"
+      ],
+      "observed": "作者通过引入分布式计算演进历程与多智能体系统作结构类比，精准推导出确定性转换vs概率探索、闭合故障vs认知幻觉的本质分歧。",
+      "reusable": "从成熟计算机工程领域（如分布式存储、事务处理）引申类比，建立新型AI系统与传统经典架构的结构相似性与计算本质分歧。",
+      "conditions": [
+        "适用于AI系统治理、智能体架构或交叉学科论文的引言展开"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-1:p02",
+        "figure_number": null,
+        "asset": null,
+        "url": null,
+        "excerpt": "The evolution of distributed data engineering offers a structural analogy to the current trajectory of multi-agent systems... but exhibits a fundamental divergence in the nature of its compute nodes."
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "1. Introduction",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "lang-gap-definition",
+      "kind": "language",
+      "function": "界定文献断层与未解问题",
+      "section_id": "sec-1",
+      "paragraph_ids": [
+        "sec-1-p05"
+      ],
+      "observed": "使用成熟基石清单（LTS/EFSM/contracts/Git Worktrees）建立扎实基础，随后用'Yet recent 2024–2026 literature remains split across two disconnected layers'点出核心断层。",
+      "reusable": "采用'成熟基石已存在 + 近期前沿 split across two disconnected layers + 本文提出桥接集成'的标准学术论证范式。",
+      "conditions": [
+        "适用于系统集成型或框架型学术论文界定创新贡献"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-1:p05",
+        "figure_number": null,
+        "asset": null,
+        "url": null,
+        "excerpt": "Yet recent 2024–2026 literature remains split across two disconnected layers: control-flow FSM frameworks... govern prompt turns without governing concurrent file mutations, whereas workspace and audit studies... diagnose failures without an executable contract."
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "1. Introduction",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "lang-causal-finding",
+      "kind": "language",
+      "function": "陈述因果对比实验发现",
+      "section_id": "sec-6-1",
+      "paragraph_ids": [
+        "sec-6-1-p06",
+        "sec-6-1-p08"
+      ],
+      "observed": "通过精确对照组（B2裸Worktree vs C契约Worktree）汇报FCR由5/10降至0/10，VerifiedDelivery从3/10提升至9/10，并明确归因机制。",
+      "reusable": "在消融/受控实验分析中，明确指出单纯物理隔离的缺陷，以及契约机制如何消除假阳性报告（False Completion Declarations）。",
+      "conditions": [
+        "具备受控对照实验及机器自动判题（Oracle）数据支撑时使用"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-6-1:p08",
+        "figure_number": null,
+        "asset": null,
+        "url": null,
+        "excerpt": "In the matched Git Worktree comparison, naive worktree isolation (B2) suffered 5/10 FCR and achieved only 3/10 VerifiedDelivery, whereas OGS (C) reduced FCR to 0/10 and raised VerifiedDelivery to 9/10."
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "6.1 Controlled Core Experiment (RQ1 and RQ3)",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "lang-boundary-attribution",
+      "kind": "language",
+      "function": "界定贡献边界与谦抑陈述",
+      "section_id": "sec-7",
+      "paragraph_ids": [
+        "sec-7-p01",
+        "sec-7-p02"
+      ],
+      "observed": "明确声明不宣称发明通用分布式原语，核心贡献在于将控制流与工作区事务闭合集成，避免夸大系统能力。",
+      "reusable": "在Discussion或Attribution节采用谦逊而坚定的基准归属表达，主动列出已确立基础，明确工程集成边界。",
+      "conditions": [
+        "适用于工业界/开源系统投递顶级计算机学术期刊或会议时的免责与防守"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-7:p01",
+        "figure_number": null,
+        "asset": null,
+        "url": null,
+        "excerpt": "OGS composes established computer-science foundations rather than inventing standalone distributed-systems primitives... OGS's distinct systems contribution lies in bridging control-plane orchestration with transactional workspace state."
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "7. Discussion: Scope of Contribution and Attribution",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "table-rq-matrix",
+      "kind": "table",
+      "function": "以表格规范清晰定义研究问题",
+      "section_id": "sec-1",
+      "paragraph_ids": [
+        "sec-1-p12"
+      ],
+      "observed": "Table 1 将 3 个 RQ 紧凑对齐到核心验证目标（RQ1交付事实、RQ2故障消融、RQ3开销边界）。",
+      "reusable": "在引言末尾使用两列表格，清晰呈现 RQ 编号与对应的验证关注点，供后文第6节严格闭环对照。",
+      "conditions": [
+        "以实证评估为导向的计算机科学系统论文"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-1:Table-1",
+        "figure_number": "Table 1",
+        "asset": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/assets/table-1-rq.md",
+        "url": null,
+        "excerpt": "| Research question | Focus |\n| **RQ1.** ... | ... |"
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "1. Introduction",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "table-peer-differentiation",
+      "kind": "table",
+      "function": "多维度同行差异化对比矩阵",
+      "section_id": "sec-2-5",
+      "paragraph_ids": [
+        "sec-2-5-p02"
+      ],
+      "observed": "Table 3 将 2024-2026 前沿研究分为控制流 FSM、工作区与审计两大流派，横向对比代表工作、主要聚焦与未解决的交付脆弱性。",
+      "reusable": "相关工作梳理时，不采用流水账，而是按学术脉络提炼 2-3 个对立或互补流派，用表格列出其共同未解问题（Unaddressed vulnerability）。",
+      "conditions": [
+        "领域已有大量近期相关文献发表，需快速突显自身独特生态位"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-2-5:Table-3",
+        "figure_number": "Table 3",
+        "asset": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/assets/table-3-peer.md",
+        "url": null,
+        "excerpt": "| Literature track | Representative works | Primary focus | Unaddressed delivery vulnerability |"
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "2.5 Differentiation Against Peer Literature and Attribution",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "table-ablation-faults",
+      "kind": "table",
+      "function": "零LLM确定性状态机消融实验矩阵",
+      "section_id": "sec-6-2",
+      "paragraph_ids": [
+        "sec-6-2-p02"
+      ],
+      "observed": "Table 7 汇总 6 种典型并发/恢复故障场景（TOCTOU、崩溃重放、粘滞Join失败等），直接对比无保护命令路径 vs OGS契约响应。",
+      "reusable": "设计排除模型随机性的确定性故障注入测试，用结构化表格一一列出故障模式、注入机制与验证结果（6/6违例 vs 0/6违例）。",
+      "conditions": [
+        "评估状态机、事务协议或容错恢复机制的可靠性"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-6-2:Table-7",
+        "figure_number": "Table 7",
+        "asset": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/assets/table-7-ablation.md",
+        "url": null,
+        "excerpt": "| Scenario ID | Target failure mode | Unguarded imperative path | OGS contract response | Invariant protected |"
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "6.2 Deterministic Zero-LLM Invariant Ablation (RQ2)",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "figure-four-layer-arch",
+      "kind": "figure",
+      "function": "呈现四层责任与执行架构",
+      "section_id": "sec-4-1",
+      "paragraph_ids": [
+        "sec-4-1-p02"
+      ],
+      "observed": "使用 Mermaid 流程图清晰呈现 Business（责任席位）-> Technical Binding（模板约束）-> Execution（Git隔离）-> Evidence（不可变凭证）的层级下沉与闭环。",
+      "reusable": "复杂多智能体治理系统通过多层模型解耦组织业务意图与底层物理执行。",
+      "conditions": [
+        "涉及职责治理、工具授权与执行解耦的系统设计"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-4-1:Figure-1",
+        "figure_number": "Figure 1",
+        "asset": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/assets/figure-1-arch.mermaid",
+        "url": null,
+        "excerpt": "flowchart TB\nsubgraph B[Business]\n..."
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "4.1 Four product layers",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    },
+    {
+      "id": "figure-release-fsm",
+      "kind": "figure",
+      "function": "呈现发布物化四阶段状态机",
+      "section_id": "sec-4-4",
+      "paragraph_ids": [
+        "sec-4-4-p06"
+      ],
+      "observed": "使用 Mermaid 状态机图呈现 prepared -> materialized -> ref_updated -> published 的确定性线性流转与向 failed 转移的 Fail-Closed 机制。",
+      "reusable": "在物化、发布或事务提交协议中，采用线性严格推进 + 任意步骤失败直接转入终态 failed 的状态机表达。",
+      "conditions": [
+        "涉及多阶段提事物化或交付成果发布的协议设计"
+      ],
+      "basis": "observed",
+      "source": {
+        "page": null,
+        "location": "sec-4-4:Figure-2",
+        "figure_number": "Figure 2",
+        "asset": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/assets/figure-2-release.mermaid",
+        "url": null,
+        "excerpt": "stateDiagram-v2\n[*] --> prepared\nprepared --> materialized: canonical commit verified..."
+      },
+      "paper_id": "ogs-scico-2026",
+      "paper_title": "OGS: A Transactional Single-Workspace Contract for Verifiable Multi-Role AI Delivery",
+      "year": 2026,
+      "venue": "Elsevier Science of Computer Programming (SCICO) — Regular Research Paper Track (Primary); JSS/IST/SPE (Backups)",
+      "venue_type": "journal",
+      "article_type": "Regular Research Paper",
+      "directions": [
+        "multi-agent collaboration",
+        "runtime governance",
+        "transactional workspace contracts",
+        "empirical software engineering",
+        "formal state machine verification"
+      ],
+      "section_title": "4.4 Join and Release protocol",
+      "record_path": "/Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/outputs/paper-materials/papers/ogs-scico-2026/record.json",
+      "source_coverage": "complete",
+      "record_status": "complete"
+    }
+  ]
+}

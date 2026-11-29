@@ -1,0 +1,4 @@
+| Literature track | Representative works | Primary focus | Unaddressed delivery vulnerability |
+| --- | --- | --- | --- |
+| **Control-flow FSM frameworks** | StateFlow (2024) [35], MetaAgent (2025) [36], HEXIS (2026) [42], Executable-FSM (2026) [43], NeuralFSM (2026) [46] | Turn steering, dialog state transitions, task graphs, prompt-level error recovery | Prompt turns are constrained, but workspace file mutations, race conditions, and unverified publication claims remain ungoverned. |
+| **Workspace and audit studies** | STORM (2026) [40], Auditable Agents (2026) [44], TraceDev (2026) [45], Sustainable Agents (2026) [48] | Merge failure diagnosis, workspace pollution, audit trail requirements, replay verification | Failure modes and audit trails are identified empirically, but no executable, fail-closed transaction substrate is provided to prevent them at runtime. |

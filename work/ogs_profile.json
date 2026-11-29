@@ -1,0 +1,171 @@
+{
+  "engine": {
+    "mode": "pure_python_fallback",
+    "spacy_model": null,
+    "pybiber_enabled": false,
+    "body_only": true
+  },
+  "warnings": [],
+  "corpus_summary": {
+    "n_docs": 1,
+    "doc_ids": [
+      "ogs-submission-paper-en"
+    ],
+    "ttr_method_counts": {},
+    "ttr_majority_method": null,
+    "ttr_mixed_warning": false,
+    "extra_metrics": {
+      "adj_sent_overlap_mean": {
+        "mean": 0.0333,
+        "std": 0.0,
+        "median": 0.0333,
+        "p10": 0.0333,
+        "p25": 0.0333,
+        "p75": 0.0333,
+        "p90": 0.0333
+      },
+      "adj_sent_overlap_std": {
+        "mean": 0.0513,
+        "std": 0.0,
+        "median": 0.0513,
+        "p10": 0.0513,
+        "p25": 0.0513,
+        "p75": 0.0513,
+        "p90": 0.0513
+      },
+      "hyland_boosters_per_1k": {
+        "mean": 3.85,
+        "std": 0.0,
+        "median": 3.85,
+        "p10": 3.85,
+        "p25": 3.85,
+        "p75": 3.85,
+        "p90": 3.85
+      },
+      "hyland_code_glosses_per_1k": {
+        "mean": 2.97,
+        "std": 0.0,
+        "median": 2.97,
+        "p10": 2.97,
+        "p25": 2.97,
+        "p75": 2.97,
+        "p90": 2.97
+      },
+      "hyland_hedge_booster_ratio": {
+        "mean": 0.36,
+        "std": 0.0,
+        "median": 0.36,
+        "p10": 0.36,
+        "p25": 0.36,
+        "p75": 0.36,
+        "p90": 0.36
+      },
+      "hyland_hedges_per_1k": {
+        "mean": 1.4,
+        "std": 0.0,
+        "median": 1.4,
+        "p10": 1.4,
+        "p25": 1.4,
+        "p75": 1.4,
+        "p90": 1.4
+      },
+      "hyland_self_mentions_per_1k": {
+        "mean": 1.92,
+        "std": 0.0,
+        "median": 1.92,
+        "p10": 1.92,
+        "p25": 1.92,
+        "p75": 1.92,
+        "p90": 1.92
+      },
+      "hyland_transitions_per_1k": {
+        "mean": 2.45,
+        "std": 0.0,
+        "median": 2.45,
+        "p10": 2.45,
+        "p25": 2.45,
+        "p75": 2.45,
+        "p90": 2.45
+      },
+      "long40_sent_pct": {
+        "mean": 14.96,
+        "std": 0.0,
+        "median": 14.96,
+        "p10": 14.96,
+        "p25": 14.96,
+        "p75": 14.96,
+        "p90": 14.96
+      },
+      "over50_sent_count": {
+        "mean": 15.0,
+        "std": 0.0,
+        "median": 15.0,
+        "p10": 15.0,
+        "p25": 15.0,
+        "p75": 15.0,
+        "p90": 15.0
+      },
+      "para_open_collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "p75": 0.0,
+        "p90": 0.0
+      },
+      "sent_len_cv": {
+        "mean": 0.6627,
+        "std": 0.0,
+        "median": 0.6627,
+        "p10": 0.6627,
+        "p25": 0.6627,
+        "p75": 0.6627,
+        "p90": 0.6627
+      },
+      "sent_len_mean": {
+        "mean": 24.4,
+        "std": 0.0,
+        "median": 24.4,
+        "p10": 24.4,
+        "p25": 24.4,
+        "p75": 24.4,
+        "p90": 24.4
+      },
+      "short_sent_pct": {
+        "mean": 21.37,
+        "std": 0.0,
+        "median": 21.37,
+        "p10": 21.37,
+        "p25": 21.37,
+        "p75": 21.37,
+        "p90": 21.37
+      }
+    },
+    "biber_67": {}
+  },
+  "documents": [
+    {
+      "doc_id": "ogs-submission-paper-en",
+      "n_words": 5720,
+      "n_sents": 234,
+      "ttr_method": null,
+      "extra_metrics": {
+        "sent_len_mean": 24.4,
+        "sent_len_cv": 0.6627,
+        "short_sent_pct": 21.37,
+        "long40_sent_pct": 14.96,
+        "over50_sent_count": 15,
+        "para_open_collisions": 0,
+        "hyland_hedges_per_1k": 1.4,
+        "hyland_boosters_per_1k": 3.85,
+        "hyland_hedge_booster_ratio": 0.36,
+        "hyland_self_mentions_per_1k": 1.92,
+        "hyland_transitions_per_1k": 2.45,
+        "hyland_code_glosses_per_1k": 2.97,
+        "adj_sent_overlap_mean": 0.0333,
+        "adj_sent_overlap_std": 0.0513
+      }
+    }
+  ]
+}

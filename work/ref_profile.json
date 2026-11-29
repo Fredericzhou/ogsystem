@@ -1,0 +1,171 @@
+{
+  "engine": {
+    "mode": "pure_python_fallback",
+    "spacy_model": null,
+    "pybiber_enabled": false,
+    "body_only": true
+  },
+  "warnings": [],
+  "corpus_summary": {
+    "n_docs": 1,
+    "doc_ids": [
+      "executable-fsm"
+    ],
+    "ttr_method_counts": {},
+    "ttr_majority_method": null,
+    "ttr_mixed_warning": false,
+    "extra_metrics": {
+      "adj_sent_overlap_mean": {
+        "mean": 0.0559,
+        "std": 0.0,
+        "median": 0.0559,
+        "p10": 0.0559,
+        "p25": 0.0559,
+        "p75": 0.0559,
+        "p90": 0.0559
+      },
+      "adj_sent_overlap_std": {
+        "mean": 0.0621,
+        "std": 0.0,
+        "median": 0.0621,
+        "p10": 0.0621,
+        "p25": 0.0621,
+        "p75": 0.0621,
+        "p90": 0.0621
+      },
+      "hyland_boosters_per_1k": {
+        "mean": 3.04,
+        "std": 0.0,
+        "median": 3.04,
+        "p10": 3.04,
+        "p25": 3.04,
+        "p75": 3.04,
+        "p90": 3.04
+      },
+      "hyland_code_glosses_per_1k": {
+        "mean": 0.36,
+        "std": 0.0,
+        "median": 0.36,
+        "p10": 0.36,
+        "p25": 0.36,
+        "p75": 0.36,
+        "p90": 0.36
+      },
+      "hyland_hedge_booster_ratio": {
+        "mean": 0.82,
+        "std": 0.0,
+        "median": 0.82,
+        "p10": 0.82,
+        "p25": 0.82,
+        "p75": 0.82,
+        "p90": 0.82
+      },
+      "hyland_hedges_per_1k": {
+        "mean": 2.51,
+        "std": 0.0,
+        "median": 2.51,
+        "p10": 2.51,
+        "p25": 2.51,
+        "p75": 2.51,
+        "p90": 2.51
+      },
+      "hyland_self_mentions_per_1k": {
+        "mean": 7.7,
+        "std": 0.0,
+        "median": 7.7,
+        "p10": 7.7,
+        "p25": 7.7,
+        "p75": 7.7,
+        "p90": 7.7
+      },
+      "hyland_transitions_per_1k": {
+        "mean": 4.47,
+        "std": 0.0,
+        "median": 4.47,
+        "p10": 4.47,
+        "p25": 4.47,
+        "p75": 4.47,
+        "p90": 4.47
+      },
+      "long40_sent_pct": {
+        "mean": 35.81,
+        "std": 0.0,
+        "median": 35.81,
+        "p10": 35.81,
+        "p25": 35.81,
+        "p75": 35.81,
+        "p90": 35.81
+      },
+      "over50_sent_count": {
+        "mean": 37.0,
+        "std": 0.0,
+        "median": 37.0,
+        "p10": 37.0,
+        "p25": 37.0,
+        "p75": 37.0,
+        "p90": 37.0
+      },
+      "para_open_collisions": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "p75": 0.0,
+        "p90": 0.0
+      },
+      "sent_len_cv": {
+        "mean": 0.8774,
+        "std": 0.0,
+        "median": 0.8774,
+        "p10": 0.8774,
+        "p25": 0.8774,
+        "p75": 0.8774,
+        "p90": 0.8774
+      },
+      "sent_len_mean": {
+        "mean": 37.64,
+        "std": 0.0,
+        "median": 37.64,
+        "p10": 37.64,
+        "p25": 37.64,
+        "p75": 37.64,
+        "p90": 37.64
+      },
+      "short_sent_pct": {
+        "mean": 16.89,
+        "std": 0.0,
+        "median": 16.89,
+        "p10": 16.89,
+        "p25": 16.89,
+        "p75": 16.89,
+        "p90": 16.89
+      }
+    },
+    "biber_67": {}
+  },
+  "documents": [
+    {
+      "doc_id": "executable-fsm",
+      "n_words": 5588,
+      "n_sents": 148,
+      "ttr_method": null,
+      "extra_metrics": {
+        "sent_len_mean": 37.64,
+        "sent_len_cv": 0.8774,
+        "short_sent_pct": 16.89,
+        "long40_sent_pct": 35.81,
+        "over50_sent_count": 37,
+        "para_open_collisions": 0,
+        "hyland_hedges_per_1k": 2.51,
+        "hyland_boosters_per_1k": 3.04,
+        "hyland_hedge_booster_ratio": 0.82,
+        "hyland_self_mentions_per_1k": 7.7,
+        "hyland_transitions_per_1k": 4.47,
+        "hyland_code_glosses_per_1k": 0.36,
+        "adj_sent_overlap_mean": 0.0559,
+        "adj_sent_overlap_std": 0.0621
+      }
+    }
+  ]
+}

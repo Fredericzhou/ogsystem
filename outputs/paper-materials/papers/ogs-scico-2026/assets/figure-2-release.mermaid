@@ -1,0 +1,10 @@
+stateDiagram-v2
+[*] --> prepared
+prepared --> materialized: canonical commit verified
+materialized --> ref_updated: CAS update succeeded
+ref_updated --> published: provenance signed
+prepared --> failed: digest mismatch or conflict
+materialized --> failed: CAS failure
+ref_updated --> failed: signing error
+failed --> [*]
+published --> [*]

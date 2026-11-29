@@ -1,0 +1,19 @@
+flowchart TB
+subgraph B[Business]
+  R[Role Contracts & Invariants]
+  LTS[Closed LTS Events]
+end
+subgraph TB_L[Technical Binding]
+  T[Harness Template: allowedTools <= verifiedTools]
+end
+subgraph E[Execution]
+  W[Single Git+LFS Workspace]
+  WT[Role Isolated Worktrees]
+  J[Four-Valued Sticky-Fail Join]
+  CAS[Expected-Head CAS Lock]
+end
+subgraph EV[Evidence]
+  EV_REC[Run Evidence & Append-Only Log]
+  REL[Four-Stage Release Materialization]
+end
+B --> TB_L --> E --> EV

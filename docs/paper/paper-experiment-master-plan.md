@@ -111,7 +111,7 @@ OfficeBench 等非源码任务不属于当前论文主实验，暂不接入。
 | **Phase 2a** | **确定性状态机消融**：C-full 与普通命令式基线的六类故障轨迹 | `node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json` | ✅ 已完成 |
 | **Phase 3** | **公开基准扩展**：Commit0-Lite、外部框架和 OfficeBench均延期，不阻塞本文核心结论 | 不纳入当前论文主表 | ⏸️ 已延期 |
 | **Phase 4** | **论文回填**：将核心实验汇总、限制和复现指令回填正文与附录 | 正文结论与原始 JSON 证据一致 | ✅ 已完成 |
-| **Phase 5** | **归档确权与发表**：Git 冻结 Tag → Zenodo 归档并取得 DOI → 按当前投稿指南向 Elsevier *Science of Computer Programming*（SCICO；目标 OSP 轨道如仍开放）投稿 → arXiv (`cs.SE`) 预印本 | 补齐作者/ORCID、转 `elsarticle` LaTeX、回填 Zenodo DOI，并保存投稿时采用的政策页面快照 | ⏭️ 下一步 |
+| **Phase 5** | **双轨发表规划：主投 Regular Research Paper，后续考虑衍生 Elsevier SCICO OSP**<br>1. **当前主线（Regular Research Paper）**：保留完整实证（40 单元主实验 + 6 项消融 + 596 项测试）与四层形式化体系，补齐审稿前置透明化（`recalibration` 披露、`B1`/`B2`/`C` 因果剥离阐释、参考文献规范化、作者/ORCID 补齐），以常规研究论文投递 Elsevier SCICO Regular Track（或同级 SE 期刊 *JSS* / *IST* / *SPE*）。<br>2. **后续衍生（SCICO OSP 短文，按需）**：在长文基础上后续可按 OSP 短文体例删减篇幅，聚焦软件核心架构、契约 API 与复现包并保留 Table 9 软件元数据；严格遵守禁止一稿多投原则。 | Git 冻结 Tag → 匿名/公开复现包整理 → Regular Paper `elsarticle` 排版投稿（后续按需衍生 OSP 版本或转轨） | 🔄 稿件、蓝图与作者/ORCID 已完善（Zenodo DOI 待定；待转 LaTeX 与归档投递） |
 
 ### Phase 1/2 v3 实跑记录（2026-11-25）
 
@@ -136,19 +136,40 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 
 ---
 
-## 7. 论文归档与发表计划（Zenodo → Elsevier SCICO → arXiv）
+## 7. 论文归档与双轨发表计划（主线 Regular Research Paper → 后续衍生 Elsevier SCICO OSP）
 
-实验与文本审核通过后，按以下三步推进。该路线通常与期刊投稿不冲突，但最终以投稿时的期刊指南、预印本政策、作者协议和各平台条款为准。
+实验与文本审核通过后，按**“先保完整体系发 Regular Research Paper，后续视需要衍生精简为 Elsevier SCICO OSP”**双轨推进。所有发表动作严格遵守学术出版伦理，严禁在同行评审期刊或归档会议之间一稿多投或实质内容重复发表；最终要求以投稿当日官网指南、预印本政策与作者协议为准。
+
+### 7.1 主投稿轨道：Regular Research Paper（保留完整实证与体系）
+
+1. **目标定位**：保留 [`ogs-submission-paper-en.md`](ogs-submission-paper-en.md) 当前的完整四层架构、40 单元受控实验、6 场景零 LLM 消融、596 项自动化测试与 [`formal-model-and-proofs.md`](formal-model-and-proofs.md) 形式化证明附录，作为一篇完整的 **Regular Research Paper** 投稿。
+2. **目标期刊梯队（顺序投稿，不可并行）**：
+   - **首选**：Elsevier *Science of Computer Programming*（SCICO）— **Regular Research Paper** 轨道（[Guide for Authors](https://www.sciencedirect.com/journal/science-of-computer-programming/publish/guide-for-authors)）；
+   - **备选长文期刊**（仅在主投撤稿或拒稿后顺序改投）：*Journal of Systems and Software* (JSS)、*Information and Software Technology* (IST) 或 *Software: Practice and Experience* (SPE)。
+3. **Regular Paper 投前完善清单**：
+   - 补全作者姓名、单位、[ORCID](https://orcid.org/) 与通讯邮箱；
+   - 透明披露 `v3-seed1.json` / `v3-seed2.json` 中的局部 `recalibration` 范围与原因；
+   - 显式解释 `B1` (`10/10` RawPass) vs `B2` (`5/10` RawPass) 的并发冲突成因，并厘清 Arm `C` 中 fail-closed 门禁与有界 `reconcilerPrompt` 调用的各自作用；
+   - 坦诚标注 `run-live-pilot.mjs` 直接验证 Workspace/Release 契约、而 EFSM/ContextMap/Join 由确定性消融与回归套件验证的边界（并在后续扩展中规划补足经由 `graph-runner` 的端到端 live 跑通与第二模型验证）；
+   - 清理参考文献中的仓库内相对路径引用并核实所有 2026 年文献的永久 DOI/URL，将原 OSP 专属软件元数据表重组为适合 Regular Paper 的 Artifact Availability / Metadata 章节；
+   - 按 `elsarticle` 双栏/单栏官方模板排版并通过 [Editorial Manager](https://www.editorialmanager.com/scico/default.aspx) 提交。
+
+### 7.2 后续衍生轨道：Elsevier SCICO OSP 短文（按需精简衍生）
+
+- **触发时机**：当需要独立发表纯开源软件工程制品短文，或需针对 SCICO **Original Software Publications (OSP)** 短文体例重塑时启动；**不与 Regular Paper 主稿重复发表同一组研究发现**（如走 OSP 衍生，需聚焦软件核心架构、Contract Set v2 编程接口、CLI/可视化工具用法与复现包，篇幅精简至 ~3,000–4,500 词并保留规范的 SCICO Table 9 软件元数据，对完整实证章节做差异化压缩或引向已归档的技术报告/主论文）。
+- **精简蓝图**：具体删减与重构对照见 [`scico-osp-condensation-plan.md`](scico-osp-condensation-plan.md)。
+
+### 7.3 归档与预印本支撑步骤（Zenodo / arXiv）
 
 | 步骤 | 平台 / 目标 | 核心动作与交付物 | 关键注意事项 |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | **Git 冻结 + Zenodo 归档** | 提交当前 `paper/experiments-v2` 全部变更并打冻结 Tag（如 `paper-eval-v3`）；将开源核心代码、40 单元 `v3-seed*.json`、40 个交付快照及 `efsm-ablation.json` 打包发布至 Zenodo，发布记录后取得 DOI（格式如 `10.5281/zenodo.xxxxxxx`）。 | DOI 发布记录通常作为永久归档标识，不能按普通文件方式删除，但记录可能被弃用或产生新版本；不要把占位 DOI 写入论文。上传前确认**不含** `apps/team-site/`、专有商业角色、个人数据或密钥，并为代码、数据和论文分别选择明确许可证。`Restricted` 只在确有访问控制需要时使用，因为审稿人需要能够访问复现包。若论文另发 arXiv，Zenodo 可只归档代码与实验包，并在记录中关联论文。参见 [Zenodo DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/) 和 [Zenodo 记录说明](https://help.zenodo.org/docs/deposit/describe-records/)。 |
-| **Step 2** | **Elsevier *Science of Computer Programming*（SCICO）正式投稿** | 补齐 [`ogs-submission-paper-en.md`](ogs-submission-paper-en.md) 中的作者、单位、[ORCID](https://orcid.org/) 与联系邮箱，将真实 Zenodo DOI 回填至元数据 `C2`；按 [SCICO Guide for Authors](https://www.sciencedirect.com/journal/science-of-computer-programming/publish/guide-for-authors) 和 [Elsevier LaTeX instructions](https://www.elsevier.com/authors/policies-and-guidelines/latex-instructions) 的当前要求转为 `elsarticle` 模板，将 Mermaid 图导出为期刊接受的矢量图并通过 [Editorial Manager](https://www.editorialmanager.com/scico/default.aspx) 投稿。 | “OSP” 轨道、评审模式、订阅/开放获取选项和 APC 以投稿页面当日信息为准，不预先承诺“单盲”或“零版面费”。在 Cover Letter 和投稿系统的预印本问题中如实注明 Zenodo DOI；录用后再按 Zenodo 的 related identifiers 关联正式期刊 DOI。 |
-| **Step 3** | **arXiv 预印本** | 按 [arXiv 分类表](https://arxiv.org/category_taxonomy) 选择 `cs.SE`（Software Engineering）作为主分类；只有论文确实覆盖多智能体系统时再申请 `cs.MA` 交叉分类，并上传作者原稿（Author Original / Preprint），关联代码 Zenodo DOI。 | arXiv 的 [endorsement](https://info.arxiv.org/help/endorsement.html) 主要适用于首次投稿或首次进入某分类的账户，不是每次上传都必须重新取得。遵循 [Elsevier sharing policy](https://www.elsevier.com/about/policies-and-standards/sharing)，上传作者原稿，不上传出版社排版终稿；如 Step 1 已归档论文 PDF，在 Zenodo 中补充关联 arXiv ID。 |
+| **Step 1** | **Git 冻结 + 审稿复现包 / Zenodo 归档** | 提交当前全部变更并打冻结 Tag（如 `paper-eval-v3`）；依据 [`open-core-release-gate-checklist.md`](../development/open-core-release-gate-checklist.md) 先完成阶段 A 审稿复现包，正式开源后将核心代码、40 单元 `v3-seed*.json`、交付快照及 `efsm-ablation.json` 发布至 Zenodo 取得 DOI（格式如 `10.5281/zenodo.xxxxxxx`）。 | 不要把占位 DOI 写入定稿。上传前确认**不含** `apps/team-site/`、专有商业角色、个人数据或密钥。审稿期可使用匿名压缩包或 Zenodo `Restricted` / Reserve DOI 机制。参见 [Zenodo DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/)。 |
+| **Step 2** | **Regular Research Paper 正式投稿** | 完成 7.1 全部投前修补并转 `elsarticle` 模板投稿；将 Mermaid 图导出为矢量图，[`formal-model-and-proofs.md`](formal-model-and-proofs.md) 作为 Online Supplementary Appendix 挂载。 | 评审模式、订阅/OA 选项与 APC 以投稿页面当日信息为准；如实申报预印本或 Zenodo 归档记录。 |
+| **Step 3** | **arXiv 预印本** | 按 [arXiv 分类表](https://arxiv.org/category_taxonomy) 选择 `cs.SE` 作为主分类，视内容关联 `cs.MA`，上传作者原稿（Author Original）并关联代码 Zenodo DOI。 | 遵循 [Elsevier sharing policy](https://www.elsevier.com/about/policies-and-standards/sharing)，仅上传作者原稿，不上传出版社排版终稿。 |
 
 > **DOI 前提说明：** 预先取得公开 Zenodo DOI **不是** Elsevier SCICO 初投或 arXiv 上传的硬性前提（arXiv 公开后会自动分配 arXiv DOI；SCICO 初投阶段允许先提供审稿复现包或受限访问链接，正式录用刊出前再按期刊要求固化永久归档链接/DOI）。若希望录用前暂不公开归档，可按 [Zenodo Reserve DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/) 在草稿中预占 DOI 编号，或使用 `Restricted` 链接供审稿人核查，并在正式公开记录后再将最终有效 DOI 写入定稿。
 
-### 7.1 备选期刊、顶会分轨与预印本通道（已按最新政策核实）
+### 7.4 备选期刊、顶会分轨与预印本通道（已按最新政策核实）
 
 主线保持 **Git Tag → Zenodo → Elsevier SCICO → arXiv** 不变；如需备选改投、软件本体发表或零背书预印本确权，按以下核实后的官方政策执行（**严禁同行评审期刊/归档会议之间一稿多投**）：
 
