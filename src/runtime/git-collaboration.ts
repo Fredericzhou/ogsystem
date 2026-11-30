@@ -174,20 +174,38 @@ function gitEnv(): NodeJS.ProcessEnv {
   };
 }
 
+const RETRYABLE_READ_ONLY_GIT_COMMANDS = new Set(["diff-tree", "diff", "rev-parse", "ls-tree", "status"]);
+
 async function runGit(cwd: string, args: string[], timeoutMs: number): Promise<string> {
-  try {
-    const hooksPath = process.platform === "win32" ? "NUL" : "/dev/null";
-    const result = await execFile("git", [
-      "-c", `core.hooksPath=${hooksPath}`,
-      "-c", "core.autocrlf=false",
-      "-c", "core.fsmonitor=false",
-      ...args
-    ], { cwd, env: gitEnv(), encoding: "utf8", maxBuffer: 8 * 1024 * 1024, timeout: timeoutMs, windowsHide: true });
-    return String(result.stdout ?? "");
-  } catch (error) {
-    const detail = String((error as { stderr?: unknown; message?: unknown }).stderr || (error as Error).message || "git failed").trim().slice(0, 2000);
-    throw new Error(`GIT_COLLABORATION_GIT_FAILED: ${args[0] ?? "git"}: ${detail}`);
+  const hooksPath = process.platform === "win32" ? "NUL" : "/dev/null";
+  const fullArgs = [
+    "-c", `core.hooksPath=${hooksPath}`,
+    "-c", "core.autocrlf=false",
+    "-c", "core.fsmonitor=false",
+    "-c", "gc.auto=0",
+    ...args
+  ];
+  const maxAttempts = process.platform === "win32" && RETRYABLE_READ_ONLY_GIT_COMMANDS.has(args[0] ?? "") ? 2 : 1;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const result = await execFile("git", fullArgs, {
+        cwd,
+        env: gitEnv(),
+        encoding: "utf8",
+        maxBuffer: 8 * 1024 * 1024,
+        timeout: timeoutMs,
+        windowsHide: true
+      });
+      return String(result.stdout ?? "");
+    } catch (error) {
+      const err = error as { stderr?: unknown; message?: unknown; killed?: boolean; signal?: string; code?: unknown };
+      const detail = String(err.stderr || (error as Error).message || "git failed").trim().slice(0, 2000);
+      const isTransient = Boolean(err.killed || err.signal === "SIGTERM" || /ETIMEDOUT|EBUSY|index\.lock/i.test(detail));
+      if (attempt < maxAttempts && isTransient) continue;
+      throw new Error(`GIT_COLLABORATION_GIT_FAILED: ${args[0] ?? "git"}: ${detail}`);
+    }
   }
+  throw new Error(`GIT_COLLABORATION_GIT_FAILED: ${args[0] ?? "git"}: git failed`);
 }
 
 async function runGitAllowFailure(cwd: string, args: string[], timeoutMs: number): Promise<{ code: number; stdout: string; stderr: string }> {
@@ -197,6 +215,7 @@ async function runGitAllowFailure(cwd: string, args: string[], timeoutMs: number
       "-c", `core.hooksPath=${hooksPath}`,
       "-c", "core.autocrlf=false",
       "-c", "core.fsmonitor=false",
+      "-c", "gc.auto=0",
       ...args
     ], { cwd, env: gitEnv(), encoding: "utf8", maxBuffer: 8 * 1024 * 1024, timeout: timeoutMs, windowsHide: true });
     return { code: 0, stdout: String(result.stdout ?? ""), stderr: String(result.stderr ?? "") };
@@ -536,7 +555,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
       const resultCommit = (await runGit(worktree.path, ["rev-parse", "HEAD"], timeoutMs)).trim();
       const changedPaths = resultCommit === worktree.baseCommit
         ? []
-        : parseNameOnlyPaths(await runGit(worktree.path, ["diff", "--name-only", "-z", worktree.baseCommit, resultCommit], timeoutMs));
+        : parseNameOnlyPaths(await runGit(worktree.path, ["diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z", worktree.baseCommit, resultCommit], timeoutMs));
       const { workspaceRefs, lfsObjectIds } = await workspaceRefsForCommit({ repositoryRoot, workspaceId, commit: resultCommit, changedPaths, timeoutMs });
       const commit: GitRoleCommit = {
         ...worktree,
@@ -552,7 +571,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     await runGit(worktree.path, ["add", "--all", ":(exclude).ogs", ":(exclude).ogs/**"], timeoutMs);
     await runGit(worktree.path, ["-c", "user.name=OGS Runtime", "-c", "user.email=ogs-runtime@localhost", "commit", "--no-verify", "-m", message.trim(), "--trailer", `Run-Id=${runId}`, "--trailer", `Node-Id=${worktree.roleId}`, "--trailer", `Checkpoint-Id=${runId}:${worktree.roleId}:${worktree.executionId}`, "--trailer", `Base-Commit=${worktree.baseCommit}`], timeoutMs);
     const resultCommit = (await runGit(worktree.path, ["rev-parse", "HEAD"], timeoutMs)).trim();
-    const changedPaths = parseNameOnlyPaths(await runGit(worktree.path, ["diff-tree", "--no-commit-id", "--name-only", "-z", "-r", resultCommit], timeoutMs));
+    const changedPaths = parseNameOnlyPaths(await runGit(worktree.path, ["diff-tree", "--no-commit-id", "--no-ext-diff", "--no-textconv", "--name-only", "-z", "-r", resultCommit], timeoutMs));
     const { workspaceRefs, lfsObjectIds } = await workspaceRefsForCommit({ repositoryRoot, workspaceId, commit: resultCommit, changedPaths, timeoutMs });
     const commit: GitRoleCommit = {
       ...worktree,

@@ -10,7 +10,10 @@
 | :--- | :--- | :--- |
 | **[`ogsystem-paper-zh.md`](ogsystem-paper-zh.md)** | **中文版工程实践论文** (完整文稿) | 面向多角色 AI 协作、智能体运行时治理与协同工作流相关期刊或会议。 |
 | **[`ogsystem-paper-en.md`](ogsystem-paper-en.md)** | **英文版工程实践论文** (完整文稿) | 面向多智能体系统、AI 协作治理与可信工作流相关期刊或会议。 |
-| **[`ogs-submission-paper-en.md`](ogs-submission-paper-en.md)** | **英文投稿稿（OGS）** | **当前主线：Regular Research Paper**（保留完整体系、四层架构、单工作区事务契约、40 单元受控实验与 6 项确定性消融，优先按常规研究长文投递 SCICO Regular / *JSS* / *IST* / *SPE*）；**后续衍生**：视需要再精简衍生为 **Elsevier SCICO OSP** 短文（含 Table 9 软件元数据）。 |
+| **[`ogs-submission-paper-en.md`](ogs-submission-paper-en.md)** | **英文投稿稿（最新主线）** | **当前主线：Regular Research Paper**（已去工程化命名与版本标识，保留完整四层架构、单工作区事务契约、40 单元受控实验与 6 项确定性消融，优先按常规研究长文投递 SCICO Regular / *JSS* / *IST* / *SPE*）；**后续衍生**：视需要再精简衍生为 **Elsevier SCICO OSP** 短文（含软件元数据）。 |
+| **[`ogs-submission-paper-zh.md`](ogs-submission-paper-zh.md)** | **中文投稿译稿（最新主线）** | 与最新英文投稿稿 `ogs-submission-paper-en.md` 严格 1:1 对应的中文完整译稿（同步去工程化命名、全部 9 章、表格、Mermaid 图、52 篇参考文献、软件元数据与声明）。 |
+| **[`scico-osp-paper-en.md`](scico-osp-paper-en.md)** | **Elsevier SCICO OSP 英文投稿稿（开源软件短文）** | 面向 Elsevier *Science of Computer Programming* Original Software Publication (OSP) 的独立软件论文（约 4,000 词；已去工程化命名，严格对齐 Apache-2.0 Open-Core 边界，含四层架构、API 表、事务时序图、可运行示例、三层验证汇总、20 篇核心文献与 C1–C9 软件元数据）。 |
+| **[`scico-osp-paper-zh.md`](scico-osp-paper-zh.md)** | **Elsevier SCICO OSP 中文译稿（开源软件短文）** | 与 `scico-osp-paper-en.md` 严格 1:1 对应的中文完整译稿（同步去工程化命名、全部 5 章、表格、Mermaid 图、JSON/命令示例、20 篇参考文献、C1–C9 软件元数据与声明）。 |
 | **[`elsarticle/`](elsarticle/README.md)** | **Elsevier `elsarticle` LaTeX 构建工程** | 以 `ogs-submission-paper-en.md` 为唯一事实源，经 [`build_elsarticle.py`](elsarticle/build_elsarticle.py) 结合 `pandoc`、`pdflatex`、`elsarticle.cls` 与矢量图 `figs/fig1.pdf` / `fig2.pdf` 自动生成 `main.tex` 与 `main.pdf`。 |
 | **[`scico-osp-condensation-plan.md`](scico-osp-condensation-plan.md)** | **SCICO OSP 后续衍生精简蓝图** | 记录若后续按 Elsevier SCICO OSP 体例精简（~3,550–4,230 词）的章节预算、内容取舍与非重复发表伦理护栏。 |
 | **[`formal-model-and-proofs.md`](formal-model-and-proofs.md)** | **形式化模型与协议安全证明附录** | 责任席位 EFSM 代数、Context Map 字段封闭性、四值 Join 粘滞失败单调性、Expected-Head CAS 无覆盖一致性与有界循环终止性证明。 |

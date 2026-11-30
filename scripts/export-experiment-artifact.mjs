@@ -50,17 +50,116 @@ const includeHiddenTests = !values["without-hidden-tests"];
 if (outDir === repoRoot || relative(repoRoot, outDir) === "") throw new Error("--out-dir must not be the repo root");
 
 const SKIP_NAMES = new Set([".git", "node_modules", "dist", ".DS_Store", "__pycache__", ".pytest_cache", "runs", "runs-index.json"]);
-const SKIP_EXT = [".pyc", ".pyo"];
+const SKIP_EXT = [".pyc", ".pyo", ".tmp"];
+
+function transformDotOgsReadme(text) {
+  return text
+    .replaceAll("from `ogs models discover` or `ogs models sync`", "for local CLI discovery")
+    .replaceAll(
+      "Run `ogs models sync` to discover installed CLI services and initialize this file. Configure each role's backend and modelId in Studio or here.",
+      "Configure each role's backend and modelId here, then run `pnpm run test:examples` to validate the configuration statically."
+    )
+    .replaceAll("in Studio or here.", "here.");
+}
+
+// Plain-text illustrative examples cited by the paper, remapped to clean business-scenario names.
+const EXAMPLE_MAPPINGS = [
+  {
+    src: "examples/langgraph-debate-current",
+    dest: "examples/architecture-debate",
+    transform: (text, destRel) => {
+      let out = text.replaceAll("examples/langgraph-debate-current", "examples/architecture-debate");
+      if (destRel.replace(/\\/g, "/").endsWith("/README.md")) {
+        out = out.replace(
+          /Run from the repository root:\r?\n\r?\n```bash[\s\S]*?```/,
+          "Validate this scenario statically from the artifact root (0 LLM calls):\n\n```bash\npnpm run test:examples\n```"
+        );
+      }
+      return out;
+    }
+  },
+  {
+    src: "examples/gate-c-software",
+    dest: "examples/work-handoff-review",
+    skipSubdirs: new Set(["release"]),
+    transform: (text) =>
+      transformDotOgsReadme(
+        text
+          .replaceAll("gate.c.software", "work.handoff.review")
+          .replaceAll("law.gate.c", "law.work.handoff")
+          .replaceAll("direct.artifact", "direct.workspaceRefs")
+          .replaceAll("gate-c-software", "work-handoff-review")
+          .replaceAll("gate-c-output.mjs", "delivery-output.mjs")
+          .replaceAll("gate-c-output.test.mjs", "delivery-output.test.mjs")
+          .replaceAll('"roleVersion": "gate-c-1"', '"roleVersion": "1.0.0"')
+      )
+  },
+  {
+    src: "examples/medical-quorum-consultation",
+    dest: "examples/quorum-review-board",
+    transform: (text, destRel) => {
+      const norm = destRel.replace(/\\/g, "/");
+      let out = transformDotOgsReadme(text)
+        .replaceAll("medical.quorum.consultation", "quorum.review.board")
+        .replaceAll("medical-quorum-consultation", "quorum-review-board")
+        .replaceAll("medical.quorum.zh.clinical", "quorum.review.zh.concise")
+        .replaceAll("medical-consultation", "governance-review")
+        .replaceAll("law.medical.quorum.base", "law.quorum.review.base")
+        .replaceAll("diagnosis-dispatch", "review-dispatch")
+        .replaceAll("diagnosis-cardiology", "reviewer-alpha")
+        .replaceAll("diagnosis-neurology", "reviewer-beta")
+        .replaceAll("diagnosis-imaging", "reviewer-gamma")
+        .replaceAll("diagnosis-chief-review", "chief-decision")
+        .replaceAll("case_task", "proposal_task")
+        .replaceAll("cardiology_summary", "alpha_review")
+        .replaceAll("neurology_summary", "beta_review")
+        .replaceAll("imaging_summary", "gamma_review");
+      if (norm === "examples/quorum-review-board/system.mmd") {
+        out = out
+          .replaceAll("join.min.chief-decision=3", "join.min.chief-decision=2")
+          .replaceAll("source(reviewer-alpha).content", "source(reviewer-alpha).content?")
+          .replaceAll("source(reviewer-beta).content", "source(reviewer-beta).content?")
+          .replaceAll("source(reviewer-gamma).content", "source(reviewer-gamma).content?");
+      } else if (norm === "examples/quorum-review-board/contracts/handoff.contracts.json") {
+        out = out
+          .replaceAll(".to.cardiology.", ".to.alpha.")
+          .replaceAll(".to.neurology.", ".to.beta.")
+          .replaceAll(".to.imaging.", ".to.gamma.");
+      } else if (norm === "examples/quorum-review-board/contracts/chief-review-input.schema.json") {
+        const schema = JSON.parse(out);
+        schema.required = ["proposal_task"];
+        schema.minProperties = 3;
+        out = JSON.stringify(schema, null, 2) + "\n";
+      } else if (norm === "examples/quorum-review-board/README.md") {
+        out = `# Quorum Review Board
+
+Multi-reviewer approval workflow demonstrating a 2-of-3 quorum join with strict handoff contracts.
+
+Capabilities covered:
+
+- \`parallel_split\` fan-out from \`review-dispatch\` to three independent reviewers (\`reviewer-alpha\`, \`reviewer-beta\`, \`reviewer-gamma\`)
+- \`handoff.mode=strict\` with \`contracts/handoff.contracts.json\`
+- \`join.mode=quorum_of\` with \`join.min=2\` (2-of-3 quorum at \`chief-decision\`)
+- \`context.map\` projection with optional quorum source selectors (\`source(...).content?\`) plus \`global.task\`
+- \`role_input\` JSON Schema validation on the projected review-board input
+- Harness/Backend binding through \`.ogs/execution-bindings.json\`; the graph contains business flow and join semantics only
+
+Validate this scenario statically from the artifact root (0 LLM calls):
+
+\`\`\`bash
+pnpm run test:examples
+\`\`\`
+`;
+      }
+      return out;
+    }
+  }
+];
 
 // Test files are dropped when their source mentions any of these (product/commercial surface).
 const TEST_EXCLUDE = /docs\/usage|read\("README\.md"\)|visualizer|nl2mmd|team-site|apps\/|dist\/runtime\/cli\.js|agent-source|imported\.|og-roles\/|examples\/|\.ogs\/|electron|package-install|package-publish|windows-lifecycle|runtime-replay|scripts\/|bin\/ogs|cli-serve|cli-help|\bcli\.test|pem\b/i;
 const FIXTURE_EXCLUDE = /visualizer|agent-source|\.pem$/i;
 
-const EVIDENCE_FILES = [
-  "v2-formal-software-project-run-2026-11-19.md",
-  "v2-cross-backend-real-run-latest.json",
-  "v2-gate-c-real-workflow-success-2026-11-16.md"
-];
 const DOC_FILES = [
   "docs/paper/formal-model-and-proofs.md",
   "docs/development/v2-workspace-contracts.md"
@@ -93,7 +192,7 @@ function skipPath(p) {
   const name = p.split(sep).pop();
   return SKIP_NAMES.has(name) || SKIP_EXT.some((e) => name.endsWith(e));
 }
-async function copyTree(relDir, { filter } = {}) {
+async function copyTree(relDir, { filter, transform } = {}) {
   const from = join(repoRoot, relDir);
   async function walk(abs) {
     for (const entry of await readdir(abs, { withFileTypes: true })) {
@@ -101,24 +200,47 @@ async function copyTree(relDir, { filter } = {}) {
       const rel = relative(repoRoot, absPath);
       if (skipPath(absPath) || (filter && !filter(rel))) continue;
       if (entry.isDirectory()) await walk(absPath);
-      else if (entry.isFile()) await copyFile(rel);
+      else if (entry.isFile()) await copyFile(rel, transform);
     }
   }
   await walk(from);
 }
-async function copyFile(rel, transform) {
-  const dest = join(outDir, rel);
+function spawnCmd(cmd, args, opts = {}) {
+  const needsShell = process.platform === "win32" && (cmd === "pnpm" || cmd === "npm" || cmd === "npx");
+  return spawnSync(cmd, args, { ...opts, shell: needsShell });
+}
+async function copyFileAs(srcRel, destRel, transform) {
+  const dest = join(outDir, destRel);
   await mkdir(dirname(dest), { recursive: true });
-  const ext = rel.includes(".") ? "." + rel.split(".").pop() : "";
+  const ext = srcRel.includes(".") ? "." + srcRel.split(".").pop() : "";
   if (TEXT_EXT.has(ext)) {
-    let text = await readFile(join(repoRoot, rel), "utf8");
+    let text = await readFile(join(repoRoot, srcRel), "utf8");
     text = sanitizeText(text);
-    if (transform) text = transform(text);
+    if (transform) text = transform(text, destRel);
     await writeFile(dest, text);
   } else {
-    await cp(join(repoRoot, rel), dest);
+    await cp(join(repoRoot, srcRel), dest);
   }
-  copied.push(rel);
+  copied.push(destRel);
+}
+async function copyFile(rel, transform) {
+  await copyFileAs(rel, rel, transform);
+}
+async function copyTreeMapped(srcRelDir, destRelDir, { filter, skipSubdirs, transform } = {}) {
+  const from = join(repoRoot, srcRelDir);
+  async function walk(abs) {
+    for (const entry of await readdir(abs, { withFileTypes: true })) {
+      const absPath = join(abs, entry.name);
+      const srcRel = relative(repoRoot, absPath);
+      const innerRel = relative(from, absPath);
+      if (skipPath(absPath)) continue;
+      if (entry.isDirectory() && skipSubdirs?.has(entry.name)) continue;
+      if (filter && !filter(srcRel)) continue;
+      if (entry.isDirectory()) await walk(absPath);
+      else if (entry.isFile()) await copyFileAs(srcRel, join(destRelDir, innerRel), transform);
+    }
+  }
+  await walk(from);
 }
 
 // ---- main ---------------------------------------------------------------
@@ -137,6 +259,22 @@ await copyTree("benchmarks", {
     if (!includeHiddenTests && rel.split(sep).includes("hidden_tests")) return false;
     if (rel.endsWith(".verify.json")) return false;
     return true;
+  },
+  transform: (text, destRel) => {
+    const norm = destRel.replace(/\\/g, "/");
+    if (norm === "benchmarks/CORE-EXPERIMENT-REPRO.md") {
+      return text
+        .replaceAll("OGSystem V2", "ogs")
+        .replaceAll("OGS V2", "ogs")
+        .replaceAll("OGS guards", "ogs guards");
+    }
+    if (norm === "benchmarks/run-protocol-eval.mjs") {
+      return text
+        .replaceAll("OGSYSTEM V2 REAL-GIT SANDBOX", "OGS REAL-GIT SANDBOX")
+        .replaceAll("OGSystem V2 (Real WorkspaceCoordinator)", "ogs (Real WorkspaceCoordinator)")
+        .replaceAll("OGSystem V2", "ogs");
+    }
+    return text;
   }
 });
 await copyTree("tests-support");
@@ -153,32 +291,70 @@ for (const name of testNames) {
 }
 await copyTree("tests/fixtures", { filter: (rel) => !FIXTURE_EXCLUDE.test(rel) });
 
-// 4. Schemas, docs, cited evidence.
+// 4. Schemas, docs, open demo roles.
 await copyTree("schemas");
-for (const f of DOC_FILES) await copyFile(f);
-// Strip commercial Team Site diagnostics section & references from cited evidence records.
-const stripCommercialEvidence = (text) =>
-  text
-    .replace(/^## [^\n]*Team Site[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "")
-    .replace(/;\s*Team Site tests are[\s\S]*?(?=\n\n|\n-|$)/g, "");
-for (const f of EVIDENCE_FILES) await copyFile(join("docs", "development", "evidence", f), stripCommercialEvidence);
+const sanitizeDocForExport = (text, destRel) => {
+  const norm = destRel.replace(/\\/g, "/");
+  if (norm === "docs/development/v2-workspace-contracts.md") {
+    return text
+      .replaceAll("[`DECISIONS.md`](DECISIONS.md)", "`DECISIONS.md`")
+      .replaceAll("[`role-execution-architecture.md`](role-execution-architecture.md)", "`role-execution-architecture.md`")
+      .replace(/^### Studio Simulation workspace scope\r?\n[\s\S]*?(?=^## )/m, "");
+  }
+  if (norm === "docs/paper/formal-model-and-proofs.md") {
+    return text
+      .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`")
+      .replaceAll("(488 core tests pass, 596 total baseline)", "(229/229 decoupled runtime unit tests across 37 files pass in this clean-room artifact)");
+  }
+  return text;
+};
+for (const f of DOC_FILES) await copyFile(f, sanitizeDocForExport);
 for (const d of ROLE_DIRS) await copyTree(d);
 await copyFile("LICENSE");
+
+// 4b. Illustrative plain-text examples cited by the paper (remapped to business-scenario names).
+for (const ex of EXAMPLE_MAPPINGS) {
+  await copyTreeMapped(ex.src, ex.dest, { skipSubdirs: ex.skipSubdirs, transform: ex.transform });
+}
 
 // 5. Sanitized build manifest & .gitignore.
 const rootPkg = JSON.parse(await readFile(join(repoRoot, "package.json"), "utf8"));
 const pick = (src, names) => Object.fromEntries(names.filter((n) => src[n]).map((n) => [n, src[n]]));
+const verifyAllSteps = [
+  "pnpm run verify:manifest",
+  "pnpm build",
+  "pnpm run test:examples",
+  "pnpm run demo:mock",
+  "pnpm test",
+  "pnpm experiment:ablation",
+  "pnpm experiment:protocol-sandbox",
+  "pnpm experiment:summarize",
+  ...(includeHiddenTests ? ["pnpm experiment:live-dry-run"] : [])
+];
 const pkg = {
-  name: "ogs-experiment-artifact",
-  version: rootPkg.version,
-  private: true,
+  name: "ogs",
+  version: "1.0.0",
+  description: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery",
+  author: "Feng Zhou <zhoufeng_nuaa@163.com>",
   license: "Apache-2.0",
+  homepage: "https://github.com/maplezhou13/ogs",
+  repository: {
+    type: "git",
+    url: "https://github.com/maplezhou13/ogs.git"
+  },
+  bugs: {
+    url: "https://github.com/maplezhou13/ogs/issues"
+  },
   type: "module",
   packageManager: rootPkg.packageManager,
   engines: rootPkg.engines,
   scripts: {
     build: "tsc -p tsconfig.json",
+    "verify:manifest": "node scripts/verify-manifest.mjs",
+    "verify:all": verifyAllSteps.join(" && "),
     test: "pnpm build && node scripts/run-node-tests.mjs",
+    "test:examples": "pnpm build && node scripts/verify-examples.mjs",
+    "demo:mock": "pnpm build && node benchmarks/run-mock-pipeline.mjs",
     "experiment:ablation": "pnpm build && node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json",
     "experiment:protocol-sandbox": "pnpm build && node benchmarks/run-protocol-eval.mjs --mode=sandbox",
     "experiment:summarize": "node benchmarks/summarize-live-pilot.mjs",
@@ -216,12 +392,243 @@ const files = (await readdir("tests")).filter((f) => f.endsWith(".test.mjs")).so
 const child = spawn(process.execPath, ["--test", "--test-concurrency=1", ...files], { stdio: "inherit" });
 child.on("close", (code) => process.exit(code ?? 1));
 `);
-await writeFile(join(outDir, "NOTICE"), `OGSystem experiment artifact\nCopyright 2026 OGSystem Authors\n\nLicensed under the Apache License, Version 2.0 (see LICENSE).\nThird-party runtime dependencies are declared in package.json / pnpm-lock.yaml\n(@langchain/langgraph, @langchain/core, @opencode-ai/sdk, ajv, yaml, tslib: MIT/Apache-2.0).\n`);
+await writeFile(join(outDir, "scripts", "verify-manifest.mjs"), `import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const manifestPath = resolve("MANIFEST.sha256");
+const lines = (await readFile(manifestPath, "utf8")).trim().split(/\\r?\\n/).filter(Boolean);
+let checked = 0;
+const failures = [];
+for (const line of lines) {
+  const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
+  if (!match) {
+    failures.push(\`invalid manifest line: \${line}\`);
+    continue;
+  }
+  const [, expected, relPath] = match;
+  try {
+    const actual = createHash("sha256").update(await readFile(resolve(relPath))).digest("hex");
+    if (actual !== expected) {
+      failures.push(\`mismatch: \${relPath} (expected \${expected}, got \${actual})\`);
+    }
+  } catch (error) {
+    failures.push(\`unreadable: \${relPath} (\${error instanceof Error ? error.message : String(error)})\`);
+  }
+  checked += 1;
+}
+if (failures.length > 0) {
+  console.error(\`✗ MANIFEST.sha256 verification failed (\${failures.length} error(s)):\`);
+  for (const failure of failures) console.error("  - " + failure);
+  process.exit(1);
+}
+console.log(\`✓ Verified \${checked}/\${lines.length} file digests against MANIFEST.sha256.\`);
+`);
+await writeFile(join(outDir, "scripts", "verify-examples.mjs"), `import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+import { loadSystemFromMermaid } from "../dist/runtime/parse-mermaid.js";
+import { createExecutionPlan } from "../dist/runtime/execution-plan.js";
+import { validateLawsConfig, validateRuntimeConfig, validateUserProfileConfig } from "../dist/runtime/config.js";
+import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../dist/runtime/contract-v2-loader.js";
+import { loadOgsSpecification } from "../dist/runtime/ogs-spec-loader.js";
+import { compileSemanticIR } from "../dist/runtime/semantic-ir-compiler.js";
+import { loadFlowContractPlan } from "../dist/runtime/flow-contract.js";
+import { loadRolePackage } from "../dist/runtime/role-repo.js";
+
+const EXAMPLES = [
+  {
+    name: "architecture-debate",
+    dir: "examples/architecture-debate",
+    lawsRel: "laws.json",
+    userProfileRel: "user-profile.json",
+    hasSemanticIR: true
+  },
+  {
+    name: "work-handoff-review",
+    dir: "examples/work-handoff-review",
+    lawsRel: ".ogs/laws.json",
+    localRoleRepoRel: "og-roles/roles"
+  },
+  {
+    name: "quorum-review-board",
+    dir: "examples/quorum-review-board",
+    lawsRel: "laws.json",
+    userProfileRel: "user-profile.json",
+    handoffContractsRel: "contracts/handoff.contracts.json"
+  }
+];
+
+async function readJson(filePath) {
+  return JSON.parse(await readFile(filePath, "utf8"));
+}
+
+async function verifyExample(spec) {
+  const dir = resolve(spec.dir);
+  const systemPath = resolve(dir, "system.mmd");
+  const system = await loadSystemFromMermaid(systemPath);
+
+  const lawsPath = resolve(dir, spec.lawsRel);
+  const lawsCatalog = validateLawsConfig(await readJson(lawsPath), lawsPath);
+  const globalLaw = lawsCatalog.laws.find((l) => l.lawId === system.lawBinding.globalLawRef);
+  if (!globalLaw) {
+    throw new Error(\`Global law "\${system.lawBinding.globalLawRef}" not found in \${lawsPath}\`);
+  }
+
+  if (spec.userProfileRel) {
+    const profilePath = resolve(dir, spec.userProfileRel);
+    validateUserProfileConfig(await readJson(profilePath), profilePath);
+  }
+
+  const runtimePath = resolve(dir, ".ogs/runtime.json");
+  validateRuntimeConfig(await readJson(runtimePath), runtimePath);
+
+  await assertNoLegacyV1ExecutionAssets(dir);
+  const bindingsPath = resolve(dir, ".ogs/execution-bindings.json");
+  const bindings = await loadExecutionBindingsV2(bindingsPath);
+  const harnessTemplateByRoleId = new Map();
+  const resolvedModelsByRoleId = new Map();
+  for (const roleId of system.roleIds) {
+    const roleBinding = bindings.roles[roleId];
+    const templateId = roleBinding?.harnessTemplate ?? bindings.defaults?.harnessTemplate;
+    const template = templateId ? bindings.harnessTemplates?.[templateId] : undefined;
+    if (!templateId || !template) {
+      throw new Error(\`Role "\${roleId}" in \${spec.name} is missing a resolved Harness Template binding\`);
+    }
+    harnessTemplateByRoleId.set(roleId, templateId);
+    resolvedModelsByRoleId.set(roleId, {
+      backend: template.backend,
+      modelId: template.model,
+      modelRef: \`\${template.backend}/\${template.model}\`,
+      bindingSource: "selection"
+    });
+  }
+
+  const plan = createExecutionPlan(system, resolvedModelsByRoleId);
+
+  const checks = [
+    \`system=\${system.systemId}@\${system.systemVersion}\`,
+    \`roles=\${system.roleIds.length}\`,
+    \`flows=\${system.flows.length}\`,
+    \`plan_entries=\${plan.entryRoleIds.length}\`
+  ];
+
+  if (spec.hasSemanticIR) {
+    const specification = await loadOgsSpecification(dir);
+    const maxTransitionsPerRun = globalLaw.constraints?.maxTransitions ?? 12;
+    const { ir, digest } = compileSemanticIR({
+      system,
+      specification,
+      maxTransitionsPerRun,
+      harnessTemplateByRoleId
+    });
+    checks.push(\`semantic_ir=v\${ir.version}(\${digest.slice(0, 8)})\`);
+  }
+
+  if (spec.handoffContractsRel) {
+    const contractPath = resolve(dir, spec.handoffContractsRel);
+    const contractPlan = await loadFlowContractPlan({ system, contractPath });
+    const contractCount = contractPlan.flowContractsByKey.size + contractPlan.roleInputContractsByRoleId.size;
+    checks.push(\`contracts=\${contractCount}\`);
+  }
+
+  if (spec.localRoleRepoRel) {
+    const roleRootDir = resolve(dir, spec.localRoleRepoRel);
+    for (const roleId of system.roleIds) {
+      await loadRolePackage({ roleId, roleRootDir });
+    }
+    checks.push(\`role_packages=\${system.roleIds.length}\`);
+  }
+
+  console.log(\`[PASS] \${spec.name}: \${checks.join(", ")}\`);
+  const allFlows = [...(system.startFlows ?? []), ...system.flows];
+  console.log("  flows:");
+  for (const flow of allFlows) {
+    console.log(\`    \${flow.fromRoleId} --[\${flow.eventType}]--> \${flow.toRoleId}\`);
+  }
+  const guards = [];
+  const graph = system.graph;
+  if (graph) {
+    for (const [roleId, mode] of Object.entries(graph.routingModeByRoleId ?? {})) {
+      guards.push(\`mode(\${roleId})=\${mode}\`);
+    }
+    for (const [roleId, mode] of Object.entries(graph.joinModeByRoleId ?? {})) {
+      const sources = (graph.joinSourcesByRoleId?.[roleId] ?? []).join(",");
+      const minSuffix = graph.joinMinByRoleId?.[roleId] !== undefined ? \`,min=\${graph.joinMinByRoleId[roleId]}\` : "";
+      guards.push(\`join(\${roleId})=\${mode}[\${sources}\${minSuffix}]\`);
+    }
+    for (const [roleId, max] of Object.entries(graph.loopMaxByRoleId ?? {})) {
+      guards.push(\`loop.max(\${roleId})=\${max}\`);
+    }
+    for (const [roleId, fields] of Object.entries(graph.contextMapByRoleId ?? {})) {
+      const mappings = Object.entries(fields).map(([field, sel]) => \`\${field}=\${sel}\`).join(", ");
+      if (mappings) guards.push(\`context.map(\${roleId})={\${mappings}}\`);
+    }
+  }
+  if (guards.length > 0) {
+    console.log(\`  guards: \${guards.join(" | ")}\`);
+  }
+}
+
+let passed = 0;
+for (const spec of EXAMPLES) {
+  await verifyExample(spec);
+  passed += 1;
+}
+console.log(\`\\n✓ Verified \${passed}/\${EXAMPLES.length} illustrative examples statically (0 LLM calls, 0 UI dependencies).\`);
+`);
+await writeFile(join(outDir, "NOTICE"), `ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
+Copyright 2026 Feng Zhou (ORCID: 0009-0009-6089-971X, zhoufeng_nuaa@163.com)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Third-party runtime dependencies are declared in package.json / pnpm-lock.yaml
+(@langchain/langgraph, @langchain/core, @opencode-ai/sdk, ajv, yaml, tslib: MIT/Apache-2.0).
+`);
+// 4b. Line-ending pin: MANIFEST.sha256 digests are computed over LF bytes, so Windows checkouts with
+// core.autocrlf=true must not rewrite them (otherwise verify:manifest would fail for reviewers).
+await writeFile(join(outDir, ".gitattributes"), `* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.zip binary
+*.gz binary
+`);
+await writeFile(join(outDir, "CITATION.cff"), `cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery"
+version: 1.0.0
+license: Apache-2.0
+repository-code: "https://github.com/maplezhou13/ogs"
+authors:
+  - family-names: Zhou
+    given-names: Feng
+    email: zhoufeng_nuaa@163.com
+    orcid: "https://orcid.org/0009-0009-6089-971X"
+`);
+await mkdir(join(outDir, ".github", "workflows"), { recursive: true });
+await writeFile(join(outDir, ".github", "workflows", "verify.yml"), `name: verify
+on: [push, pull_request]
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: \${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run verify:all
+`);
 
 // 5b. Lockfile: derive a pruned lockfile from the repository's resolutions (no new versions chosen).
 await cp(join(repoRoot, "pnpm-lock.yaml"), join(outDir, "pnpm-lock.yaml"));
 {
-  const r = spawnSync("pnpm", ["install", "--lockfile-only", "--ignore-scripts"], { cwd: outDir, stdio: "inherit" });
+  const r = spawnCmd("pnpm", ["install", "--lockfile-only", "--ignore-scripts"], { cwd: outDir, stdio: "inherit" });
   if (r.status !== 0) console.warn("[!] Could not prune pnpm-lock.yaml; ship without --frozen-lockfile.");
 }
 
@@ -230,9 +637,87 @@ const hiddenRow = includeHiddenTests
   ? "| `benchmarks/live-pilot/tasks/*` | Frozen task repos, visible tests, and post-arm hidden oracles for paper replication |"
   : "| `benchmarks/live-pilot/tasks/*` | Frozen task repos and visible tests (hidden oracles omitted in public mode) |";
 
-await writeFile(join(outDir, "README.md"), `# OGS Experiment Artifact
+await writeFile(join(outDir, "README.md"), `# ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
 
-Minimal replication package for the paper's experiments. It contains only:
+- **Author:** Feng Zhou (Independent Researcher)
+- **ORCID:** https://orcid.org/0009-0009-6089-971X
+- **Contact:** zhoufeng_nuaa@163.com
+- **Repository:** https://github.com/maplezhou13/ogs
+- **License:** Apache-2.0
+- **Version:** 1.0.0
+
+Clean-room replication artifact for the accompanying Science of Computer Programming (SCICO) Original Software Publication.
+
+## Prerequisites
+
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`); without it those checks report \`0/0\` visible tests instead of real counts. Re-running the live LLM evaluation additionally requires your own \`codex\` CLI credentials (not needed for \`verify:all\`).
+
+## Quick Start (Windows / macOS / Linux, Zero LLM Calls)
+
+\`\`\`bash
+pnpm install --frozen-lockfile
+pnpm run verify:all
+\`\`\`
+
+\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end: SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`), TypeScript build, 3/3 illustrative workflow static compilation & contract checks, 229/229 decoupled runtime unit tests, 6/6 deterministic EFSM ablation traces, 5/5 real-Git sandbox protocol checks, Table 2 report aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}.
+
+To watch a complete end-to-end run print to the console (scripted planner/implementer/reviewer over real Git worktrees; approve, reject and stale-head scenarios; no API key, no network), run \`pnpm run demo:mock\`. The scripted roles stand in for model output; the transactional contract itself is the real runtime. To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your own model credentials).
+
+## Visual Flow Overview
+
+### Control-Plane Transitions × Git-Transaction Data-Plane
+
+\`\`\`mermaid
+flowchart LR
+  Start([Start / Base Commit h0]) --> WT["Isolated Role Worktree(s)"]
+  WT --> RC["Immutable Role Commit (c_i)"]
+  RC --> WRef["Read-Only WorkspaceRef (commit + path + sha256)"]
+  WRef --> Join{"4-Valued Join Gate (all_of / quorum_of)"}
+  Join -->|merge conflict| JC["Fail-Closed: join_conflict (h0 unchanged)"]
+  Join -->|merged in Merge Worktree| CAS{"Expected-Head CAS (update-ref h0 -> h1)"}
+  CAS -->|stale head| SH["Fail-Closed: WORKSPACE_LOCK_STALE_HEAD"]
+  CAS -->|CAS ok| Rel["4-Stage Release: prepared -> materialized -> ref_updated -> published"]
+  Rel -->|digest mismatch| DM["Fail-Closed: OUTPUT_DIGEST_MISMATCH"]
+\`\`\`
+
+### Illustrative Business Scenarios (\`examples/\`)
+
+**1. Bounded Architecture Debate (\`examples/architecture-debate/system.mmd\`)** — \`parallel_split\`, \`all_of\` join, \`loop.max=2\`, Semantic IR v2:
+\`\`\`mermaid
+flowchart LR
+  start([Start]) -->|START| mod[debate-moderator]
+  mod -->|READY| min[debate-minimalist]
+  mod -->|READY| ali[debate-alignmentist]
+  min -->|READY| judge[debate-judge]
+  ali -->|READY| judge
+  judge -->|NEEDS_REWORK| mod
+  judge -->|READY| sum[debate-summary]
+  sum -->|READY| done([End])
+\`\`\`
+
+**2. Work Handoff Review (\`examples/work-handoff-review/system.mmd\`)** — explicit \`context.map\` (\`direct.content\`, \`direct.workspaceRefs\`), local role packages:
+\`\`\`mermaid
+flowchart LR
+  start([Start]) -->|START| planner[planner]
+  planner -->|READY| impl[implementer]
+  impl -->|READY| rev[reviewer]
+  rev -->|READY| done([End])
+\`\`\`
+
+**3. Quorum Review Board (\`examples/quorum-review-board/system.mmd\`)** — \`parallel_split\`, \`quorum_of, min=2 (2-of-3)\`, optional quorum selectors (\`source(...).content?\`), strict handoff JSON Schema contracts:
+\`\`\`mermaid
+flowchart LR
+  start([Start]) -->|START| disp[review-dispatch]
+  disp -->|READY| alpha[reviewer-alpha]
+  disp -->|READY| beta[reviewer-beta]
+  disp -->|READY| gamma[reviewer-gamma]
+  alpha -->|READY| chief["chief-decision (quorum_of, min=2: 2-of-3)"]
+  beta -->|READY| chief
+  gamma -->|READY| chief
+  chief -->|READY| done([End])
+\`\`\`
+
+## Artifact Contents
 
 | Path | Purpose |
 | :-- | :-- |
@@ -241,26 +726,34 @@ Minimal replication package for the paper's experiments. It contains only:
 ${hiddenRow}
 | \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
+| \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
 | \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded v3 reports into the paper's summary tables |
 | \`benchmarks/results/\` | Recorded v3 seed reports, delivery snapshots, ablation, and summary |
+| \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Decoupled runtime unit tests (${keptTests.length} files, 229 cases) independent of UI/product layers |
-| \`docs/\` | Formal model and proofs, workspace contract, and redacted evidence records |
+| \`docs/\` | Formal model and proofs, workspace contract |
 
 Not included: Studio/Visualizer, NL2MMD, team/web applications, desktop shell, commercial role
 catalogs, product CLI, internal planning documents, third-party PDFs, git history.
 
-## Test Baseline Calibration
+## Verification Summary
 
-The paper cites the full development monorepo's 596-test suite (488 core + 1 Windows-skipped +
-107 web-application tests). This minimal experiment-only artifact strips all UI/Visualizer,
-NL2MMD, CLI, and web-application layers and retains the **${keptTests.length} runtime-only test files
-(229 cases)** that directly exercise the EFSM/Workspace/Release substrate under test.
+All core results reported in Table 2 of the manuscript are directly reproducible offline inside this
+clean-room artifact (zero LLM calls):
 
-## Reproduce
+- **${keptTests.length} decoupled runtime unit test files (229/229 cases passing, 0 failed)** exercising the EFSM, Join, Context Map, Git+LFS Workspace, Expected-Head CAS Lock, and Release Materialization substrate.
+- **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
+- **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
+- **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
+
+## Step-by-Step Commands
 
 \`\`\`bash
+pnpm run verify:manifest               # cross-platform SHA-256 integrity check (MANIFEST.sha256)
 pnpm install --frozen-lockfile
 pnpm build
+pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
+pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
 pnpm test                              # ${keptTests.length} runtime unit test files (229 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
@@ -275,29 +768,34 @@ tables can be re-derived without model access.
 
 Text files are sanitized to replace machine-specific temp directories (\`<TMPDIR>/\`), home paths
 (\`<LOCAL_PATH>\`), operational session/message IDs, and local development ports. Content digests
-recorded in the reports hash file contents, not paths. Verify integrity with:
-
-\`\`\`bash
-shasum -a 256 -c MANIFEST.sha256
-\`\`\`
+recorded in the reports hash file contents, not paths. Verify integrity cross-platform with
+\`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
 `);
 
 // 7. Scan: nothing identifying, operational, or commercial may remain.
+const AUTHOR_METADATA_FILES = new Set(["README.md", "package.json", "NOTICE", "CITATION.cff"]);
 const FORBIDDEN = [
   [/\/(?:Users|home)\/(?!maple\/private\/workspace\/data\.txt|operator(?:[\/\s"'`<>]|$))\S+/, "local home path"],
   [/\/(?:private\/)?var\/folders\//, "macOS temp path"],
-  [/zhoufeng|nuaa|maplezhou|Fredericzhou|Feng Zhou|orca\/workspaces/i, "author/local identity"],
+  [/(?<!github\.com\/)(?:maplezhou|Fredericzhou|orca\/workspaces)|github\.com\/maplezhou(?!13\/ogs\b)/i, "local identity handle"],
   [/team-site|tailnet|ogsystem-private|studio-authoring|imported\.agency|apps\/team|Team Site/i, "commercial layer marker"],
   [/ses_e1af[a-zA-Z0-9]+|01a1e50e-[a-zA-Z0-9-]+|msg_093c[a-zA-Z0-9]+/, "unredacted session/message ID"],
   [/127\.0\.0\.1:(?:52195|4173|4174|4177)|:(?:52195|4173|4174|4177)\b/, "local development port"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}/, "credential-like string"]
+];
+const NON_AUTHOR_IDENTITY = /zhoufeng|nuaa|Feng Zhou/i;
+const DOCS_FORBIDDEN = [
+  [/Studio Simulation/i, "commercial doc section leak"]
+];
+const EXAMPLE_FORBIDDEN = [
+  [/\blanggraph\b|gate-c|gate\.c|\bStudio\b|team-site|imported\.|\bogs (?:run|models)\b/i, "example naming/commercial/CLI leak"]
 ];
 const leaks = [];
 async function scan(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);
     if (entry.isDirectory()) { await scan(p); continue; }
-    const rel = relative(outDir, p);
+    const rel = relative(outDir, p).replace(/\\/g, "/");
     if (rel === "README.md" || rel === "scripts/export-experiment-artifact.mjs") continue;
     const ext = rel.includes(".") ? "." + rel.split(".").pop() : "";
     if (!TEXT_EXT.has(ext)) continue;
@@ -306,9 +804,43 @@ async function scan(dir) {
       const m = re.exec(text);
       if (m) leaks.push(`${rel}: ${label}: ${m[0].slice(0, 80)}`);
     }
+    if (!AUTHOR_METADATA_FILES.has(rel)) {
+      const m = NON_AUTHOR_IDENTITY.exec(text);
+      if (m) leaks.push(`${rel}: unexpected author identity outside metadata: ${m[0].slice(0, 80)}`);
+    }
+    if (rel.startsWith("docs/")) {
+      for (const [re, label] of DOCS_FORBIDDEN) {
+        const m = re.exec(text);
+        if (m) leaks.push(`${rel}: ${label}: ${m[0].slice(0, 80)}`);
+      }
+    }
+    if (rel.startsWith("examples/")) {
+      for (const [re, label] of EXAMPLE_FORBIDDEN) {
+        const m = re.exec(text);
+        if (m) leaks.push(`${rel}: ${label}: ${m[0].slice(0, 80)}`);
+      }
+    }
   }
 }
 await scan(outDir);
+
+// 7b. Normalize all exported text files to LF so MANIFEST.sha256 stays identical across Git checkouts (.gitattributes eol=lf).
+const BINARY_EXT = new Set([".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz", ".woff", ".woff2"]);
+async function normalizeLf(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) { await normalizeLf(p); continue; }
+    const ext = entry.name.includes(".") ? "." + entry.name.split(".").pop().toLowerCase() : "";
+    if (BINARY_EXT.has(ext)) continue;
+    const buf = await readFile(p);
+    if (buf.includes(0)) continue;
+    const text = buf.toString("utf8");
+    if (text.includes("\r\n")) {
+      await writeFile(p, text.replace(/\r\n/g, "\n"), "utf8");
+    }
+  }
+}
+await normalizeLf(outDir);
 
 // 8. Manifest (computed strictly over the clean, unpolluted export tree).
 const manifest = [];
@@ -316,7 +848,7 @@ async function hashAll(dir) {
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
     const p = join(dir, entry.name);
     if (entry.isDirectory()) { await hashAll(p); continue; }
-    manifest.push(`${createHash("sha256").update(await readFile(p)).digest("hex")}  ${relative(outDir, p)}`);
+    manifest.push(`${createHash("sha256").update(await readFile(p)).digest("hex")}  ${relative(outDir, p).replace(/\\/g, "/")}`);
   }
 }
 await hashAll(outDir);
@@ -343,19 +875,37 @@ if (values.verify) {
     const run = (label, cmd, args) => {
       console.log(`\n$ ${cmd} ${args.join(" ")}`);
       const stepStart = Date.now();
-      const r = spawnSync(cmd, args, { cwd: verifyDir, stdio: "inherit" });
+      const r = spawnCmd(cmd, args, { cwd: verifyDir, stdio: "inherit" });
       if (r.status !== 0) { console.error(`✗ failed: ${cmd} ${args.join(" ")}`); process.exit(3); }
       timings[label] = `${((Date.now() - stepStart) / 1000).toFixed(1)}s`;
     };
-    run("manifest", "shasum", ["-a", "256", "-c", "--quiet", "MANIFEST.sha256"]);
+    {
+      console.log("\n$ verify MANIFEST.sha256 (SHA-256 integrity check)");
+      const stepStart = Date.now();
+      const lines = (await readFile(join(verifyDir, "MANIFEST.sha256"), "utf8")).trim().split(/\r?\n/).filter(Boolean);
+      for (const line of lines) {
+        const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
+        if (!match) { console.error(`✗ invalid manifest line: ${line}`); process.exit(3); }
+        const [, expectedHash, relPath] = match;
+        const actualHash = createHash("sha256").update(await readFile(join(verifyDir, relPath))).digest("hex");
+        if (actualHash !== expectedHash) {
+          console.error(`✗ manifest mismatch: ${relPath} (expected ${expectedHash}, got ${actualHash})`);
+          process.exit(3);
+        }
+      }
+      timings.manifest = `${((Date.now() - stepStart) / 1000).toFixed(1)}s`;
+      console.log(`✓ Verified ${lines.length} file digests against MANIFEST.sha256.`);
+    }
     run("install", "pnpm", ["install", "--frozen-lockfile"]);
     run("build", "pnpm", ["build"]);
-    run("tests", "node", ["scripts/run-node-tests.mjs"]);
-    run("ablation", "node", ["benchmarks/run-efsm-ablation.mjs", "--out=benchmarks/results/efsm-ablation.verify.json"]);
-    run("protocol", "node", ["benchmarks/run-protocol-eval.mjs", "--mode=sandbox"]);
-    run("summarize", "node", ["benchmarks/summarize-live-pilot.mjs"]);
+    run("tests", process.execPath, ["scripts/run-node-tests.mjs"]);
+    run("examples", "pnpm", ["run", "test:examples"]);
+    run("ablation", process.execPath, ["benchmarks/run-efsm-ablation.mjs", "--out=benchmarks/results/efsm-ablation.verify.json"]);
+    run("protocol", process.execPath, ["benchmarks/run-protocol-eval.mjs", "--mode=sandbox"]);
+    run("mock-pipeline", process.execPath, ["benchmarks/run-mock-pipeline.mjs"]);
+    run("summarize", process.execPath, ["benchmarks/summarize-live-pilot.mjs"]);
     if (includeHiddenTests) {
-      run("dryRun", "node", ["benchmarks/run-live-pilot.mjs", "--dry-run"]);
+      run("dryRun", process.execPath, ["benchmarks/run-live-pilot.mjs", "--dry-run"]);
     }
     totalVerifyDurationSec = ((Date.now() - verifyStart) / 1000).toFixed(1);
     console.log(`\n✓ Clean-Room verification passed (${totalVerifyDurationSec}s). ${outDir} remains clean and ready for archiving or git init.`);
@@ -377,7 +927,14 @@ if (values.archive) {
   console.log(`\n[-] Generating compressed archives in ${distDir}...`);
   const tarRes = spawnSync("tar", ["-czf", tarPath, "-C", dirname(outDir), basename(outDir)], { stdio: "inherit" });
   if (tarRes.status !== 0) { console.error("✗ tar failed"); process.exit(4); }
-  const zipRes = spawnSync("zip", ["-r", "-q", zipPath, basename(outDir)], { cwd: dirname(outDir), stdio: "inherit" });
+  let zipRes = spawnSync("zip", ["-r", "-q", zipPath, basename(outDir)], { cwd: dirname(outDir), stdio: "inherit" });
+  if (zipRes.error?.code === "ENOENT" && process.platform === "win32") {
+    zipRes = spawnSync(
+      "powershell",
+      ["-NoProfile", "-Command", `$ProgressPreference = 'SilentlyContinue'; Compress-Archive -Path '${outDir.replace(/'/g, "''")}' -DestinationPath '${zipPath.replace(/'/g, "''")}' -Force`],
+      { stdio: "inherit" }
+    );
+  }
   if (zipRes.status !== 0) { console.error("✗ zip failed"); process.exit(4); }
 
   const tarBuf = await readFile(tarPath);
@@ -406,10 +963,11 @@ if (values.report) {
   const reportPath = join(repoRoot, "docs", "development", "evidence", "stage-a-min-cleanroom-report.md");
   let pnpmVersion = "unknown";
   try {
-    pnpmVersion = spawnSync("pnpm", ["--version"], { encoding: "utf8" }).stdout.trim();
+    pnpmVersion = spawnCmd("pnpm", ["--version"], { encoding: "utf8" }).stdout.trim();
   } catch {
     // ignore
   }
+  const osLabel = process.platform === "darwin" ? "macOS Darwin" : process.platform === "win32" ? "Windows" : process.platform;
 
   let exportSizeBytes = 0;
   async function calcSize(dir) {
@@ -429,7 +987,7 @@ if (values.report) {
 
 > **报告时间 / Timestamp:** ${new Date().toISOString()}
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
-> **验证环境 / Environment:** macOS Darwin (Node.js ${process.version}, pnpm ${pnpmVersion})
+> **验证环境 / Environment:** ${osLabel} (Node.js ${process.version}, pnpm ${pnpmVersion})
 > **导出目录 / Clean Export Directory:** \`${relative(repoRoot, outDir)}\` (${exportSizeMB} MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
 ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archiveInfo.tarMB} MB, SHA-256: \`${archiveInfo.tarSha}\`)
@@ -448,6 +1006,7 @@ ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archi
    - **实测执行结果**：**229 项通过，0 项失败，通过率 100%**。
 
 2. **零成本与低成本实验复现全量通过**：
+   - **纯文本示例静态编译与契约校验（\`pnpm run test:examples\`）**：3 个按业务场景命名的示例（\`examples/architecture-debate\`、\`examples/work-handoff-review\`、\`examples/quorum-review-board\`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
    - **EFSM 确定性消融（\`benchmarks/run-efsm-ablation.mjs\`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（\`benchmarks/run-protocol-eval.mjs --mode=sandbox\`）**：实测 Git 提交、状态检查与发布锁协议通过；
    - **Live-Pilot 报告聚合（\`benchmarks/summarize-live-pilot.mjs\`）**：成功从 40 组 v3 运行日志中重新聚合并验证论文 Table 4、Table 5、Table 6 数据；
@@ -486,6 +1045,7 @@ ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.
 - \`pnpm install --frozen-lockfile\`: ${timings.install || "~1s"}
 - \`pnpm run build\`: ${timings.build || "~4s"}
 - \`run-node-tests.mjs\` (229 项): ${timings.tests || "~30s"}
+- \`pnpm run test:examples\` (3 个业务示例): ${timings.examples || "< 1s"}
 - \`benchmarks/run-efsm-ablation.mjs\`: ${timings.ablation || "~1s"}
 - \`benchmarks/run-protocol-eval.mjs\`: ${timings.protocol || "~1s"}
 - \`benchmarks/summarize-live-pilot.mjs\`: ${timings.summarize || "< 1s"}

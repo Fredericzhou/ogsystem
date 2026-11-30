@@ -9,8 +9,29 @@ import { createGitCollaboration, probeGitCollaboration } from "../dist/runtime/a
 
 const execFile = promisify(execFileCallback);
 
+function testGitEnv() {
+  return {
+    ...process.env,
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_GLOBAL: process.platform === "win32" ? "NUL" : "/dev/null",
+    GIT_TERMINAL_PROMPT: "0",
+    GIT_OPTIONAL_LOCKS: "0",
+    GIT_LFS_SKIP_SMUDGE: "1"
+  };
+}
+
 async function git(cwd, args) {
-  return execFile("git", ["-c", "user.name=Git Collaboration Test", "-c", "user.email=git-collab@example.test", ...args], { cwd });
+  return execFile(
+    "git",
+    [
+      "-c", "user.name=Git Collaboration Test",
+      "-c", "user.email=git-collab@example.test",
+      "-c", "core.fsmonitor=false",
+      "-c", "gc.auto=0",
+      ...args
+    ],
+    { cwd, env: testGitEnv(), windowsHide: true }
+  );
 }
 
 async function fixture() {

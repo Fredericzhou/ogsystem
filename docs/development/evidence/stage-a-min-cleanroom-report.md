@@ -1,14 +1,14 @@
 # OGSystem Stage A-Min (Minimal Experiment Artifact) 导出包隔离复现与脱敏审计报告
 
-> **报告时间 / Timestamp:** 2026-11-30T05:33:34.445Z
+> **报告时间 / Timestamp:** 2026-11-30T17:00:36.744Z
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
-> **验证环境 / Environment:** macOS Darwin (Node.js v22.21.1, pnpm 10.33.2)
-> **导出目录 / Clean Export Directory:** `dist/experiment-artifact` (3.34 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
+> **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
+> **导出目录 / Clean Export Directory:** `D:\ogspaper\ogs` (3.37 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.66 MB, SHA-256: `95cac6dc8c818ec21b4fc94153e9cf212f4b18e15f7a6d80f6269795578a059b`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (0.83 MB, SHA-256: `acefaad7a1e5a9288b76e43212bd3dffbfef75cb0e2339b2dc67905b4d8984ef`)
-> **包含文件总数 / Total Exported Files:** 375 个文件
-> **清单记录 / Manifest File:** `dist/experiment-artifact/MANIFEST.sha256`
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.62 MB, SHA-256: `f73ca0a5aea6b5ee573924b3dbea8cb5cf10aba1852d03076eef6d84bf448abc`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.79 MB, SHA-256: `7f2c948b9114ddcac439758c9c6bd4d54925bf765948402cbb07a0a2313cf8da`)
+> **包含文件总数 / Total Exported Files:** 427 个文件
+> **清单记录 / Manifest File:** `D:/ogspaper/ogs/MANIFEST.sha256`
 
 ---
 
@@ -21,6 +21,7 @@
    - **实测执行结果**：**229 项通过，0 项失败，通过率 100%**。
 
 2. **零成本与低成本实验复现全量通过**：
+   - **纯文本示例静态编译与契约校验（`pnpm run test:examples`）**：3 个按业务场景命名的示例（`examples/architecture-debate`、`examples/work-handoff-review`、`examples/quorum-review-board`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
    - **EFSM 确定性消融（`benchmarks/run-efsm-ablation.mjs`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（`benchmarks/run-protocol-eval.mjs --mode=sandbox`）**：实测 Git 提交、状态检查与发布锁协议通过；
    - **Live-Pilot 报告聚合（`benchmarks/summarize-live-pilot.mjs`）**：成功从 40 组 v3 运行日志中重新聚合并验证论文 Table 4、Table 5、Table 6 数据；
@@ -55,12 +56,13 @@
 
 ## 四、 执行耗时
 
-- `shasum -a 256 -c MANIFEST.sha256`: 0.1s
-- `pnpm install --frozen-lockfile`: 1.0s
-- `pnpm run build`: 1.7s
-- `run-node-tests.mjs` (229 项): 47.9s
-- `benchmarks/run-efsm-ablation.mjs`: 5.5s
-- `benchmarks/run-protocol-eval.mjs`: 18.5s
+- `shasum -a 256 -c MANIFEST.sha256`: 3.9s
+- `pnpm install --frozen-lockfile`: 3.8s
+- `pnpm run build`: 1.3s
+- `run-node-tests.mjs` (229 项): 146.7s
+- `pnpm run test:examples` (3 个业务示例): 3.2s
+- `benchmarks/run-efsm-ablation.mjs`: 2.4s
+- `benchmarks/run-protocol-eval.mjs`: 15.7s
 - `benchmarks/summarize-live-pilot.mjs`: 0.1s
-- `benchmarks/run-live-pilot.mjs --dry-run`: 38.6s
-- **总端到端验证耗时**: 113.5 秒
+- `benchmarks/run-live-pilot.mjs --dry-run`: 1.3s
+- **总端到端验证耗时**: 215.2 秒

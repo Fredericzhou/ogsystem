@@ -20,8 +20,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SRC = HERE.parent / "ogs-submission-paper-en.md"
-OUT = HERE / "main.tex"
+_arg = next((a.split("=",1)[1] for a in sys.argv if a.startswith("--src=")), None)
+SRC = (HERE.parent / _arg) if _arg else (HERE.parent / "ogs-submission-paper-en.md")
+OUT = HERE / ("main-osp.tex" if _arg else "main.tex")
 JOURNAL = "Science of Computer Programming"
 
 # (placeholder index, file stem, caption, label, includegraphics options)

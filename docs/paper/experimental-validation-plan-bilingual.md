@@ -82,9 +82,9 @@ OGSystem V2 resolves this structural flaw by establishing a **single Git + LFS P
 - Integration occurs strictly within a dedicated **Merge Worktree** governed by four-valued Join calculus ($pending, arrived, skipped, failed$).
 - Full commit provenance and Evidence records persist every intermediate state, enabling granular line-by-line diff inspection, exact historical rollbacks, and tamper-evident auditability in enterprise production workflows.
 
-This directly addresses the core tension highlighted in recent 2026 multi-agent code collaboration studies (e.g., STORM, Liu & Dong et al. 2026, arXiv:2605.20563): while naive worktree isolation defers merge conflicts to an expensive post-hoc integration phase, OGS pro-actively constrains write scope through Role contracts, serializes canonical mutations via expected-head CAS locks, and isolates concurrent reconciliation within an unauthoritative Merge Worktree, ensuring that conflict states fail closed without corrupting the canonical ref.
+This directly addresses the core tension highlighted in recent 2026 multi-agent code collaboration studies (e.g., STORM, Liu et al. 2026, arXiv:2605.20563): while naive worktree isolation defers merge conflicts to an expensive post-hoc integration phase, OGS pro-actively constrains write scope through Role contracts, serializes canonical mutations via expected-head CAS locks, and isolates concurrent reconciliation within an unauthoritative Merge Worktree, ensuring that conflict states fail closed without corrupting the canonical ref.
 
-该设计直接回应了 2026 年多智能体代码协同前沿研究的关切（如 STORM, Liu & Dong et al. 2026, arXiv:2605.20563）：朴素 worktree 隔离若缺少写时约束，易将冲突推迟至代价高昂的事后合并阶段；OGS 通过 Role 契约约束写范围、expected-head CAS 串行化权威变更、以及在非权威 Merge Worktree 中隔离冲突，保证了冲突发生时安全 fail-closed 而不污染权威主干。
+该设计直接回应了 2026 年多智能体代码协同前沿研究的关切（如 STORM, Liu et al. 2026, arXiv:2605.20563）：朴素 worktree 隔离若缺少写时约束，易将冲突推迟至代价高昂的事后合并阶段；OGS 通过 Role 契约约束写范围、expected-head CAS 串行化权威变更、以及在非权威 Merge Worktree 中隔离冲突，保证了冲突发生时安全 fail-closed 而不污染权威主干。
 
 ```mermaid
 flowchart LR

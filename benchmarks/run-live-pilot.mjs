@@ -401,7 +401,12 @@ async function main() {
   const selected = await loadTasks();
   if (!selected.length) throw new Error(`No matching tasks found for --task=${values.task}`);
   if (values["dry-run"]) {
-    const codexVersion = (await execFile("codex", ["--version"])).stdout.trim();
+    let codexVersion = "unavailable (skipped in --dry-run)";
+    try {
+      codexVersion = (await execFile("codex", ["--version"])).stdout.trim();
+    } catch {
+      // Offline dry-run validates frozen task repos and starter oracles without requiring Codex CLI.
+    }
     console.log(`[DRY-RUN] Codex: ${codexVersion}`);
     for (const { task, taskDir } of selected) {
       const visible = await runPytest(join(taskDir, "repo"), join(taskDir, task.visibleTestFile));

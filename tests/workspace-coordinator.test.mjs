@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { execFile as execFileCallback } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { execFile as execFileCallback, spawnSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -605,8 +605,10 @@ test("WorkspaceRef rejects committed symbolic links before reading their target"
   try {
     await git(root, ["init", "--quiet", "--initial-branch=main", repo]);
     await writeFile(join(repo, "outside.txt"), "outside\n", "utf8");
-    await symlink("outside.txt", join(repo, "link.txt"));
-    await git(repo, ["add", "outside.txt", "link.txt"]);
+    await git(repo, ["add", "outside.txt"]);
+    const linkBlobRes = spawnSync("git", ["hash-object", "-w", "--stdin"], { cwd: repo, input: "outside.txt", encoding: "utf8" });
+    assert.equal(linkBlobRes.status, 0, linkBlobRes.stderr);
+    await git(repo, ["update-index", "--add", "--cacheinfo", `120000,${linkBlobRes.stdout.trim()},link.txt`]);
     await git(repo, ["commit", "--quiet", "-m", "symlink"]);
     const head = (await git(repo, ["rev-parse", "HEAD"])).stdout.trim();
     const collaboration = createGitCollaboration({ repositoryRoot: repo, worktreeRoot: join(root, "worktrees"), runId: "run-symlink" });

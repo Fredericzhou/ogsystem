@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { execFile as execFileCallback } from "node:child_process";
+import { execFile as execFileCallback, spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -27,6 +27,18 @@ const execFile = promisify(execFileCallback);
 
 async function git(cwd, args) {
   return execFile("git", ["-c", "user.name=Workspace Test", "-c", "user.email=workspace@example.test", ...args], { cwd });
+}
+
+function gitWithInput(cwd, args, input) {
+  const res = spawnSync("git", ["-c", "user.name=Workspace Test", "-c", "user.email=workspace@example.test", ...args], {
+    cwd,
+    input,
+    encoding: "utf8"
+  });
+  if (res.status !== 0) {
+    throw new Error(`git ${args.join(" ")} failed: ${res.stderr || res.stdout}`);
+  }
+  return res.stdout.trim();
 }
 
 test("WorkspaceRef accepts repository hidden files and rejects mutable or unsafe references", () => {
@@ -195,11 +207,15 @@ test("Release rejects Git tree paths that could escape or collide outside a port
   try {
     await mkdir(source, { recursive: true });
     await git(root, ["init", "--quiet", "--initial-branch=main", source]);
-    await writeFile(join(source, "safe.txt"), "must not be partially materialized\n", "utf8");
-    await writeFile(join(source, "..\\..\\outside.txt"), "must never escape output root\n", "utf8");
-    await git(source, ["add", "--", "safe.txt", "..\\..\\outside.txt"]);
-    await git(source, ["commit", "--quiet", "-m", "unsafe portable path"]);
-    const releaseCommit = (await git(source, ["rev-parse", "HEAD"])).stdout.trim();
+    const safeBlob = gitWithInput(source, ["hash-object", "-w", "--stdin"], "must not be partially materialized\n");
+    const unsafeBlob = gitWithInput(source, ["hash-object", "-w", "--stdin"], "must never escape output root\n");
+    const tree = gitWithInput(
+      source,
+      ["mktree"],
+      `100644 blob ${safeBlob}\tsafe.txt\n100644 blob ${unsafeBlob}\t..\\..\\outside.txt\n`
+    );
+    const releaseCommit = gitWithInput(source, ["commit-tree", tree, "-m", "unsafe portable path"], "");
+    await git(source, ["update-ref", "refs/heads/main", releaseCommit]);
     const service = createWorkspaceReleaseService(storeDir);
     await service.prepare({ releaseId: "release-unsafe-path", runId: "run-unsafe-path", workspaceId: "workspace-unsafe-path", releaseCommit, expectedCanonicalHead: releaseCommit });
 
