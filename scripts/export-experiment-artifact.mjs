@@ -730,11 +730,8 @@ ${hiddenRow}
 | \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded v3 reports into the paper's summary tables |
 | \`benchmarks/results/\` | Recorded v3 seed reports, delivery snapshots, ablation, and summary |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
-| \`tests/\` | Decoupled runtime unit tests (${keptTests.length} files, 229 cases) independent of UI/product layers |
+| \`tests/\` | Runtime unit tests (${keptTests.length} files, 229 cases) |
 | \`docs/\` | Formal model and proofs, workspace contract |
-
-Not included: Studio/Visualizer, NL2MMD, team/web applications, desktop shell, commercial role
-catalogs, product CLI, internal planning documents, third-party PDFs, git history.
 
 ## Verification Summary
 
