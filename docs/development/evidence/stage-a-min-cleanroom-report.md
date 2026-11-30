@@ -8,7 +8,7 @@
 >   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.66 MB, SHA-256: `95cac6dc8c818ec21b4fc94153e9cf212f4b18e15f7a6d80f6269795578a059b`)
 >   - Zip: `dist/ogs-experiment-artifact.zip` (0.83 MB, SHA-256: `acefaad7a1e5a9288b76e43212bd3dffbfef75cb0e2339b2dc67905b4d8984ef`)
 > **包含文件总数 / Total Exported Files:** 375 个文件
-> **清单记录 / Manifest File:** [`MANIFEST.sha256`](file:///Users/fred/.t3/worktrees/ogsystem/t3-9e53f2fc-f052e3474b4293a6/dist/experiment-artifact/MANIFEST.sha256)
+> **清单记录 / Manifest File:** `dist/experiment-artifact/MANIFEST.sha256`
 
 ---
 

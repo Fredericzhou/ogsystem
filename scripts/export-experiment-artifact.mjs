@@ -435,7 +435,7 @@ if (values.report) {
 ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archiveInfo.tarMB} MB, SHA-256: \`${archiveInfo.tarSha}\`)
 >   - Zip: \`dist/ogs-experiment-artifact.zip\` (${archiveInfo.zipMB} MB, SHA-256: \`${archiveInfo.zipSha}\`)` : `>   - (未执行 --archive，未生成压缩包)`}
 > **包含文件总数 / Total Exported Files:** ${manifest.length} 个文件
-> **清单记录 / Manifest File:** [\`MANIFEST.sha256\`](file://${join(outDir, "MANIFEST.sha256")})
+> **清单记录 / Manifest File:** \`${join(relative(repoRoot, outDir), "MANIFEST.sha256").replace(/\\/g, "/")}\`
 
 ---
 
