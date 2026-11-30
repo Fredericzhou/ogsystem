@@ -8,7 +8,7 @@
 
 ## 摘要
 
-基于文件的多角色 AI 工作流频频失败，往往并非因为语言模型缺乏单步推理能力，而是当任务完成度依赖自然语言自评来判定时，并发文件变更、未经验证的交接以及由幻觉引发的*虚假完成宣告*（False Completion Declarations，FCR）会破坏交付完整性。本文提出一种开源 TypeScript/Node.js 治理运行时，在每个项目对应单一 Git + LFS 工作区的基础上，将随机性的多角色完成声明转化为可独立验证、失败关闭（fail-closed）的物理交付事实。该软件将工作流治理划分为四个层次——业务层（Business）、技术绑定层（Technical Binding）、执行层（Execution）与证据层（Evidence）——融合了编译后的扩展有限状态机（EFSM）规则、封闭式事件校验、显式上下文映射（Context Map）字段投影、最小特权工具就绪校验（`allowedTools ⊆ verifiedTools`）、隔离 Git Worktree、不可变且经摘要校验的 `WorkspaceRef` 交接、四值粘滞失败汇合（four-valued sticky-fail Joins）、带栅栏令牌的预期头比较并交换（expected-head CAS）规范锁以及四阶段已验证发布物化（Release materialization）。该运行时已按 Apache License 2.0 做好开源准备（专有多项目工作台与可视化 Studio 组件独立维护），在 40 单元受控真实大语言模型（live-LLM）评估中消除了观测到的虚假完成宣告（FCR 由 `5/10` 降至 `0/10`；可验证交付 `VerifiedDelivery` 由 `3/10` 升至 `9/10`），在耗时 `168.3 ms` 的零 LLM 消融实验中阻止了 `6/6` 项安全不变量违背，并在导出的纯净环境 Apache-2.0 复现包中通过了 `229` 项解耦运行时单元测试（`37` 个文件，`0` 失败）、`3/3` 项业务示例静态校验以及 `5/5` 项真实 Git 沙箱协议校验。
+基于文件的多角色 AI 工作流频频失败，往往并非因为语言模型缺乏单步推理能力，而是当任务完成度依赖自然语言自评来判定时，并发文件变更、未经验证的交接以及由幻觉引发的*虚假完成宣告*（False Completion Declarations，FCR）会破坏交付完整性。本文提出一种开源 TypeScript/Node.js 治理运行时，在每个项目对应单一 Git + LFS 工作区的基础上，将随机性的多角色完成声明转化为可独立验证、失败关闭（fail-closed）的物理交付事实。该软件将工作流治理划分为四个层次——业务层（Business）、技术绑定层（Technical Binding）、执行层（Execution）与证据层（Evidence）——融合了编译后的扩展有限状态机（EFSM）规则、封闭式事件校验、显式上下文映射（Context Map）字段投影、最小特权工具就绪校验（`allowedTools ⊆ verifiedTools`）、隔离 Git Worktree、不可变且经摘要校验的 `WorkspaceRef` 交接、四值粘滞失败汇合（four-valued sticky-fail Joins）、带栅栏令牌的预期头比较并交换（expected-head CAS）规范锁以及四阶段已验证发布物化（Release materialization）。该运行时以 Apache License 2.0 开源发布，在 40 单元受控真实大语言模型（live-LLM）评估中消除了观测到的虚假完成宣告（FCR 由 `5/10` 降至 `0/10`；可验证交付 `VerifiedDelivery` 由 `3/10` 升至 `9/10`），在耗时 `168.3 ms` 的零 LLM 消融实验中阻止了 `6/6` 项安全不变量违背，并在发布的 Apache-2.0 复现包中通过了 `229` 项运行时单元测试（`37` 个文件，`0` 失败）、`3/3` 项业务示例静态校验以及 `5/5` 项真实 Git 沙箱协议校验。
 
 **关键词：** 多角色 AI 运行时；事务型工作区契约；虚假完成率；EFSM 治理；Git Worktree 溯源；失败关闭发布；可验证交付
 
@@ -142,12 +142,12 @@ stateDiagram-v2
   failed --> [*]
 ```
 
-### 2.4 Open-Core 分层打包边界
+### 2.4 软件打包与验证范围
 
-为确保透明复用与清晰的许可证边界，本软件遵循显式的 Open-Core 分层架构：
+发布的 Apache-2.0 软件包（`v1.0.0`，未压缩 `3.43 MB`，共 `427` 个文件；`.tar.gz` 归档 `0.62 MB` / `.zip` 归档 `0.79 MB`）由两个自包含部分组成：
 
-- **Apache-2.0 开源核心（Open-Source Core）：** 包含 `src/runtime/`（EFSM/LTS 编译器与引擎、封闭式事件校验、Context Map 投影、Git + LFS 工作区/Worktree 管理器、四值 Join、预期头 CAS 锁、WAL 与 Release 物化）、`src/design/`、`src/business-events.ts`、`src/context-selector.ts`、`schemas/`、`benchmarks/`（冻结 Python 任务、确定性消融测试套、协议评估器与汇总脚本）、`examples/`、公开演示角色模板以及形式化安全证明（`docs/paper/formal-model-and-proofs.md`）。`src/visualizer/` 中的只读审计投影（`run-graph-projection.ts`、`ops-summary-projection.ts`、`run-query-service.ts`）计划在物理剥离编排代码后纳入完整 Open-Core 正式开源发布范围（未包含在当前最小化实验复现包中）。与此同时，由代码仓库导出脚本 `scripts/export-experiment-artifact.mjs` 生成的最小化纯净环境（clean-room）实验复现包（未压缩 `3.43 MB`，共 `427` 个文件；`.tar.gz` 归档 `0.62 MB` / `.zip` 归档 `0.80 MB`，仅依赖 6 个 MIT/Apache-2.0 运行时包：`@langchain/core`、`@langchain/langgraph`、`@opencode-ai/sdk`、`ajv`、`tslib`、`yaml`）采用正向白名单，仅包含核心运行时、基准测试套、三个按业务场景命名的工作流示例（`examples/architecture-debate`、`examples/work-handoff-review`、`examples/quorum-review-board`）、确定性 `demo:mock` 流水线以及 37 个解耦的运行时单元测试文件（229 项用例）。
-- **商业专有层（不纳入开源核心）：** 多项目 Web 工作台（`apps/team-site/`，含 107 项私有测试）、可视化 Studio 编排与图编辑控制器（`src/visualizer/studio-authoring.ts`、`studio-chat-to-mmd.ts`、`studio-graph-commands.ts`、`studio-client/`）、自然语言到 Mermaid 生成模块（`src/nl2mmd/`）、桌面端打包壳（`electron/`）、商业角色目录以及企业级中间件保持专有闭源，未包含在开源核心之中。
+- **核心运行时与形式化规范：** 包含 `src/runtime/`（EFSM/LTS 编译器与引擎、封闭式事件校验、Context Map 投影、Git + LFS 工作区/Worktree 管理器、四值 Join、预期头 CAS 锁、WAL 与 Release 物化）、`src/design/`、`src/business-events.ts`、`src/context-selector.ts`、`schemas/` 以及形式化安全证明（`docs/paper/formal-model-and-proofs.md`），仅依赖 6 个 MIT/Apache-2.0 运行时包（`@langchain/core`、`@langchain/langgraph`、`@opencode-ai/sdk`、`ajv`、`tslib`、`yaml`）。
+- **示例、基准与离线验证套件：** 包含三个按业务场景命名的工作流示例（`examples/architecture-debate`、`examples/work-handoff-review`、`examples/quorum-review-board`）、确定性 `demo:mock` 端到端流水线、`benchmarks/`（冻结 Python 任务、确定性 EFSM 消融测试套、真实 Git 沙箱协议评估器与报告汇总脚本）、`37` 个运行时单元测试文件（`229` 项用例）以及跨平台 `MANIFEST.sha256` 完整性校验器（`pnpm run verify:all`）。
 
 ## 3. 示例说明
 
@@ -232,7 +232,7 @@ pnpm install --frozen-lockfile && pnpm run verify:all
 
 本文提出了一种事务型单工作区治理运行时，将四层角色契约、最小特权工具就绪校验、编译后 EFSM 控制、显式 Context Map 投影、隔离 Git Worktree、不可变 `WorkspaceRef` 交接、四值粘滞失败 Join、预期头 CAS 锁以及四阶段已验证 Release 物化统一为可执行软件系统。实证与确定性证据表明，缺乏失败关闭集成与发布契约的工作树隔离仍会使半数被测多角色运行发出虚假完成宣告，而强制执行本运行时契约可消除观测到的 FCR（`0/10`），并阻止 `6/6` 项目标控制面与数据面不变量违背。
 
-迈向正式公开版本（GA）的工程路线图包含四个里程碑：（1）完成只读轨迹审计工具的物理 Open-Core 剥离，发布打标签的 Apache-2.0 公开代码仓库与永久 Zenodo 归档；（2）将多任务真实 LLM 基准测试端到端接入完整的 Mermaid 到 LangGraph 执行栈并与 `WorkspaceCoordinator` 联调；（3）在多个基础模型、独立隔离的 `B2+reconciler` 实验臂以及匹配条件的外部智能体平台（如 OpenHands [14] 及其他多智能体编码运行时）上复现受控实验协议；以及（4）采用盲评人工验收量表，将实证评估拓展至非代码文档与咨询工作流。
+后续工程路线图包含四个里程碑：（1）为已发布的 Apache-2.0 `v1.0.0` 开源版本铸造永久 Zenodo 归档 DOI；（2）将多任务真实 LLM 基准测试端到端接入完整的 Mermaid 到 LangGraph 执行栈并与 `WorkspaceCoordinator` 联调；（3）在多个基础模型、独立隔离的 `B2+reconciler` 实验臂以及匹配条件的外部智能体平台（如 OpenHands [14] 及其他多智能体编码运行时）上复现受控实验协议；以及（4）采用盲评人工验收量表，将实证评估拓展至非代码文档与咨询工作流。
 
 ## 参考文献
 
@@ -276,4 +276,4 @@ pnpm install --frozen-lockfile && pnpm run verify:all
 * **资助声明：** 本研究未获得公共部门、商业机构或非营利组织任何资助机构的专项资金支持。
 * **利益冲突 / 竞争利益声明：** 作者声明不存在任何已知可能影响本文所报告工作的竞争性经济利益或个人关系。
 * **数据与材料可用性：** 五个冻结任务的基准定义、配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、形式化证明与离线验算脚本均已在同行评审复现包中提供，并将于正式发表时永久归档至 Zenodo。离线验算无需任何 LLM 调用；独立重跑 40 个真实 LLM 单元需要外部 `gpt-6-luna` Codex 端点，且受模型随机性影响。
-* **代码可用性：** 核心运行时、工作区/发布契约、EFSM/Join/ContextMap 模块、可运行示例与复现测试套已按 Apache License 2.0 做好开源发布准备。专有多项目工作台、可视化 Studio 编排与商业角色目录独立维护，且复现本文任何架构或实证主张均不依赖上述专有组件。
+* **代码可用性：** 核心运行时、工作区/发布契约、EFSM/Join/ContextMap 模块、可运行示例与复现测试套已按 Apache License 2.0 开源发布于 [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs)（`v1.0.0`）。
