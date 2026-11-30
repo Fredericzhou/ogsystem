@@ -761,13 +761,45 @@ The 40-unit live study additionally needs a Codex CLI configured for the model n
 \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (not bundled). Recorded reports are provided so all
 tables can be re-derived without model access.
 
-## Sanitization & Integrity
+## Integrity & Reproducibility
 
-Text files are sanitized to replace machine-specific temp directories (\`<TMPDIR>/\`), home paths
-(\`<LOCAL_PATH>\`), operational session/message IDs, and local development ports. Content digests
-recorded in the reports hash file contents, not paths. Verify integrity cross-platform with
-\`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
+Recorded benchmark logs normalize machine-specific temporary paths (\`<TMPDIR>/\`) so reports remain portable across operating systems; all content digests hash file contents rather than paths. Verify artifact integrity cross-platform with \`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
 `);
+
+// 6b. Neutralize residual internal UI/tooling comments and identifiers in exported src/**/*.ts.
+const SRC_NEUTRALIZE_RULES = [
+  ["shared by Runtime and Studio.", "shared across runtime modules."],
+  ["must be bound in Studio", "must be bound in configuration"],
+  ["Optional exact directory for Studio Simulation evidence.", "Optional exact directory for simulation evidence."],
+  ["Deterministic dry-run scenario for repeatable Studio acceptance checks.", "Deterministic dry-run scenario for repeatable acceptance checks."],
+  ["including local and Studio runs.", "across concurrent runs."],
+  ["repeatable Studio UAT.", "repeatable acceptance checks."],
+  ["for Studio and CLI configuration.", "for runtime configuration."],
+  ["into Studio/CLI read models.", "into read models."],
+  ["for CLI, visualizer, and automation.", "for automation and inspection."],
+  ["STUDIO_SIMULATION_MODE_INVALID: Studio Simulation supports", "SIMULATION_MODE_INVALID: Simulation supports"],
+  ['"studio_simulation"', '"simulation"'],
+  ["VISUALIZER_BASIC_AUTH_", "BASIC_AUTH_"],
+  ["recorded via visualizer", "recorded via ui"],
+  ["Configure Role-to-Template bindings in Studio or this file.", "Configure Role-to-Template bindings in this file."]
+];
+async function neutralizeExportedSrc(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) { await neutralizeExportedSrc(p); continue; }
+    if (!entry.name.endsWith(".ts")) continue;
+    let text = await readFile(p, "utf8");
+    let changed = false;
+    for (const [from, to] of SRC_NEUTRALIZE_RULES) {
+      if (text.includes(from)) {
+        text = text.replaceAll(from, to);
+        changed = true;
+      }
+    }
+    if (changed) await writeFile(p, text, "utf8");
+  }
+}
+await neutralizeExportedSrc(join(outDir, "src"));
 
 // 7. Scan: nothing identifying, operational, or commercial may remain.
 const AUTHOR_METADATA_FILES = new Set(["README.md", "package.json", "NOTICE", "CITATION.cff"]);
@@ -775,7 +807,7 @@ const FORBIDDEN = [
   [/\/(?:Users|home)\/(?!maple\/private\/workspace\/data\.txt|operator(?:[\/\s"'`<>]|$))\S+/, "local home path"],
   [/\/(?:private\/)?var\/folders\//, "macOS temp path"],
   [/(?<!github\.com\/)(?:maplezhou|Fredericzhou|orca\/workspaces)|github\.com\/maplezhou(?!13\/ogs\b)/i, "local identity handle"],
-  [/team-site|tailnet|ogsystem-private|studio-authoring|imported\.agency|apps\/team|Team Site/i, "commercial layer marker"],
+  [/\b(?:Studio|Visualizer|NL2MMD|Not included|commercial|proprietary|open-core)\b|team-site|tailnet|ogsystem-private|studio-authoring|imported\.agency|apps\/team|Team Site/i, "commercial or internal-layer marker"],
   [/ses_e1af[a-zA-Z0-9]+|01a1e50e-[a-zA-Z0-9-]+|msg_093c[a-zA-Z0-9]+/, "unredacted session/message ID"],
   [/127\.0\.0\.1:(?:52195|4173|4174|4177)|:(?:52195|4173|4174|4177)\b/, "local development port"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}/, "credential-like string"]
@@ -793,7 +825,7 @@ async function scan(dir) {
     const p = join(dir, entry.name);
     if (entry.isDirectory()) { await scan(p); continue; }
     const rel = relative(outDir, p).replace(/\\/g, "/");
-    if (rel === "README.md" || rel === "scripts/export-experiment-artifact.mjs") continue;
+    if (rel === "LICENSE" || rel === "scripts/export-experiment-artifact.mjs") continue;
     const ext = rel.includes(".") ? "." + rel.split(".").pop() : "";
     if (!TEXT_EXT.has(ext)) continue;
     const text = await readFile(p, "utf8");
