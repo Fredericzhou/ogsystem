@@ -34,7 +34,7 @@ where:
   $$
 - $\beta : \mathcal{L}(\mathcal{M}) \to \mathbb{N}^+$ assigns a compile-time **finite loop budget** $B(\ell) \ge 1$ (`loop.max.<roleId>` validated on every cycle strongly connected component in `parse-mermaid.ts`) together with review/exhaustion metadata (`onExhausted` / `waiting_review`).
 - $\delta : (V \times \Sigma \times \mathcal{X}) \rightharpoonup (2^V \times \mathcal{X} \times \mathcal{W})$ is the partial transition function emitting next active seats, updated extended state, and durable WAL facts $\mathcal{W}$ (`events.ndjson`) prior to CAS state-snapshot updates (`state.json`).
-- $s_0 \in V \times \mathcal{X}$ is the initial configuration; $F \subseteq V \times \mathcal{X}$ is the set of terminal configurations (`completed`, `failed`, `terminated`, `paused_for_review`).
+- $s_0 \in V \times \mathcal{X}$ is the initial configuration; $F \subseteq V \times \mathcal{X}$ is the set of terminal configurations (`done`, `failed`, `terminated`, `waiting_review`).
 
 ### Remark 1 (Strict Inclusion of DAGs: $\text{DAG} \subsetneq \text{EFSM}_{\text{OGS}}$)
 

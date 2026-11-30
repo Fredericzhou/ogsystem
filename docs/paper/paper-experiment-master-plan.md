@@ -1,6 +1,6 @@
 # OGSystem V2 论文完整实验方案 (Master Experimental Plan)
 
-> **工作区隔离 / Worktree Isolation:** `/Users/fred/orca/workspaces/ogsystem/paper-experiments-v2`  
+> **工作区隔离 / Worktree Isolation:** 独立论文 Worktree（`<worktree: paper-experiments-v2>`，与主开发仓物理隔离）  
 > **独立分支 / Branch:** `paper/experiments-v2`（切自 `main` 冻结基线 `0f5d9102` / Tag `paper-eval-v1`）  
 > **统一模型 / Unified Model:** `gpt-6-luna`（Codex 后端，对齐 `.ogs/execution-bindings.json`）  
 > **核心纪律 / Discipline:** 本方案完全在独立论文 Worktree 中推进，与主仓商业化轨道（`apps/team-site/`、UAT 签收）物理隔离；所有结论严格以第三方客观验收器（`pytest`）实测数据为准，阴性/中性结果与额外开销如实报告。
@@ -111,7 +111,7 @@ OfficeBench 等非源码任务不属于当前论文主实验，暂不接入。
 | **Phase 2a** | **确定性状态机消融**：C-full 与普通命令式基线的六类故障轨迹 | `node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json` | ✅ 已完成 |
 | **Phase 3** | **公开基准扩展**：Commit0-Lite、外部框架和 OfficeBench均延期，不阻塞本文核心结论 | 不纳入当前论文主表 | ⏸️ 已延期 |
 | **Phase 4** | **论文回填**：将核心实验汇总、限制和复现指令回填正文与附录 | 正文结论与原始 JSON 证据一致 | ✅ 已完成 |
-| **Phase 5** | **双轨发表规划：主投 Regular Research Paper，后续考虑衍生 Elsevier SCICO OSP**<br>1. **当前主线（Regular Research Paper）**：保留完整实证（40 单元主实验 + 6 项消融 + 596 项测试）与四层形式化体系，补齐审稿前置透明化（`recalibration` 披露、`B1`/`B2`/`C` 因果剥离阐释、参考文献规范化、作者/ORCID 补齐），以常规研究论文投递 Elsevier SCICO Regular Track（或同级 SE 期刊 *JSS* / *IST* / *SPE*）。<br>2. **后续衍生（SCICO OSP 短文，按需）**：在长文基础上后续可按 OSP 短文体例删减篇幅，聚焦软件核心架构、契约 API 与复现包并保留 Table 9 软件元数据；严格遵守禁止一稿多投原则。 | Git 冻结 Tag → 匿名/公开复现包整理 → Regular Paper `elsarticle` 排版投稿（后续按需衍生 OSP 版本或转轨） | 🔄 稿件、蓝图与作者/ORCID 已完善（Zenodo DOI 待定；待转 LaTeX 与归档投递） |
+| **Phase 5** | **双轨发表规划：主投 Regular Research Paper，后续考虑衍生 Elsevier SCICO OSP**<br>1. **当前主线（Regular Research Paper）**：保留完整实证（40 单元主实验 + 6 项消融 + 596 项测试）与四层形式化体系，补齐审稿前置透明化（`recalibration` 披露、`B1`/`B2`/`C` 因果剥离阐释、参考文献规范化、作者/ORCID 补齐），以常规研究论文投递 Elsevier SCICO Regular Track（或同级 SE 期刊 *JSS* / *IST* / *SPE*）。<br>2. **后续衍生（SCICO OSP 短文，按需）**：在长文基础上后续可按 OSP 短文体例删减篇幅，聚焦软件核心架构、契约 API 与复现包并保留 Table 9 软件元数据；严格遵守禁止一稿多投原则。 | 1. `elsarticle` 构建：`python3 docs/paper/elsarticle/build_elsarticle.py --pdf`<br>2. 最小实验复现包导出与隔离验算：`node scripts/export-experiment-artifact.mjs --out-dir <dir> --verify`<br>3. 干净单提交归档与投稿 | 🔄 `elsarticle` PDF（35 页，矢量图与宽表排版已审修通过）与最小实验白名单导出器（375 文件 / 4.2 MB / 229 核心单测全过 / 0 泄露）均已落地验证；待最终冻结归档、决定 `hidden_tests` 公开策略及按需回填 Zenodo DOI |
 
 ### Phase 1/2 v3 实跑记录（2026-11-25）
 
@@ -152,8 +152,12 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
    - ✅ 显式解释 `B1` (`10/10` RawPass) vs `B2` (`5/10` RawPass) 的并发冲突成因，并厘清 Arm `C` 中 fail-closed 门禁与有界 `reconcilerPrompt` 调用的各自作用（明确说明未跑 `B2+reconciler`）；
    - ✅ 坦诚标注 `run-live-pilot.mjs` 直接验证 Workspace/Release 契约、而 EFSM/ContextMap/Join 由确定性消融与回归套件验证的边界（并在后续扩展中规划补足经由 `graph-runner` 的端到端 live 跑通与第二模型验证）；
    - ✅ 清理参考文献中的仓库内相对路径引用并核实 52 篇文献的永久 DOI/URL，将原 OSP 专属软件元数据表重组为适合 Regular Paper 的 `Software Artifact and Reproducibility Metadata` 章节；
-   - ⏭️ 按 `elsarticle` 官方模板排版、将 Mermaid 图导出为矢量图，并随附 [`formal-model-and-proofs.md`](formal-model-and-proofs.md) 作为 Online Supplementary Appendix 通过 [Editorial Manager](https://www.editorialmanager.com/scico/default.aspx) 提交；
-   - ⏭️ 按第 7.3 节完成阶段 A 审稿复现包（或公开后生成正式 Zenodo DOI 并回填元数据 `C2`）。
+   - ✅ 完成 `elsarticle` 自动化排版与 PDF 编译验证（[`docs/paper/elsarticle/build_elsarticle.py`](elsarticle/build_elsarticle.py) + 矢量图 [`figs/fig1.pdf`](elsarticle/figs/fig1.pdf) / [`figs/fig2.pdf`](elsarticle/figs/fig2.pdf) → `main.tex` / `main.pdf`，工具链为 `pandoc >= 3` + TeX Live `pdflatex` + CTAN `elsarticle.cls` + `@mermaid-js/mermaid-cli`）；已完成排版复核，修复了竖长图跨页裁切、11 列主表与 5 列消融表表头/标识符重叠、以及 `hyperref` 书签告警；
+   - ✅ 完成面向商业隔离的**最小实验复现包白名单导出器**（[`scripts/export-experiment-artifact.mjs`](../../scripts/export-experiment-artifact.mjs)）：仅导出实验必需的 `src/runtime/`（不含产品 CLI）、`src/design/`、`benchmarks/`、37 项与 UI/商业层解耦的核心单测（229 用例）、形式化附录与脱敏证据；彻底剥离 `apps/team-site/`、`src/visualizer/`、NL2MMD、Electron、250+ 商业角色、`docs/paper/references/`（138 MB 第三方 PDF）及 799 条私有提交历史，并在独立临时目录完成 Clean-Room 校验而不污染导出目录；
+   - ⏭️ 投前收尾人工确认项：
+     1. ✅ 已对齐 [`formal-model-and-proofs.md`](formal-model-and-proofs.md) 第 37 行终端状态名（对齐为 `done` / `failed` / `terminated` / `waiting_review`，严格对齐 `src/runtime/types.ts:829` 与全篇形式化模型语义），待随附作为 Online Supplementary Appendix 通过 [Editorial Manager](https://www.editorialmanager.com/scico/default.aspx) 提交；
+     2. 按目标期刊评审模式确认是否需要双盲匿名稿（当前 `main.tex` 含作者姓名/ORCID/邮箱）；
+     3. 按第 7.3 节生成干净单提交（single-commit）实验复现包并确定 `hidden_tests` 随包范围（审稿/Zenodo 复现包默认包含 5 题冻结隐藏测试，若公开通用代码仓可用 `--without-hidden-tests` 剥离），初投可保留 `C2` 为 `TBD` 或采用 Zenodo `Restricted + Reserve DOI`。
 
 ### 7.2 后续衍生轨道：Elsevier SCICO OSP 短文（按需精简衍生）
 
@@ -164,15 +168,15 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 
 | 步骤 | 平台 / 目标 | 核心动作与交付物 | 关键注意事项 |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | **Git 冻结 + 审稿复现包 / Zenodo 归档** | 提交当前全部变更并打冻结 Tag（如 `paper-eval-v3`）；依据 [`open-core-release-gate-checklist.md`](../development/open-core-release-gate-checklist.md) 先完成阶段 A 审稿复现包，正式开源后将核心代码、40 单元 `v3-seed*.json`、交付快照及 `efsm-ablation.json` 发布至 Zenodo 取得 DOI（格式如 `10.5281/zenodo.xxxxxxx`）。 | 不要把占位 DOI 写入定稿。上传前确认**不含** `apps/team-site/`、专有商业角色、个人数据或密钥。审稿期可使用匿名压缩包或 Zenodo `Restricted` / Reserve DOI 机制。参见 [Zenodo DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/)。 |
-| **Step 2** | **Regular Research Paper 正式投稿** | 完成 7.1 全部投前修补并转 `elsarticle` 模板投稿；将 Mermaid 图导出为矢量图，[`formal-model-and-proofs.md`](formal-model-and-proofs.md) 作为 Online Supplementary Appendix 挂载。 | 评审模式、订阅/OA 选项与 APC 以投稿页面当日信息为准；如实申报预印本或 Zenodo 归档记录。 |
+| **Step 1** | **Git 冻结 + 最小实验复现包 / Zenodo 归档** | 提交当前全部变更并打冻结 Tag（如 `paper-eval-v3`）；优先使用白名单导出器 `node scripts/export-experiment-artifact.mjs --out-dir <clean-dir> --verify` 生成纯净实验复现包（~4.2 MB，含 `MANIFEST.sha256` 与 `.gitignore`，彻底排除商业层、Visualizer 与 138 MB 第三方 PDF）；如需推送公开仓库，须在干净导出目录中重新 `git init` 生成单提交历史，**严禁直接推送含 799 条私有历史的 monorepo**。 | 不要把占位 DOI 写入定稿。确认脱敏审计 0 泄露（含路径、Session/Message ID、本地端口与商业标识）。**三层测试基线口径**：全量 monorepo 为 596 项，旧版整核阶段 A 为 486 项，最小实验复现包为 37 文件 / 229 项纯运行时核心测试（已在导出 README 中说明）。**Hidden Tests 边界**：审稿/Zenodo 冻结实验包默认包含 5 题冻结 `hidden_tests/` 以便复核 `RawPass`/`FCR`；通用公开代码仓可加 `--without-hidden-tests` 隔离。参见 [Zenodo DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/)。 |
+| **Step 2** | **Regular Research Paper 正式投稿** | 基于已审修的 [`docs/paper/elsarticle/main.tex`](elsarticle/main.tex) / `main.pdf` 投稿（正文修改后运行 `python3 docs/paper/elsarticle/build_elsarticle.py --pdf` 重新生成）；[`formal-model-and-proofs.md`](formal-model-and-proofs.md) 作为 Online Supplementary Appendix 挂载。 | 评审模式、订阅/OA 选项与 APC 以投稿页面当日信息为准；若目标期刊为双盲评审需另出匿名版；如实申报预印本或 Zenodo 归档记录。 |
 | **Step 3** | **arXiv 预印本** | 按 [arXiv 分类表](https://arxiv.org/category_taxonomy) 选择 `cs.SE` 作为主分类，视内容关联 `cs.MA`，上传作者原稿（Author Original）并关联代码 Zenodo DOI。 | 遵循 [Elsevier sharing policy](https://www.elsevier.com/about/policies-and-standards/sharing)，仅上传作者原稿，不上传出版社排版终稿。 |
 
 > **Zenodo DOI 获取实操与红线规程：**
-> 1. **初投不阻塞**：预先取得公开 Zenodo DOI **不是** Elsevier SCICO 初投或 arXiv 上传的硬性前提（初投阶段可保留 `TBD`，随审稿系统提交阶段 A 脱敏复现包；arXiv 公开后会自动分配 arXiv DOI）。
-> 2. **方式 A — 上传脱敏压缩包（适合阶段 A 受限审稿包或独立实验数据包）**：先用 `node scripts/export-open-source-core.mjs --archive --verify-cleanroom` 导出并检验纯净包，在 [sandbox.zenodo.org](https://sandbox.zenodo.org/) 演练确认无私有资产/路径泄露后再登录 [zenodo.org](https://zenodo.org/)（ORCID `0009-0009-6089-971X`）；上传后在 DOI 栏选 **No → Reserve DOI** 预占编号，填好作者（`Zhou, Feng`）、`Apache-2.0` 与类型（`Software` / `Dataset`）。审稿期可选 `Restricted` 生成共享链接供审稿人验证；确认永久公开时再选 `Open Access` 并点击 `Publish`。
-> 3. **方式 B — GitHub 公开仓库自动铸造（适合阶段 B Open-Core GA）**：通过 [`open-core-release-gate-checklist.md`](../development/open-core-release-gate-checklist.md) 全部 8 项门禁并推送纯净公开仓库后，在 Zenodo **Account → GitHub** 绑定该仓库并创建正式 Release Tag（如 `v2.0.0`），由 Zenodo Webhook 自动生成 **Version DOI** 与 **Concept DOI**。
-> 4. **不可逆红线**：Zenodo 记录一旦点击正式站 **Publish** 即永久归档（无法像普通文件那样删除）；未点击 `Publish` 的 `Reserve DOI` 会返回 404，因此**禁止将未 Publish 的 Reserved DOI 或猜测号写入定稿正文**，且点击 `Publish` 前必须确认不含 `apps/team-site/`、专有商业角色或未脱敏日志。参见 [Zenodo Reserve DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/)。
+> 1. **初投不阻塞**：预先取得公开 Zenodo DOI **不是** Elsevier SCICO 初投或 arXiv 上传的硬性前提（初投阶段可保留 `TBD`，随审稿系统提交最小实验复现包；arXiv 公开后会自动分配 arXiv DOI）。
+> 2. **方式 A — 上传最小实验复现包（推荐用于阶段 A-Min 审稿包或独立实验归档）**：运行 `node scripts/export-experiment-artifact.mjs --out-dir <clean-dir> --verify`（验证在独立临时副本中执行，`<clean-dir>` 保持纯净且与 `MANIFEST.sha256` 逐字节一致），打包后在 [sandbox.zenodo.org](https://sandbox.zenodo.org/) 演练确认 0 泄露后再登录 [zenodo.org](https://zenodo.org/)（ORCID `0009-0009-6089-971X`）；上传后在 DOI 栏选 **No → Reserve DOI** 预占编号，填好作者（`Zhou, Feng`）、`Apache-2.0` 与类型（`Software` / `Dataset`）。审稿期可选 `Restricted` 生成共享链接供审稿人验证；确认永久公开时再选 `Open Access` 并点击 `Publish`。（注：旧版 `scripts/export-open-source-core.mjs` 未包含 `benchmarks/` 且整包携带 `src/visualizer/` 与 `docs/paper/references/` PDF，不再推荐用于论文复现归档。）
+> 3. **方式 B — GitHub 公开仓库自动铸造（适合阶段 B Open-Core GA 或独立实验仓公开）**：通过 [`open-core-release-gate-checklist.md`](../development/open-core-release-gate-checklist.md) 对应门禁后，从干净单提交目录推送公开仓库，在 Zenodo **Account → GitHub** 绑定该仓库并创建正式 Release Tag（如 `v2.0.0`），由 Zenodo Webhook 自动生成 **Version DOI** 与 **Concept DOI**。
+> 4. **不可逆红线**：Zenodo 记录一旦点击正式站 **Publish** 即永久归档（无法像普通文件那样删除）；未点击 `Publish` 的 `Reserve DOI` 会返回 404，因此**禁止将未 Publish 的 Reserved DOI 或猜测号写入定稿正文**，且点击 `Publish` 前必须确认不含 `apps/team-site/`、`src/visualizer/` 商业编排、专有商业角色、第三方版权 PDF 或未脱敏日志。参见 [Zenodo Reserve DOI 说明](https://help.zenodo.org/docs/deposit/describe-records/reserve-doi/)。
 
 ### 7.4 备选期刊、顶会分轨与预印本通道（已按最新政策核实）
 

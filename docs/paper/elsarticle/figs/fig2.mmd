@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> prepared
+  prepared --> materialized: verify manifest and output digest
+  materialized --> ref_updated: expected-head CAS succeeds
+  ref_updated --> published: record publication
+  prepared --> failed
+  materialized --> failed
+  ref_updated --> failed: reconciliation fails
+  published --> [*]
+  failed --> [*]

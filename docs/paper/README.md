@@ -11,6 +11,7 @@
 | **[`ogsystem-paper-zh.md`](ogsystem-paper-zh.md)** | **中文版工程实践论文** (完整文稿) | 面向多角色 AI 协作、智能体运行时治理与协同工作流相关期刊或会议。 |
 | **[`ogsystem-paper-en.md`](ogsystem-paper-en.md)** | **英文版工程实践论文** (完整文稿) | 面向多智能体系统、AI 协作治理与可信工作流相关期刊或会议。 |
 | **[`ogs-submission-paper-en.md`](ogs-submission-paper-en.md)** | **英文投稿稿（OGS）** | **当前主线：Regular Research Paper**（保留完整体系、四层架构、单工作区事务契约、40 单元受控实验与 6 项确定性消融，优先按常规研究长文投递 SCICO Regular / *JSS* / *IST* / *SPE*）；**后续衍生**：视需要再精简衍生为 **Elsevier SCICO OSP** 短文（含 Table 9 软件元数据）。 |
+| **[`elsarticle/`](elsarticle/README.md)** | **Elsevier `elsarticle` LaTeX 构建工程** | 以 `ogs-submission-paper-en.md` 为唯一事实源，经 [`build_elsarticle.py`](elsarticle/build_elsarticle.py) 结合 `pandoc`、`pdflatex`、`elsarticle.cls` 与矢量图 `figs/fig1.pdf` / `fig2.pdf` 自动生成 `main.tex` 与 `main.pdf`。 |
 | **[`scico-osp-condensation-plan.md`](scico-osp-condensation-plan.md)** | **SCICO OSP 后续衍生精简蓝图** | 记录若后续按 Elsevier SCICO OSP 体例精简（~3,550–4,230 词）的章节预算、内容取舍与非重复发表伦理护栏。 |
 | **[`formal-model-and-proofs.md`](formal-model-and-proofs.md)** | **形式化模型与协议安全证明附录** | 责任席位 EFSM 代数、Context Map 字段封闭性、四值 Join 粘滞失败单调性、Expected-Head CAS 无覆盖一致性与有界循环终止性证明。 |
 | **[`experiment-benchmark-design.md`](experiment-benchmark-design.md)** | **延期实验设计目录** | 文献对标、历史 VDS/效率指标和外部框架扩展的设计记录；当前论文以 `paper-experiment-master-plan.md` 与 `benchmarks/CORE-EXPERIMENT-REPRO.md` 为准。 |
@@ -71,7 +72,16 @@ LangGraph / 多角色 Agent / Git Worktree   V2 单 Project Workspace 状态协�
   ```bash
   pnpm run run:visualizer -- --ogs-dir .
   ```
-- **验证公开开源核心导出草案规范（内部门禁检查）**：
+- **导出并独立验算“最小实验复现包”（推荐用于审稿与开源隔离，~4.2 MB，彻底剥离商业与 UI 层）**：
+  ```bash
+  node scripts/export-experiment-artifact.mjs --out-dir /tmp/ogs-experiment-artifact --verify
+  # 若对外公开通用代码仓需剥离 5 题冻结 hidden_tests，追加 --without-hidden-tests
+  ```
+- **生成 Elsevier `elsarticle` LaTeX 与 PDF 样稿**：
+  ```bash
+  python3 docs/paper/elsarticle/build_elsarticle.py --pdf
+  ```
+- **验证历史整核导出脚本（已降级，不再作为论文复现包主方案）**：
   ```bash
   pnpm run export:open-core -- --dry-run
   ```
@@ -190,9 +200,12 @@ Role 不能直接 commit、push、update-ref、操作 LFS 锁或修改 checkpoin
                             │
                             ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│ 步骤 2: 阶段 A 匿名/审稿复现包与 Zenodo 预留/受限归档                    │
-│   - 导出纯净包: node scripts/export-open-source-core.mjs \             │
-│                  --archive --verify-cleanroom                          │
+│ 步骤 2: 阶段 A-Min 最小实验复现包与 elsarticle PDF 编译                 │
+│   - 编译 LaTeX: python3 docs/paper/elsarticle/build_elsarticle.py --pdf│
+│   - 导出纯净包: node scripts/export-experiment-artifact.mjs \          │
+│                  --out-dir <clean-dir> --verify                        │
+│   - 特性: 正向白名单只留 Runtime + benchmarks + 229 单测 (~4.2 MB)，   │
+│           隔离副本验证不污染导出目录；公开仓可加 --without-hidden-tests│
 │   - 演练: 先在 sandbox.zenodo.org 确认无私有资产/本机路径/密钥泄露       │
 │   - 初投: SCICO 初投不强制先公开 Zenodo DOI，可保持 TBD 随附审稿包；    │
 │           或上传至 zenodo.org -> Reserve DOI -> 设 Restricted 共享链接  │
