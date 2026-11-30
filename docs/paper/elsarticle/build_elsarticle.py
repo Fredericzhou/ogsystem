@@ -29,7 +29,7 @@ FIGURES = [
     (
         1,
         "fig1",
-        "OGS four-layer architecture: Business, Technical Binding, Execution, and Evidence.",
+        "Four-layer governance architecture: Business, Technical Binding, Execution, and Evidence.",
         "fig:layers",
         "width=0.90\\linewidth,height=0.80\\textheight,keepaspectratio",
     ),

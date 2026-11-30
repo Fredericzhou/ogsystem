@@ -1,8 +1,8 @@
-# OGSystem V2 Formal Model and Protocol Safety Invariants
-# OGSystem V2 形式化模型与协议安全不变量
+# Formal Model and Protocol Safety Invariants
+# 形式化模型与协议安全不变量
 
-> **Status / 状态:** Formal protocol specification and proof appendix supporting [`ogs-submission-paper-en.md`](ogs-submission-paper-en.md).  
-> **Scope Boundary / 证明边界:** Every proposition below is proved over the **OGSystem V2 protocol model** under explicit system assumptions (stated in §6). These proofs establish structural safety and termination invariants of the Framework runtime; they do **not** claim semantic correctness of LLM outputs, cryptographic tamper-proofing of local disk storage, or immunity to host OS compromises.
+> **Status / 状态:** Formal protocol specification and proof appendix (Online Supplementary Material) supporting the main manuscript.  
+> **Scope Boundary / 证明边界:** Every proposition below is proved over the **proposed transactional single-workspace protocol model** under explicit system assumptions (stated in §6). These proofs establish structural safety and termination invariants of the Framework runtime; they do **not** claim semantic correctness of LLM outputs, cryptographic tamper-proofing of local disk storage, or immunity to host OS compromises.
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### Definition 1 (Collaboration Graph and Responsibility-Seat EFSM)
 
-An OGSystem V2 workflow is compiled from a restricted Mermaid topology and Role contracts into an **Extended Finite-State Machine (EFSM)** tuple:
+A workflow in the proposed framework is compiled from a restricted Mermaid topology and Role contracts into an **Extended Finite-State Machine (EFSM)** tuple:
 
 $$
 \mathcal{M} = (V, E, \Sigma, \mathcal{X}, \delta, s_0, F, \kappa, \alpha, \beta)
@@ -27,16 +27,16 @@ where:
   - $\mathcal{X}_{\text{loop}}$: lineage-bound loop iteration counters $c(\ell) \in \mathbb{N}$ for each static cycle $\ell$;
   - $\mathcal{X}_{\text{ws}}$: Git + LFS Workspace state (canonical ref head $h_{\text{canon}}$, Role commits, merge commits, Release records);
   - $\mathcal{X}_{\text{ctrl}}$: human-control / review pause state, checkpoint version, and plan fingerprint $H(\mathcal{M})$.
-- $\kappa : V \to \mathcal{P}(\mathcal{F}_{\text{data}}) \times \mathcal{P}(\mathcal{F}_{\text{ref}})$ (with per-source selectors such as `source(<roleId>).*` at Joins, alongside ContractV2 per-edge schemas) assigns each Role seat declaring a `ContextMap` a typed **Context Map contract** specifying the exact permitted data fields $\mathcal{F}_{\text{data}}$ and authorized read-only `WorkspaceRef` projections $\mathcal{F}_{\text{ref}}$.
-- $\alpha : V \to 2^{\mathcal{T}} \times \Pi_{\text{env}}$ binds each Role seat to its Technical Binding (`allowedTools`, `EnvironmentIntent`), which Runtime validates fail-closed against independently verified backend capabilities (`V2_READINESS_TOOL_MISSING` if any configured tool is unverified):
+- $\kappa : V \to \mathcal{P}(\mathcal{F}_{\text{data}}) \times \mathcal{P}(\mathcal{F}_{\text{ref}})$ (with per-source selectors such as `source(<roleId>).*` at Joins, alongside per-edge handoff schemas) assigns each Role seat declaring a `ContextMap` a typed **Context Map contract** specifying the exact permitted data fields $\mathcal{F}_{\text{data}}$ and authorized read-only `WorkspaceRef` projections $\mathcal{F}_{\text{ref}}$.
+- $\alpha : V \to 2^{\mathcal{T}} \times \Pi_{\text{env}}$ binds each Role seat to its Technical Binding (`allowedTools`, `EnvironmentIntent`), which Runtime validates fail-closed against independently verified backend capabilities (rejecting startup with a tool-readiness error if any configured tool is unverified):
   $$
   \mathcal{T}_{\text{eff}}(v) = \text{allowedTools}(v) \quad \text{subject to } \text{allowedTools}(v) \subseteq \text{verifiedTools}(v).
   $$
-- $\beta : \mathcal{L}(\mathcal{M}) \to \mathbb{N}^+$ assigns a compile-time **finite loop budget** $B(\ell) \ge 1$ (`loop.max.<roleId>` validated on every cycle strongly connected component in `parse-mermaid.ts`) together with review/exhaustion metadata (`onExhausted` / `waiting_review`).
+- $\beta : \mathcal{L}(\mathcal{M}) \to \mathbb{N}^+$ assigns a compile-time **finite loop budget** $B(\ell) \ge 1$ (`loop.max.<roleId>` validated on every cycle strongly connected component at compile time) together with review/exhaustion metadata (`onExhausted` / `waiting_review`).
 - $\delta : (V \times \Sigma \times \mathcal{X}) \rightharpoonup (2^V \times \mathcal{X} \times \mathcal{W})$ is the partial transition function emitting next active seats, updated extended state, and durable WAL facts $\mathcal{W}$ (`events.ndjson`) prior to CAS state-snapshot updates (`state.json`).
 - $s_0 \in V \times \mathcal{X}$ is the initial configuration; $F \subseteq V \times \mathcal{X}$ is the set of terminal configurations (`done`, `failed`, `terminated`, `waiting_review`).
 
-### Remark 1 (Strict Inclusion of DAGs: $\text{DAG} \subsetneq \text{EFSM}_{\text{OGS}}$)
+### Remark 1 (Strict Inclusion of DAGs: $\text{DAG} \subsetneq \text{EFSM}$)
 
 Any acyclic workflow graph $G = (V, E)$ with $\mathcal{L}(G) = \emptyset$ is a degenerate instance of $\mathcal{M}$ with trivial loop budget map $\beta = \emptyset$ and singleton handoff event alphabet $\Sigma_{\text{DAG}} = \{\text{READY}\}$ (plus system `START`). Conversely, $\mathcal{M}$ strictly subsumes DAGs by supporting bounded review/rework cycles ($\mathcal{L}(\mathcal{M}) \neq \emptyset$) with static exhaustion exits and four-valued concurrent Join scopes.
 
@@ -57,7 +57,7 @@ where $\text{validRef}(r)$ guarantees: (i) $r.\text{commit}$ is a full 40- or 64
 
 ### Proposition 1 (Fail-Closed Field Closure and Default Non-Exposure of Workspace References)
 
-Under the V2 Context Map contract (for every Role seat $v$ with a declared `ContextMap`; when omitted, runtime falls back to upstream summary text without exposing `WorkspaceRef` values):
+Under the Context Map contract (for every Role seat $v$ with a declared `ContextMap`; when omitted, runtime falls back to upstream summary text without exposing `WorkspaceRef` values):
 1. **Field Closure:** For every invocation of Role $v$, the input domain visible to $v$ satisfies $\text{dom}(\pi_{\text{in}}(x, v)_{\text{data}}) \subseteq K_{\text{data}}(v)$. Any undeclared field $k^* \in \text{dom}(x.\text{biz}) \setminus K_{\text{data}}(v)$ (including canary fields) is absent from $v$'s projected input.
 2. **Default Ref Non-Exposure:** If $K_{\text{ref}}(v) = \emptyset$ (the default), then $\pi_{\text{in}}(x, v)_{\text{ref}} = \emptyset$; no `WorkspaceRef` crosses the Role boundary.
 3. **Commit Immutability:** Every reference $r \in \pi_{\text{in}}(x, v)_{\text{ref}}$ resolves to an immutable committed Git object rather than a mutable working-tree path.
@@ -139,7 +139,7 @@ Assume Git's ref-update CAS primitive is atomic with respect to concurrent ref w
 
 ### Proposition 4 (Finite Control-Flow Termination under Loop Budgets and Global Transition Cap)
 
-Let $\mathcal{M}$ be a compiled V2 workflow with finite Role set $|V| < \infty$, finite cycle set $\mathcal{L}(\mathcal{M})$ where every simple cycle is covered by an allocated loop budget $B(\ell) \in \mathbb{N}^+$ (checked per SCC at compile time in `parse-mermaid.ts` and bounded globally for arbitrary multi-cycle topologies by `effectiveLaw.maxTransitions` / `maxTransitionsPerRun` in `role-executor.ts`). Assume every individual Role invocation terminates within its configured execution timeout (returning either a declared event $e \in \Sigma$ or a timeout/failure status). Then:
+Let $\mathcal{M}$ be a compiled workflow with finite Role set $|V| < \infty$, finite cycle set $\mathcal{L}(\mathcal{M})$ where every simple cycle is covered by an allocated loop budget $B(\ell) \in \mathbb{N}^+$ (checked per SCC at compile time and bounded globally for arbitrary multi-cycle topologies by `effectiveLaw.maxTransitions` / `maxTransitionsPerRun`). Assume every individual Role invocation terminates within its configured execution timeout (returning either a declared event $e \in \Sigma$ or a timeout/failure status). Then:
 1. Within any single budget epoch (without human `additionalBudget` grants), every Run enters a terminal or `waiting_review` (`loop_exhausted`) configuration in a finite number of control transitions bounded by:
    $$
    T_{\max}(\mathcal{M}) \le |V| \cdot \prod_{\ell \in \mathcal{L}(\mathcal{M})} \big(B(\ell) + 1\big).
@@ -151,7 +151,7 @@ Define the lexicographic progress measure over the finite set of active cycle bu
 $$
 \Phi(x) = \Big(\sum_{\ell \in \mathcal{L}(\mathcal{M})} \max(0, B(\ell) - c(\ell)),\; d_{\text{DAG}}(v)\Big) \in \mathbb{N} \times \mathbb{N},
 $$
-where $d_{\text{DAG}}(v)$ is the longest acyclic path length from seat $v$ to a terminal seat in the cycle-broken condensation graph. Every back-edge iteration strictly increments $c(\ell)$ (strictly decreasing the first component of $\Phi$) while $c(\ell) < B(\ell)$; once $c(\ell) = B(\ell)$, the runtime halts cycle progression and parks the Run in `waiting_review` (`loop_exhausted`, recording `onExhausted` metadata). Every non-back-edge strictly decreases $d_{\text{DAG}}(v)$ while keeping the first component non-increasing. Since $(\mathbb{N} \times \mathbb{N}, <_{\text{lex}})$ is well-founded, no infinite control-transition sequence exists within an epoch, and `role-executor.ts` enforces `nextTransitionCount <= effectiveLaw.maxTransitions` globally before any role execution. $\blacksquare$
+where $d_{\text{DAG}}(v)$ is the longest acyclic path length from seat $v$ to a terminal seat in the cycle-broken condensation graph. Every back-edge iteration strictly increments $c(\ell)$ (strictly decreasing the first component of $\Phi$) while $c(\ell) < B(\ell)$; once $c(\ell) = B(\ell)$, the runtime halts cycle progression and parks the Run in `waiting_review` (`loop_exhausted`, recording `onExhausted` metadata). Every non-back-edge strictly decreases $d_{\text{DAG}}(v)$ while keeping the first component non-increasing. Since $(\mathbb{N} \times \mathbb{N}, <_{\text{lex}})$ is well-founded, no infinite control-transition sequence exists within an epoch, and the role executor enforces `nextTransitionCount <= effectiveLaw.maxTransitions` globally before any role execution. $\blacksquare$
 
 *Note on Scope:* Proposition 4 guarantees termination of the **Framework control plane** (preventing unbounded agent ping-pong loops). It relies on per-invocation timeouts to bound individual LLM/tool calls.
 
@@ -159,11 +159,11 @@ where $d_{\text{DAG}}(v)$ is the longest acyclic path length from seat $v$ to a 
 
 ## 6. Explicit Formal Assumptions & Evidence Boundary / 形式化假设与证据边界
 
-To maintain strict academic rigor (aligned with [`ogs-submission-paper-en.md`](ogs-submission-paper-en.md) §8):
+To maintain strict academic rigor (aligned with §8 of the main manuscript):
 
 | Assumption | What the Proof Guarantees | What Remains Outside Scope |
 | :--- | :--- | :--- |
-| **A1. Trusted Framework Runtime** | Framework executes projection, Join merge, locking, and CAS faithfully. | Host OS compromise, malicious modification of `.ogs/` files on disk, or bypassing the runtime. |
+| **A1. Trusted Framework Runtime** | Framework executes projection, Join merge, locking, and CAS faithfully. | Host OS compromise, malicious modification of persisted runtime state files on disk, or bypassing the runtime. |
 | **A2. Atomic Git Ref CAS & Filesystem Rename** | Local single-host expected-head CAS and WAL/snapshot atomicity. | Distributed multi-host split-brain without an external consensus lock service. |
 | **A3. Bounded Per-Step Tool/LLM Execution** | Control-plane termination under static loop budgets. | Semantic quality, factual accuracy, or convergence of LLM-generated content. |
-| **A4. Explicit Scope of Evidence** | Protocol properties are backed by formal proofs + deterministic unit/fault tests (488 core tests pass, 596 total baseline). | Comparative task accuracy, hallucination reduction, and cost-efficiency require the controlled empirical study in [`experimental-validation-plan-bilingual.md`](experimental-validation-plan-bilingual.md). |
+| **A4. Explicit Scope of Evidence** | Protocol properties are backed by formal proofs + deterministic unit/fault tests (488 core tests pass, 596 total baseline). | Comparative task accuracy, hallucination reduction, and cost-efficiency require the controlled empirical study reported in the main manuscript. |
