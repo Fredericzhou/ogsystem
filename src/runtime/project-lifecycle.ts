@@ -39,7 +39,7 @@ import type { ControlPlanePrincipal } from "./identity.js";
 import { systemDefinitionToDesign, saveSystemDesign, loadSystemDesign } from "../design/index.js";
 import { RUNTIME_EVENT_HUMAN_REVIEW_DECISION_REJECTED } from "../business-events.js";
 import { getLoopBudgetTargetRoleIds, resolveLoopBudgetTerminateScope } from "./loop-budget.js";
-import { loadExecutionBindingsV2, validateV2ContractValue } from "./contract-v2-loader.js";
+import { loadExecutionBindingsV2, validateV2ContractValue } from "./policy-contract-loader.js";
 import { defaultBackendRegistry } from "./model-backend-registry.js";
 
 export const OGS_DIR = ".ogs";

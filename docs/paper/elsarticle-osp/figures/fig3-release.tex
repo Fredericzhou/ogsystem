@@ -1,0 +1,52 @@
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\footnotesize,
+    state/.style={draw=black!75, rounded corners=4pt, fill=blue!6, minimum width=2.45cm, minimum height=0.85cm, align=center, line width=0.7pt},
+    pub/.style={state, fill=green!10, draw=green!45!black},
+    fail/.style={state, fill=red!8, draw=red!55!black, minimum width=2.7cm},
+    arr/.style={->, thick, black!80},
+    failarr/.style={->, thick, dashed, red!65!black},
+    lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1.5pt}
+  ]
+    % Start dot
+    \node[circle, fill=black!85, inner sep=2.5pt] (start) at (0, 2.2) {};
+
+    % Main horizontal pipeline
+    \node[state] (prep) at (2.1, 2.2) {\texttt{prepared}};
+    \node[state] (mat)  at (6.3, 2.2) {\texttt{materialized}};
+    \node[state] (ref)  at (10.5, 2.2) {\texttt{ref\_updated}};
+    \node[pub]   (pub)  at (14.4, 2.2) {\texttt{published}};
+
+    % End bullseye for published
+    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end1) at (16.3, 2.2) {};
+    \node[circle, fill=black!85, inner sep=1.8pt] at (end1) {};
+
+    % Failed terminal state cleanly below
+    \node[fail] (fail) at (8.4, -0.35) {\texttt{failed}};
+    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end2) at (11.1, -0.35) {};
+    \node[circle, fill=black!85, inner sep=1.8pt] at (end2) {};
+
+    % Happy path transitions
+    \draw[arr] (start) -- (prep);
+    \draw[arr] (prep) -- node[lbl, above=3pt] {verify manifest\\\& output digest} (mat);
+    \draw[arr] (mat)  -- node[lbl, above=3pt] {expected-head\\CAS succeeds} (ref);
+    \draw[arr] (ref)  -- node[lbl, above=3pt] {record\\publication} (pub);
+    \draw[arr] (pub)  -- (end1);
+
+    % Fail-closed transitions (clean orthogonal routing)
+    \draw[failarr] (prep.south) |- node[lbl, pos=0.25, right=2pt] {invalid candidate} ([yshift=4pt]fail.west);
+    \draw[failarr] (mat.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {digest / CAS fail} ([xshift=-12pt]fail.north);
+    \draw[failarr] (ref.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {reconciliation fails} ([xshift=12pt]fail.north);
+    \draw[arr] (fail) -- (end2);
+
+    % Annotations
+    \node[font=\sffamily\scriptsize, text=green!45!black, align=center] at (14.4, 1.32) {\texttt{downloadReference}\\exposed};
+    \node[font=\sffamily\scriptsize, text=red!55!black, align=center] at (8.4, -1.18) {single \texttt{ReleaseFailureCode}; no \texttt{downloadReference}};
+  \end{tikzpicture}%
+  }
+  \caption{Four-stage Release state machine from \texttt{prepared} to \texttt{published} or \texttt{failed}.}
+  \label{fig:release}
+\end{figure}

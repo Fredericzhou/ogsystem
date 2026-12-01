@@ -22,7 +22,7 @@ import { validateLawsConfig, validateRuntimeConfig, validateUserProfileConfig } 
 import { readJsonFile } from "./json-file.js";
 import { listSupportedJoinModes, listSupportedRoutingModes } from "./graph-mode-registry.js";
 import { isModelCatalogStale, loadModelCatalog } from "./model-catalog.js";
-import { loadExecutionBindingsV2 } from "./contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "./policy-contract-loader.js";
 import { executeOpencodeModelRole, startOpencodeRunClient } from "./opencode-executor.js";
 import { loadSystemFromMermaid } from "./parse-mermaid.js";
 import { redactText } from "./redaction.js";

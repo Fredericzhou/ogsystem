@@ -51,7 +51,7 @@ import { discoverLocalModelCatalog } from "./model-catalog.js";
 import { defaultBackendRegistry, projectBackendCapabilityDirectory } from "./model-backend-registry.js";
 import { writeJsonFileAtomic } from "./json-file.js";
 import { resolveProjectTargetDirectory } from "./project-target.js";
-import { loadExecutionBindingsV2 } from "./contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "./policy-contract-loader.js";
 import type { AdapterRunResult } from "./types.js";
 import { formatHumanRunSummary, shouldEmitFullRunJson } from "./cli-run-output.js";
 import { generateDeploymentManifest } from "./deployment-manifest.js";

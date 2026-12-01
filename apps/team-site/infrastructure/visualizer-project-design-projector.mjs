@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseSystemFromMermaidSource } from "../../../dist/runtime/parse-mermaid.js";
 import { authoringToCanvasDocument, harnessBindingsAsModelSelection, importMermaidToAuthoring, loadStudioAuthoringDraft, loadStudioSemanticConfig, serializeAuthoringToMermaid } from "../../../dist/visualizer/studio-authoring.js";
-import { loadExecutionBindingsV2 } from "../../../dist/runtime/contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "../../../dist/runtime/policy-contract-loader.js";
 import { buildGraphViewModel } from "../../../dist/visualizer/graph-view-model.js";
 import { localizedEventLabel } from "../event-labels.mjs";
 

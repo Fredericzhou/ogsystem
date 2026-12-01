@@ -60,7 +60,7 @@ export {
   decidePermission,
   resolveEffectiveEnvironmentPolicy,
   resolveEffectiveTools
-} from "./v2-execution-policy.js";
+} from "./execution-policy.js";
 export type {
   AdapterResourceCapabilities,
   CapabilityPreview,
@@ -69,26 +69,24 @@ export type {
   EnvironmentIntent,
   PermissionDecision,
   RunCapabilitySnapshot
-} from "./v2-execution-policy.js";
+} from "./execution-policy.js";
 export {
   assertAllowedTools,
   assertV2ContractRoot,
   findLegacyV1Paths,
   OGS_CONTRACT_VERSION
-} from "./contract-v2.js";
-export { loadV2ContractFile } from "./contract-v2-loader.js";
+} from "./policy-contracts.js";
+export { loadV2ContractFile } from "./policy-contract-loader.js";
 export type {
-  BusinessGraphV2,
-  CapabilityPreviewV2,
-  EvidenceEventV2,
-  ExecutionBindingsV2,
-  HarnessTemplateV2,
-  HandoffProjectionV2,
-  HumanReviewRequestV2,
-  ResolvedExecutionPlanV2,
-  RoleContractV2,
-  RunCapabilitySnapshotV2
-} from "./contract-v2.js";
+  BusinessGraph,
+  EvidenceEvent,
+  ExecutionBindings,
+  ExecutionBindingTemplate,
+  HandoffProjection,
+  HumanReviewRequest,
+  ResolvedExecutionPlan,
+  RoleContract
+} from "./policy-contracts.js";
 export {
   createGitCollaboration,
   probeGitCollaboration

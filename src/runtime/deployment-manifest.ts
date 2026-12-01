@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { resolveProjectRoleRootDir } from "./bundled-repos.js";
 import { compileExecutionSnapshot } from "./compiler.js";
 import { loadFlowContractPlan } from "./flow-contract.js";
-import { loadExecutionBindingsV2 } from "./contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "./policy-contract-loader.js";
 import { resolveExecutable } from "./cli-adapter-support.js";
 import { loadOgsSpecification } from "./ogs-spec-loader.js";
 import { loadSystemFromMermaid } from "./parse-mermaid.js";

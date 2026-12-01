@@ -1,5 +1,5 @@
 import type { SemanticIR, SemanticIRConditionAst } from "./semantic-ir.js";
-import type { EffectiveEnvironmentPolicy, RunCapabilitySnapshot } from "./v2-execution-policy.js";
+import type { EffectiveEnvironmentPolicy, RunCapabilitySnapshot } from "./execution-policy.js";
 import type { WorkspaceRef } from "./workspace-contracts.js";
 
 /**

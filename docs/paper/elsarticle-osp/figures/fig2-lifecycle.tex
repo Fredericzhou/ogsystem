@@ -1,0 +1,64 @@
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth,
+    font=\footnotesize\sffamily,
+    box/.style={draw=black!70, rounded corners=3pt, fill=blue!5, minimum width=2.35cm, minimum height=0.82cm, align=center, line width=0.6pt},
+    msg/.style={->, thick, black!80},
+    ret/.style={->, thick, dashed, black!75},
+    lbl/.style={above=1.5pt, font=\scriptsize\ttfamily, fill=white, inner sep=1.5pt}
+  ]
+    % Participants
+    \node[box] (G)  at (0.0, 0)  {\textbf{Runtime /}\\\textbf{Coordinator}};
+    \node[box] (W1) at (2.85, 0) {\textbf{Role}\\\textbf{Worktree A}};
+    \node[box] (W2) at (5.70, 0) {\textbf{Role}\\\textbf{Worktree B}};
+    \node[box] (M)  at (8.55, 0) {\textbf{Merge}\\\textbf{Worktree}};
+    \node[box] (L)  at (11.40, 0){\textbf{Canonical}\\\textbf{Lock (CAS)}};
+    \node[box] (R)  at (14.40, 0){\textbf{Workspace}\\\textbf{ReleaseService}};
+
+    % Lifelines
+    \foreach \p in {G,W1,W2,M,L,R} {
+      \draw[dashed, black!40, line width=0.5pt] (\p.south) -- ++(0,-12.5);
+    }
+
+    % Phase 1: Isolated Role Worktrees & Merge
+    \draw[msg] (0.0,-1.15) -- node[lbl] {prepare(baseCommit)} (2.85,-1.15);
+    \draw[msg] (0.0,-1.90) -- node[lbl, pos=0.72] {prepare(baseCommit)} (5.70,-1.90);
+    \draw[ret] (2.85,-2.65) -- (0.0,-2.65);
+    \node[anchor=south west, font=\scriptsize\ttfamily, fill=white, inner sep=1.5pt] at (0.12,-2.60) {commit() -> roleCommit\_A, WorkspaceRef};
+    \draw[ret] (5.70,-3.40) -- node[lbl, pos=0.45] {commit() -> roleCommit\_B, WorkspaceRef} (0.0,-3.40);
+    \draw[msg] (0.0,-4.15) -- node[lbl, pos=0.50] {merge([roleCommit\_A, roleCommit\_B])} (8.55,-4.15);
+
+    % Alt frame: Merge conflict vs Clean merge (fills on background layer so dashed lifelines remain visible)
+    \begin{pgfonlayer}{background}
+      \fill[red!4] (-0.95,-4.65) rectangle (15.65,-6.10);
+      \fill[green!4] (-0.95,-6.10) rectangle (15.65,-12.60);
+    \end{pgfonlayer}
+    \draw[thick, black!55, rounded corners=2pt] (-0.95,-4.65) rectangle (15.65,-12.60);
+    \draw[dashed, black!55] (-0.95,-6.10) -- (15.65,-6.10);
+
+    % Alt header & conflict branch
+    \node[anchor=north west, fill=red!12, draw=black!40, font=\scriptsize\sffamily\bfseries, inner sep=2.5pt] at (-0.95,-4.65) {alt [Merge conflict]};
+    \draw[ret] (8.55,-5.68) -- node[lbl, pos=0.50, fill=red!4] {join\_conflict (canonical HEAD unchanged; release withheld)} (0.0,-5.68);
+
+    % Else header & clean/reconciled branch
+    \node[anchor=north west, fill=green!12, draw=black!40, font=\scriptsize\sffamily\bfseries, inner sep=2.5pt] at (-0.95,-6.10) {else [Clean or bounded-reconciled merge]};
+    \draw[ret] (8.55,-7.15) -- node[lbl, pos=0.50, fill=green!4] {mergeCommit} (0.0,-7.15);
+    \draw[msg] (0.0,-7.95) -- node[lbl, pos=0.68, fill=green!4] {prepare(releaseCommit=mergeCommit)} (14.40,-7.95);
+    \draw[msg] (0.0,-8.75) -- node[lbl, pos=0.68, fill=green!4] {materialize() + verify SHA-256 \& LFS digests} (14.40,-8.75);
+    \draw[msg] (0.0,-9.55) -- node[lbl, pos=0.56, fill=green!4] {acquireCanonicalWorkspaceLock(expectedHead)} (11.40,-9.55);
+    \draw[ret] (11.40,-10.35) -- node[lbl, pos=0.44, fill=green!4] {lock(fencingToken) or WORKSPACE\_LOCK\_STALE\_HEAD} (0.0,-10.35);
+
+    % Self-call: updateCanonicalRef
+    \draw[msg] (0.0,-10.85) -- (0.75,-10.85) -- (0.75,-11.20) -- (0.0,-11.20);
+    \node[anchor=west, font=\scriptsize\ttfamily, fill=green!4, inner sep=1.5pt] at (0.90,-11.02) {updateCanonicalRef(mergeCommit)};
+
+    % Final publication
+    \draw[msg] (0.0,-11.65) -- node[lbl, pos=0.72, fill=green!4] {markRefUpdated() -> publish()} (14.40,-11.65);
+    \draw[ret] (14.40,-12.35) -- node[lbl, pos=0.35, fill=green!4] {ReleaseRecord(status="published", downloadReference)} (0.0,-12.35);
+  \end{tikzpicture}%
+  }
+  \caption{End-to-end multi-role workspace transaction lifecycle from isolated Role Worktrees through expected-head CAS locking and verified Release publication.}
+  \label{fig:sequence}
+\end{figure}

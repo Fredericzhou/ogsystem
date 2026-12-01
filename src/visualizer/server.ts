@@ -51,7 +51,7 @@ import {
 import { readJsonFile, writeJsonFileAtomic, writeTextFileAtomic } from "../runtime/json-file.js";
 import { loadModelCatalog } from "../runtime/model-catalog.js";
 import { defaultBackendRegistry, projectBackendCapabilityDirectory } from "../runtime/model-backend-registry.js";
-import { loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
 import { loadConversationRunProjection, normalizeConversationItemStatus } from "../runtime/conversation-projector.js";
 import {
   inspectRun,

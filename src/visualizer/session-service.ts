@@ -4,7 +4,7 @@ import { resolve, relative } from "node:path";
 
 import { writeJsonFileAtomic } from "../runtime/json-file.js";
 import { loadSystemFromMermaid } from "../runtime/parse-mermaid.js";
-import { assertNoLegacyV1ExecutionAssets } from "../runtime/contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets } from "../runtime/policy-contract-loader.js";
 
 export type ServeSession = {
   version: 1;

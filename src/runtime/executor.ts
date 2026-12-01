@@ -15,7 +15,7 @@ import {
   type WorkspaceCapabilityPolicy
 } from "./model-backend-registry.js";
 import { assertWorkspaceExecutionDirectory } from "./backend-capabilities.js";
-import type { EffectiveEnvironmentPolicy } from "./v2-execution-policy.js";
+import type { EffectiveEnvironmentPolicy } from "./execution-policy.js";
 import { getSideEffectByKey, recordSideEffect } from "./side-effect-store.js";
 import { runCliTool, ToolExecutionError } from "./tool-runner.js";
 import type {

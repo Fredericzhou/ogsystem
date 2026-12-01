@@ -68,8 +68,19 @@ const EXAMPLE_MAPPINGS = [
     src: "examples/langgraph-debate-current",
     dest: "examples/architecture-debate",
     transform: (text, destRel) => {
+      const norm = destRel.replace(/\\/g, "/");
       let out = text.replaceAll("examples/langgraph-debate-current", "examples/architecture-debate");
-      if (destRel.replace(/\\/g, "/").endsWith("/README.md")) {
+      if (norm === "examples/architecture-debate/system.mmd") {
+        out = out
+          .replaceAll("%% system.id=architecture.debate.current", "%% system.id=architecture.debate")
+          .replaceAll("%% system.version=2.0.0", "%% system.version=1.0.0")
+          .replaceAll("start[开始]", "start[Start]")
+          .replaceAll("end[结束]", "end[End]");
+      } else if (norm === "examples/architecture-debate/.ogs/semantics.yaml") {
+        out = out
+          .replaceAll("systemId: architecture.debate.current", "systemId: architecture.debate")
+          .replaceAll("systemVersion: 2.0.0", "systemVersion: 1.0.0");
+      } else if (norm.endsWith("/README.md")) {
         out = out.replace(
           /Run from the repository root:\r?\n\r?\n```bash[\s\S]*?```/,
           "Validate this scenario statically from the artifact root (0 LLM calls):\n\n```bash\npnpm run test:examples\n```"
@@ -142,7 +153,7 @@ Capabilities covered:
 - \`join.mode=quorum_of\` with \`join.min=2\` (2-of-3 quorum at \`chief-decision\`)
 - \`context.map\` projection with optional quorum source selectors (\`source(...).content?\`) plus \`global.task\`
 - \`role_input\` JSON Schema validation on the projected review-board input
-- Harness/Backend binding through \`.ogs/execution-bindings.json\`; the graph contains business flow and join semantics only
+- Execution binding through \`.ogs/execution-bindings.json\`; the graph contains business flow and join semantics only
 
 Validate this scenario statically from the artifact root (0 LLM calls):
 
@@ -430,7 +441,7 @@ import { resolve } from "node:path";
 import { loadSystemFromMermaid } from "../dist/runtime/parse-mermaid.js";
 import { createExecutionPlan } from "../dist/runtime/execution-plan.js";
 import { validateLawsConfig, validateRuntimeConfig, validateUserProfileConfig } from "../dist/runtime/config.js";
-import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../dist/runtime/contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../dist/runtime/policy-contract-loader.js";
 import { loadOgsSpecification } from "../dist/runtime/ogs-spec-loader.js";
 import { compileSemanticIR } from "../dist/runtime/semantic-ir-compiler.js";
 import { loadFlowContractPlan } from "../dist/runtime/flow-contract.js";
@@ -677,7 +688,7 @@ flowchart LR
 
 ### Illustrative Business Scenarios (\`examples/\`)
 
-**1. Bounded Architecture Debate (\`examples/architecture-debate/system.mmd\`)** — \`parallel_split\`, \`all_of\` join, \`loop.max=2\`, Semantic IR v2:
+**1. Bounded Architecture Debate (\`examples/architecture-debate/system.mmd\`)** — \`parallel_split\`, \`all_of\` join, \`loop.max=2\`, compiled Semantic IR:
 \`\`\`mermaid
 flowchart LR
   start([Start]) -->|START| mod[debate-moderator]
@@ -716,14 +727,14 @@ flowchart LR
 
 | Path | Purpose |
 | :-- | :-- |
-| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context-Map runtime |
+| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map runtime |
 | \`benchmarks/run-live-pilot.mjs\` | Live-LLM controlled study (5 tasks x 2 seeds x 4 arms = 40 units) |
 ${hiddenRow}
 | \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
-| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded v3 benchmark reports into summary tables |
-| \`benchmarks/results/\` | Recorded v3 seed reports, delivery snapshots, ablation, and summary |
+| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded benchmark reports into summary tables |
+| \`benchmarks/results/\` | Recorded paired seed reports, delivery snapshots, ablation, and summary |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 229 cases) |
 | \`docs/\` | Formal model and proofs, workspace contract |
@@ -732,7 +743,7 @@ ${hiddenRow}
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **${keptTests.length} runtime unit test files (229/229 cases passing, 0 failed)** exercising the EFSM, Join, Context Map, Git+LFS Workspace, Expected-Head CAS Lock, and Release Materialization substrate.
+- **${keptTests.length} runtime unit test files (229/229 cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
@@ -748,7 +759,7 @@ pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-
 pnpm test                              # ${keptTests.length} runtime unit test files (229 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
-pnpm experiment:summarize              # regenerate tables from recorded v3 reports
+pnpm experiment:summarize              # regenerate tables from recorded seed reports
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
 The 40-unit live study additionally needs a Codex CLI configured for the model named in

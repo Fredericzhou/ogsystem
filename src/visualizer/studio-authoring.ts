@@ -12,8 +12,8 @@ import { readJsonFile, writeJsonFileAtomic } from "../runtime/json-file.js";
 import { parseSystemFromMermaidSource } from "../runtime/parse-mermaid.js";
 import { loadRuntimeConfig } from "../runtime/runtime-loader.js";
 import { loadModelCatalog } from "../runtime/model-catalog.js";
-import { loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
-import type { ExecutionBindingsV2, HarnessTemplateV2 } from "../runtime/contract-v2.js";
+import { loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
+import type { ExecutionBindings, ExecutionBindingTemplate } from "../runtime/policy-contracts.js";
 import { SYSTEM_END_ROLE_ID, SYSTEM_START_ROLE_ID } from "../runtime/types.js";
 import type { Flow, ModelCatalog, ModelCatalogEntry, ModelSelectionConfig, SystemDefinition } from "../runtime/types.js";
 import {
@@ -156,7 +156,7 @@ type ValidateStudioSystemSource = (args: {
   systemSource: string;
   modelCatalogModels?: ModelCatalogEntry[];
   modelCatalogGeneratedAt?: string;
-  executionBindings?: ExecutionBindingsV2;
+  executionBindings?: ExecutionBindings;
 }) => Promise<StudioSystemValidation>;
 
 export type StudioBridgeDraft = {
@@ -696,7 +696,7 @@ function authoringDraftPath(workdir: string): string {
   return resolve(workdir, ".ogs", "studio", "system.authoring.json");
 }
 
-export function harnessBindingsAsModelSelection(bindings: ExecutionBindingsV2, system: SystemDefinition): ModelSelectionConfig {
+export function harnessBindingsAsModelSelection(bindings: ExecutionBindings, system: SystemDefinition): ModelSelectionConfig {
   const defaultTemplateId = bindings.defaults?.harnessTemplate;
   const roles: NonNullable<ModelSelectionConfig["roles"]> = {};
   for (const roleId of system.roleIds) {
@@ -709,12 +709,12 @@ export function harnessBindingsAsModelSelection(bindings: ExecutionBindingsV2, s
 }
 
 function buildStudioHarnessBindings(args: {
-  current: ExecutionBindingsV2;
+  current: ExecutionBindings;
   authoring: StudioAuthoringDocument;
   allowUnboundBindings?: boolean;
-}): ExecutionBindingsV2 {
-  const templates: Record<string, HarnessTemplateV2> = { ...(args.current.harnessTemplates ?? {}) };
-  const roles: ExecutionBindingsV2["roles"] = { ...args.current.roles };
+}): ExecutionBindings {
+  const templates: Record<string, ExecutionBindingTemplate> = { ...(args.current.harnessTemplates ?? {}) };
+  const roles: ExecutionBindings["roles"] = { ...args.current.roles };
   for (const [roleId, role] of Object.entries(args.authoring.roles)) {
     if (role.bindingKind !== "model") {
       if (args.allowUnboundBindings) continue;
@@ -802,7 +802,7 @@ export async function saveStudioAuthoringDraft(args: {
   const draftPath = authoringDraftPath(args.workdir);
   let generatedMermaid: string | undefined;
   let validation: StudioSystemValidation | undefined;
-  let nextBindings: ExecutionBindingsV2 | undefined;
+  let nextBindings: ExecutionBindings | undefined;
   let semanticCandidate: { path: string; source: string; stateSchemaPath?: string; stateSchemaSource?: string } | undefined;
   let design: SystemDesignDocument | undefined;
   if (

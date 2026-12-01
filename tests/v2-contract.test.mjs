@@ -7,8 +7,8 @@ import { join } from "node:path";
 import {
   assertV2ContractRoot,
   findLegacyV1Paths
-} from "../dist/runtime/contract-v2.js";
-import { assertNoLegacyV1ExecutionAssets, loadV2ContractFile } from "../dist/runtime/contract-v2-loader.js";
+} from "../dist/runtime/policy-contracts.js";
+import { assertNoLegacyV1ExecutionAssets, loadV2ContractFile } from "../dist/runtime/policy-contract-loader.js";
 import { snapshotProjectAssets } from "../dist/runtime/project-run-snapshot.js";
 import { parseSystemFromMermaidSource } from "../dist/runtime/parse-mermaid.js";
 import { runSystemWithAdapter } from "../dist/runtime/adapter.js";

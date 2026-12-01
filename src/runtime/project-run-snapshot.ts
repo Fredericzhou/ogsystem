@@ -6,7 +6,7 @@ import { relative, resolve, sep } from "node:path";
 
 import { writeJsonFileAtomic } from "./json-file.js";
 import { resolveProjectRoleRootDir } from "./bundled-repos.js";
-import { assertNoLegacyV1ExecutionAssets } from "./contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets } from "./policy-contract-loader.js";
 import type { RuntimeConfig } from "./types.js";
 
 export const PROJECT_RUN_SNAPSHOT_DIR = "project-assets";

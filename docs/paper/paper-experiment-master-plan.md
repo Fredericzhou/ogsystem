@@ -188,3 +188,16 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 | **软件本体期刊** | **[Journal of Open Source Software (JOSS)](https://joss.theoj.org/)**（[投稿指南](https://joss.readthedocs.io/en/latest/submitting.html)） | 钻石开放获取（**$0 APC**、CC-BY）；GitHub 公开同行评审；要求 OSI 开源许可（Apache-2.0）、公开仓库、自动化测试与文档；短文 `paper.md` 聚焦**研究软件本体**而非新实证结论。 | 适合单独发表开源运行时本体；需明确界定其面向多智能体治理与可复现评测的**研究软件（research software）**定位，并与长文保持内容区隔。 |
 | **零背书预印本** | **[TechRxiv (IEEE)](https://www.techrxiv.org/)** | **完全免费**、自动分配永久 **DOI**、**无需同行 Endorsement**（内部形式审核约 4 个工作日）；作者保留版权（CC 许可），发布后不可删除但支持版本更新。 | 若 arXiv 首次投稿暂缺 `cs.SE` Endorsement，可用 TechRxiv 或 Zenodo 立即拿 DOI 确权；投稿非 IEEE 期刊前按目标期刊预印本条款确认。 |
 | **顶会高匹配分轨** | **ICSE / FSE / ASE 的 Tool Demonstrations、SEIP、NIER** | **SEIP** 不要求双盲（允许展示作者/组织）；**NIER** 严格双盲；**Demonstrations** 侧重可运行工具与 Artifact。所有归档分轨均执行严格的 **ACM/IEEE 禁止一稿多投**规则（具体页数、匿名要求和模板以当年 `conf.researchr.org` CfP 为准）。 | 仅作为改投或独立衍生短文选项，**不可与 SCICO/SPE 并行投稿**；若需与期刊长文完全无冲突地提前获取顶会社区反馈，仅限选择明确标注 **Non-Archival（非归档）** 的 Agent / SE Workshop。 |
+
+---
+
+## 8. SCICO OSP Release & Phase-2 Follow-Up Plan
+
+> **Current Submission Scope:** The active submission target is **ONLY** the Elsevier SCICO Original Software Publication (OSP) short paper (`docs/paper/elsarticle-osp/` and `docs/paper/scico-osp-paper-{en,zh}.md`). Historical long-paper drafts (`docs/paper/elsarticle/`, `ogs-submission-paper-{en,zh}.md`, and `ogsystem-paper-{en,zh}.md`) are archived as reference only and are **not** scheduled for submission.
+
+The following operational release tasks and Phase-2 empirical milestones are tracked here rather than inside Section 5 of the submitted SCICO OSP manuscript:
+
+1. **Clean-Room `v1.0.0` Release & Zenodo Archival DOI:** Publish the verified clean-room `v1.0.0` tag to `https://github.com/maplezhou13/ogs` and mint the archival Zenodo DOI; update Table 3 row `C2` (`Zenodo archive DOI assigned upon acceptance`) upon acceptance/publication.
+2. **End-to-End Compiled Stack Benchmarks:** Run live multi-task benchmarks end-to-end through the full Mermaid-to-LangGraph execution stack alongside `WorkspaceCoordinator`.
+3. **Multi-Model, `B2+reconciler`, & External Platform Replication:** Replicate the evaluation protocol across multiple foundation models, an isolated `B2+reconciler` arm (to isolate reconciliation from merge-worktree governance), and external agent platforms (e.g., OpenHands).
+4. **Non-Code Document & Multi-Reviewer Workflows:** Extend empirical evaluation beyond code repositories to non-code technical document and multi-reviewer workflows using blinded human rubrics.

@@ -62,7 +62,7 @@ import { createFilePlatformSettings } from "./infrastructure/file-platform-setti
 import { createFileHarnessRepositoryStore } from "./infrastructure/file-harness-repository-store.mjs";
 import { createHarnessRepositoryUseCases } from "./application/harness-repository-use-cases.mjs";
 import { defaultBackendRegistry } from "../../dist/runtime/model-backend-registry.js";
-import { validateV2ContractValue } from "../../dist/runtime/contract-v2-loader.js";
+import { validateV2ContractValue } from "../../dist/runtime/policy-contract-loader.js";
 import { harnessTemplateDigest } from "./infrastructure/file-harness-repository-store.mjs";
 import { createFileSharedResourceStore } from "./infrastructure/file-shared-resource-store.mjs";
 import { createModelCatalog } from "./infrastructure/model-catalog.mjs";

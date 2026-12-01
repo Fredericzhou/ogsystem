@@ -1,0 +1,25 @@
+\begin{table}[!htbp]
+  \centering
+  \caption{Consolidated results across live-LLM arms, zero-LLM invariant ablation, and clean-room Apache-2.0 verification.}
+  \label{tab:evaluation}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.23\linewidth} c c c c >{\raggedright\arraybackslash}X r r @{}}
+    \toprule
+    \textbf{Evaluation Layer / Condition} & \shortstack{\textbf{Raw}\\\textbf{Pass}} & \textbf{FCR} & \shortstack{\textbf{Verified}\\\textbf{Delivery}} & \shortstack{\textbf{Fail-}\\\textbf{Closed}} & \textbf{Invariant Violations / Test Status} & \shortstack{\textbf{Mean}\\\textbf{Wall}} & \shortstack{\textbf{LLM}\\\textbf{Calls}} \\
+    \midrule
+    \textbf{Live Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & \texttt{10/10} & No canonical commit/\allowbreak attribution hygiene (\texttt{0/10}) & \texttt{112.8\,s} & \texttt{1.00} \\
+    \addlinespace[2pt]
+    \textbf{Live Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & \texttt{10/10} & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{184.6\,s} & \texttt{2.40} \\
+    \addlinespace[2pt]
+    \textbf{Live Arm \texttt{B2}} (naive Git Worktrees) & \texttt{5/10} & \texttt{5/10} & \texttt{3/10} & \texttt{3/10} & \texttt{5/10} silent merge-conflict false completions & \texttt{183.4\,s} & \texttt{2.40} \\
+    \addlinespace[2pt]
+    \textbf{Live Arm \texttt{C}} (proposed contract) & \texttt{9/10} & \texttt{0/10} & \texttt{9/10} & \texttt{10/10} & \texttt{1/10} \texttt{.pyc} conflict failed closed (\texttt{0/10} FCR) & \texttt{190.3\,s} & \texttt{3.00} \\
+    \addlinespace[2pt]
+    \textbf{Zero-LLM Ablation} (6 fault traces) & --- & --- & --- & \texttt{6/6} & Unguarded: \texttt{6/6} violations; Runtime: \texttt{0/6} violations & \texttt{168.3\,ms} & \texttt{0} \\
+    \addlinespace[2pt]
+    \textbf{Apache-2.0 Artifact Suite} (clean-room) & --- & --- & --- & \texttt{5/5} & \texttt{229/229} unit tests (\texttt{37} files, \texttt{0} fail); \texttt{3/3} examples; mock pipeline; \texttt{5/5} sandbox & --- & \texttt{0} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

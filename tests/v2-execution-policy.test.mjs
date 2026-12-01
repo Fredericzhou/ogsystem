@@ -10,7 +10,7 @@ import {
   decidePermission,
   resolveEffectiveEnvironmentPolicy,
   resolveEffectiveTools
-} from "../dist/runtime/v2-execution-policy.js";
+} from "../dist/runtime/execution-policy.js";
 
 const root = resolve("/tmp/ogs-v2-policy/execution/workspace");
 

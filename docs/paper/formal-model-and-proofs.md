@@ -6,18 +6,18 @@
 
 ---
 
-## 1. Responsibility-Seat EFSM Algebra / 责任席位 EFSM 代数系统
+## 1. Role-Contract EFSM Algebra / 角色契约 EFSM 代数系统
 
-### Definition 1 (Collaboration Graph and Responsibility-Seat EFSM)
+### Definition 1 (Collaboration Graph and Role-Contract EFSM)
 
-A workflow in the proposed framework is compiled from a restricted Mermaid topology and Role contracts into an **Extended Finite-State Machine (EFSM)** tuple:
+A workflow in the proposed framework is compiled from a restricted Mermaid topology and Role Contracts into an **Extended Finite-State Machine (EFSM)** tuple:
 
 $$
 \mathcal{M} = (V, E, \Sigma, \mathcal{X}, \delta, s_0, F, \kappa, \alpha, \beta)
 $$
 
 where:
-- $V$ is a finite set of **invariant responsibility seats** (Roles), decoupled from transient model sessions or backend processes.
+- $V$ is a finite set of **invariant Role Contracts** (durable role specifications), decoupled from transient model sessions or backend processes.
 - $E \subseteq V \times V$ is the directed handoff relation.
 - $\Sigma$ is the finite, closed system-level **LTS transition event vocabulary** (`READY`, `APPROVED`, `REJECTED`, `NEEDS_REWORK`, `BLOCKED`, together with system events `START` and `ERROR` / `ERROR.<CODE>`), bound to Semantic IR (`SemanticIR.version`) transition rules; runtime control/audit events such as `loop_exhausted` are emitted by loop-exhaustion guards rather than authored as Role flow events. Any event $e \notin \Sigma$ is rejected fail-closed at runtime.
 - $\mathcal{X} = \mathcal{X}_{\text{biz}} \times \mathcal{X}_{\text{ctx}} \times \mathcal{X}_{\text{join}} \times \mathcal{X}_{\text{loop}} \times \mathcal{X}_{\text{ws}} \times \mathcal{X}_{\text{ctrl}}$ is the typed, persisted extended state space:
@@ -27,13 +27,13 @@ where:
   - $\mathcal{X}_{\text{loop}}$: lineage-bound loop iteration counters $c(\ell) \in \mathbb{N}$ for each static cycle $\ell$;
   - $\mathcal{X}_{\text{ws}}$: Git + LFS Workspace state (canonical ref head $h_{\text{canon}}$, Role commits, merge commits, Release records);
   - $\mathcal{X}_{\text{ctrl}}$: human-control / review pause state, checkpoint version, and plan fingerprint $H(\mathcal{M})$.
-- $\kappa : V \to \mathcal{P}(\mathcal{F}_{\text{data}}) \times \mathcal{P}(\mathcal{F}_{\text{ref}})$ (with per-source selectors such as `source(<roleId>).*` at Joins, alongside per-edge handoff schemas) assigns each Role seat declaring a `ContextMap` a typed **Context Map contract** specifying the exact permitted data fields $\mathcal{F}_{\text{data}}$ and authorized read-only `WorkspaceRef` projections $\mathcal{F}_{\text{ref}}$.
-- $\alpha : V \to 2^{\mathcal{T}} \times \Pi_{\text{env}}$ binds each Role seat to its Technical Binding (`allowedTools`, `EnvironmentIntent`), which Runtime validates fail-closed against independently verified backend capabilities (rejecting startup with a tool-readiness error if any configured tool is unverified):
+- $\kappa : V \to \mathcal{P}(\mathcal{F}_{\text{data}}) \times \mathcal{P}(\mathcal{F}_{\text{ref}})$ (with per-source selectors such as `source(<roleId>).*` at Joins, alongside per-edge handoff schemas) assigns each Role Contract declaring a Context Projection Map (`context.map`) a typed **Context Projection Map contract** specifying the exact permitted data fields $\mathcal{F}_{\text{data}}$ and authorized read-only `WorkspaceRef` projections $\mathcal{F}_{\text{ref}}$.
+- $\alpha : V \to 2^{\mathcal{T}} \times \Pi_{\text{env}}$ binds each Role Contract to its Execution Binding Template (`allowedTools`, `EnvironmentIntent`), which Runtime validates fail-closed against independently verified backend capabilities (rejecting startup with a tool-readiness error if any configured tool is unverified):
   $$
   \mathcal{T}_{\text{eff}}(v) = \text{allowedTools}(v) \quad \text{subject to } \text{allowedTools}(v) \subseteq \text{verifiedTools}(v).
   $$
 - $\beta : \mathcal{L}(\mathcal{M}) \to \mathbb{N}^+$ assigns a compile-time **finite loop budget** $B(\ell) \ge 1$ (`loop.max.<roleId>` validated on every cycle strongly connected component at compile time) together with review/exhaustion metadata (`onExhausted` / `waiting_review`).
-- $\delta : (V \times \Sigma \times \mathcal{X}) \rightharpoonup (2^V \times \mathcal{X} \times \mathcal{W})$ is the partial transition function emitting next active seats, updated extended state, and durable WAL facts $\mathcal{W}$ (`events.ndjson`) prior to CAS state-snapshot updates (`state.json`).
+- $\delta : (V \times \Sigma \times \mathcal{X}) \rightharpoonup (2^V \times \mathcal{X} \times \mathcal{W})$ is the partial transition function emitting next active Role Contracts, updated extended state, and durable WAL facts $\mathcal{W}$ (`events.ndjson`) prior to CAS state-snapshot updates (`state.json`).
 - $s_0 \in V \times \mathcal{X}$ is the initial configuration; $F \subseteq V \times \mathcal{X}$ is the set of terminal configurations (`done`, `failed`, `terminated`, `waiting_review`).
 
 ### Remark 1 (Strict Inclusion of DAGs: $\text{DAG} \subsetneq \text{EFSM}$)
@@ -42,9 +42,9 @@ Any acyclic workflow graph $G = (V, E)$ with $\mathcal{L}(G) = \emptyset$ is a d
 
 ---
 
-## 2. Context Map Projection Closure / 上下文映射投影封闭性
+## 2. Context Projection Map Closure / 上下文投影映射封闭性
 
-Let $\mathcal{U}$ be the universe of candidate context keys and workspace references available in the global extended state $x \in \mathcal{X}$. For a target Role seat $v \in V$ declaring a `ContextMap` contract $\kappa(v) = (K_{\text{data}}(v), K_{\text{ref}}(v))$ (with optional per-source qualifiers for incoming edges), define the **Context Map projection operator** $\pi_{\text{in}}(x, v)$:
+Let $\mathcal{U}$ be the universe of candidate context keys and workspace references available in the global extended state $x \in \mathcal{X}$. For a target Role Contract $v \in V$ declaring a Context Projection Map contract $\kappa(v) = (K_{\text{data}}(v), K_{\text{ref}}(v))$ (with optional per-source qualifiers for incoming edges), define the **Context Projection Map operator** $\pi_{\text{in}}(x, v)$:
 
 $$
 \pi_{\text{in}}(x, v) = \Big(
@@ -57,7 +57,7 @@ where $\text{validRef}(r)$ guarantees: (i) $r.\text{commit}$ is a full 40- or 64
 
 ### Proposition 1 (Fail-Closed Field Closure and Default Non-Exposure of Workspace References)
 
-Under the Context Map contract (for every Role seat $v$ with a declared `ContextMap`; when omitted, runtime falls back to upstream summary text without exposing `WorkspaceRef` values):
+Under the Context Projection Map contract (for every Role Contract $v$ with a declared Context Projection Map; when omitted, runtime falls back to upstream summary text without exposing `WorkspaceRef` values):
 1. **Field Closure:** For every invocation of Role $v$, the input domain visible to $v$ satisfies $\text{dom}(\pi_{\text{in}}(x, v)_{\text{data}}) \subseteq K_{\text{data}}(v)$. Any undeclared field $k^* \in \text{dom}(x.\text{biz}) \setminus K_{\text{data}}(v)$ (including canary fields) is absent from $v$'s projected input.
 2. **Default Ref Non-Exposure:** If $K_{\text{ref}}(v) = \emptyset$ (the default), then $\pi_{\text{in}}(x, v)_{\text{ref}} = \emptyset$; no `WorkspaceRef` crosses the Role boundary.
 3. **Commit Immutability:** Every reference $r \in \pi_{\text{in}}(x, v)_{\text{ref}}$ resolves to an immutable committed Git object rather than a mutable working-tree path.
@@ -151,7 +151,7 @@ Define the lexicographic progress measure over the finite set of active cycle bu
 $$
 \Phi(x) = \Big(\sum_{\ell \in \mathcal{L}(\mathcal{M})} \max(0, B(\ell) - c(\ell)),\; d_{\text{DAG}}(v)\Big) \in \mathbb{N} \times \mathbb{N},
 $$
-where $d_{\text{DAG}}(v)$ is the longest acyclic path length from seat $v$ to a terminal seat in the cycle-broken condensation graph. Every back-edge iteration strictly increments $c(\ell)$ (strictly decreasing the first component of $\Phi$) while $c(\ell) < B(\ell)$; once $c(\ell) = B(\ell)$, the runtime halts cycle progression and parks the Run in `waiting_review` (`loop_exhausted`, recording `onExhausted` metadata). Every non-back-edge strictly decreases $d_{\text{DAG}}(v)$ while keeping the first component non-increasing. Since $(\mathbb{N} \times \mathbb{N}, <_{\text{lex}})$ is well-founded, no infinite control-transition sequence exists within an epoch, and the role executor enforces `nextTransitionCount <= effectiveLaw.maxTransitions` globally before any role execution. $\blacksquare$
+where $d_{\text{DAG}}(v)$ is the longest acyclic path length from Role Contract $v$ to a terminal Role Contract in the cycle-broken condensation graph. Every back-edge iteration strictly increments $c(\ell)$ (strictly decreasing the first component of $\Phi$) while $c(\ell) < B(\ell)$; once $c(\ell) = B(\ell)$, the runtime halts cycle progression and parks the Run in `waiting_review` (`loop_exhausted`, recording `onExhausted` metadata). Every non-back-edge strictly decreases $d_{\text{DAG}}(v)$ while keeping the first component non-increasing. Since $(\mathbb{N} \times \mathbb{N}, <_{\text{lex}})$ is well-founded, no infinite control-transition sequence exists within an epoch, and the role executor enforces `nextTransitionCount <= effectiveLaw.maxTransitions` globally before any role execution. $\blacksquare$
 
 *Note on Scope:* Proposition 4 guarantees termination of the **Framework control plane** (preventing unbounded agent ping-pong loops). It relies on per-invocation timeouts to bound individual LLM/tool calls.
 

@@ -23,7 +23,7 @@ import {
 } from "../runtime/project-lifecycle.js";
 import { validateRolePackageManifest } from "../runtime/role-repo.js";
 import { pathExists } from "../runtime/run-store.js";
-import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
 import { SYSTEM_END_ROLE_ID } from "../runtime/types.js";
 import { importMermaidToAuthoring, saveStudioAuthoringDraft } from "./studio-authoring.js";
 import {
@@ -41,7 +41,7 @@ import {
 import type { ModelCatalogEntry, SystemDefinition } from "../runtime/types.js";
 import type { ResolvedModelRuntimeConfig } from "../runtime/model-selection.js";
 import type { CompilerDiagnostic } from "../runtime/compiler.js";
-import type { ExecutionBindingsV2 } from "../runtime/contract-v2.js";
+import type { ExecutionBindings } from "../runtime/policy-contracts.js";
 import { loadSystemDesign, saveSystemDesign, systemDefinitionToDesign } from "../design/index.js";
 
 type JsonRecord = Record<string, unknown>;
@@ -477,7 +477,7 @@ export async function validateProjectSystemSource(args: {
   systemSource: string;
   modelCatalogModels?: ModelCatalogEntry[];
   modelCatalogGeneratedAt?: string;
-  executionBindings?: ExecutionBindingsV2;
+  executionBindings?: ExecutionBindings;
 }): Promise<Record<string, unknown>> {
   try {
     const context = await assembleProjectContextFromSource({

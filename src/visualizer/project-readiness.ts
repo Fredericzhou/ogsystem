@@ -18,9 +18,9 @@ import { isModelCatalogStale, loadModelCatalog, mergeModelCatalogWithLiveSnapsho
 import {
   inspectResolvedModelCatalogEntry
 } from "../runtime/model-selection.js";
-import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
 import { defaultBackendRegistry } from "../runtime/model-backend-registry.js";
-import { resolveEffectiveEnvironmentPolicy } from "../runtime/v2-execution-policy.js";
+import { resolveEffectiveEnvironmentPolicy } from "../runtime/execution-policy.js";
 import { parseSystemFromMermaidSource } from "../runtime/parse-mermaid.js";
 import { resolveOgsPaths } from "../runtime/project-lifecycle.js";
 import { loadRuntimeConfig } from "../runtime/runtime-loader.js";

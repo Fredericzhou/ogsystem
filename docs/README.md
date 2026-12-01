@@ -78,10 +78,12 @@ create a parallel Role, Semantic IR, or Harness model.
 
 ## Paper and Publications
 
-- [OGSystem Engineering Paper and Literature Hub (2026)](paper/README.md): Complete Chinese/English manuscripts, traceable references, and independent researcher submission guide.
-- [Chinese Paper: 面向有界多智能体协作的持久化扩展状态机运行时与工程实践](paper/ogsystem-paper-zh.md)
-- [English Paper: A Persistent Extended Finite State Machine Runtime for Bounded Multi-Agent Collaboration](paper/ogsystem-paper-en.md)
-- [Traceable Literature Baseline (2015-2026)](paper/traceable-references.md): Official URLs, DOIs, standards, and repositories.
+- [SCICO OSP Paper and Publications Hub](paper/README.md): Active Elsevier SCICO Original Software Publication assets, clean-room artifact export commands, and submission index.
+- [SCICO OSP LaTeX Submission Package (`elsarticle-osp`)](paper/elsarticle-osp/README.md): Standalone modular `elsarticle` source, native TikZ figures, tables, highlights, and submission archive.
+- [SCICO OSP Manuscript (English)](paper/scico-osp-paper-en.md) & [中文对照稿](paper/scico-osp-paper-zh.md)
+- [Formal Model and Design-Level Safety Proofs](paper/formal-model-and-proofs.md)
+- [Paper Experiment & Release Master Plan](paper/paper-experiment-master-plan.md)
+- [Archived Historical Paper Drafts & References](paper/archive/README.md): Superseded long-paper drafts, historical plans, and third-party PDF cache (not for submission).
 - [Runtime replay benchmark](development/benchmarks/runtime-replay.md)
 
 ## Archive

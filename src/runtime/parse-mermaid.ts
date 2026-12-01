@@ -281,14 +281,14 @@ function validateContextSelector(args: {
 function parseNodeToken(token: string, lineNumber?: number): ParsedNodeToken {
   const trimmed = token.trim();
   const normalized = trimmed.toLowerCase();
-  if (trimmed === "start[开始]") {
+  if (trimmed === "start[开始]" || trimmed === "start[Start]") {
     return {
       kind: "special-role",
       roleId: SYSTEM_START_ROLE_ID,
       special: "start"
     };
   }
-  if (trimmed === "end[结束]") {
+  if (trimmed === "end[结束]" || trimmed === "end[End]") {
     return {
       kind: "special-role",
       roleId: SYSTEM_END_ROLE_ID,

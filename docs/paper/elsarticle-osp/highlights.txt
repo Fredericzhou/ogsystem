@@ -1,0 +1,4 @@
+- State-machine-governed transactional runtime secures multi-role AI collaboration.
+- Compiled EFSM, closed-world events, and least-privilege tools bound agent loops.
+- Parallel splits, sticky-fail/quorum joins, and CAS locks enforce safe releases.
+- Reduced False Completion Rate (5/10 to 0/10) with offline-auditable provenance.

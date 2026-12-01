@@ -6,7 +6,7 @@ import { basename, resolve } from "node:path";
 
 import { readJsonFile } from "../runtime/json-file.js";
 import { loadModelCatalog } from "../runtime/model-catalog.js";
-import { loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
 import { parseSystemFromMermaidSource } from "../runtime/parse-mermaid.js";
 import { buildRunPlanFingerprint } from "../runtime/plan-fingerprint.js";
 import { loadProjectRunPlan } from "../runtime/project-run.js";

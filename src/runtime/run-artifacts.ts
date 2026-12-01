@@ -35,8 +35,8 @@ import {
   redactPromptText,
   stringifyRedactedUnknown
 } from "./redaction.js";
-import { validateV2ContractValue } from "./contract-v2-loader.js";
-import type { HumanReviewRequestV2 } from "./contract-v2.js";
+import { validateV2ContractValue } from "./policy-contract-loader.js";
+import type { HumanReviewRequest } from "./policy-contracts.js";
 import type {
   AuditRecord,
   BranchRecord,
@@ -1818,7 +1818,7 @@ export async function persistHumanReviewRequest(args: {
   await mkdir(args.context.reviewsDir, { recursive: true });
   const trigger = args.review.kind === "loop_budget" ? "exception" : "explicit";
   const status = args.review.status === "expired" ? "cancelled" : args.review.status === "paused" ? "pending" : args.review.status;
-  const request: HumanReviewRequestV2 & { payload: Record<string, unknown> } = {
+  const request: HumanReviewRequest & { payload: Record<string, unknown> } = {
     ogsContractVersion: 2,
     schemaVersion: 1,
     reviewId: args.review.reviewId,
@@ -1956,7 +1956,7 @@ export async function persistHumanReviewDecision(args: {
   if (!(trigger === "explicit" ? businessActions : exceptionActions).has(action)) {
     throw new Error(`V2_REVIEW_ACTION_INVALID: ${trigger} review cannot persist action "${action}"`);
   }
-  const decision: HumanReviewRequestV2 & { payload: Record<string, unknown> } = {
+  const decision: HumanReviewRequest & { payload: Record<string, unknown> } = {
     ogsContractVersion: 2,
     schemaVersion: 1,
     reviewId: args.decision.reviewId,

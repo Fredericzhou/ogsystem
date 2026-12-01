@@ -1,56 +1,23 @@
 import { createHash } from "node:crypto";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
-/** Contract Set v2 capability facts exposed by discovery. */
-export type CapabilityPreview = {
-  ogsContractVersion: 2;
-  schemaVersion: 1;
-  backend: string;
-  model?: string;
-  variant?: string;
-  reasoningEfforts?: string[];
-  verifiedTools: string[];
-  adapterVersion?: string;
-  verifiedAt: string;
-  digest: string;
-  readiness: "ready" | "degraded" | "unavailable";
-};
+import type {
+  CapabilityPreview,
+  EffectiveEnvironmentPolicy,
+  RunCapabilitySnapshot
+} from "./policy-contracts.js";
 
-/** Immutable capability facts used by one Run and reused during recovery. */
-export type RunCapabilitySnapshot = {
-  ogsContractVersion: 2;
-  schemaVersion: 1;
-  backend: string;
-  model: string;
-  variant?: string;
-  requestedReasoningEffort?: string;
-  effectiveReasoningEffort?: string;
-  adapterVersion: string;
-  verifiedAt: string;
-  verifiedTools: string[];
-  digest: string;
-};
+export type {
+  CapabilityPreview,
+  EffectiveEnvironmentPolicy,
+  RunCapabilitySnapshot
+} from "./policy-contracts.js";
 
 export type EnvironmentIntent = {
   filesystem?: { read?: boolean; write?: boolean } | "staged" | "read_only" | "none";
   process?: boolean | "allow" | "deny";
   network?: boolean | "allow" | "deny";
   limits?: Partial<EffectiveEnvironmentPolicy["limits"]>;
-};
-
-export type EffectiveEnvironmentPolicy = {
-  ogsContractVersion: 2;
-  schemaVersion: 1;
-  root: string;
-  filesystem: { read: boolean; write: boolean };
-  process: boolean;
-  network: boolean;
-  limits: {
-    timeoutMs: number;
-    maxOutputBytes: number;
-    maxStorageBytes: number;
-  };
-  policyDigest: string;
 };
 
 export type AdapterResourceCapabilities = {

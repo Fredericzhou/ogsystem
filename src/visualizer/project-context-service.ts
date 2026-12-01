@@ -4,7 +4,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { compileExecutionSnapshot } from "../runtime/compiler.js";
 import { resolveProjectRoleRepoRoot, resolveProjectRoleRootDir } from "../runtime/bundled-repos.js";
 import { loadFlowContractPlan } from "../runtime/flow-contract.js";
-import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
 import { readJsonFile } from "../runtime/json-file.js";
 import { loadModelCatalog, mergeModelCatalogWithLiveSnapshot } from "../runtime/model-catalog.js";
 import { resolveModelSelectionForSystem } from "../runtime/model-selection.js";
@@ -14,7 +14,7 @@ import { loadLaws, loadRolePackages, loadRuntimeConfig, loadUserProfile } from "
 import { resolveEffectiveLaw } from "../runtime/runtime-setup.js";
 import type { CompilerDiagnostic } from "../runtime/compiler.js";
 import type { ResolvedModelRuntimeConfig } from "../runtime/model-selection.js";
-import type { ExecutionBindingsV2 } from "../runtime/contract-v2.js";
+import type { ExecutionBindings } from "../runtime/policy-contracts.js";
 import type {
   CliTool,
   ExecutionProfile,
@@ -31,7 +31,7 @@ export type ProjectContext = {
   system: SystemDefinition;
   runtimeConfig: RuntimeConfig;
   modelSelection: unknown;
-  executionBindings: ExecutionBindingsV2;
+  executionBindings: ExecutionBindings;
   modelCatalog: unknown;
   laws: unknown;
   effectiveLaw: ReturnType<typeof resolveEffectiveLaw>;
@@ -198,7 +198,7 @@ export async function assembleProjectContextFromSource(args: {
   systemSource: string;
   modelCatalogModels?: ModelCatalogEntry[];
   modelCatalogGeneratedAt?: string;
-  executionBindings?: ExecutionBindingsV2;
+  executionBindings?: ExecutionBindings;
 }): Promise<ProjectContext> {
   const paths = resolveOgsPaths(args.workdir);
   const systemPath = args.systemPath ?? resolve(args.workdir, "system.mmd");

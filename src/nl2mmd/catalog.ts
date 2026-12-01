@@ -22,7 +22,7 @@ import {
 import { readJsonFile } from "../runtime/json-file.js";
 import { chooseDefaultModelFromCatalog, loadModelCatalog } from "../runtime/model-catalog.js";
 import { isDirectModelRef } from "../runtime/model-selection.js";
-import { loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
+import { loadExecutionBindingsV2 } from "../runtime/policy-contract-loader.js";
 import { loadRolePackage } from "../runtime/role-repo.js";
 import { designDigest, loadSystemDesign } from "../design/index.js";
 import { logNl2MmdDebug } from "./logger.js";

@@ -9,8 +9,8 @@ import {
   type CompiledExecutionSnapshot
 } from "./compiler.js";
 import { createExecutionPlan } from "./execution-plan.js";
-import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "./contract-v2-loader.js";
-import type { HarnessTemplateV2, ExecutionBindingsV2 } from "./contract-v2.js";
+import { assertNoLegacyV1ExecutionAssets, loadExecutionBindingsV2 } from "./policy-contract-loader.js";
+import type { ExecutionBindingTemplate, ExecutionBindings } from "./policy-contracts.js";
 import { loadFlowContractPlan } from "./flow-contract.js";
 import { loadModelCatalog, mergeModelCatalogWithLiveSnapshot } from "./model-catalog.js";
 import { resolveModelSelectionForSystem } from "./model-selection.js";
@@ -26,7 +26,7 @@ import {
   createEffectiveExecutionPolicy,
   createRunCapabilitySnapshot,
   resolveEffectiveEnvironmentPolicy
-} from "./v2-execution-policy.js";
+} from "./execution-policy.js";
 import type { SemanticIR } from "./semantic-ir.js";
 import { designDigest, designToSystemDefinition, loadSystemDesign } from "../design/index.js";
 import { resolveProjectTargetDirectory } from "./project-target.js";
@@ -61,7 +61,7 @@ async function materializeV2ExecutionPolicies(
   plan: ExecutionPlan,
   runRoot: string,
   frozenByRoleId?: Record<string, Record<string, unknown>>,
-  harnessTemplatesByRoleId?: Record<string, HarnessTemplateV2>,
+  harnessTemplatesByRoleId?: Record<string, ExecutionBindingTemplate>,
   options?: { skipCapabilityDiscovery?: boolean }
 ): Promise<Record<string, Record<string, unknown>>> {
   if (Object.keys(harnessTemplatesByRoleId ?? {}).length > 0) await mkdir(runRoot, { recursive: true });
@@ -75,7 +75,7 @@ async function materializeV2ExecutionPolicies(
     if (template && !adapter) throw new Error(`V2_HARNESS_BACKEND_UNAVAILABLE: ${node.binding.backend}`);
     const adapterVersion = adapter?.adapterVersion ?? `unversioned:${node.binding.backend}`;
     const frozen = frozenByRoleId?.[roleId];
-    let snapshot = frozen?.capabilitySnapshot as import("./v2-execution-policy.js").RunCapabilitySnapshot | undefined;
+    let snapshot = frozen?.capabilitySnapshot as import("./execution-policy.js").RunCapabilitySnapshot | undefined;
     if (snapshot) {
       assertCapabilitySnapshot(snapshot);
       if (snapshot.backend !== node.binding.backend || snapshot.model !== node.binding.modelId) {
@@ -121,7 +121,7 @@ async function materializeV2ExecutionPolicies(
       if (frozen.capabilityDigest !== undefined && frozen.capabilityDigest !== snapshot.digest) {
         throw new Error(`V2_RECOVERY_SNAPSHOT_MISMATCH: ${roleId} capability digest changed during recovery`);
       }
-      const environment = frozenEnvironment as import("./v2-execution-policy.js").EffectiveEnvironmentPolicy;
+      const environment = frozenEnvironment as import("./execution-policy.js").EffectiveEnvironmentPolicy;
       const verifiedFrozenPolicy = createEffectiveExecutionPolicy({
         allowedTools: frozenAllowedTools as string[],
         snapshot,
@@ -659,16 +659,16 @@ export async function prepareRuntimeSetup(args: {
   // has not yet persisted an explicit Harness binding index.
   await assertNoLegacyV1ExecutionAssets(assetWorkdir);
   const executionBindingsPath = resolve(assetWorkdir, ".ogs", "execution-bindings.json");
-  let executionBindings: ExecutionBindingsV2;
+  let executionBindings: ExecutionBindings;
   const frozenEffective = frozenResolvedConfig?.effective;
   const persistedFrozenBindings = frozenEffective && typeof frozenEffective === "object" && !Array.isArray(frozenEffective)
     ? (frozenEffective as Record<string, unknown>).executionBindings
     : undefined;
   if (args.resumeRunDir && frozenV2ExecutionPlans && persistedFrozenBindings && typeof persistedFrozenBindings === "object" && !Array.isArray(persistedFrozenBindings)) {
-    executionBindings = persistedFrozenBindings as ExecutionBindingsV2;
+    executionBindings = persistedFrozenBindings as ExecutionBindings;
   } else if (args.resumeRunDir && frozenV2ExecutionPlans) {
-    const harnessTemplates: Record<string, HarnessTemplateV2> = {};
-    const roles: ExecutionBindingsV2["roles"] = {};
+    const harnessTemplates: Record<string, ExecutionBindingTemplate> = {};
+    const roles: ExecutionBindings["roles"] = {};
     for (const roleId of system.roleIds) {
       const frozen = frozenV2ExecutionPlans[roleId];
       if (!frozen || typeof frozen.backend !== "string" || typeof frozen.model !== "string"
@@ -695,7 +695,7 @@ export async function prepareRuntimeSetup(args: {
           },
           process: policy.process === true ? "allow" : "deny",
           network: policy.network === true ? "allow" : "deny",
-          limits: policy.limits as HarnessTemplateV2["environment"]["limits"]
+          limits: policy.limits as ExecutionBindingTemplate["environment"]["limits"]
         }
       };
       roles[roleId] = { kind: "harness", harnessTemplate: templateId };
@@ -710,7 +710,7 @@ export async function prepareRuntimeSetup(args: {
     }
     executionBindings = await loadExecutionBindingsV2(executionBindingsPath);
   }
-  const harnessTemplatesByRoleId: Record<string, HarnessTemplateV2> = {};
+  const harnessTemplatesByRoleId: Record<string, ExecutionBindingTemplate> = {};
   {
     const defaultTemplateId = executionBindings.defaults?.harnessTemplate;
     for (const roleId of system.roleIds) {

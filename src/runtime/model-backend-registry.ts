@@ -21,7 +21,7 @@ import { resolveExecutable } from "./cli-adapter-support.js";
 import { createAgentEventEmitter, type AgentEvent } from "./agent-client-types.js";
 import type { ModelCatalogEntry, ModelCatalogSource, ReasoningEffort, ReasoningEffortLevel, RunContext } from "./types.js";
 import type { WorkspaceCapabilityPolicy } from "./backend-capabilities.js";
-import type { AdapterResourceCapabilities, EffectiveEnvironmentPolicy } from "./v2-execution-policy.js";
+import type { AdapterResourceCapabilities, EffectiveEnvironmentPolicy } from "./execution-policy.js";
 
 export type { WorkspaceCapabilityPolicy } from "./backend-capabilities.js";
 

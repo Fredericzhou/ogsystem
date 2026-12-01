@@ -2,9 +2,9 @@ import type { ReasoningEffort } from "./types.js";
 import type { WorkspaceRef } from "./workspace-contracts.js";
 
 /**
- * Contract Set v2 core objects.
+ * Policy & execution contract core objects.
  *
- * This module is deliberately independent from the v1 Semantic IR.  v2 roots
+ * This module is deliberately independent from the v1 Semantic IR.  Contract roots
  * carry an explicit contract-set marker and reject legacy execution fields
  * instead of silently interpreting them as compatibility input.
  */
@@ -16,7 +16,7 @@ export type ContractRoot = {
   schemaVersion: number;
 };
 
-export type RoleContractV2 = ContractRoot & {
+export type RoleContract = ContractRoot & {
   roleId: string;
   purpose: string;
   responsibility: {
@@ -53,7 +53,7 @@ export type ExceptionReviewAction = "continue" | "rework" | "reject" | "terminat
 /** Persisted Human Review decisions never include the internal timeout pause state. */
 export type HumanReviewAction = BusinessReviewAction | ExceptionReviewAction;
 
-export type BusinessGraphV2 = ContractRoot & {
+export type BusinessGraph = ContractRoot & {
   graphId: string;
   systemId: string;
   roles: string[];
@@ -67,7 +67,7 @@ export type BusinessGraphV2 = ContractRoot & {
   }>;
 };
 
-export type HandoffProjectionV2 = ContractRoot & {
+export type HandoffProjection = ContractRoot & {
   projectionId: string;
   edgeId: string;
   fromRoleId: string;
@@ -78,7 +78,7 @@ export type HandoffProjectionV2 = ContractRoot & {
   workspaceRefs: WorkspaceRef[];
 };
 
-export type EnvironmentIntentV2 = {
+export type BindingEnvironmentIntent = {
   filesystem: { read: boolean; write: boolean } | "staged" | "read_only" | "none";
   process: "allow" | "deny";
   network: "allow" | "deny";
@@ -89,7 +89,7 @@ export type EnvironmentIntentV2 = {
   };
 };
 
-export type HarnessTemplateV2 = ContractRoot & {
+export type ExecutionBindingTemplate = ContractRoot & {
   kind?: "harness";
   templateId: string;
   backend: string;
@@ -99,12 +99,12 @@ export type HarnessTemplateV2 = ContractRoot & {
   /** Canonical reasoning selection; the Adapter maps it to provider settings. */
   reasoningEffort?: ReasoningEffort;
   allowedTools: string[];
-  environment: EnvironmentIntentV2;
+  environment: BindingEnvironmentIntent;
   preset?: string;
 };
 
-export type ExecutionBindingsV2 = ContractRoot & {
-  harnessTemplates?: Record<string, HarnessTemplateV2>;
+export type ExecutionBindings = ContractRoot & {
+  harnessTemplates?: Record<string, ExecutionBindingTemplate>;
   defaults?: { harnessTemplate?: string };
   roles: Record<string, {
     kind: "harness";
@@ -112,7 +112,10 @@ export type ExecutionBindingsV2 = ContractRoot & {
   }>;
 };
 
-export type CapabilityPreviewV2 = ContractRoot & {
+/** Capability facts exposed by discovery. */
+export type CapabilityPreview = {
+  ogsContractVersion: 2;
+  schemaVersion: 1;
   backend: string;
   model?: string;
   variant?: string;
@@ -124,7 +127,10 @@ export type CapabilityPreviewV2 = ContractRoot & {
   readiness: "ready" | "degraded" | "unavailable";
 };
 
-export type RunCapabilitySnapshotV2 = ContractRoot & {
+/** Immutable capability facts used by one Run and reused during recovery. */
+export type RunCapabilitySnapshot = {
+  ogsContractVersion: 2;
+  schemaVersion: 1;
   backend: string;
   model: string;
   variant?: string;
@@ -136,33 +142,37 @@ export type RunCapabilitySnapshotV2 = ContractRoot & {
   digest: string;
 };
 
-export type EffectiveEnvironmentPolicyV2 = {
+export type EffectiveEnvironmentPolicy = {
   ogsContractVersion: 2;
   schemaVersion: 1;
   root: string;
   filesystem: { read: boolean; write: boolean };
   process: boolean;
   network: boolean;
-  limits: { timeoutMs: number; maxOutputBytes: number; maxStorageBytes: number };
+  limits: {
+    timeoutMs: number;
+    maxOutputBytes: number;
+    maxStorageBytes: number;
+  };
   policyDigest: string;
 };
 
-export type ResolvedExecutionPlanV2 = ContractRoot & {
+export type ResolvedExecutionPlan = ContractRoot & {
   roleId: string;
   backend: string;
   model: string;
   variant?: string;
   reasoningEffort?: ReasoningEffort;
   effectiveReasoningEffort?: Exclude<ReasoningEffort, "auto">;
-  capabilitySnapshot: RunCapabilitySnapshotV2;
+  capabilitySnapshot: RunCapabilitySnapshot;
   allowedTools: string[];
   verifiedTools: string[];
-  effectiveEnvironmentPolicy: EffectiveEnvironmentPolicyV2;
+  effectiveEnvironmentPolicy: EffectiveEnvironmentPolicy;
   policyDigest: string;
   recoveryIdentity: string;
 };
 
-export type HumanReviewRequestV2 = ContractRoot & {
+export type HumanReviewRequest = ContractRoot & {
   schemaVersion: 1;
   reviewId: string;
   runId: string;
@@ -192,7 +202,7 @@ export type HumanReviewRequestV2 = ContractRoot & {
   };
 };
 
-export type EvidenceEventV2<TPayload = unknown> = ContractRoot & {
+export type EvidenceEvent<TPayload = unknown> = ContractRoot & {
   schemaVersion: 1;
   eventId: string;
   eventType: string;
@@ -201,7 +211,7 @@ export type EvidenceEventV2<TPayload = unknown> = ContractRoot & {
   payload: TPayload;
 };
 
-export type ToolInvocationEvidenceV2 = {
+export type ToolInvocationEvidence = {
   roleId: string;
   executionId: string;
   backend: string;
@@ -213,7 +223,7 @@ export type ToolInvocationEvidenceV2 = {
   policyDigest?: string;
 };
 
-export type PermissionRequestEvidenceV2 = {
+export type PermissionRequestEvidence = {
   requestId: string;
   backend: string;
   resource: string;

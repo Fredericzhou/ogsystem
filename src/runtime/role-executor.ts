@@ -1308,7 +1308,7 @@ export async function executeRoleNode(args: {
       try {
         const resolvedV2Node = args.node as ExecutionPlanNode & {
           effectiveTools?: string[];
-          effectiveEnvironmentPolicy?: import("./v2-execution-policy.js").EffectiveEnvironmentPolicy;
+          effectiveEnvironmentPolicy?: import("./execution-policy.js").EffectiveEnvironmentPolicy;
         };
         result = await args.executor.execute({
           roleId: args.roleId,
@@ -1445,7 +1445,7 @@ export async function executeRoleNode(args: {
     }
 
     const maxStorageBytes = (args.node as ExecutionPlanNode & {
-      effectiveEnvironmentPolicy?: import("./v2-execution-policy.js").EffectiveEnvironmentPolicy;
+      effectiveEnvironmentPolicy?: import("./execution-policy.js").EffectiveEnvironmentPolicy;
     }).effectiveEnvironmentPolicy?.limits.maxStorageBytes;
     if (maxStorageBytes !== undefined) {
       await assertExecutionWorkspaceStorageQuota(executionWorkspace, maxStorageBytes);

@@ -1,7 +1,7 @@
 import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { assertNoLegacyV1ExecutionAssets } from "../../../dist/runtime/contract-v2-loader.js";
+import { assertNoLegacyV1ExecutionAssets } from "../../../dist/runtime/policy-contract-loader.js";
 import { validateLawsConfig } from "../../../dist/runtime/config.js";
 
 const ROLE_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
