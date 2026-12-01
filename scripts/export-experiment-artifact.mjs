@@ -632,8 +632,8 @@ await cp(join(repoRoot, "pnpm-lock.yaml"), join(outDir, "pnpm-lock.yaml"));
 
 // 6. README.
 const hiddenRow = includeHiddenTests
-  ? "| `benchmarks/live-pilot/tasks/*` | Frozen task repos, visible tests, and post-arm hidden oracles for paper replication |"
-  : "| `benchmarks/live-pilot/tasks/*` | Frozen task repos and visible tests (hidden oracles omitted in public mode) |";
+  ? "| `benchmarks/live-pilot/tasks/*` | Frozen task repos, visible tests, and post-arm hidden evaluation oracles |"
+  : "| `benchmarks/live-pilot/tasks/*` | Frozen task repos and visible tests |";
 
 await writeFile(join(outDir, "README.md"), `# ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
 
@@ -641,7 +641,7 @@ await writeFile(join(outDir, "README.md"), `# ogs — Transactional Single-Works
 - **License:** Apache-2.0
 - **Version:** 1.0.0
 
-Clean-room replication artifact for the accompanying Science of Computer Programming (SCICO) Original Software Publication.
+Transactional single-workspace governance runtime for verifiable multi-role AI delivery over Git + LFS, with runnable examples, benchmarks, and an offline verification suite.
 
 ## Prerequisites
 
@@ -654,7 +654,7 @@ pnpm install --frozen-lockfile
 pnpm run verify:all
 \`\`\`
 
-\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end: SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`), TypeScript build, 3/3 illustrative workflow static compilation & contract checks, 229/229 decoupled runtime unit tests, 6/6 deterministic EFSM ablation traces, 5/5 real-Git sandbox protocol checks, Table 2 report aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}.
+\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end: SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`), TypeScript build, 3/3 illustrative workflow static compilation & contract checks, 229/229 runtime unit tests, 6/6 deterministic EFSM ablation traces, 5/5 real-Git sandbox protocol checks, benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}.
 
 To watch a complete end-to-end run print to the console (scripted planner/implementer/reviewer over real Git worktrees; approve, reject and stale-head scenarios; no API key, no network), run \`pnpm run demo:mock\`. The scripted roles stand in for model output; the transactional contract itself is the real runtime. To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your own model credentials).
 
@@ -712,17 +712,17 @@ flowchart LR
   chief -->|READY| done([End])
 \`\`\`
 
-## Artifact Contents
+## Repository Layout
 
 | Path | Purpose |
 | :-- | :-- |
-| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context-Map runtime under test |
+| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context-Map runtime |
 | \`benchmarks/run-live-pilot.mjs\` | Live-LLM controlled study (5 tasks x 2 seeds x 4 arms = 40 units) |
 ${hiddenRow}
 | \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
-| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded v3 reports into the paper's summary tables |
+| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded v3 benchmark reports into summary tables |
 | \`benchmarks/results/\` | Recorded v3 seed reports, delivery snapshots, ablation, and summary |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 229 cases) |
@@ -730,10 +730,9 @@ ${hiddenRow}
 
 ## Verification Summary
 
-All core results reported in Table 2 of the manuscript are directly reproducible offline inside this
-clean-room artifact (zero LLM calls):
+All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **${keptTests.length} decoupled runtime unit test files (229/229 cases passing, 0 failed)** exercising the EFSM, Join, Context Map, Git+LFS Workspace, Expected-Head CAS Lock, and Release Materialization substrate.
+- **${keptTests.length} runtime unit test files (229/229 cases passing, 0 failed)** exercising the EFSM, Join, Context Map, Git+LFS Workspace, Expected-Head CAS Lock, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
@@ -758,7 +757,7 @@ tables can be re-derived without model access.
 
 ## Integrity & Reproducibility
 
-Recorded benchmark logs normalize machine-specific temporary paths (\`<TMPDIR>/\`) so reports remain portable across operating systems; all content digests hash file contents rather than paths. Verify artifact integrity cross-platform with \`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
+Recorded benchmark logs normalize machine-specific temporary paths (\`<TMPDIR>/\`) so reports remain portable across operating systems; all content digests hash file contents rather than paths. Verify repository integrity cross-platform with \`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
 `);
 
 // 6b. Neutralize residual internal UI/tooling comments and identifiers in exported src/**/*.ts.
