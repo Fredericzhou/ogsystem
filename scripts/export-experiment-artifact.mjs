@@ -639,9 +639,6 @@ const hiddenRow = includeHiddenTests
 
 await writeFile(join(outDir, "README.md"), `# ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
 
-- **Author:** Feng Zhou (Independent Researcher)
-- **ORCID:** https://orcid.org/0009-0009-6089-971X
-- **Contact:** zhoufeng_nuaa@163.com
 - **Repository:** https://github.com/maplezhou13/ogs
 - **License:** Apache-2.0
 - **Version:** 1.0.0
