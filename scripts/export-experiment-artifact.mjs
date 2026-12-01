@@ -335,7 +335,7 @@ const pkg = {
   name: "ogs",
   version: "1.0.0",
   description: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery",
-  author: "Feng Zhou <zhoufeng_nuaa@163.com>",
+  author: "Feng Zhou",
   license: "Apache-2.0",
   homepage: "https://github.com/maplezhou13/ogs",
   repository: {
@@ -578,7 +578,7 @@ for (const spec of EXAMPLES) {
 console.log(\`\\n✓ Verified \${passed}/\${EXAMPLES.length} illustrative examples statically (0 LLM calls, 0 UI dependencies).\`);
 `);
 await writeFile(join(outDir, "NOTICE"), `ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
-Copyright 2026 Feng Zhou (ORCID: 0009-0009-6089-971X, zhoufeng_nuaa@163.com)
+Copyright 2026 Feng Zhou
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 Third-party runtime dependencies are declared in package.json / pnpm-lock.yaml
@@ -601,8 +601,6 @@ repository-code: "https://github.com/maplezhou13/ogs"
 authors:
   - family-names: Zhou
     given-names: Feng
-    email: zhoufeng_nuaa@163.com
-    orcid: "https://orcid.org/0009-0009-6089-971X"
 `);
 await mkdir(join(outDir, ".github", "workflows"), { recursive: true });
 await writeFile(join(outDir, ".github", "workflows", "verify.yml"), `name: verify
@@ -804,6 +802,7 @@ const FORBIDDEN = [
   [/\/(?:Users|home)\/(?!maple\/private\/workspace\/data\.txt|operator(?:[\/\s"'`<>]|$))\S+/, "local home path"],
   [/\/(?:private\/)?var\/folders\//, "macOS temp path"],
   [/(?<!github\.com\/)(?:maplezhou|Fredericzhou|orca\/workspaces)|github\.com\/maplezhou(?!13\/ogs\b)/i, "local identity handle"],
+  [/zhoufeng_nuaa|163\.com|0009-0009-6089-971X|orcid\.org/i, "personal email or ORCID identifier"],
   [/\b(?:Studio|Visualizer|NL2MMD|Not included|commercial|proprietary|open-core)\b|team-site|tailnet|ogsystem-private|studio-authoring|imported\.agency|apps\/team|Team Site/i, "commercial or internal-layer marker"],
   [/ses_e1af[a-zA-Z0-9]+|01a1e50e-[a-zA-Z0-9-]+|msg_093c[a-zA-Z0-9]+/, "unredacted session/message ID"],
   [/127\.0\.0\.1:(?:52195|4173|4174|4177)|:(?:52195|4173|4174|4177)\b/, "local development port"],
