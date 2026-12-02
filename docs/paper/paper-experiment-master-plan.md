@@ -193,11 +193,12 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 
 ## 8. SCICO OSP Release & Phase-2 Follow-Up Plan
 
-> **Current Submission Scope:** The active submission target is **ONLY** the Elsevier SCICO Original Software Publication (OSP) short paper (`docs/paper/elsarticle-osp/` and `docs/paper/scico-osp-paper-{en,zh}.md`). Historical long-paper drafts (`docs/paper/elsarticle/`, `ogs-submission-paper-{en,zh}.md`, and `ogsystem-paper-{en,zh}.md`) are archived as reference only and are **not** scheduled for submission.
+> **Current Submission Scope:** The active submission target is **ONLY** the Elsevier SCICO Original Software Publication (OSP) short paper (`docs/paper/elsarticle-osp/` and `docs/paper/scico-osp-paper-{en,zh}.md`). Historical long-paper drafts (`docs/paper/archive/elsarticle/`, `docs/paper/archive/ogs-submission-paper-{en,zh}.md`, and `docs/paper/archive/ogsystem-paper-{en,zh}.md`) are archived under `docs/paper/archive/` as reference only and are **not** scheduled for submission.
 
-The following operational release tasks and Phase-2 empirical milestones are tracked here rather than inside Section 5 of the submitted SCICO OSP manuscript:
+The following operational release tasks and Phase-2 empirical/architectural milestones are tracked here rather than inside Section 5 of the submitted SCICO OSP manuscript:
 
 1. **Clean-Room `v1.0.0` Release & Zenodo Archival DOI:** Publish the verified clean-room `v1.0.0` tag to `https://github.com/maplezhou13/ogs` and mint the archival Zenodo DOI; update Table 3 row `C2` (`Zenodo archive DOI assigned upon acceptance`) upon acceptance/publication.
 2. **End-to-End Compiled Stack Benchmarks:** Run live multi-task benchmarks end-to-end through the full Mermaid-to-LangGraph execution stack alongside `WorkspaceCoordinator`.
 3. **Multi-Model, `B2+reconciler`, & External Platform Replication:** Replicate the evaluation protocol across multiple foundation models, an isolated `B2+reconciler` arm (to isolate reconciliation from merge-worktree governance), and external agent platforms (e.g., OpenHands).
 4. **Non-Code Document & Multi-Reviewer Workflows:** Extend empirical evaluation beyond code repositories to non-code technical document and multi-reviewer workflows using blinded human rubrics.
+5. **Substrate-Centric Bounded Retrieval over `WorkspaceRef` Evidence Graphs (Direction A, inspired by ScaleMAS `arXiv:2610.16120`):** Layer an asynchronous, citation-indexed, bounded-read retrieval mechanism (`top-k` relevance + reference-frequency ranking) on top of `Context Projection Map` and immutable `WorkspaceRef` artifacts, enabling the runtime to scale smoothly from 3–10 roles to 32–128 parallel roles (e.g., large-scale cross-document contradiction auditing and multi-module repository audits) without superlinear reading-tax growth or context dilution, while preserving transactional CAS write integrity and offline auditability.
