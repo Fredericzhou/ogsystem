@@ -1,5 +1,5 @@
 import { createAgentEventEmitter } from "./agent-client-types.js";
-import { AcpClient } from "./acp-client.js";
+import { AcpClient, type AcpClientOptions } from "./acp-client.js";
 import { boundedText, modelFromEnv, schemaInstruction } from "./cli-adapter-support.js";
 import { OpencodeExecutionError } from "./opencode-executor.js";
 import type { BackendExecuteRequest, BackendRunSession } from "./model-backend-registry.js";
@@ -21,11 +21,20 @@ export type AcpPermissionDecision = {
 };
 
 export type AcpAdapterDefinition = {
-  backendId: "qwen" | "kimi";
+  backendId: "qwen" | "kimi" | "dsh";
   command: string;
   args: string[];
+  env?: NodeJS.ProcessEnv;
+  shell?: boolean;
   protocolVersion: number;
   modelEnv: string;
+  /** Spawn a separately configured ACP process for a frozen role policy. */
+  isolateSessions?: boolean;
+  sessionScopeKey?: (request: BackendExecuteRequest, executionDirectory: string) => string;
+  createClientOptions?: (args: { request: BackendExecuteRequest; executionDirectory: string }) => Promise<{
+    options: Partial<Omit<AcpClientOptions, "cwd" | "protocolVersion">>;
+    dispose?: () => Promise<void>;
+  }>;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
@@ -172,21 +181,51 @@ export function decideAcpPermission(
 }
 
 export function createAcpRunSession(definition: AcpAdapterDefinition, args: { targetDir: string; runContext: RunContext }): BackendRunSession {
-  let clientPromise: Promise<AcpClient> | undefined;
+  const clientPromises = new Map<string, Promise<AcpClient>>();
+  const clientDisposers = new Map<string, () => Promise<void>>();
   const sessionByKey = new Map<string, string>();
   const sessionDirectoryByKey = new Map<string, string>();
   const capabilityByKey = new Map<string, ReasoningCapability>();
   const activeSessionIds = new Set<string>();
-  const getClient = () => clientPromise ??= AcpClient.start({ command: definition.command, args: definition.args, cwd: args.targetDir, protocolVersion: definition.protocolVersion });
+  const clientBySessionId = new Map<string, AcpClient>();
+  const getClient = async (request: BackendExecuteRequest, key: string, executionDirectory: string): Promise<AcpClient> => {
+    const scope = definition.isolateSessions ? `${key}\0${resolve(executionDirectory)}` : "shared";
+    let promise = clientPromises.get(scope);
+    if (!promise) {
+      promise = (async () => {
+        const launch = await definition.createClientOptions?.({ request, executionDirectory });
+        if (launch?.dispose) clientDisposers.set(scope, launch.dispose);
+        try {
+          return await AcpClient.start({
+            command: definition.command,
+            args: definition.args,
+            env: definition.env,
+            shell: definition.shell,
+            cwd: executionDirectory,
+            protocolVersion: definition.protocolVersion,
+            ...launch?.options
+          });
+        } catch (error) {
+          await launch?.dispose?.().catch(() => undefined);
+          clientDisposers.delete(scope);
+          throw error;
+        }
+      })();
+      clientPromises.set(scope, promise);
+    }
+    return promise;
+  };
   return {
     async execute(request: BackendExecuteRequest) {
       const phase = request.promptCallPhase ?? "primary";
       await request.onPromptCall?.({ phase, ordinal: 1, stage: "before", prompt: request.prompt });
-      const client = await getClient();
-      const key = request.sessionKey ?? request.roleId;
-      let recreatedFrom: string | undefined;
       const executionDirectory = request.executionDirectory ?? request.directory;
       const normalizedExecutionDirectory = resolve(executionDirectory);
+      const baseKey = request.sessionKey ?? request.roleId;
+      const scopedKey = definition.sessionScopeKey?.(request, normalizedExecutionDirectory);
+      const key = scopedKey ? `${baseKey}\0${scopedKey}` : baseKey;
+      const client = await getClient(request, key, executionDirectory);
+      let recreatedFrom: string | undefined;
       const knownDirectory = sessionDirectoryByKey.get(key);
       // A session is tied to the directory it was created in. Never carry a
       // session from an earlier clean-room execution into a new directory.
@@ -198,6 +237,7 @@ export function createAcpRunSession(definition: AcpAdapterDefinition, args: { ta
         const session = await client.createSessionInfo(executionDirectory, request.timeoutMs);
         sessionId = session.sessionId;
         sessionModelId = session.modelId;
+        clientBySessionId.set(sessionId, client);
         if (session.reasoning) capabilityByKey.set(key, session.reasoning);
         sessionByKey.set(key, sessionId);
         sessionDirectoryByKey.set(key, normalizedExecutionDirectory);
@@ -206,6 +246,7 @@ export function createAcpRunSession(definition: AcpAdapterDefinition, args: { ta
           const loaded = await client.loadSession(sessionId, executionDirectory, request.timeoutMs);
           sessionId = loaded.sessionId;
           sessionModelId = loaded.modelId;
+          clientBySessionId.set(sessionId, client);
           if (loaded.reasoning) capabilityByKey.set(key, loaded.reasoning);
           sessionByKey.set(key, sessionId);
           sessionDirectoryByKey.set(key, normalizedExecutionDirectory);
@@ -214,6 +255,7 @@ export function createAcpRunSession(definition: AcpAdapterDefinition, args: { ta
           const session = await client.createSessionInfo(executionDirectory, request.timeoutMs);
           sessionId = session.sessionId;
           sessionModelId = session.modelId;
+          clientBySessionId.set(sessionId, client);
           if (session.reasoning) capabilityByKey.set(key, session.reasoning);
           sessionByKey.set(key, sessionId);
           sessionDirectoryByKey.set(key, normalizedExecutionDirectory);
@@ -299,18 +341,25 @@ export function createAcpRunSession(definition: AcpAdapterDefinition, args: { ta
       }
     },
     async abort(args) {
-      if (clientPromise) await clientPromise.then(async (client) => {
-        const sessionIds = args?.sessionId ? [args.sessionId] : [...activeSessionIds];
-        await Promise.all(sessionIds.map((sessionId) => client.request("session/cancel", { sessionId }).catch(() => undefined)));
-      });
+      const sessionIds = args?.sessionId ? [args.sessionId] : [...activeSessionIds];
+      await Promise.all(sessionIds.map(async (sessionId) => {
+        const client = clientBySessionId.get(sessionId);
+        if (client) await client.request("session/cancel", { sessionId }).catch(() => undefined);
+      }));
     },
     async close() {
-      if (clientPromise) await clientPromise.then((client) => client.close());
-      clientPromise = undefined;
+      await Promise.all([...clientPromises.entries()].map(async ([scope, promise]) => {
+        const client = await promise.catch(() => undefined);
+        await client?.close().catch(() => undefined);
+        await clientDisposers.get(scope)?.().catch(() => undefined);
+      }));
+      clientPromises.clear();
+      clientDisposers.clear();
       sessionByKey.clear();
       sessionDirectoryByKey.clear();
       capabilityByKey.clear();
       activeSessionIds.clear();
+      clientBySessionId.clear();
     }
   };
 }

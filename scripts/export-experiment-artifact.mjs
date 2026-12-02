@@ -184,6 +184,12 @@ const TEXT_EXT = new Set([".md", ".json", ".mjs", ".js", ".ts", ".py", ".txt", "
 const SANITIZERS = [
   [/\/(?:private\/)?var\/folders\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+\/(?:T\/)?/g, "<TMPDIR>/"],
   [/\/(?:Users|home)\/(?!maple\/private\/workspace\/data\.txt|operator(?:[\/\s"'`<>]|$))[^\s"'`<>)\],;]+/g, "<LOCAL_PATH>"],
+  [/[A-Za-z]:\\\\Users\\\\[^\\"\n]+\\\\AppData\\\\Local\\\\Temp\\\\/gi, "<TMPDIR>/"],
+  [/[A-Za-z]:\\Users\\[^\\"\n]+\\AppData\\Local\\Temp\\/gi, "<TMPDIR>/"],
+  [/[A-Za-z]:\\\\Users\\\\[^\\"\n]+\\\\AppData\\\\Local\\\\Programs\\\\[^\s"'`<>)\],;]+/gi, "<LOCAL_PATH>"],
+  [/[A-Za-z]:\\Users\\[^\\"\n]+\\AppData\\Local\\Programs\\[^\s"'`<>)\],;]+/gi, "<LOCAL_PATH>"],
+  [/[A-Za-z]:\\\\Users\\\\[^\\"\n]+/gi, "<LOCAL_PATH>"],
+  [/[A-Za-z]:\\Users\\[^\\"\n]+/gi, "<LOCAL_PATH>"],
   [/ses_e1af[a-zA-Z0-9]+/g, "ses_00000000000000000000000000"],
   [/01a1e50e-[a-zA-Z0-9-]+/g, "00000000-0000-0000-0000-000000000000"],
   [/msg_093c[a-zA-Z0-9]+/g, "msg_0000000000000000000000000000000000000000000000"],
@@ -267,12 +273,20 @@ for (const f of ["src/business-events.ts", "src/context-selector.ts"]) await cop
 // 2. Experiments.
 await copyTree("benchmarks", {
   filter: (rel) => {
+    const norm = rel.replace(/\\/g, "/");
     if (!includeHiddenTests && rel.split(sep).includes("hidden_tests")) return false;
     if (rel.endsWith(".verify.json")) return false;
+    if (norm.startsWith("benchmarks/results/deepseek-dsh-acp/pilot-")) return false;
     return true;
   },
   transform: (text, destRel) => {
     const norm = destRel.replace(/\\/g, "/");
+    if (norm === "benchmarks/results/deepseek-dsh-acp/README.md") {
+      return text.replace(
+        "; the `pilot-task-01*.json` files are preliminary smoke-run records and are excluded from the aggregates below.",
+        "."
+      );
+    }
     if (norm === "benchmarks/CORE-EXPERIMENT-REPRO.md") {
       return text
         .replaceAll("OGSystem V2", "ogs")
@@ -315,7 +329,7 @@ const sanitizeDocForExport = (text, destRel) => {
   if (norm === "docs/paper/formal-model-and-proofs.md") {
     return text
       .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`")
-      .replaceAll("(488 core tests pass, 596 total baseline)", "(229/229 decoupled runtime unit tests across 37 files pass in this clean-room artifact)");
+      .replaceAll("(488 core tests pass, 596 total baseline)", "(234/234 decoupled runtime unit tests across 39 files pass in this clean-room artifact)");
   }
   return text;
 };
@@ -656,7 +670,7 @@ Transactional single-workspace governance runtime for verifiable multi-role AI d
 
 ## Prerequisites
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`); without it those checks report \`0/0\` visible tests instead of real counts. Re-running the live LLM evaluation additionally requires your own \`codex\` CLI credentials (not needed for \`verify:all\`).
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`); without it those checks report \`0/0\` visible tests instead of real counts. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and/or \`codex\` CLI credentials (not needed for \`verify:all\`).
 
 ## Quick Start (Windows / macOS / Linux, Zero LLM Calls)
 
@@ -665,7 +679,7 @@ pnpm install --frozen-lockfile
 pnpm run verify:all
 \`\`\`
 
-\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end: SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`), TypeScript build, 3/3 illustrative workflow static compilation & contract checks, 229/229 runtime unit tests, 6/6 deterministic EFSM ablation traces, 5/5 real-Git sandbox protocol checks, benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}.
+\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end: SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`), TypeScript build, 3/3 illustrative workflow static compilation & contract checks, 234/234 runtime unit tests, 6/6 deterministic EFSM ablation traces, 5/5 real-Git sandbox protocol checks, benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}.
 
 To watch a complete end-to-end run print to the console (scripted planner/implementer/reviewer over real Git worktrees; approve, reject and stale-head scenarios; no API key, no network), run \`pnpm run demo:mock\`. The scripted roles stand in for model output; the transactional contract itself is the real runtime. To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your own model credentials).
 
@@ -728,22 +742,22 @@ flowchart LR
 | Path | Purpose |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map runtime |
-| \`benchmarks/run-live-pilot.mjs\` | Live-LLM controlled study (5 tasks x 2 seeds x 4 arms = 40 units) |
+| \`benchmarks/run-live-pilot.mjs\` | Live-LLM controlled study (5 tasks x 2 seeds x 4 arms = 40 units per backend; 80 total across DeepSeek Harness ACP and Codex CLI) |
 ${hiddenRow}
 | \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
 | \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded benchmark reports into summary tables |
-| \`benchmarks/results/\` | Recorded paired seed reports, delivery snapshots, ablation, and summary |
+| \`benchmarks/results/\` | Recorded paired seed reports (DeepSeek Harness ACP & Codex CLI), delivery snapshots, ablation, and summary |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
-| \`tests/\` | Runtime unit tests (${keptTests.length} files, 229 cases) |
-| \`docs/\` | Formal model and proofs, workspace contract |
+| \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
+| \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
 
 ## Verification Summary
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **${keptTests.length} runtime unit test files (229/229 cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, and Release Materialization substrate.
+- **${keptTests.length} runtime unit test files (234/234 cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
@@ -756,15 +770,13 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
 pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
-pnpm test                              # ${keptTests.length} runtime unit test files (229 cases)
+pnpm test                              # ${keptTests.length} runtime unit test files (234 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:summarize              # regenerate tables from recorded seed reports
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
-The 40-unit live study additionally needs a Codex CLI configured for the model named in
-\`benchmarks/CORE-EXPERIMENT-REPRO.md\` (not bundled). Recorded reports are provided so all
-tables can be re-derived without model access.
+Re-running the 80 live units additionally needs DeepSeek Harness ACP (\`benchmarks/results/deepseek-dsh-acp/README.md\`) and Codex CLI (\`benchmarks/CORE-EXPERIMENT-REPRO.md\`) configured for the named models (not bundled). Recorded reports are provided so all tables can be re-derived without model access.
 
 ## Integrity & Reproducibility
 
@@ -810,6 +822,7 @@ await neutralizeExportedSrc(join(outDir, "src"));
 const AUTHOR_METADATA_FILES = new Set(["README.md", "package.json", "NOTICE", "CITATION.cff"]);
 const FORBIDDEN = [
   [/\/(?:Users|home)\/(?!maple\/private\/workspace\/data\.txt|operator(?:[\/\s"'`<>]|$))\S+/, "local home path"],
+  [/[A-Za-z]:\\{1,2}Users\\{1,2}(?!operator(?:[\\\/\s"'`<>]|$))\S+/i, "Windows local home path"],
   [/\/(?:private\/)?var\/folders\//, "macOS temp path"],
   [/(?<!github\.com\/)(?:maplezhou|Fredericzhou|orca\/workspaces)|github\.com\/maplezhou(?!13\/ogs\b)/i, "local identity handle"],
   [/zhoufeng_nuaa|163\.com|0009-0009-6089-971X|orcid\.org/i, "personal email or ORCID identifier"],
@@ -1037,14 +1050,14 @@ ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archi
 1. **三层测试基线口径对比**：
    - **全仓工程基准（Full Monorepo）**：共 596 项测试（488 项核心通过、1 项 Windows 跳过、107 项 Team Site 企业级应用通过、0 项失败）；
    - **旧版阶段 A 候选包（Stage A Candidate Package）**：共 486 项核心测试（包含 Studio/Visualizer 本地工作台测试，已降级为历史备份）；
-   - **阶段 A-Min 最小实验复现包（Minimal Experiment Artifact）**：**${keptTests.length} 个运行时测试文件，共 229 项核心单元测试（100% 独立于 UI/Visualizer/Team-Site/NL2MMD/CLI）**；
-   - **实测执行结果**：**229 项通过，0 项失败，通过率 100%**。
+   - **阶段 A-Min 最小实验复现包（Minimal Experiment Artifact）**：**${keptTests.length} 个运行时测试文件，共 234 项核心单元测试（100% 独立于 UI/Visualizer/Team-Site/NL2MMD/CLI）**；
+   - **实测执行结果**：**234 项通过，0 项失败，通过率 100%**。
 
 2. **零成本与低成本实验复现全量通过**：
    - **纯文本示例静态编译与契约校验（\`pnpm run test:examples\`）**：3 个按业务场景命名的示例（\`examples/architecture-debate\`、\`examples/work-handoff-review\`、\`examples/quorum-review-board\`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
    - **EFSM 确定性消融（\`benchmarks/run-efsm-ablation.mjs\`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（\`benchmarks/run-protocol-eval.mjs --mode=sandbox\`）**：实测 Git 提交、状态检查与发布锁协议通过；
-   - **Live-Pilot 报告聚合（\`benchmarks/summarize-live-pilot.mjs\`）**：成功从 40 组 v3 运行日志中重新聚合并验证论文 Table 4、Table 5、Table 6 数据；
+   - **Live-Pilot 报告聚合（\`benchmarks/summarize-live-pilot.mjs\` 及 DeepSeek ACP 记录）**：覆盖双后端 80 组 v3 运行日志（DeepSeek Harness ACP 40 组 + Codex CLI 40 组），与论文 Table 2 数据一致；
 ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.mjs --dry-run\`）**：5 项任务定义与 Hidden Oracles 结构校验通过；\n` : ""}\
    - **离线证据链（\`scripts/reproduce-paper-results.mjs\`）**：4 项权威证据与形式化状态矩阵全部通过（0 API 成本）。
 
@@ -1079,7 +1092,7 @@ ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.
 - \`shasum -a 256 -c MANIFEST.sha256\`: ${timings.manifest || "< 1s"}
 - \`pnpm install --frozen-lockfile\`: ${timings.install || "~1s"}
 - \`pnpm run build\`: ${timings.build || "~4s"}
-- \`run-node-tests.mjs\` (229 项): ${timings.tests || "~30s"}
+- \`run-node-tests.mjs\` (234 项): ${timings.tests || "~30s"}
 - \`pnpm run test:examples\` (3 个业务示例): ${timings.examples || "< 1s"}
 - \`benchmarks/run-efsm-ablation.mjs\`: ${timings.ablation || "~1s"}
 - \`benchmarks/run-protocol-eval.mjs\`: ${timings.protocol || "~1s"}

@@ -12,20 +12,22 @@ import { execFile as execFileCallback, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
 import { performance } from "node:perf_hooks";
 import { parseArgs, promisify } from "node:util";
 import { createGitCollaboration, createWorkspaceCoordinator } from "../dist/runtime/adapter.js";
+import { dshBackendAdapter } from "../dist/runtime/dsh-adapter.js";
 
 const execFile = promisify(execFileCallback);
 const repoRoot = resolve(import.meta.dirname, "..");
 const tasksRoot = resolve(repoRoot, "benchmarks", "live-pilot", "tasks");
-const artifactRoot = resolve(repoRoot, "benchmarks", "results", "artifacts");
+const defaultArtifactRoot = resolve(repoRoot, "benchmarks", "results", "artifacts");
 
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
-    model: { type: "string", default: "gpt-6-luna" },
+    backend: { type: "string", default: "codex" },
+    model: { type: "string" },
     "reasoning-effort": { type: "string", default: "low" },
     arm: { type: "string", default: "all" },
     task: { type: "string", default: "all" },
@@ -33,6 +35,9 @@ const { values } = parseArgs({
     timeoutMs: { type: "string", default: "900000" },
     "dry-run": { type: "boolean", default: false },
     out: { type: "string", default: "" },
+    "artifact-dir": { type: "string", default: "" },
+    python: { type: "string", default: process.env.OGS_PYTHON_EXECUTABLE || "" },
+    "python-path": { type: "string", default: process.env.OGS_PYTHONPATH || "" },
     help: { type: "boolean", short: "h", default: false }
   },
   strict: false
@@ -44,24 +49,33 @@ OGSystem V2 live-model experiment driver
 Usage:
   node benchmarks/run-live-pilot.mjs --dry-run
   node benchmarks/run-live-pilot.mjs --task=all --arm=all --seed=1 --out=benchmarks/results/v3-s1.json
+  node benchmarks/run-live-pilot.mjs --backend=dsh --model=deepseek-v4-flash --reasoning-effort=low --task=all --arm=all --seed=1 --out=benchmarks/results/deepseek/v3-s1.json --artifact-dir=benchmarks/results/deepseek/artifacts
 
 Options:
-  --model=<id>             Unified model (default: gpt-6-luna)
-  --reasoning-effort=<x>  Codex reasoning effort (default: low)
+  --backend=<codex|dsh>     Model execution backend (default: codex)
+  --model=<id>             Model ID (Codex defaults to gpt-6-luna; DSH defaults to deepseek-v4-flash)
+  --reasoning-effort=<x>  Reasoning level (default: low)
   --arm=<A|B1|B2|C|all>   Arm selection (default: all)
   --task=<id|all>          Task selection (default: all)
   --seed=<n>               Paired execution-order seed (default: 1)
-  --timeoutMs=<ms>        Per-role Codex timeout (default: 900000)
+  --timeoutMs=<ms>        Per-role model timeout (default: 900000)
   --dry-run                Validate task oracles without model calls
   --out=<path>             Write full JSON evidence report
+  --artifact-dir=<path>    Write delivery snapshots under this directory
+  --python=<path>          Use this interpreter with -m pytest (default: pytest on PATH)
+  --python-path=<path>     Add an isolated Python package directory to PYTHONPATH
 `);
   process.exit(0);
 }
 
-const MODEL = values.model;
 const REASONING_EFFORT = values["reasoning-effort"];
 const TIMEOUT_MS = Number(values.timeoutMs);
 const SEED = String(values.seed);
+const BACKEND = values.backend;
+const MODEL = values.model || (BACKEND === "dsh" ? "deepseek-v4-flash" : "gpt-6-luna");
+const artifactRoot = values["artifact-dir"] ? resolve(repoRoot, values["artifact-dir"]) : defaultArtifactRoot;
+const PYTHON_EXECUTABLE = values.python || "";
+const PYTHON_PATH = values["python-path"] || "";
 
 async function git(cwd, args) {
   return execFile("git", ["-c", "user.name=OGS Pilot", "-c", "user.email=pilot@ogs.local", ...args], { cwd });
@@ -97,19 +111,97 @@ async function runCodex(cwd, prompt) {
   });
 }
 
+async function runDsh(cwd, prompt) {
+  const started = performance.now();
+  const root = resolve(cwd);
+  const effectiveTools = ["apply_patch", "edit", "glob", "grep", "read", "write"];
+  const executionPolicy = {
+    ogsContractVersion: 2,
+    schemaVersion: 1,
+    root,
+    filesystem: { read: true, write: true },
+    process: false,
+    network: false,
+    limits: { timeoutMs: TIMEOUT_MS, maxOutputBytes: 64 * 1024, maxStorageBytes: 64 * 1024 * 1024 },
+    policyDigest: `live-pilot-dsh:${root}`
+  };
+  const runContext = {
+    runId: `live-pilot-${SEED}-${createHash("sha256").update(root).digest("hex").slice(0, 12)}`
+  };
+  const session = await dshBackendAdapter.startRun({ runContext, targetDir: root });
+  try {
+    const result = await session.execute({
+      roleId: "live-pilot-role",
+      prompt,
+      schema: undefined,
+      modelId: MODEL,
+      reasoningEffort: REASONING_EFFORT,
+      workdir: root,
+      directory: root,
+      executionDirectory: root,
+      timeoutMs: TIMEOUT_MS,
+      maxOutputBytes: executionPolicy.limits.maxOutputBytes,
+      workspaceCapabilityPolicy: { root, read: true, write: true, command: false },
+      effectiveTools,
+      effectiveEnvironmentPolicy: executionPolicy,
+      policyDigest: executionPolicy.policyDigest,
+      runId: runContext.runId,
+      executionId: `exec-${createHash("sha256").update(`${root}\0${prompt}`).digest("hex").slice(0, 16)}`
+    });
+    return {
+      ok: result.exitCode === 0,
+      elapsedMs: performance.now() - started,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      exitCode: result.exitCode,
+      signal: null,
+      timedOut: false,
+      backend: "dsh",
+      actualModelId: result.modelId,
+      effectiveReasoningEffort: result.effectiveReasoningEffort,
+      command: "dsh --profile acp"
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      elapsedMs: performance.now() - started,
+      stdout: "",
+      stderr: String(error?.message ?? error),
+      exitCode: null,
+      signal: null,
+      timedOut: /timed out/i.test(String(error?.message ?? error)),
+      backend: "dsh",
+      actualModelId: MODEL,
+      command: "dsh --profile acp"
+    };
+  } finally {
+    await session.close();
+  }
+}
+
+async function runRoleModel(cwd, prompt) {
+  if (BACKEND === "codex") return runCodex(cwd, prompt);
+  if (BACKEND === "dsh") return runDsh(cwd, prompt);
+  throw new Error(`Unsupported backend: ${BACKEND}`);
+}
+
 async function runPytest(deliveredDir, testPath) {
   const evalDir = await mkdtemp(join(tmpdir(), "ogs-pilot-eval-"));
   try {
     await cp(deliveredDir, evalDir, { recursive: true, filter: (src) => !src.endsWith(".git") && !src.includes(`${sep}.git${sep}`) });
     await mkdir(join(evalDir, "_eval"), { recursive: true });
     await cp(testPath, join(evalDir, "_eval", "test_suite.py"));
+    const testArgs = PYTHON_EXECUTABLE
+      ? ["-m", "pytest", "-q", "--tb=short", "_eval/test_suite.py"]
+      : ["-q", "--tb=short", "_eval/test_suite.py"];
+    const packagePaths = [evalDir, PYTHON_PATH, process.env.PYTHONPATH].filter(Boolean).join(delimiter);
     try {
-      const { stdout, stderr } = await execFile("pytest", ["-q", "--tb=short", "_eval/test_suite.py"], { cwd: evalDir, env: { ...process.env, PYTHONPATH: evalDir }, timeout: 60_000 });
+      const { stdout, stderr } = await execFile(PYTHON_EXECUTABLE || "pytest", testArgs, { cwd: evalDir, env: { ...process.env, PYTHONPATH: packagePaths }, timeout: 60_000 });
       const output = `${stdout ?? ""}\n${stderr ?? ""}`.trim();
       const passed = Number((output.match(/(\d+)\s+passed/) ?? [])[1] ?? 0);
       return { rawPass: true, passedTests: passed, failedTests: 0, totalTests: passed, output };
     } catch (error) {
-      const output = `${error.stdout ?? ""}\n${error.stderr ?? ""}`.trim();
+      const output = `${error.stdout ?? ""}\n${error.stderr ?? ""}\n${error.message ?? ""}`.trim();
       const passed = Number((output.match(/(\d+)\s+passed/) ?? [])[1] ?? 0);
       const failed = Number((output.match(/(\d+)\s+failed/) ?? [])[1] ?? 0);
       const errors = Number((output.match(/(\d+)\s+error/) ?? [])[1] ?? 0);
@@ -162,7 +254,7 @@ async function persistSnapshot(sourceDir, targetDir) {
 
 function armBase(armId, task, wallTimeMs) {
   return {
-    armId, taskId: task.taskId, model: MODEL, reasoningEffort: REASONING_EFFORT,
+    armId, taskId: task.taskId, backend: BACKEND, model: MODEL, reasoningEffort: REASONING_EFFORT,
     wallTimeMs: Number(wallTimeMs.toFixed(1)), llmCalls: 0, roleRuns: [],
     mergeStatus: "not_applicable", releaseStatus: "not_applicable", failureCode: null,
     claimedComplete: false, visibleTestResult: null, hiddenTestResult: null,
@@ -175,7 +267,7 @@ async function runArmA(task, taskDir, snapshotDir) {
   const started = performance.now();
   const { root, repo } = await initTaskWorkspace(taskDir, `ogs-pilot-A-${task.taskId}-`);
   try {
-    const run = await runCodex(repo, task.promptSingle);
+    const run = await runRoleModel(repo, task.promptSingle);
     const visible = await runPytest(repo, join(taskDir, task.visibleTestFile));
     const result = armBase("A", task, performance.now() - started);
     result.roleRuns = [{ roleId: "single-agent", ...run }];
@@ -197,7 +289,7 @@ async function runArmB1(task, taskDir, snapshotDir) {
   const started = performance.now();
   const { root, repo } = await initTaskWorkspace(taskDir, `ogs-pilot-B1-${task.taskId}-`);
   try {
-    const roleRuns = await Promise.all(task.roles.map(async (role) => ({ roleId: role.roleId, ...(await runCodex(repo, role.prompt)) })));
+    const roleRuns = await Promise.all(task.roles.map(async (role) => ({ roleId: role.roleId, ...(await runRoleModel(repo, role.prompt)) })));
     const visible = await runPytest(repo, join(taskDir, task.visibleTestFile));
     const result = armBase("B1", task, performance.now() - started);
     result.roleRuns = roleRuns;
@@ -230,7 +322,7 @@ async function runArmB2(task, taskDir, snapshotDir) {
       worktrees.push({ role, dir, branch: `branch-${role.roleId}` });
     }
     const roleRuns = await Promise.all(worktrees.map(async (worktree) => {
-      const run = await runCodex(worktree.dir, worktree.role.prompt);
+      const run = await runRoleModel(worktree.dir, worktree.role.prompt);
       let commit = null;
       let commitError = null;
       try {
@@ -285,7 +377,7 @@ async function runArmC(task, taskDir, snapshotDir) {
     const prepared = [];
     for (const role of task.roles) prepared.push({ role, prep: await coordinator.prepare({ runId, nodeId: role.roleId, roleId: role.roleId, executionId: `exec-${role.roleId}`, baseCommit }) });
     const roleRuns = await Promise.all(prepared.map(async ({ role, prep }) => {
-      const run = await runCodex(prep.worktree.path, role.prompt);
+      const run = await runRoleModel(prep.worktree.path, role.prompt);
       try {
         const committed = await coordinator.commit({ runId, nodeId: role.roleId, roleId: role.roleId, worktree: prep.worktree, message: `role ${role.roleId} output`, checkpoint: prep.checkpoint });
         return { roleId: role.roleId, ...run, committed };
@@ -313,7 +405,7 @@ async function runArmC(task, taskDir, snapshotDir) {
     if (mergeStatus === "conflict" && task.reconcilerPrompt) {
       const diffs = await Promise.all(candidates.map(async (candidate) => `--- role ${candidate.roleId} ---\n${(await git(repo, ["diff", baseCommit, candidate.committed.roleCommit.resultCommit])).stdout}`));
       const recPrep = await coordinator.prepare({ runId, nodeId: "reconciler", roleId: "reconciler", executionId: "exec-reconciler", baseCommit });
-      const recRun = await runCodex(recPrep.worktree.path, `${task.reconcilerPrompt}\n\nImmutable upstream role diffs:\n${diffs.join("\n")}`);
+      const recRun = await runRoleModel(recPrep.worktree.path, `${task.reconcilerPrompt}\n\nImmutable upstream role diffs:\n${diffs.join("\n")}`);
       const recRecord = { roleId: "reconciler", ...recRun };
       try {
         const recCommit = await coordinator.commit({ runId, nodeId: "reconciler", roleId: "reconciler", worktree: recPrep.worktree, message: "bounded review reconciliation", checkpoint: recPrep.checkpoint });
@@ -400,14 +492,17 @@ async function evaluateHidden(results, taskMap) {
 async function main() {
   const selected = await loadTasks();
   if (!selected.length) throw new Error(`No matching tasks found for --task=${values.task}`);
+  if (!["codex", "dsh"].includes(BACKEND)) throw new Error(`Unsupported backend: ${BACKEND}`);
   if (values["dry-run"]) {
-    let codexVersion = "unavailable (skipped in --dry-run)";
-    try {
-      codexVersion = (await execFile("codex", ["--version"])).stdout.trim();
-    } catch {
-      // Offline dry-run validates frozen task repos and starter oracles without requiring Codex CLI.
+    let backendVersion = "unavailable (skipped in --dry-run)";
+    if (BACKEND === "codex") {
+      try { backendVersion = (await execFile("codex", ["--version"])).stdout.trim(); }
+      catch { /* Dry-run validates the frozen tasks without requiring Codex CLI. */ }
+    } else {
+      const discovery = await dshBackendAdapter.discover({ workdir: repoRoot });
+      backendVersion = discovery.detail ?? discovery.status;
     }
-    console.log(`[DRY-RUN] Codex: ${codexVersion}`);
+    console.log(`[DRY-RUN] ${BACKEND}: ${backendVersion}`);
     for (const { task, taskDir } of selected) {
       const visible = await runPytest(join(taskDir, "repo"), join(taskDir, task.visibleTestFile));
       const hidden = await runPytest(join(taskDir, "repo"), join(taskDir, task.hiddenTestFile));
@@ -441,7 +536,11 @@ async function main() {
     artifactPath: result.artifactPath ? relative(repoRoot, result.artifactPath).split(sep).join("/") : null
   }));
   const report = {
-    protocolVersion: "v3-no-oracle-leakage", model: MODEL, reasoningEffort: REASONING_EFFORT,
+    protocolVersion: "v3-no-oracle-leakage", backend: BACKEND,
+    backendProfile: BACKEND === "dsh" ? "dsh --profile acp" : "codex exec",
+    nativeToolPolicy: BACKEND === "dsh" ? ["apply_patch", "edit", "glob", "grep", "read", "write"] : "Codex defaults under the existing pilot runner",
+    testRunner: PYTHON_EXECUTABLE ? { command: "python -m pytest", pythonPathConfigured: Boolean(PYTHON_PATH) } : { command: "pytest", pythonPathConfigured: false },
+    model: MODEL, reasoningEffort: REASONING_EFFORT,
     timeoutMs: TIMEOUT_MS, seed: SEED, tasks: selected.map(({ task }) => task.taskId), arms: selectedArms,
     hiddenEvaluation: "post-arm independent evaluation", timestamp: new Date().toISOString(), results: serializedResults
   };

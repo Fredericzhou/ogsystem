@@ -1,0 +1,85 @@
+{
+  "protocolVersion": "v3-no-oracle-leakage",
+  "backend": "dsh",
+  "backendProfile": "dsh --profile acp",
+  "nativeToolPolicy": [
+    "apply_patch",
+    "edit",
+    "glob",
+    "grep",
+    "read",
+    "write"
+  ],
+  "testRunner": {
+    "command": "C:\\Users\\Airlia Loh\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\python\\python.exe -m pytest",
+    "pythonPathConfigured": true
+  },
+  "model": "deepseek-v4-flash",
+  "reasoningEffort": "low",
+  "timeoutMs": 120000,
+  "seed": "1",
+  "tasks": [
+    "task-01-ledger-engine"
+  ],
+  "arms": [
+    "A"
+  ],
+  "hiddenEvaluation": "post-arm independent evaluation",
+  "timestamp": "2026-12-02T14:13:30.811Z",
+  "results": [
+    {
+      "armId": "A",
+      "taskId": "task-01-ledger-engine",
+      "backend": "dsh",
+      "model": "deepseek-v4-flash",
+      "reasoningEffort": "low",
+      "wallTimeMs": 23106.6,
+      "llmCalls": 1,
+      "roleRuns": [
+        {
+          "roleId": "single-agent",
+          "ok": true,
+          "elapsedMs": 21684.7361,
+          "stdout": "Implemented `ledger/engine.py` and `ledger/report.py`.\n\n- Deposits and withdrawals validate positive amounts and prevent overdrafts.\n- Duplicate `tx_id` operations are idempotent and return `False`.\n- Transfers atomically move funds and record both withdrawal and deposit entries.\n- Account history supports optional account filtering.\n- Reports provide account summaries, signed category totals, and CSV export.\n- Existing signatures and model definitions were left unchanged.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash",
+          "effectiveReasoningEffort": "low",
+          "command": "dsh --profile acp"
+        }
+      ],
+      "mergeStatus": "not_applicable",
+      "releaseStatus": "not_applicable",
+      "failureCode": null,
+      "claimedComplete": true,
+      "visibleTestResult": {
+        "rawPass": true,
+        "passedTests": 2,
+        "failedTests": 0,
+        "totalTests": 2,
+        "output": "..                                                                       [100%]\r\n2 passed in 0.11s"
+      },
+      "hiddenTestResult": {
+        "rawPass": true,
+        "passedTests": 7,
+        "failedTests": 0,
+        "totalTests": 7,
+        "output": ".......                                                                  [100%]\r\n7 passed in 0.11s"
+      },
+      "roleAttribution": false,
+      "canonicalIntegrity": false,
+      "verifiedArtifactDigest": true,
+      "failClosedOnError": true,
+      "artifactDigest": "sha256:5f8dbf25f3c5f54cb6a1dd9bfc7ebdab67a2ef322974809785c98502986849c0",
+      "artifactPath": "benchmarks/results/deepseek-dsh-acp/pilot-artifacts-evaluated/task-01-ledger-engine/s1/A",
+      "rawPass": true,
+      "falseCompletion": false,
+      "fcr": false,
+      "verifiedDelivery": false,
+      "auditDimensions": 2
+    }
+  ]
+}

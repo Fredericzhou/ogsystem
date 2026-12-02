@@ -27,12 +27,12 @@ export class RpcStdioClient {
     });
   }
 
-  static spawn(command: string, args: string[], options: { cwd: string; env?: NodeJS.ProcessEnv; maxOutputBytes?: number }): RpcStdioClient {
+  static spawn(command: string, args: string[], options: { cwd: string; env?: NodeJS.ProcessEnv; maxOutputBytes?: number; shell?: boolean }): RpcStdioClient {
     const child = spawn(command, args, {
       cwd: options.cwd,
       env: { ...process.env, ...options.env },
       stdio: ["pipe", "pipe", "pipe"],
-      shell: process.platform === "win32"
+      shell: options.shell ?? process.platform === "win32"
     });
     return new RpcStdioClient(child, options);
   }

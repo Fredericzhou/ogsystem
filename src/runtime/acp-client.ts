@@ -7,19 +7,82 @@ export type AcpClientOptions = {
   args: string[];
   cwd: string;
   env?: NodeJS.ProcessEnv;
+  /** Use false for native executables; .cmd launchers on Windows require a shell. */
+  shell?: boolean;
   protocolVersion?: number;
 };
+
+export type AcpModelChoice = { modelId: string; value: unknown; name?: string; provider?: string };
 
 export type AcpSessionInfo = {
   sessionId: string;
   modelId?: string;
+  models?: AcpModelChoice[];
   reasoning?: ReasoningCapability;
 };
 
+function modelIdentity(value: unknown): { modelId: string; provider?: string } | undefined {
+  let parsed = value;
+  if (typeof parsed === "string") {
+    const normalized = parsed.trim();
+    if (!normalized) return undefined;
+    if (normalized.startsWith("[")) {
+      try { parsed = JSON.parse(normalized) as unknown; } catch { /* Keep ordinary model IDs as strings. */ }
+    }
+  }
+  if (Array.isArray(parsed)) {
+    const parts = parsed.filter((part): part is string => typeof part === "string" && Boolean(part.trim())).map((part) => part.trim());
+    if (parts.length >= 2) return { provider: parts[0], modelId: parts.at(-1)! };
+    if (parts.length === 1) return { modelId: parts[0] };
+  }
+  if (typeof parsed !== "string" || !parsed.trim()) return undefined;
+  const model = parsed.trim().replace(/\([^)]*\)$/, "").trim();
+  return model ? { modelId: model.split("/").at(-1)!.trim() } : undefined;
+}
+
 function normalizeSessionModelId(value: unknown): string | undefined {
-  if (typeof value !== "string" || !value.trim()) return undefined;
-  const model = value.trim().split("/").pop()?.replace(/\([^)]*\)$/, "").trim();
-  return model || undefined;
+  return modelIdentity(value)?.modelId;
+}
+
+function modelChoices(option: Record<string, unknown>): AcpModelChoice[] {
+  const result: AcpModelChoice[] = [];
+  const visit = (value: unknown, group?: string): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, group);
+      return;
+    }
+    const record = value && typeof value === "object" ? value as Record<string, unknown> : undefined;
+    if (!record) return;
+    const nextGroup = typeof record.group === "string" ? record.group : group;
+    if (Array.isArray(record.options)) {
+      visit(record.options, nextGroup);
+      return;
+    }
+    if (!("value" in record)) return;
+    const identity = modelIdentity(record.value);
+    if (!identity) return;
+    const modelId = identity.modelId;
+    result.push({
+      modelId,
+      value: record.value,
+      ...(typeof record.name === "string" ? { name: record.name } : {}),
+      ...(identity.provider ?? nextGroup ? { provider: identity.provider ?? nextGroup } : {})
+    });
+  };
+  visit(option.options ?? option.values);
+  return result;
+}
+
+function modelValuesById(choices: AcpModelChoice[]): Map<string, unknown[]> {
+  const values = new Map<string, unknown[]>();
+  for (const choice of choices) {
+    for (const key of [choice.modelId, ...(choice.provider ? [`${choice.provider}/${choice.modelId}`] : [])]) {
+      const items = values.get(key) ?? [];
+      items.push(choice.value);
+      values.set(key, items);
+    }
+  }
+  return values;
 }
 
 function parseReasoningOption(option: Record<string, unknown>): ReasoningCapability | undefined {
@@ -46,6 +109,7 @@ export class AcpClient {
   private readonly subscriptions = new Set<(message: JsonRpcMessage) => void>();
   private readonly reasoningConfigIdBySession = new Map<string, string>();
   private readonly modelConfigIdBySession = new Map<string, string>();
+  private readonly modelConfigValuesBySession = new Map<string, Map<string, unknown[]>>();
 
   private constructor(rpc: RpcStdioClient, agentInfo: Record<string, unknown>) {
     this.rpc = rpc;
@@ -56,7 +120,7 @@ export class AcpClient {
   }
 
   static async start(options: AcpClientOptions & { timeoutMs?: number }): Promise<AcpClient> {
-    const rpc = RpcStdioClient.spawn(options.command, options.args, { cwd: options.cwd, env: options.env });
+    const rpc = RpcStdioClient.spawn(options.command, options.args, { cwd: options.cwd, env: options.env, shell: options.shell });
     try {
       const result = await rpc.request("initialize", {
         protocolVersion: options.protocolVersion ?? 1,
@@ -103,15 +167,19 @@ export class AcpClient {
       ? configOptions.find((option) => option && typeof option === "object" && !Array.isArray(option)
         && (option as Record<string, unknown>).id === "model") as Record<string, unknown> | undefined
       : undefined;
+    const choices = modelOption ? modelChoices(modelOption) : [];
     const reasoning = configOptions
       .filter((option): option is Record<string, unknown> => Boolean(option && typeof option === "object" && !Array.isArray(option)))
       .map((option) => ({ option, capability: parseReasoningOption(option) }))
       .find((value): value is { option: Record<string, unknown>; capability: ReasoningCapability } => value.capability !== undefined);
     const modelId = normalizeSessionModelId(models?.currentModelId)
       ?? normalizeSessionModelId(modelOption?.currentValue);
-    if (modelOption?.id) this.modelConfigIdBySession.set(id, String(modelOption.id));
+    if (modelOption?.id) {
+      this.modelConfigIdBySession.set(id, String(modelOption.id));
+      this.modelConfigValuesBySession.set(id, modelValuesById(choices));
+    }
     if (reasoning) this.reasoningConfigIdBySession.set(id, String(reasoning.option.id));
-    return { sessionId: id, ...(modelId ? { modelId } : {}), ...(reasoning ? { reasoning: reasoning.capability } : {}) };
+    return { sessionId: id, ...(modelId ? { modelId } : {}), ...(choices.length ? { models: choices } : {}), ...(reasoning ? { reasoning: reasoning.capability } : {}) };
   }
 
   async setReasoning(sessionId: string, requested: ReasoningEffort, capability: ReasoningCapability, timeoutMs = 20_000): Promise<ReasoningEffortLevel | undefined> {
@@ -131,8 +199,12 @@ export class AcpClient {
   async setModel(sessionId: string, modelId: string, timeoutMs = 20_000): Promise<void> {
     const configId = this.modelConfigIdBySession.get(sessionId);
     if (!configId || !modelId || modelId === "default") return;
+    const configuredValues = this.modelConfigValuesBySession.get(sessionId)?.get(modelId);
+    if (configuredValues?.length && configuredValues.length > 1) {
+      throw new Error(`MODEL_CONFIG_AMBIGUOUS: ACP exposes multiple providers for model "${modelId}"; use a provider-qualified model ID`);
+    }
     try {
-      await this.request("session/set_config_option", { sessionId, configId, value: modelId }, timeoutMs);
+      await this.request("session/set_config_option", { sessionId, configId, value: configuredValues?.[0] ?? modelId }, timeoutMs);
     } catch (error) {
       throw new Error(`MODEL_CONFIG_FAILED: ACP rejected model "${modelId}": ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -148,22 +220,28 @@ export class AcpClient {
       .find((value): value is { option: Record<string, unknown>; capability: ReasoningCapability } => value.capability !== undefined);
     const modelOption = configOptions.find((option) => option && typeof option === "object" && !Array.isArray(option)
       && (option as Record<string, unknown>).id === "model") as Record<string, unknown> | undefined;
-    if (modelOption?.id) this.modelConfigIdBySession.set(loadedSessionId, String(modelOption.id));
+    const choices = modelOption ? modelChoices(modelOption) : [];
+    if (modelOption?.id) {
+      this.modelConfigIdBySession.set(loadedSessionId, String(modelOption.id));
+      this.modelConfigValuesBySession.set(loadedSessionId, modelValuesById(choices));
+    }
     if (reasoning) this.reasoningConfigIdBySession.set(loadedSessionId, String(reasoning.option.id));
     const models = result.models && typeof result.models === "object" && !Array.isArray(result.models)
       ? result.models as Record<string, unknown>
       : undefined;
-    const modelId = normalizeSessionModelId(models?.currentModelId);
-    return { sessionId: loadedSessionId, ...(modelId ? { modelId } : {}), ...(reasoning ? { reasoning: reasoning.capability } : {}) };
+    const modelId = normalizeSessionModelId(models?.currentModelId)
+      ?? normalizeSessionModelId(modelOption?.currentValue);
+    return { sessionId: loadedSessionId, ...(modelId ? { modelId } : {}), ...(choices.length ? { models: choices } : {}), ...(reasoning ? { reasoning: reasoning.capability } : {}) };
   }
 
   async close(): Promise<void> {
     await this.rpc.close();
     this.reasoningConfigIdBySession.clear();
     this.modelConfigIdBySession.clear();
+    this.modelConfigValuesBySession.clear();
   }
 }
 
-export function acpProcess(command: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv) {
-  return spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"], shell: process.platform === "win32" });
+export function acpProcess(command: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv, shell?: boolean) {
+  return spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"], shell: shell ?? process.platform === "win32" });
 }
