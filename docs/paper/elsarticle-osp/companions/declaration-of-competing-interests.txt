@@ -1,0 +1,7 @@
+Declaration of Interest Statement
+
+Manuscript Title: A State-Machine-Governed Transactional Runtime for Auditable Multi-Role AI Collaboration
+Journal: Science of Computer Programming (Software Track — Original Software Publication)
+Author: Feng Zhou (Independent Researcher; ORCID: https://orcid.org/0009-0009-6089-971X)
+
+The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this article.

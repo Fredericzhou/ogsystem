@@ -1,13 +1,13 @@
 \begin{table}[!tb]
   \centering
-  \caption{Core runtime components, source modules, and fail-closed contract guarantees.}
+  \caption{Core runtime components, representative source modules, and fail-closed contract guarantees.}
   \label{tab:modules}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.10}
   \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
     \toprule
-    \textbf{Runtime Component} & \textbf{Source Module (\texttt{src/runtime/})} & \textbf{Enforced Invariants \& Fail-Closed Guarantees} \\
+    \textbf{Runtime Component} & \textbf{Primary Module(s) (\texttt{src/runtime/})} & \textbf{Enforced Invariants \& Fail-Closed Guarantees} \\
     \midrule
     Workspace \& Release Contracts & \texttt{workspace-contracts.ts} & Enforces immutable commit/path/SHA-256 \texttt{WorkspaceRef}, \texttt{EvidenceManifest}, and \texttt{ReleaseRecord} schemas; blocks premature \texttt{downloadReference} exposure. \\
     \addlinespace[2pt]
@@ -23,7 +23,7 @@
     \addlinespace[2pt]
     Closed-World Event Gate & \texttt{event-contract.ts} & Enforces closed-world LTS event membership, JSON Schema payload checks, writable field whitelists, and SHA-256 \texttt{payloadDigest} recording. \\
     \addlinespace[2pt]
-    Tool \& Handoff Policy & \texttt{policy-contracts.ts} & Freezes Execution Binding Templates, least-privilege tool subsets (\texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}), and explicit Context Projection Maps before execution. \\
+    Tool \& Handoff Policy & \texttt{policy-contracts.ts}, \texttt{execution-policy.ts} & Freezes Execution Binding Templates, verifies backend tool subsets (\texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}), and validates declared Context Projection Maps before execution. \\
     \bottomrule
   \end{tabularx}
 \end{table}

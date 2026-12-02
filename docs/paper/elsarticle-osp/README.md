@@ -1,6 +1,6 @@
 # SCICO OSP `elsarticle` LaTeX Submission Package
 
-This directory contains the standalone Elsevier `elsarticle` LaTeX submission package for the **Original Software Publication (OSP)** manuscript submitted to *Science of Computer Programming* (`\documentclass[final,3p,times,11pt]{elsarticle}`, `\journal{Science of Computer Programming}`), separate from the Regular Research Paper package in `docs/paper/elsarticle/`.
+This directory contains the standalone Elsevier `elsarticle` LaTeX submission package for the **Original Software Publication (OSP)** manuscript submitted to *Science of Computer Programming* (`\documentclass[final,3p,times]{elsarticle}`, `\journal{Science of Computer Programming}`), separate from the archived Regular Research Paper drafts in `docs/paper/archive/elsarticle/`.
 
 All figures are native vector TikZ sources and all monospace fonts use Latin Modern Typewriter (`\renewcommand{\ttdefault}{lmtt}`), guaranteeing 100% embedded Type 1 vector fonts (zero Type 3 bitmap fonts) and zero external image dependencies.
 
@@ -18,7 +18,13 @@ docs/paper/elsarticle-osp/
 │   ├── tab2-evaluation.tex       # Table 2: Consolidated live-LLM, ablation, and clean-room verification results
 │   └── tab3-metadata.tex         # Table 3: Required Software Metadata (C1–C9)
 ├── README.md                     # This build and revision guide
+├── SUBMISSION-GUIDE.md           # Step-by-step Elsevier Editorial Manager upload & policy checklist
 ├── highlights.txt                # Elsevier Editorial Manager companion highlights (4 bullets, <=85 chars)
+├── companions/                   # Separate EM administrative & supplementary files (kept outside submission zip)
+│   ├── cover-letter.{tex,pdf,txt}
+│   ├── declaration-of-competing-interests.{tex,pdf,txt}
+│   ├── credit-author-statement.txt
+│   └── supplementary-formal-model-and-proofs.{tex,pdf}
 ├── main.pdf                      # Compiled publication-ready PDF
 └── scico-osp-submission.zip      # Clean LaTeX submission archive (main.tex, figures/, tables/, README.md)
 ```

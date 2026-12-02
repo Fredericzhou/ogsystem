@@ -1,0 +1,228 @@
+\documentclass[final,3p,times]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\newtheorem{definition}{Definition}
+\newtheorem{invariant}{Invariant}
+\newtheorem{property}{Property}
+\newtheorem{remark}{Remark}
+\newenvironment{designarg}{\par\noindent\textbf{Design argument.}\ }{\par\medskip}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\Urlmuskip=0mu plus 2mu\relax
+\usepackage[hidelinks,pdfauthor={Feng Zhou},pdftitle={Supplementary Material: Protocol Specification and Design-Level Invariant Arguments}]{hyperref}
+\pdfstringdefDisableCommands{\def\corref#1{}\def\cnotenum#1{}}
+
+\setlength{\emergencystretch}{3em}
+\sloppy
+
+\journal{Science of Computer Programming}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Supplementary Material: Protocol Specification and Design-Level Invariant Arguments\\
+{\normalsize\normalfont\itshape Accompanying ``A State-Machine-Governed Transactional Runtime for Auditable Multi-Role AI Collaboration''}}
+
+\author[a]{Feng Zhou\corref{cor1}}
+\ead{zhoufeng\_nuaa@163.com}
+\cortext[cor1]{Corresponding author. ORCID: \url{https://orcid.org/0009-0009-6089-971X}}
+\address[a]{Independent Researcher}
+
+\begin{abstract}
+This online supplementary document presents the formal Extended Finite-State Machine (EFSM) protocol specification and design-level invariant arguments supporting the accompanying Original Software Publication (\texttt{ogs} \texttt{v1.0.0}). Every invariant and bounded-termination property is analyzed over the transactional single-workspace protocol model under explicit system assumptions (Section~\ref{sec:assumptions}). These design-level arguments specify projection closure, sticky-failure monotonicity, expected-head compare-and-swap (CAS) consistency, and bounded control-plane termination boundaries backed by executable tests rather than machine-checked formal proofs; they do not claim semantic correctness of LLM outputs, cryptographic tamper-proofing of local disk storage, or immunity to host OS compromises.
+\end{abstract}
+
+\end{frontmatter}
+
+\section{Role-Contract EFSM Algebra}
+\label{sec:efsm}
+
+\begin{definition}[Collaboration Graph and Role-Contract EFSM]
+A workflow in the proposed framework is compiled from a restricted Mermaid topology and Role Contracts into an \textbf{Extended Finite-State Machine (EFSM)} tuple:
+\begin{equation}
+  \mathcal{M} = (V, E, \Sigma, \mathcal{X}, \delta, s_0, F, \kappa, \alpha, \beta),
+\end{equation}
+where:
+\begin{itemize}
+  \item $V$ is a finite set of \textbf{invariant Role Contracts} (durable role specifications), decoupled from transient model sessions or backend processes.
+  \item $E \subseteq V \times V$ is the directed handoff relation.
+  \item $\Sigma$ is the finite, closed system-level \textbf{LTS transition event vocabulary} (\texttt{READY}, \texttt{APPROVED}, \texttt{REJECTED}, \texttt{NEEDS\_REWORK}, \texttt{BLOCKED}, together with system events \texttt{START} and \texttt{ERROR} / \texttt{ERROR.<CODE>}), bound to Semantic IR (\texttt{SemanticIR.version}) transition rules; runtime control/audit events such as \texttt{loop\_exhausted} are emitted by loop-exhaustion guards rather than authored as Role flow events. Any event $e \notin \Sigma$ is rejected fail-closed at runtime.
+  \item $\mathcal{X} = \mathcal{X}_{\text{biz}} \times \mathcal{X}_{\text{ctx}} \times \mathcal{X}_{\text{join}} \times \mathcal{X}_{\text{loop}} \times \mathcal{X}_{\text{ws}} \times \mathcal{X}_{\text{ctrl}}$ is the typed, persisted extended state space:
+  \begin{itemize}
+    \item $\mathcal{X}_{\text{biz}}$: structured business state and reducer outputs;
+    \item $\mathcal{X}_{\text{ctx}}$: immutable task brief and per-hop projected context;
+    \item $\mathcal{X}_{\text{join}}$: Join-scope source outcome maps indexed by $(v_{\text{join}}, \text{lineageId}, \text{loopIter})$;
+    \item $\mathcal{X}_{\text{loop}}$: lineage-bound loop iteration counters $c(\ell) \in \mathbb{N}$ for each static cycle $\ell$;
+    \item $\mathcal{X}_{\text{ws}}$: Git + LFS Workspace state (canonical ref head $h_{\text{canon}}$, Role commits, merge commits, Release records);
+    \item $\mathcal{X}_{\text{ctrl}}$: human-control / review pause state, checkpoint version, and plan fingerprint $H(\mathcal{M})$.
+  \end{itemize}
+  \item $\kappa : V \to \mathcal{P}(\mathcal{F}_{\text{data}}) \times \mathcal{P}(\mathcal{F}_{\text{ref}})$ (with per-source selectors such as \texttt{source(<roleId>).*} at Joins, alongside per-edge handoff schemas) assigns each Role Contract declaring a Context Projection Map (\texttt{context.map}) a typed \textbf{Context Projection Map contract} specifying the exact permitted data fields $\mathcal{F}_{\text{data}}$ and authorized read-only \texttt{WorkspaceRef} projections $\mathcal{F}_{\text{ref}}$.
+  \item $\alpha : V \to 2^{\mathcal{T}} \times \Pi_{\text{env}}$ binds each Role Contract to its Execution Binding Template (\texttt{allowedTools}, \texttt{EnvironmentIntent}), which the runtime validates fail-closed against independently verified backend capabilities (rejecting startup with a tool-readiness error if any configured tool is unverified):
+  \begin{equation}
+    \mathcal{T}_{\text{eff}}(v) = \mathrm{allowedTools}(v) \quad \text{subject to } \mathrm{allowedTools}(v) \subseteq \mathrm{verifiedTools}(v).
+  \end{equation}
+  \item $\beta : \mathcal{L}(\mathcal{M}) \to \mathbb{N}^+$ assigns a compile-time \textbf{finite loop budget} $B(\ell) \ge 1$ (\texttt{loop.max.<roleId>} validated on every cycle strongly connected component at compile time) together with review/exhaustion metadata (\texttt{onExhausted} / \texttt{waiting\_review}).
+  \item $\delta : (V \times \Sigma \times \mathcal{X}) \rightharpoonup (2^V \times \mathcal{X} \times \mathcal{W})$ is the partial transition function emitting next active Role Contracts, updated extended state, and durable WAL facts $\mathcal{W}$ (\texttt{events.ndjson}) prior to CAS state-snapshot updates (\texttt{state.json}).
+  \item $s_0 \in V \times \mathcal{X}$ is the initial configuration; $F \subseteq V \times \mathcal{X}$ is the set of terminal configurations (\texttt{done}, \texttt{failed}, \texttt{terminated}, \texttt{waiting\_review}).
+\end{itemize}
+\end{definition}
+
+\begin{remark}[Strict Inclusion of DAGs: $\mathrm{DAG} \subsetneq \mathrm{EFSM}$]
+Any acyclic workflow graph $G = (V, E)$ with $\mathcal{L}(G) = \emptyset$ is a degenerate instance of $\mathcal{M}$ with trivial loop budget map $\beta = \emptyset$ and singleton handoff event alphabet $\Sigma_{\text{DAG}} = \{\texttt{READY}\}$ (plus system \texttt{START}). Conversely, $\mathcal{M}$ strictly subsumes DAGs by supporting bounded review/rework cycles ($\mathcal{L}(\mathcal{M}) \neq \emptyset$) with static exhaustion exits and four-valued concurrent Join scopes.
+\end{remark}
+
+\section{Context Projection Map Closure}
+\label{sec:context}
+
+Let $\mathcal{U}$ be the universe of candidate context keys and workspace references available in the global extended state $x \in \mathcal{X}$. For a target Role Contract $v \in V$ declaring a Context Projection Map contract $\kappa(v) = (K_{\text{data}}(v), K_{\text{ref}}(v))$ (with optional per-source qualifiers for incoming edges), define the \textbf{Context Projection Map operator} $\pi_{\text{in}}(x, v)$:
+\begin{equation}
+  \pi_{\text{in}}(x, v) = \Big(
+    \{(k, x.\text{biz}[k]) \mid k \in K_{\text{data}}(v) \cap \mathrm{dom}(x.\text{biz})\},\;
+    \{r \in x.\text{refs} \mid \mathrm{authorized}(r, K_{\text{ref}}(v)) \land \mathrm{validRef}(r)\}
+  \Big),
+\end{equation}
+where $\mathrm{validRef}(r)$ guarantees: (i) $r.\text{commit}$ is a full 40- or 64-character immutable Git commit hash in the project Workspace; (ii) $r.\text{path}$ is normalized inside the committed tree with no symlink escape or path traversal; and (iii) the content digest of $(r.\text{commit}, r.\text{path})$ matches $r.\text{digest}$ (checked against the Git tree/LFS store at commit time and structurally validated on every projection).
+
+\begin{invariant}[Fail-Closed Field Closure and Default Non-Exposure of Workspace References]
+Under the Context Projection Map contract (for every Role Contract $v$ with a declared Context Projection Map; when omitted, the runtime falls back to upstream summary text without exposing \texttt{WorkspaceRef} values):
+\begin{enumerate}
+  \item \textbf{Field Closure:} For every invocation of Role $v$, the input domain visible to $v$ satisfies $\mathrm{dom}(\pi_{\text{in}}(x, v)_{\text{data}}) \subseteq K_{\text{data}}(v)$. Any undeclared field $k^* \in \mathrm{dom}(x.\text{biz}) \setminus K_{\text{data}}(v)$ (including canary fields) is absent from $v$'s projected input.
+  \item \textbf{Default Ref Non-Exposure:} If $K_{\text{ref}}(v) = \emptyset$ (the default), then $\pi_{\text{in}}(x, v)_{\text{ref}} = \emptyset$; no \texttt{WorkspaceRef} crosses the Role boundary.
+  \item \textbf{Commit Immutability:} Every reference $r \in \pi_{\text{in}}(x, v)_{\text{ref}}$ resolves to an immutable committed Git object rather than a mutable working-tree path.
+\end{enumerate}
+\end{invariant}
+
+\begin{designarg}
+(1) By construction (\texttt{buildProjectedContext} in \texttt{src/runtime/role-input-projector.ts}), $\pi_{\text{in}}$ iterates exclusively over the statically compiled allowlist $K_{\text{data}}(v)$ rather than blacklisting fields from $\mathrm{dom}(x.\text{biz})$. Hence $k^* \notin K_{\text{data}}(v) \implies k^* \notin \mathrm{dom}(\pi_{\text{in}}(x, v)_{\text{data}})$. Missing required selectors fail closed (\texttt{ROLE\_CONTEXT\_PATH\_MISSING}) rather than falling back to unfiltered state.
+(2) When $K_{\text{ref}}(v) = \emptyset$, $\mathrm{authorized}(r, \emptyset) = \bot$ for all $r$, yielding $\pi_{\text{in}}(x, v)_{\text{ref}} = \emptyset$.
+(3) Commit-time Git tree/blob/symlink/LFS/digest verification (\texttt{workspaceRefsForCommit} and \texttt{readCommittedBlob} in \texttt{src/runtime/git-collaboration.ts}) together with projection-time structural validation (\texttt{assertWorkspaceRef} in \texttt{src/runtime/workspace-contracts.ts}) reject symbolic refs, branch names, tags, uncommitted paths, path traversals, symlinks, and digest mismatches.
+\end{designarg}
+
+\noindent\emph{Implementation reference:} \texttt{tests/context-map-compiler.test.mjs}, \texttt{tests/context-selector.test.mjs}, and \texttt{tests/workspace-contracts.test.mjs}.
+
+\section{Four-Valued Join Calculus and Sticky-Failure Invariant}
+\label{sec:join}
+
+For a Join scope $\sigma = (v_{\text{join}}, \text{lineageId}, \text{loopIter})$ with declared source roles $S = \{u_1, \dots, u_m\}$, each source carries a state in the four-valued domain:
+\begin{equation}
+  \mathbb{J} = \{\texttt{pending}, \texttt{arrived}, \texttt{skipped}, \texttt{failed}\}.
+\end{equation}
+Define the binary merge operator $\sqcup : \mathbb{J} \times \mathbb{J} \to \mathbb{J}$ (implemented as \texttt{mergeJoinSourceStatus(previous, next)} in \texttt{src/runtime/graph-mode-registry.ts}), shown in Table~\ref{tab:join-lattice}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Transition table of the four-valued Join status merge operator $\sqcup$.}
+  \label{tab:join-lattice}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{\texttt{previous} $\backslash$ \texttt{next}} & \texttt{pending} & \texttt{arrived} & \texttt{skipped} & \texttt{failed} \\
+    \midrule
+    \textbf{\texttt{pending}} & \texttt{pending} & \texttt{arrived} & \texttt{skipped} & \texttt{failed} \\
+    \textbf{\texttt{arrived}} & \texttt{arrived} & \texttt{arrived} & \texttt{arrived} & \texttt{failed} \\
+    \textbf{\texttt{skipped}} & \texttt{skipped} & \texttt{skipped} & \texttt{skipped} & \texttt{failed} \\
+    \textbf{\texttt{failed}}  & \texttt{failed}  & \texttt{failed}  & \texttt{failed}  & \texttt{failed} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{invariant}[Sticky-Failure Absorption and Monotonic Progression]
+The merge operator $\sqcup$ satisfies:
+\begin{enumerate}
+  \item \textbf{Absorbing Failure ($\top$-Property):} \texttt{failed} is a two-sided absorbing element under $\sqcup$:
+  \begin{equation}
+    \forall s \in \mathbb{J},\quad \texttt{failed} \sqcup s = \texttt{failed} \quad\land\quad s \sqcup \texttt{failed} = \texttt{failed}.
+  \end{equation}
+  In particular, a source recorded as \texttt{failed} can never be silently downgraded to \texttt{skipped}, \texttt{arrived}, or \texttt{pending} by subsequent branch events or timeout sweeps.
+  \item \textbf{Irreversibility of Resolution:} Once a source leaves \texttt{pending} to enter $\{\texttt{arrived}, \texttt{skipped}\}$, it can never revert to \texttt{pending}, nor flip between \texttt{arrived} and \texttt{skipped}; the only further transition permitted is escalation to \texttt{failed}.
+  \item \textbf{Deterministic Activation Boundary:} Under \texttt{all\_of}, activation requires $\forall u \in S,\; \mathrm{status}(u) = \texttt{arrived}$; any source in \texttt{failed} or \texttt{skipped} blocks normal \texttt{all\_of} activation and routes to the declared failure/exception policy. Under \texttt{quorum\_of(K)}, activation occurs as soon as $|\{u \in S \mid \mathrm{status}(u) = \texttt{arrived}\}| \ge K$, freezing the \texttt{sourceSnapshot} in the WAL (\texttt{join\_quorum\_reached}); late source arrivals do not rewrite the committed quorum snapshot.
+\end{enumerate}
+\end{invariant}
+
+\begin{designarg}
+Direct exhaustive check over the 16 entries of Table~\ref{tab:join-lattice} (mirrored in \texttt{buildJoinSourceStatus} precedence $\texttt{failed} > \texttt{skipped} > \texttt{arrived} > \texttt{pending}$). Because \texttt{previous === "failed" || next === "failed"} is evaluated first, failure absorption holds unconditionally. For $\texttt{previous} \in \{\texttt{arrived}, \texttt{skipped}\}$ and $\texttt{next} \neq \texttt{failed}$, \texttt{mergeJoinSourceStatus} returns \texttt{previous}, preserving monotonic resolution.
+\end{designarg}
+
+\noindent\emph{Implementation reference:} \texttt{mergeJoinSourceStatus} and \texttt{buildJoinSourceStatus} in \texttt{src/runtime/graph-mode-registry.ts}; verified exhaustively in \texttt{tests/join-source-snapshot.test.mjs}.
+
+\section{Workspace Isolation and Expected-Head CAS Consistency}
+\label{sec:cas}
+
+Let $h_{\text{canon}} \in \mathcal{H}$ denote the full Git commit SHA pointed to by the project's canonical ref in the local single-host Git environment. Every Role $v$ executes inside a dedicated Git Worktree initialized at a fixed commit $b_v \in \mathcal{H}$ and produces an immutable Role commit $c_v$ recorded by the runtime. Git Worktrees separate per-Role working directories (and per-worktree \texttt{HEAD} state) while sharing the common object store and repository-level refs; they provide workspace separation rather than an OS security sandbox (access restrictions rely on backend adapter tool allowlists and sandbox policies). Every authoritative canonical mutation $M$ (Join merge publish, Restore, or Release publication) executes the guarded protocol:
+\begin{enumerate}
+  \item \textbf{Acquire Canonical Lock:} Acquire lock $L = (\text{owner}, \text{lease}, \text{fencingToken}, h_{\text{exp}})$ with monotonically increasing \texttt{fencingToken}.
+  \item \textbf{Pre-CAS Materialization / Verification:} Perform integration in an unauthoritative Merge Worktree and (for Release) materialize outputs and verify manifest and output digests \emph{before} touching the canonical ref.
+  \item \textbf{Expected-Head CAS:} Atomically execute $\mathrm{update\text{-}ref}(\text{canonRef}, h_{\text{new}}, \text{expected} = h_{\text{exp}})$. If $h_{\text{canon}} \neq h_{\text{exp}}$, the operation fails closed with a stale-head rejection; $h_{\text{canon}}$ remains untouched and the candidate commit remains preserved for recovery/rebase.
+\end{enumerate}
+
+\begin{invariant}[No Silent Lost Updates and No Dirty Overwrites]
+Assume Git's ref-update CAS primitive is atomic with respect to concurrent ref writers and Roles have no direct write access to the canonical ref or other Roles' worktrees. Then:
+\begin{enumerate}
+  \item \textbf{No Concurrent Dirty Write:} Two concurrently executing Roles $v_1, v_2$ cannot overwrite each other's in-progress files on disk.
+  \item \textbf{No Silent Lost Update:} If two authoritative mutations $M_1, M_2$ observe the same base head $h_0$ and both attempt to advance the canonical ref to $h_1$ and $h_2$ respectively ($h_1 \neq h_2$), at most one succeeds; the second is deterministically rejected by Expected-Head CAS.
+  \item \textbf{Conflict Safety:} If merging candidate Role commits $\{c_1, \dots, c_k\}$ produces a content conflict, the conflict is isolated inside the Merge Worktree, recorded as \texttt{join\_conflict} in Run Evidence, and $h_{\text{canon}}$ is invariant.
+  \item \textbf{Release Publication Gate:} Intermediate \texttt{materialized} and \texttt{ref\_updated} records persist \texttt{downloadReference} internally while \texttt{prepared} and \texttt{failed} records omit it; the runtime returns a \texttt{ReleaseRecord} as a published delivery if and only if expected-head CAS succeeds and the state reaches \texttt{published} after $\texttt{prepared} \to \texttt{materialized} \to \texttt{ref\_updated} \to \texttt{published}$. A failure at \texttt{prepared} or \texttt{materialized} leaves $h_{\text{canon}}$ unchanged; a failure after \texttt{ref\_updated} enters explicit reconciliation rather than silent publication.
+\end{enumerate}
+\end{invariant}
+
+\begin{designarg}
+(1) Each Role $v_i$ operates in a disjoint filesystem directory (\texttt{worktreeId\_i}) checked out from immutable commit $b_{v_i}$, preventing unsynchronized in-place file overwrites.
+(2) Suppose $M_1$ and $M_2$ both hold $h_{\text{exp}} = h_0$. Serialization by canonical lock $L$ (with fencing token) orders their CAS attempts; without loss of generality let $M_1$ commit first, updating $h_{\text{canon}} \leftarrow h_1$. When $M_2$ executes $\mathrm{update\text{-}ref}(\text{canonRef}, h_2, \text{expected} = h_0)$, since $h_{\text{canon}} = h_1 \neq h_0$, Git's atomic CAS rejects $M_2$.
+(3) Because merge execution occurs in a separate Merge Worktree prior to Step~3, any merge conflict aborts before $\mathrm{update\text{-}ref}$ is invoked, preserving $h_{\text{canon}}$.
+(4) Follows directly from the Release state machine transition guards in \texttt{src/runtime/workspace-release.ts}.
+\end{designarg}
+
+\noindent\emph{Implementation reference:} \texttt{src/runtime/workspace-coordinator.ts}, \texttt{src/runtime/workspace-lock.ts}, \texttt{src/runtime/workspace-release.ts}, and \texttt{tests/workspace-coordinator.test.mjs}.
+
+\section{Bounded Control-Loop Termination}
+\label{sec:termination}
+
+\setcounter{property}{3}
+\begin{property}[Bounded-Termination Claim under Loop Budgets and a Configured Transition Cap]
+Let $\mathcal{M}$ be a compiled workflow with finite Role set $|V| < \infty$ where every static cycle strongly connected component (SCC) carries a compile-time iteration cap $B(\ell) \in \mathbb{N}^+$ (\texttt{loop.max.<roleId>}). Assume each individual Role invocation terminates within its configured execution timeout (returning either a declared event $e \in \Sigma$ or a timeout/failure status). Then:
+\begin{enumerate}
+  \item \textbf{Per-cycle budget enforcement:} Within any single budget epoch (without human \texttt{additionalBudget} grants), no cycle can iterate beyond its declared cap $B(\ell)$; once $c(\ell) = B(\ell)$, the runtime halts cycle progression and parks the Run in \texttt{waiting\_review} (\texttt{loop\_exhausted}, recording \texttt{onExhausted} metadata).
+  \item \textbf{Configured role-transition cap (conditional on \texttt{effectiveLaw.maxTransitions}):} For any Run in which the optional global policy constraint \texttt{effectiveLaw.maxTransitions} (a positive integer in \texttt{laws.json}) is configured, once the runtime-tracked role-execution transition counter (\texttt{transitionCount}) reaches the configured cap, the runtime fails closed before dispatching any subsequent Role invocation ($\texttt{nextTransitionCount} > \texttt{effectiveLaw.maxTransitions}$), bounding total dispatched Role executions to a finite number even across nested multi-cycle topologies or human \texttt{additionalBudget} grants.
+\end{enumerate}
+\end{property}
+
+\begin{designarg}
+In \texttt{src/runtime/config.ts}, \texttt{constraints.maxTransitions} is an optional positive integer; in \texttt{src/runtime/role-executor.ts}, the pre-dispatch guard evaluates \texttt{maxTransitions !== undefined \&\& nextTransitionCount > maxTransitions} before invoking any Role and aborts fail-closed with a \texttt{Transition budget exceeded} failure envelope when reached. Because \texttt{effectiveLaw.maxTransitions} is finite when configured and each individual Role call is bounded by its execution timeout, dispatched Role executions terminate in finitely many steps. When \texttt{effectiveLaw.maxTransitions} is omitted, this \texttt{role-executor} guard is inactive (the fallback \texttt{DEFAULT\_TRANSITION\_BUDGET} in \texttt{src/runtime/graph-runner.ts} only derives LangGraph's internal \texttt{recursionLimit} and does not provide the same \texttt{effectiveLaw.maxTransitions} pre-dispatch guarantee). Independently, compile-time SCC validation requires every directed cycle to declare a finite \texttt{loop.max.<roleId>} cap and exhaustion route so individual rework loops pause at \texttt{waiting\_review} (\texttt{loop\_exhausted}) once their per-cycle budget is consumed.
+\end{designarg}
+
+\noindent\emph{Note on scope:} Property~4 is a bounded-termination (liveness) claim over dispatched Role executions in the \textbf{Framework control plane} (preventing unbounded agent ping-pong loops when \texttt{effectiveLaw.maxTransitions} is configured). It relies on per-invocation timeouts to bound individual LLM/tool calls.
+
+\section{Explicit Formal Assumptions and Evidence Boundary}
+\label{sec:assumptions}
+
+Table~\ref{tab:assumptions} summarizes the formal system assumptions and scope boundaries aligned with Section~4 of the main manuscript.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Explicit formal assumptions and evidence boundaries.}
+  \label{tab:assumptions}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.35\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{Assumption} & \textbf{What the Invariant Argument Covers} & \textbf{What Remains Outside Scope} \\
+    \midrule
+    \textbf{A1. Trusted Framework Runtime} & Framework executes projection, Join merge, locking, and CAS faithfully. & Host OS compromise, malicious modification of persisted runtime state files on disk, or bypassing the runtime. \\
+    \addlinespace[2pt]
+    \textbf{A2. Atomic Git Ref CAS \& Filesystem Rename} & Local single-host expected-head CAS and WAL/snapshot atomicity. & Distributed multi-host split-brain without an external consensus lock service. \\
+    \addlinespace[2pt]
+    \textbf{A3. Bounded Per-Step Tool/LLM Execution \& Configured Cap} & Per-cycle loop-budget pausing and, when optional \texttt{effectiveLaw.maxTransitions} is configured, fail-closed pre-dispatch termination of Role executions. & Runs omitting \texttt{effectiveLaw.maxTransitions}, as well as semantic quality, factual accuracy, or convergence of LLM-generated content. \\
+    \addlinespace[2pt]
+    \textbf{A4. Explicit Scope of Evidence} & Protocol properties are backed by design-level invariant arguments and deterministic unit/fault tests (\texttt{229/229} decoupled runtime unit tests across \texttt{37} files and \texttt{6/6} deterministic ablation traces). & Comparative task accuracy, hallucination reduction, and cost-efficiency require the controlled empirical study reported in Section~4 of the main manuscript. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

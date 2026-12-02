@@ -1,6 +1,6 @@
 \begin{figure}[!htbp]
   \centering
-  \resizebox{\linewidth}{!}{%
+  \resizebox{0.90\linewidth}{!}{%
   \begin{tikzpicture}[
     >=Stealth,
     font=\sffamily\footnotesize,
@@ -21,7 +21,7 @@
     \fill[teal!6, rounded corners=4pt, draw=teal!45!black!45, line width=0.7pt] (0, 4.55) rectangle (17.8, 6.15);
     \node[badge, text=teal!55!black] at (0.28, 5.35) {2. Technical\\Binding Layer};
     \node[comp, text width=6.65cm] (t1) at (6.45, 5.35) {\textbf{Execution Binding Template}\\{\scriptsize Backend, Model, \texttt{allowedTools}, \texttt{EnvironmentIntent}}};
-    \node[comp, text width=6.65cm] (t2) at (14.15, 5.35) {\textbf{Tool Readiness Gate} (\texttt{assertAllowedTools})\\{\scriptsize Fail-closed check: \texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}}};
+    \node[comp, text width=6.65cm] (t2) at (14.15, 5.35) {\textbf{Tool Readiness Gate} (\texttt{resolveEffectiveTools})\\{\scriptsize Fail-closed check: \texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}}};
     \draw[arr] (t1.east) -- (t2.west);
 
     % Layer 3: Execution Layer
