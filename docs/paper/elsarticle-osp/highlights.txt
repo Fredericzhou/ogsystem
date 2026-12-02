@@ -1,4 +1,4 @@
 - State-machine-governed runtime gates multi-role AI delivery on repo facts.
 - Execution layer isolates worktree commits, CAS locking, and staged release.
 - Compiled EFSM contracts and bounded concurrent controls constrain AI loops.
-- Lowered observed FCR (5/10 to 0/10) with offline-auditable provenance.
+- Lowered B2 FCR (4/10 & 5/10) to 0/10 across two backends with audit.

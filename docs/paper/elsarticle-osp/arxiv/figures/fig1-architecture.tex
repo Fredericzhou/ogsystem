@@ -1,0 +1,58 @@
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.83\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\footnotesize,
+    comp/.style={draw=black!65, rounded corners=3pt, fill=white, minimum height=1.22cm, align=center, inner sep=4pt, line width=0.6pt},
+    badge/.style={font=\sffamily\bfseries\footnotesize, align=left, text width=2.45cm, anchor=west},
+    arr/.style={->, thick, black!75, line width=0.8pt}
+  ]
+    % Layer 1: Business Layer
+    \fill[blue!6, rounded corners=4pt, draw=blue!45!black!45, line width=0.7pt] (0, 6.75) rectangle (17.8, 8.35);
+    \node[badge, text=blue!55!black] at (0.28, 7.55) {1. Business\\Layer};
+    \node[comp, text width=4.05cm] (b1) at (5.15, 7.55) {\textbf{Role Contracts}\\{\scriptsize Persistent role schemas}};
+    \node[comp, text width=4.35cm] (b2) at (10.15, 7.55) {\textbf{Compiled Semantic IR}\\{\scriptsize Mermaid EFSM \& closed LTS}};
+    \node[comp, text width=4.35cm] (b3) at (15.30, 7.55) {\textbf{Control Guards}\\{\scriptsize Join, Loop, Review, Context Projection}};
+    \draw[arr] (b1.east) -- (b2.west);
+    \draw[arr] (b2.east) -- (b3.west);
+
+    % Layer 2: Technical Binding Layer
+    \fill[teal!6, rounded corners=4pt, draw=teal!45!black!45, line width=0.7pt] (0, 4.55) rectangle (17.8, 6.15);
+    \node[badge, text=teal!55!black] at (0.28, 5.35) {2. Technical\\Binding Layer};
+    \node[comp, text width=6.65cm] (t1) at (6.45, 5.35) {\textbf{Execution Binding Template}\\{\scriptsize Backend, Model, \texttt{allowedTools}, \texttt{EnvironmentIntent}}};
+    \node[comp, text width=6.65cm] (t2) at (14.15, 5.35) {\textbf{Tool Readiness Gate} (\texttt{resolveEffectiveTools})\\{\scriptsize Fail-closed check: \texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}}};
+    \draw[arr] (t1.east) -- (t2.west);
+
+    % Layer 3: Execution Layer
+    \fill[orange!7, rounded corners=4pt, draw=orange!50!black!45, line width=0.7pt] (0, 2.35) rectangle (17.8, 3.95);
+    \node[badge, text=orange!55!black] at (0.28, 3.15) {3. Execution\\Layer};
+    \node[comp, text width=4.05cm] (x1) at (5.15, 3.15) {\textbf{Policy \& Graph Stepping}\\{\scriptsize \texttt{EffectiveEnvironmentPolicy},\\LangGraph}};
+    \node[comp, text width=4.35cm] (x2) at (10.15, 3.15) {\textbf{Isolated Workspace}\\{\scriptsize Git + LFS Worktrees,\\Canonical Lock (CAS)}};
+    \node[comp, text width=4.35cm] (x3) at (15.30, 3.15) {\textbf{Integration \& Release}\\{\scriptsize Merge Worktree, Recovery,\\Release Materialization}};
+    \draw[arr] (x1.east) -- (x2.west);
+    \draw[arr] (x2.east) -- (x3.west);
+
+    % Layer 4: Evidence Layer
+    \fill[black!5, rounded corners=4pt, draw=black!45, line width=0.7pt] (0, 0.15) rectangle (17.8, 1.75);
+    \node[badge, text=black!80] at (0.28, 0.95) {4. Evidence\\Layer};
+    \node[comp, text width=4.05cm] (e1) at (5.15, 0.95) {\textbf{WAL \& Checkpoints}\\{\scriptsize \texttt{events.ndjson},\\CAS \texttt{state.json}}};
+    \node[comp, text width=4.35cm] (e2) at (10.15, 0.95) {\textbf{Provenance \& Digests}\\{\scriptsize Commit SHAs, SHA-256\\\texttt{WorkspaceRef}}};
+    \node[comp, text width=4.35cm] (e3) at (15.30, 0.95) {\textbf{Auditable Artifacts}\\{\scriptsize \texttt{EvidenceManifest} \&\\\texttt{ReleaseRecord}}};
+    \draw[arr] (e2.east) -- (e3.west);
+
+    % Inter-layer arrows routed strictly inside the right-hand component area (zero badge crossing)
+    \draw[arr] (b3.south) -- ++(0,-0.32) -| (t1.north);
+    \draw[arr] (t2.south) -- ++(0,-0.32) -| (x1.north);
+    \draw[arr] (x1.south) -- (e1.north);
+    \draw[arr] (x2.south) -- (e2.north);
+    \draw[arr] (x3.south) -- (e3.north);
+
+    % Cross-layer read-only operational projections footer bar
+    \fill[black!3, rounded corners=3pt, draw=black!35, dashed, line width=0.6pt] (0, -0.72) rectangle (17.8, -0.14);
+    \node[font=\sffamily\scriptsize, text=black!75] at (8.9, -0.43) {\textbf{Cross-Layer Operational Projections (Read-Only):}\quad CLI \textbullet\ Trace Inspector \textbullet\ External Workbenches};
+  \end{tikzpicture}%
+  }
+  \caption{Four-layer software architecture separating Business, Technical Binding, Execution, and Evidence responsibilities.}
+  \label{fig:layers}
+\end{figure}

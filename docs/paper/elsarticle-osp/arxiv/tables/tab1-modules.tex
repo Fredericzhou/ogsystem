@@ -1,0 +1,29 @@
+\begin{table}[!tb]
+  \centering
+  \caption{Core runtime components, representative source modules, and fail-closed contract guarantees.}
+  \label{tab:modules}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{Runtime Component} & \textbf{Primary Module(s) (\texttt{src/runtime/})} & \textbf{Enforced Invariants \& Fail-Closed Guarantees} \\
+    \midrule
+    Workspace \& Release Contracts & \texttt{workspace-contracts.ts} & Enforces immutable commit/path/SHA-256 \texttt{WorkspaceRef}, \texttt{EvidenceManifest}, and \texttt{ReleaseRecord} schemas; blocks premature \texttt{downloadReference} exposure. \\
+    \addlinespace[2pt]
+    Canonical CAS Locking & \texttt{workspace-lock.ts} & Atomic exclusive-create (\texttt{wx}) lock with monotonic fencing tokens and expected-head CAS to reject stale canonical heads and concurrent lock contention. \\
+    \addlinespace[2pt]
+    Worktree Coordination & \texttt{workspace-coordinator.ts} & Manages isolated Role and Merge Worktree lifecycles, digest-checked content reads, canonical ref updates, and evidence manifest emission. \\
+    \addlinespace[2pt]
+    Staged Release Materialization & \texttt{workspace-release.ts} & Executes the four-stage release state machine; rejects symlinks, case-colliding paths, and digest mismatches while supporting post-CAS reconciliation. \\
+    \addlinespace[2pt]
+    Four-Valued Join Policy & \texttt{join-policy.ts}, \texttt{graph-mode-registry.ts} & Evaluates \texttt{all\_of} and \texttt{quorum\_of} synchronization over four-valued source states with sticky-failure monotonicity and decoupled timeout/failure policies. \\
+    \addlinespace[2pt]
+    Bounded Loop Control & \texttt{loop-budget.ts}, \texttt{graph-runtime-state.ts} & Enforces compiled per-role and lineage-scoped iteration caps (\texttt{loop.max}) to terminate unbounded rework cycles deterministically. \\
+    \addlinespace[2pt]
+    Closed-World Event Gate & \texttt{event-contract.ts} & Enforces closed-world LTS event membership, JSON Schema payload checks, writable field whitelists, and SHA-256 \texttt{payloadDigest} recording. \\
+    \addlinespace[2pt]
+    Tool \& Handoff Policy & \texttt{policy-contracts.ts}, \texttt{execution-policy.ts} & Freezes Execution Binding Templates, verifies backend tool subsets (\texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}), and validates declared Context Projection Maps before execution. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
