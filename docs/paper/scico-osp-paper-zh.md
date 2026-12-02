@@ -73,7 +73,7 @@ flowchart TB
 
 - **`WorkspaceRef`：** 一种不可变的只读指针，包含 `schemaVersion`、`workspaceId`、完整 40 位或 64 位十六进制 Git `commit` SHA、规范化的仓库相对路径 `path` 以及密码学内容摘要 `digest`（`sha256:<64-hex>`）。符号引用、分支名、未提交文件、符号链接逃逸、路径穿越（`..`）以及摘要不匹配均会被 `assertWorkspaceRef` 与 `readWorkspaceRef` 按失败关闭原则拒绝。默认情况下，`HandoffProjection` 不暴露任何 `WorkspaceRef` 值（`workspaceRefs: []`）；仅当上下文投影映射（Context Projection Map）显式授权时，只读引用方可跨越角色边界。
 - **`CanonicalWorkspaceLock`：** 通过原子独占创建（`wx`）锁文件串行化权威规范引用变更，记录 `workspaceId`、`owner`、ISO 格式租约到期时间 `leaseUntil`、单调递增的栅栏令牌 `fencingToken`（$\ge 1$）以及 `expectedCanonicalHead`。任何并发提交一旦推进了 HEAD，预期头即失效并按失败关闭抛出 `WORKSPACE_LOCK_STALE_HEAD`。
-- **`ReleaseRecord`：** 将不可变的 `releaseCommit` 与 `expectedCanonicalHead` 绑定至经校验的 `materializationManifestDigest`、`outputDigest`、`status`、可选的 `downloadReference` 以及 `failureCode`。校验函数 `assertRelease` 强制保证处于 `prepared` 或 `failed` 状态的记录绝不暴露 `downloadReference`，而 `materialized`、`ref_updated` 与 `published` 记录必须携带经校验的清单与输出摘要。
+- **`ReleaseRecord`：** 将不可变的 `releaseCommit` 与 `expectedCanonicalHead` 绑定至经校验的 `materializationManifestDigest`、`outputDigest`、`status`、可选的 `downloadReference` 以及 `failureCode`。校验函数 `assertRelease` 强制保证处于 `prepared` 或 `failed` 状态的记录绝不携带 `downloadReference`，而 `materialized`、`ref_updated` 与 `published` 记录必须携带经校验的清单与输出摘要以及 `downloadReference`。
 
 表 1 总结了核心运行时组件、`src/runtime/` 中对应的代表性 TypeScript 模块及其保障的失败关闭（fail-closed）不变式。
 
@@ -251,5 +251,5 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 * **CRediT 作者贡献声明：** 周峰（Feng Zhou）：概念提出（Conceptualization）、方法论（Methodology）、软件开发（Software）、验证（Validation）、形式化分析（Formal analysis）、初稿撰写（Writing – original draft）、审阅与编辑（Writing – review & editing）。
 * **竞争性利益声明：** 作者声明不存在任何已知可能影响本文所报告工作的竞争性经济利益或个人关系。
 * **资助声明：** 本研究未获得公共部门、商业机构或非营利组织任何资助机构的专项资金支持。
-* **数据可用性：** 五个冻结任务的基准定义、配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、协议规约与设计级不变量论证以及离线验算脚本均已在同行评审复现包中提供，并将于正式发表时永久归档至 Zenodo。离线验算无需任何 LLM 调用；独立重跑 40 个真实 LLM 单元需要外部 `gpt-6-luna` Codex 端点，且受模型随机性影响。
+* **数据可用性：** 五个冻结任务的基准定义、配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、协议规约与设计级不变量论证以及离线验算脚本均已在同行评审复现包中提供，并将于正式发表时永久归档至 Zenodo。离线验算无需任何 LLM 调用；独立重跑 40 个真实 LLM 单元需要可访问配置的 Codex CLI 模型标识符（`gpt-6-luna`），且受模型随机性影响。
 * **代码可用性：** 核心运行时、工作区/发布契约、EFSM、Join 与上下文投影模块、可运行示例与复现测试套已按 Apache License 2.0 开源发布于 [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs)（`v1.0.0`）。
