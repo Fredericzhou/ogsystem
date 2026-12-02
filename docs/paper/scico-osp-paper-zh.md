@@ -16,7 +16,7 @@
 
 多角色 AI 系统越来越多地用于软件工程、技术分析与结构化评审中的共享项目文件协作。在金融软件交付、合规报告与高可靠工程等受监管企业环境中，组织往往不敢将对话驱动的多角色 AI 引入生产变更流程，根本原因在于黑盒式对话循环缺乏可执行的角色级职责分离、防篡改的工件溯源链路以及失败关闭（fail-closed）的发布控制。在这类工作流中，每个角色（Role）都需要明确的职责边界、受限的工具集合、不会覆盖并行对等修改的隔离文件访问，以及可验证的下游产物传递机制。与通过显式崩溃暴露故障的传统分布式计算节点不同，基于大语言模型的角色可能产生隐蔽的语义错误。常见的一类失效是*虚假完成报告*：角色报告任务已完成，但底层仓库未能通过测试、丢失了并行角色的修改，或根本没有有效提交；本文通过**虚假完成率（FCR）**量化其发生比例，定义为验证未通过却宣称完成的运行占比。
 
-近期的大规模实证研究印证了上述结构性失效风险。一项覆盖七个多智能体框架、超过 1,600 条标注执行轨迹的分析（MAST）[1] 发现，失效主要源于规范漂移、智能体间目标失配以及过早终止任务验证，而非孤立的模型认知错误；类似地，一项针对五种典型智能体拓扑的系统性扩展研究 [2] 表明，无协调的多智能体架构会将错误放大高达 17.2 倍（集中式协调下约为 4.4 倍），并显著削弱顺序规划能力。因此，依赖智能体之间的自然语言互评并不可靠，因为模型可能附和错误判断，而不会检查仓库实际状态。单纯的分支隔离同样不够。当并行角色在各自独立的 Git Worktree 中编辑文件并通过无护栏的 `git merge` 合并时，合并冲突会中止集成，但缺乏约束的运行器仍可能报告任务完成，或将半成品合并目录暴露给下游。因此，可靠的多角色交付需要依赖脱离模型的外部仓库事实（不可变提交哈希、密码学内容摘要、原子引用更新与自动化验证检查），并将其直接绑定至控制平面。
+近期的大规模实证研究印证了上述结构性失效风险。一项覆盖七个多智能体框架、超过 1,600 条标注执行轨迹的分析（MAST）[1] 发现，失效主要源于规范漂移、智能体间目标失配以及过早终止任务验证，而非孤立的模型认知错误；类似地，一项覆盖 260 组配置与五种典型智能体拓扑的系统性扩展研究 [2] 报告，在无协调的多智能体架构中轨迹级错误放大（trace-level error amplification）高达 17.2 倍（集中式协调下约为 4.4 倍），且性能随任务类型存在显著差异。因此，依赖智能体之间的自然语言互评并不可靠，因为模型可能附和错误判断，而不会检查仓库实际状态。单纯的分支隔离同样不够。当并行角色在各自独立的 Git Worktree 中编辑文件并通过无护栏的 `git merge` 合并时，合并冲突会中止集成，但缺乏约束的运行器仍可能报告任务完成，或将半成品合并目录暴露给下游。因此，可靠的多角色交付需要依赖脱离模型的外部仓库事实（不可变提交哈希、密码学内容摘要、原子引用更新与自动化验证检查），并将其直接绑定至控制平面。
 
 既有框架与近期研究分别在三个互补层面上解决了部分问题：
 
@@ -195,12 +195,12 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 | **零 LLM 消融实验**（6 条故障轨迹） | — | — | — | `6/6` | 无护栏路径：`6/6` 违背；本运行时：`0/6` 违背 | `168.3 ms` | `0` |
 | **Apache-2.0 复现包验证套件**（纯净环境） | — | — | — | `5/5` | `229/229` 单元测试（`37` 文件，`0` 失败）；`3/3` 示例；模拟流水线；`5/5` 沙箱 | — | `0` |
 
-实验臂 `A` 与 `B1` 表明 `gpt-6-luna` 能够解决全部五个任务（隐藏 `RawPass` 均为 `10/10`）。实验臂 `B1` 避免合并中止仅是因为并行角色在单一无版本控制目录内原地编辑（`CanonicalIntegrity` 与 `RoleAttribution` 均为 `0/10`）。在匹配的 Git Worktree 对照（`B2` 对比 `C`）中，两臂均记录了角色级提交（`RoleAttribution` 均为 `10/10`），但 `B2` 的朴素事后合并出现了 `5/10` 的 FCR，且 `VerifiedDelivery` 仅为 `3/10`。实验臂 `C` 将观测到的虚假完成降至 `0/10` FCR，并将 `VerifiedDelivery` 提升至 `9/10`，墙钟时间仅小幅增加（`190.3 s` 对比 `183.4 s`，+3.8%）。在唯一剩余的冲突单元（`task-03-task-scheduler`，种子 1，两名角色提交了冲突的二进制 `__pycache__/*.pyc` 文件且未配置协调器提示词）中，实验臂 `C` 扣留了发布（`claimedComplete = false`、`FCR = false`、`FailClosedOnError = true`），并保持规范 HEAD 未受影响（在汇总表中该未发布单元记录为 `CanonicalIntegrity = false`，整体计为 `9/10`）。
+实验臂 `A` 与 `B1` 表明 `gpt-6-luna` 能够解决全部五个任务（隐藏 `RawPass` 均为 `10/10`）。实验臂 `B1` 避免合并中止仅是因为并行角色在单一无版本控制目录内原地编辑（`CanonicalIntegrity` 与 `RoleAttribution` 均为 `0/10`）。在匹配的 Git Worktree 对照（`B2` 对比 `C`）中，两臂均记录了角色级提交（`RoleAttribution` 均为 `10/10`），但 `B2` 的朴素事后合并出现了 `5/10` 的 FCR，且 `VerifiedDelivery` 仅为 `3/10`。实验臂 `C` 将观测到的虚假完成降至 `0/10` FCR，并将 `VerifiedDelivery` 提升至 `9/10`，墙钟时间仅温和增加（`190.3 s` 对比 `183.4 s`，+3.8%），平均 LLM 调用次数由 `2.40` 增至 `3.00`。相较于单智能体基线（`A`：`112.8 s`、`1.00` 次 LLM 调用、`0/10` FCR），实验臂 `C` 付出了更高的时延（`190.3 s`）与调用开销（`3.00` 次），以换取角色归属（`10/10` 对比 `0/10`）、规范完整性（`9/10` 对比 `0/10`）以及可审计多角色交付（`9/10` 对比 `0/10`）；本文既不主张普遍降低推理成本，也不主张提升单模型解题能力。在唯一剩余的冲突单元（`task-03-task-scheduler`，种子 1，两名角色提交了冲突的二进制 `__pycache__/*.pyc` 文件且未配置协调器提示词）中，实验臂 `C` 扣留了发布（`claimedComplete = false`、`FCR = false`、`FailClosedOnError = true`），并保持规范 HEAD 未受影响（在汇总表中该未发布单元记录为 `CanonicalIntegrity = false`，整体计为 `9/10`）。
 
 以下五项范围与因果边界限定了上述结果：
 
 1. **机制归因：** `5/10` 降至 `0/10` 的 FCR 抑制由失败关闭的 Release 门禁直接强制保证。相比之下，`3/10` 升至 `9/10` 的 `VerifiedDelivery` 提升反映的是合并 Worktree 隔离、可见门禁反馈与实验臂 `C` 有界冲突协调器（平均 LLM 调用 `3.00` 对比 `2.40`）的联合效应。由于未运行 `B2+reconciler` 实验臂，该交付提升不单独归因于隔离机制，补充 `B2+reconciler` 对照留待后续研究。
-2. **验证拆分：** 真实 LLM 基准测试驱动直接调用 `WorkspaceCoordinator`、`GitCollaboration` 与 `WorkspaceReleaseService`，以在排除图调度器混杂的条件下隔离交付契约行为。EFSM 转移、上下文投影映射/`WorkspaceRef` 路径守卫、粘滞失败 Join、循环预算、陈旧头 TOCTOU（`WORKSPACE_LOCK_STALE_HEAD`）、崩溃重启重放与摘要不匹配阻断（`OUTPUT_DIGEST_MISMATCH`）则由六轨迹消融实验（参考 POSIX 主机上 `168.3 ms` 内 `0/6` 对比 `6/6` 违背；在 Windows 上因进程与文件系统开销约为 1.3 s）、`229` 项 Apache-2.0 运行时单元测试、`3/3` 项示例静态校验与 `5/5` 项真实 Git 沙箱检查共同确定性验证。特别是，该 `229` 项纯净环境单元测试套件还进一步验证了事后审计链不变量（等长 `OUTPUT_DIGEST_MISMATCH` 篡改检测、`EvidenceManifest`/`WorkspaceRef` 摘要校验、`payloadDigest` 事件信封、离线 `events.ndjson` 至时间线投影重建，以及 CAS 后发布对账）以及扩展工作流语义（失败关闭的上下文投影映射、封闭式事件边界与 `quorum_of` 快照隔离）。
+2. **验证拆分：** 真实 LLM 基准测试驱动直接调用 `WorkspaceCoordinator`、`GitCollaboration` 与 `WorkspaceReleaseService`，以在排除图调度器混杂的条件下隔离交付契约行为。EFSM 转移、上下文投影映射/`WorkspaceRef` 路径守卫、粘滞失败 Join、循环预算、陈旧头 TOCTOU（`WORKSPACE_LOCK_STALE_HEAD`）、崩溃重启重放与摘要不匹配阻断（`OUTPUT_DIGEST_MISMATCH`）则由六轨迹消融实验（`0/6` 对比 `6/6` 违背；墙钟耗时受宿主机环境影响，参考 POSIX 主机上为 `168.3 ms`，Windows 上因进程与文件系统开销约为 1.1–1.3 s）、`229` 项 Apache-2.0 运行时单元测试、`3/3` 项示例静态校验与 `5/5` 项真实 Git 沙箱检查共同确定性验证。特别是，该 `229` 项纯净环境单元测试套件还进一步验证了事后审计链不变量（等长 `OUTPUT_DIGEST_MISMATCH` 篡改检测、`EvidenceManifest`/`WorkspaceRef` 摘要校验、`payloadDigest` 事件信封、离线 `events.ndjson` 至时间线投影重建，以及 CAS 后发布对账）以及扩展工作流语义（失败关闭的上下文投影映射、封闭式事件边界与 `quorum_of` 快照隔离）。
 3. **泛化范围：** 真实 LLM 结果覆盖单一模型（`gpt-6-luna`）、五个冻结 Python 任务及本地单主机 Git 仓库，并在收紧 `CanonicalIntegrity` 判定标准（`gitStatus(repo) === ""`）后仅对受影响单元进行了限定范围重跑。
 4. **保证范围：** 失败关闭的发布仅相对于门禁实际评估的检查（可见测试、隐藏预言机、摘要校验与规范完整性检查）成立。这些检查之外的缺陷不会被拦截，且 `docs/paper/formal-model-and-proofs.md` 中的安全性论证属于由测试支撑的设计级证明，而非机器检查的形式化证明。
 5. **证据来源：** 六条故障轨迹为作者设计的注入，而非现场采集的真实事故，且本文未报告第三方采用情况或用户研究。
@@ -214,7 +214,7 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 ## 参考文献
 
 1. Cemri, M., et al. “Why Do Multi-Agent LLM Systems Fail?” *NeurIPS 2025 Datasets and Benchmarks Track (Spotlight)*, 2025. [arXiv:2503.13657](https://arxiv.org/abs/2503.13657).
-2. Kim, Y., et al. “Towards a Science of Scaling Agent Systems.” arXiv preprint arXiv:2512.08296, Dec 2025. [arXiv:2512.08296](https://arxiv.org/abs/2512.08296).
+2. Kim, Y., et al. “Towards a Science of Scaling Agent Systems.” arXiv preprint arXiv:2512.08296, Dec 2025 (rev. v3, Apr 2026). [arXiv:2512.08296](https://arxiv.org/abs/2512.08296).
 3. Qian, C., et al. “ChatDev: Communicative Agents for Software Development.” *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)*, 2024. [arXiv:2307.07924](https://arxiv.org/abs/2307.07924).
 4. Hong, S., et al. “MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework.” *ICLR 2024*, 2024. [arXiv:2308.00352](https://arxiv.org/abs/2308.00352).
 5. Wu, Q., et al. “AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversations.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2308.08155](https://arxiv.org/abs/2308.08155).
