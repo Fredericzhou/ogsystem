@@ -68,12 +68,17 @@ function fail(code: string, message: string): never {
 
 function resolveDshSandboxRoot(request: BackendExecuteRequest, executionDirectory: string, environment: EffectiveEnvironmentPolicy): string {
   const executionRoot = resolve(executionDirectory);
+  const capabilityRoot = request.workspaceCapabilityPolicy?.root;
+  // Role-isolated worktrees are staged beside the frozen run workspace, so
+  // they can be outside environment.root while still being the exact
+  // capability root assigned to this activation. In that case the ACP
+  // sandbox must be pinned to the narrower role root, never the run root.
+  if (capabilityRoot && resolve(capabilityRoot) === executionRoot) return executionRoot;
   try {
     assertWithinExecutionRoot(environment.root, executionRoot);
   } catch {
     fail("DSH_WORKSPACE_ROOT_MISMATCH", "DeepSeek Harness ACP execution directory is outside the frozen OGS environment root.");
   }
-  const capabilityRoot = request.workspaceCapabilityPolicy?.root;
   if (capabilityRoot && resolve(capabilityRoot) !== executionRoot) {
     fail("DSH_WORKSPACE_ROOT_MISMATCH", "DeepSeek Harness ACP can only run inside the exact OGS Role staging workspace.");
   }
@@ -563,4 +568,12 @@ export function buildDshProfilePatchForInspection(args: {
   environment: EffectiveEnvironmentPolicy;
 }): DshEntry[] {
   return buildProfilePatch(args.entries, normalizeTools(args.effectiveTools), resolve(args.root), args.environment);
+}
+
+export function resolveDshSandboxRootForInspection(args: {
+  request: BackendExecuteRequest;
+  executionDirectory: string;
+  environment: EffectiveEnvironmentPolicy;
+}): string {
+  return resolveDshSandboxRoot(args.request, args.executionDirectory, args.environment);
 }

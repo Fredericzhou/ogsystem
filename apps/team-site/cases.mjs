@@ -1,4 +1,7 @@
+import { paperReviewCase } from "./paper-review-case.mjs";
+
 export const cases = [
+  paperReviewCase,
   {
     id: "cross-backend-review-loop",
     title: { "zh-CN": "跨底座审核循环", en: "Cross-backend review loop" },

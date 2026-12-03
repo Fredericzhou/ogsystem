@@ -124,7 +124,8 @@ export function resolveDemoModel(env = process.env, backend = resolveDemoBackend
 
 export function resolveCaseRoleModel(caseSpec, role, env = process.env) {
   const backend = role.backend || resolveDemoBackend(env);
-  return { backend, modelId: resolveDemoModel(env, backend) };
+  const backendEnvName = `OGS_DEMO_${backend.replace(/[^a-z0-9]+/gi, "_").toUpperCase()}_MODEL`;
+  return { backend, modelId: env[backendEnvName] || role.modelId || resolveDemoModel(env, backend) };
 }
 
 function quote(value) {

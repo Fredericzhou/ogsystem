@@ -22,6 +22,12 @@ For the user-facing workflow start with [Team Site guide](../../apps/team-site/R
 current source for team repository, team factory, collaboration project, task controls, and private-network
 entry points.
 
+For a reusable process to define, validate, train, and publish new teams, see the
+[Team Building Methodology](team-building-methodology.md). It includes lessons from the DeepSeek + Codex
+paper-review team, Sandbox validation, credentials, topology gates, and evidence retention.
+The successful real-model validation record is in
+[Research Paper Review Team validation](../development/evidence/v2-paper-review-team-validation-2026-12-04.md).
+
 For semantic work, use the [v2 architecture](../development/role-execution-architecture.md),
 [v2 acceptance standard](../development/v2-validation-and-acceptance.md), and [v2 usage manual](usage-manual.md).
 Former v1 manuals and template catalogs are archived and retained only for rejection fixture maintenance.

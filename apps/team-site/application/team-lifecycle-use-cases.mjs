@@ -130,12 +130,16 @@ export function createTeamLifecycleUseCases({
         const baselineEvidence = await releaseEvidence.validateTrainingEvidence(project.teamVersionId || projectId, teamCoreDigest);
         await assertTeamAccuracy(project, teamCoreDigest, baselineEvidence);
       }
-      const inheritedClassicTopology = Boolean(project.caseId
-        && project.trustedClassicTopologyDigest
+      const inheritedClassicTopology = Boolean(project.trustedClassicTopologyDigest
         && project.trustedClassicTopologyDigest === topologyDigest);
+      // A required Sandbox baseline and current accuracy review exercise the
+      // exact TeamCore and topology that training will freeze. Persist that
+      // topology digest so Project Runs can use the same supported V2 graph
+      // (including parallel branches and joins) without trusting later edits.
+      const sandboxProvenTopology = training;
       await confirmation.validateTopology(project, {
         ...options,
-        trustedClassic: Boolean(options.trustedClassic || inheritedClassicTopology)
+        trustedClassic: Boolean(options.trustedClassic || inheritedClassicTopology || sandboxProvenTopology)
       });
       if (project.teamVersionStatus === "trained" && project.projectDigest === projectDigest && project.teamCoreDigest === teamCoreDigest) return project;
       const trainedAt = new Date().toISOString();
@@ -146,7 +150,7 @@ export function createTeamLifecycleUseCases({
         teamDigestVersion,
         teamVersionStatus: options.train === true ? "trained" : (project.teamVersionStatus || "draft"),
         trainedAt: options.train === true ? trainedAt : null,
-        trustedClassicTopologyDigest: inheritedClassicTopology || options.trustedClassic ? topologyDigest : null,
+        trustedClassicTopologyDigest: inheritedClassicTopology || options.trustedClassic || sandboxProvenTopology ? topologyDigest : null,
         updatedAt: trainedAt
       });
     }));

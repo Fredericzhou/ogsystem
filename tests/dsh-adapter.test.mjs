@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 
 import {
   buildDshProfilePatchForInspection,
-  normalizeDshEffectiveTools
+  normalizeDshEffectiveTools,
+  resolveDshSandboxRootForInspection
 } from "../dist/runtime/dsh-adapter.js";
 
 const root = resolve("fixture-work", "task");
@@ -73,4 +74,23 @@ test("DSH ACP fails closed when an OGS tool cannot be represented exactly", () =
   assert.throws(() => normalizeDshEffectiveTools(["exec_command"]), /DSH_TOOL_UNENFORCEABLE/);
   assert.throws(() => normalizeDshEffectiveTools(["glob"]), /DSH_TOOL_SUBSET_UNENFORCEABLE/);
   assert.throws(() => normalizeDshEffectiveTools(["webfetch"]), /DSH_TOOL_UNENFORCEABLE/);
+});
+
+test("DSH ACP accepts a role-isolated staging root outside the run root only when it is the exact capability root", () => {
+  const runRoot = resolve("fixture-work", "run");
+  const roleRoot = resolve("fixture-work", "worktrees", "reviewer");
+  const environment = { ...policy(), root: runRoot };
+  const request = { workspaceCapabilityPolicy: { root: roleRoot } };
+
+  assert.equal(resolveDshSandboxRootForInspection({ request, executionDirectory: roleRoot, environment }), roleRoot);
+  assert.throws(() => resolveDshSandboxRootForInspection({
+    request: {},
+    executionDirectory: roleRoot,
+    environment
+  }), /DSH_WORKSPACE_ROOT_MISMATCH/);
+  assert.throws(() => resolveDshSandboxRootForInspection({
+    request: { workspaceCapabilityPolicy: { root: resolve("fixture-work", "worktrees", "other-role") } },
+    executionDirectory: roleRoot,
+    environment
+  }), /DSH_WORKSPACE_ROOT_MISMATCH/);
 });

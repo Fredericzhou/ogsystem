@@ -25,6 +25,37 @@ test("structured debate classic team uses the V2 five-role document workflow", (
   assert.match(debate.roles.find((role) => role.id === "document-publisher").prompt, /write-capable staging/i);
 });
 
+test("research paper review case keeps reviews independent and uses a read-only DeepSeek ACP binding", async () => {
+  const team = cases.find((item) => item.id === "research-paper-review");
+  assert.ok(team);
+  assert.deepEqual(team.roles.map((role) => role.id), ["review-dispatcher", "dsh-reviewer", "codex-reviewer", "meta-review"]);
+  assert.deepEqual(team.joins, [{ roleId: "meta-review", mode: "all_of", sources: ["dsh-reviewer", "codex-reviewer"] }]);
+  assert.deepEqual(team.projections.filter(([roleId]) => roleId === "meta-review").map(([, field]) => field), ["deepseek_review", "codex_review"]);
+  assert.equal(team.projections.some(([roleId, , selector]) => roleId === "dsh-reviewer" && selector.includes("codex-reviewer")), false);
+  assert.equal(team.projections.some(([roleId, , selector]) => roleId === "codex-reviewer" && selector.includes("dsh-reviewer")), false);
+
+  const workdir = await mkdtemp(path.join(os.tmpdir(), "ogs-paper-review-materializer-"));
+  try {
+    await caseTeamMaterializer.materialize(team.id, workdir);
+    assert.equal(await caseTeamMaterializer.isCurrent(team.id, workdir), true);
+    const system = await readFile(path.join(workdir, "system.mmd"), "utf8");
+    assert.match(system, /join\.mode\.meta-review=all_of/);
+    assert.match(system, /context\.map\.meta-review\.deepseek_review=source\(dsh-reviewer\)\.content/);
+    const bindings = JSON.parse(await readFile(path.join(workdir, ".ogs", "execution-bindings.json"), "utf8"));
+    const dsh = bindings.harnessTemplates[bindings.roles["dsh-reviewer"].harnessTemplate];
+    assert.equal(dsh.backend, "dsh");
+    assert.equal(dsh.model, "deepseek-v4-flash");
+    assert.deepEqual(dsh.allowedTools, []);
+    assert.equal(dsh.environment.filesystem, "none");
+    assert.equal(dsh.environment.process, "deny");
+    assert.equal(dsh.environment.network, "deny");
+    assert.match(await readFile(path.join(workdir, "team-roles", "roles", "dsh-reviewer", "agent.md"), "utf8"), /Do not invent citations/);
+    assert.doesNotMatch(system, /sciop|paper-review-sciop/i);
+  } finally {
+    await rm(workdir, { recursive: true, force: true });
+  }
+});
+
 test("active classic cases do not carry V1 execution bindings", () => {
   for (const team of cases) {
     for (const role of team.roles) {

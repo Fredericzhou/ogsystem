@@ -17,6 +17,7 @@ function createHarness() {
     workdir: "/tmp/management-consulting-v1"
   };
   let review = null;
+  let topologyValidation = null;
   const projectStore = {
     async getProject() { return project; },
     async listProjects() { return [project]; },
@@ -60,7 +61,8 @@ function createHarness() {
     },
     confirmation: {
       async computeDigests() { return { projectDigest: "project-digest", teamCoreDigest: "team-digest", teamDigestVersion: 2 }; },
-      async validateTopology() {}
+      async computeTopologyDigest() { return "topology-digest"; },
+      async validateTopology(_project, options) { topologyValidation = options; }
     },
     releaseEvidence: {
       async validateTrainingEvidence() {
@@ -84,6 +86,8 @@ function createHarness() {
   return {
     useCases,
     getProject: () => project,
+    setProject(next) { project = next; },
+    getTopologyValidation: () => topologyValidation,
     setRoleContractComplete(value) { roleContractComplete = value; },
     setRoleContractValid(value) { roleContractValid = value; }
   };
@@ -138,6 +142,23 @@ test("built-in TeamVersions still require an explicit current-digest accuracy re
   const trained = await harness.useCases.trainTeamVersion("management-consulting-v1");
   assert.equal(trained.teamVersionStatus, "trained");
   assert.equal(trained.teamCoreDigest, "team-digest");
+});
+
+test("Sandbox-proven imported topology is frozen for reusable parallel TeamVersions", async () => {
+  const harness = createHarness();
+  harness.setProject({ ...harness.getProject(), source: "imported", caseId: undefined });
+  await harness.useCases.saveTeamAccuracyReview("management-consulting-v1", {
+    reviewer: "team-owner",
+    representativeTask: "Review a manuscript with independent parallel reviewers and a joining meta-review.",
+    baselineEvidence: { "classic-management-consulting": "simulation-1" },
+    criteria,
+    notes: "The exact parallel graph completed its required Sandbox baseline with all roles and no failures."
+  });
+
+  const trained = await harness.useCases.trainTeamVersion("management-consulting-v1");
+  assert.equal(trained.teamVersionStatus, "trained");
+  assert.equal(trained.trustedClassicTopologyDigest, "topology-digest");
+  assert.equal(harness.getTopologyValidation().trustedClassic, true);
 });
 test("using a built-in draft routes to the review gate instead of mounting an untrained version", async () => {
   const harness = createHarness();
