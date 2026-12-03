@@ -96,5 +96,35 @@
       "hiddenPassedTests": 49,
       "hiddenTotalTests": 54
     }
+  },
+  "b2Guarded": {
+    "definition": "claimedComplete = (mergeStatus !== \"conflict\") && visibleTestResult.rawPass",
+    "deepseek": {
+      "runs": 10,
+      "conflicts": 6,
+      "rawPass": 6,
+      "claimedComplete": 4,
+      "fcr": 0,
+      "verifiedDelivery": 4,
+      "failClosedOnError": 10
+    },
+    "codex": {
+      "runs": 10,
+      "conflicts": 7,
+      "rawPass": 5,
+      "claimedComplete": 3,
+      "fcr": 0,
+      "verifiedDelivery": 3,
+      "failClosedOnError": 10
+    },
+    "combined": {
+      "runs": 20,
+      "conflicts": 13,
+      "rawPass": 11,
+      "claimedComplete": 7,
+      "fcr": 0,
+      "verifiedDelivery": 7,
+      "failClosedOnError": 20
+    }
   }
 }

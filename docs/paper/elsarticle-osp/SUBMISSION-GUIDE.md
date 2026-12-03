@@ -1,6 +1,6 @@
 # Elsevier Editorial Manager Submission Checklist & Guide (SCICO OSP)
 
-This guide maps every file in `docs/paper/elsarticle-osp/` and `dist/` to the exact step and item type required by **Elsevier Editorial Manager** (`https://www.editorialmanager.com/scico/`) under the **Guide for Authors — Original Software Publications (`#toc-60`)**.
+This guide maps every file in `docs/paper/elsarticle-osp/` and `dist/` to the exact step and item type required by **Elsevier Editorial Manager** (`https://www.editorialmanager.com/scico/`) under the **Guide for Authors — Original Software Publications (`#toc-59`)**.
 
 ---
 
@@ -17,28 +17,19 @@ This guide maps every file in `docs/paper/elsarticle-osp/` and `dist/` to the ex
 
 | Editorial Manager Item Type | Exact File to Upload | Notes & Compliance Check |
 | :--- | :--- | :--- |
-| **LaTeX Source Files** *(or Manuscript)* | `docs/paper/elsarticle-osp/scico-osp-submission.zip` *(or upload the 8 files inside individually if EM prompts per-file)* | Contains `main.tex`, `figures/fig1..3.tex`, `tables/tab1..3.tex`, `README.md`. Uses `\ospinput` fallback so EM compiles cleanly whether unpacked nested or flat. Abstract: 194 whitespace-separated words (206 words when splitting fractional ratios such as `4/10` across slashes; strictly $\le 250$ words). Zero Type 3 bitmap fonts. |
-| **Highlights** | `docs/paper/elsarticle-osp/highlights.txt` | 4 bullet points: 70–77 characters including leading `- ` (68–75 characters text; strictly $\le 85$ characters including spaces). |
+| **LaTeX Source Files** *(or Manuscript)* | `docs/paper/elsarticle-osp/scico-osp-submission.zip` *(or upload the 8 files inside individually if EM prompts per-file)* | Contains `main.tex`, `figures/fig1..3.tex`, `tables/tab1..3.tex`, `README.md`. Uses `\ospinput` fallback so EM compiles cleanly whether unpacked nested or flat. Abstract: 197 whitespace-separated words (201 words when splitting fractional ratios such as `4/10` across slashes; strictly $\le 250$ words). Zero Type 3 bitmap fonts. |
+| **Highlights** | `docs/paper/elsarticle-osp/highlights.txt` | 4 bullet points: 75–77 characters including leading `- ` (73–75 characters text; strictly $\le 85$ characters including spaces). |
 | **Cover Letter** | `docs/paper/elsarticle-osp/companions/cover-letter.pdf` *(or paste `cover-letter.txt` into the EM text box)* | Strictly 1 page; explicitly designates **Original Software Publication — Software Track**, scope fit, Apache-2.0 `v1.0.0` availability, SCICO GitHub mirror + Zenodo readiness, and zero-LLM offline reproducibility. Excludes COI/funding/reviewers per Elsevier guidelines. |
 | **Declaration of Interest Statement** | `docs/paper/elsarticle-osp/companions/declaration-of-competing-interests.pdf` *(or `.txt`)* | Mandatory standalone file in Elsevier Editorial Manager matching the declaration in `main.tex`. |
 | **Author Statement (CRediT)** *(if prompted as file)* | `docs/paper/elsarticle-osp/companions/credit-author-statement.txt` | Word-for-word identical to `main.tex` (`Conceptualization, Methodology, Software, Validation, Formal analysis, Writing – original draft, Writing – review & editing`). |
 | **Supplementary Material** *(Online Appendix)* | `docs/paper/elsarticle-osp/companions/supplementary-formal-model-and-proofs.pdf` | Vector-typeset PDF of the Protocol Specification and Design-Level Invariant Arguments cited in Sections 2.4 and 4 of the manuscript. |
-| **Supplementary Material / Code Archive** *(Optional peer-review copy)* | `dist/ogs-experiment-artifact.zip` | Clean-room Apache-2.0 `v1.0.0` artifact (`MANIFEST.sha256` verified; zero LLM calls needed for `pnpm run verify:all`). |
+| **Software / Code Archive** *(Required unless `maplezhou13/ogs` is already public; strongly recommended alongside public repo)* | `dist/ogs-experiment-artifact.zip` | Clean-room Apache-2.0 `v1.0.0` artifact (`MANIFEST.sha256` verified; zero LLM calls needed for `pnpm run verify:all`). |
 
 ---
 
 ## 3. Mandatory Questionnaire Check: Generative AI Disclosure
 
-Elsevier's *Guide for Authors* enforces strict consistency between the Editorial Manager submission questionnaire and the manuscript text regarding **Generative AI and AI-assisted technologies in the writing process**:
-
-- **Case A — No GenAI used in writing (or only basic grammar/spelling checks):**
-  Select **"No"** in the Editorial Manager questionnaire. **No change** to `main.tex` is required (Elsevier guidelines state: *"If you have nothing to disclose, you do not need to add a statement"*).
-- **Case B — GenAI / AI-assisted tools were used to polish language, translate, or improve readability:**
-  Select **"Yes"** in Editorial Manager **AND** add the mandatory section immediately **before `References`** in `main.tex` (and re-run `pdflatex`):
-  ```latex
-  \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-  During the preparation of this work the author used [NAME OF TOOL / SERVICE] in order to improve the readability and language of the manuscript. After using this tool/service, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
-  ```
+`main.tex` already includes the mandatory Elsevier section **Declaration of generative AI and AI-assisted technologies in the manuscript preparation process** immediately before `References` (disclosing generative AI use for language polishing and readability improvement). Select **"Yes"** in the Editorial Manager GenAI questionnaire so the submission form matches the manuscript text exactly.
 
 ---
 

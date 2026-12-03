@@ -1,29 +1,27 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Results across two live-LLM backends (DeepSeek ACP, Codex CLI; 40 units each, 80 total), zero-LLM ablation, and clean-room suite (\emph{Role Invoc.} = CLI invocations; \emph{Fail-Closed} = post-hoc no-error-claim audit; ``---'' for \texttt{A}/\texttt{B1}: no merge, zero visible failures).}
+  \caption{Live-LLM evaluation across two backends (DeepSeek ACP, Codex CLI; 40 units each, 80 total), including the post-hoc \texttt{B2-guarded} sensitivity view (\emph{Role Invoc.} = CLI invocations; \emph{Fail-Closed} = post-hoc no-error-claim audit, not test pass rate; ``---'' for \texttt{A}/\texttt{B1}: no merge, zero visible failures). Offline deterministic results are reported in the text.}
   \label{tab:evaluation}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
   \renewcommand{\arraystretch}{1.04}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.225\linewidth} c c c c >{\raggedright\arraybackslash}X r r @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.23\linewidth} c c c c >{\raggedright\arraybackslash}X r r @{}}
     \toprule
-    \textbf{Evaluation Layer / Condition} & \shortstack{\textbf{Raw}\\\textbf{Pass}} & \textbf{FCR} & \shortstack{\textbf{Verified}\\\textbf{Delivery}} & \shortstack{\textbf{Fail-}\\\textbf{Closed}} & \textbf{Invariant Violations / Test Status} & \shortstack{\textbf{Mean}\\\textbf{Wall}} & \shortstack{\textbf{Role}\\\textbf{Invoc.}} \\
+    \textbf{Condition / Arm} & \shortstack{\textbf{Raw}\\\textbf{Pass}} & \textbf{FCR} & \shortstack{\textbf{Verified}\\\textbf{Delivery}} & \shortstack{\textbf{Fail-}\\\textbf{Closed}} & \textbf{Observed Delivery / Conflict Status} & \shortstack{\textbf{Mean}\\\textbf{Wall}} & \shortstack{\textbf{Role}\\\textbf{Invoc.}} \\
     \midrule
     \multicolumn{8}{@{}l}{\textit{Condition 1: DeepSeek Harness ACP (\texttt{deepseek-v4-flash}, \texttt{reasoning=low}; file/search tools only, 40 units)}} \\
     \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical commit/\allowbreak attribution hygiene (\texttt{0/10}) & \texttt{21.0\,s} & \texttt{1.00} \\
     \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{22.3\,s} & \texttt{2.40} \\
     \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{6/10} & \texttt{4/10} & \texttt{4/10} & \texttt{4/10} & \texttt{4/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{24.4\,s} & \texttt{2.40} \\
-    \textbf{Arm \texttt{C}} (proposed contract) & \texttt{10/10} & \texttt{0/10} & \texttt{10/10} & \texttt{10/10} & \texttt{0/10} FCR; all \texttt{54/54} hidden assertions verified & \texttt{51.6\,s} & \texttt{3.00} \\
+    \textit{\texttt{B2-guarded} (post-hoc)} & \texttt{6/10} & \texttt{0/10} & \texttt{4/10} & \texttt{10/10} & Withholds \texttt{6/6} conflicts; no reconciliation or CAS & \texttt{24.4\,s} & \texttt{2.40} \\
+    \textbf{Arm \texttt{C}} (proposed contract) & \texttt{10/10} & \texttt{0/10} & \texttt{10/10} & \texttt{10/10} & Reconciled \texttt{6/6} conflicts; \texttt{54/54} test executions passed & \texttt{51.6\,s} & \texttt{3.00} \\
     \midrule
     \multicolumn{8}{@{}l}{\textit{Condition 2: Codex CLI (\texttt{gpt-6-luna}, \texttt{reasoning=low}, 40 units)}} \\
     \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical commit/\allowbreak attribution hygiene (\texttt{0/10}) & \texttt{112.8\,s} & \texttt{1.00} \\
     \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{184.6\,s} & \texttt{2.40} \\
     \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{5/10} & \texttt{5/10} & \texttt{3/10} & \texttt{3/10} & \texttt{5/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{183.4\,s} & \texttt{2.40} \\
-    \textbf{Arm \texttt{C}} (proposed contract) & \texttt{9/10} & \texttt{0/10} & \texttt{9/10} & \texttt{10/10} & \texttt{1/10} \texttt{.pyc} conflict failed closed (\texttt{0/10} FCR) & \texttt{190.3\,s} & \texttt{3.00} \\
-    \midrule
-    \multicolumn{8}{@{}l}{\textit{Offline Deterministic Verification (0 LLM Calls)}} \\
-    \textbf{Zero-LLM Ablation} (6 fault traces) & --- & --- & --- & \texttt{6/6} & Unguarded: \texttt{6/6} violations; Runtime: \texttt{0/6} violations & \texttt{168.3\,ms} & \texttt{0} \\
-    \textbf{Apache-2.0 Artifact Suite} (clean-room) & --- & --- & --- & \texttt{5/5} & \texttt{234/234} unit tests (\texttt{39} files); \texttt{3/3} examples; mock; \texttt{5/5} sandbox & --- & \texttt{0} \\
+    \textit{\texttt{B2-guarded} (post-hoc)} & \texttt{5/10} & \texttt{0/10} & \texttt{3/10} & \texttt{10/10} & Withholds \texttt{7/7} conflicts; no reconciliation or CAS & \texttt{183.4\,s} & \texttt{2.40} \\
+    \textbf{Arm \texttt{C}} (proposed contract) & \texttt{9/10} & \texttt{0/10} & \texttt{9/10} & \texttt{10/10} & Reconciled \texttt{6/7}; \texttt{1/1} \texttt{.pyc} conflict withheld fail-closed & \texttt{190.3\,s} & \texttt{3.00} \\
     \bottomrule
   \end{tabularx}
 \end{table}

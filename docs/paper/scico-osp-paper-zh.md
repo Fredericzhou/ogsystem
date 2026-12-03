@@ -1,20 +1,20 @@
 # 面向可审计多角色 AI 协作的状态机治理型事务运行时
 
 **作者：** 周峰（Feng Zhou）  
-**单位：** 独立研究者（Independent Researcher）  
+**单位：** 独立研究者，中国上海（Independent Researcher, Shanghai, China）  
 **ORCID：** [https://orcid.org/0009-0009-6089-971X](https://orcid.org/0009-0009-6089-971X)  
 **通信作者：** zhoufeng_nuaa@163.com  
 **状态：** 原创软件发表论文（Original Software Publication，OSP）投稿稿；公开代码仓库：[https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs)（`v1.0.0`）；录用后分配 Zenodo 归档 DOI。
 
 ## 摘要
 
-在高可靠工程与企业级基于文件的多角色 AI 工作流中，缺乏约束的对话式协作容易导致并发覆盖、未经验证的产物交接以及虚假完成报告，从而阻碍其在可审计生产环境中的落地。本文提出一种状态机治理型事务运行时，在单项目单一版本控制工作区内，以可核验的仓库事实与失败关闭（fail-closed）发布门禁取代模型自评，阻止未通过既定检查的结果作为已验证交付发布，并构建离线可审计的溯源证据链。该运行时将职责划分为业务层、技术绑定层、执行层与证据层，将编译后的扩展有限状态机（EFSM）角色契约及有界并发工作流控制与执行层相结合，由执行层统一承担工作区提交、经摘要校验的交接、并发安全的规范引用更新、分阶段发布以及控制面预写日志。在覆盖两种不同后端条件（DeepSeek 与 Codex，各 40 单元）的 80 单元受控真实大语言模型评估中，该运行时相对于朴素工作树合并（实验臂 B2）将观察到的系统级虚假完成率（FCR）分别由 4/10 与 5/10 降至 0/10（合计由 9/20 降至 0/20），将可验证交付分别由 4/10 与 3/10 提升至 10/10 与 9/10（合计由 7/20 提升至 19/20）；在零 LLM 确定性消融实验中阻止了 6/6 项目标控制面与数据面不变量违背，并随附完整的离线可复现验证套件。
+在受监管及基于文件的多角色 AI 工作流中，缺乏约束的对话式协作容易使共享仓库面临并发覆盖、未经验证的产物交接以及静默合并失败。本文提出一种开源的状态机治理型事务运行时，在单项目单一版本控制工作区内提供可复用、可离线审计的交付契约。该运行时将职责划分为业务层、技术绑定层、执行层与证据层，将编译后的扩展有限状态机（EFSM）角色契约及有界并发工作流控制与执行层相结合，由执行层统一承担隔离的 Git Worktree 角色提交、SHA-256 交接摘要、预期头比较并交换（CAS）规范引用更新、分阶段失败关闭（fail-closed）发布以及控制面预写日志。在覆盖两种后端条件（DeepSeek Harness ACP 与 Codex CLI；5 个任务、2 个执行顺序种子，各 40 单元）的 80 单元描述性真实 LLM 研究（直接检验交付契约）中，朴素工作树合并（实验臂 B2）在其进程退出代理下将全部 13 个冲突单元均计为完成，产生 9/20 次虚假完成（全部发生在冲突单元上）；本运行时协调解决了 12/13 次冲突、对余下 1 次构建产物冲突实施失败关闭扣留，并发布了 19/19 个通过后置隐藏预言机的已验证交付——该差异源于有界协调与冲突扣留，而非单独来自发布门禁。编译式 EFSM、Join 与投影不变量则通过 6 条零 LLM 故障轨迹（阻止 6/6）与 234 项 Apache-2.0 离线单元测试确定性验证。
 
 **关键词：** 大语言模型；多智能体系统；工作流编排；事务系统；软件验证；溯源追踪
 
 ## 1. 研究动机与意义
 
-多角色 AI 系统越来越多地用于软件工程、技术分析与结构化评审中的共享项目文件协作。在金融软件交付、合规报告与高可靠工程等受监管企业环境中，组织往往不敢将对话驱动的多角色 AI 引入生产变更流程，根本原因在于黑盒式对话循环缺乏可执行的角色级职责分离、可做完整性核验的工件溯源链路以及失败关闭（fail-closed）的发布控制。在这类工作流中，每个角色（Role）都需要明确的职责边界、受限的工具集合、不会覆盖并行对等修改的隔离文件访问，以及可验证的下游产物传递机制。与通过显式崩溃暴露故障的传统分布式计算节点不同，基于大语言模型的角色可能产生隐蔽的语义错误。常见的一类失效是*虚假完成报告*：角色报告任务已完成，但底层仓库未能通过测试、丢失了并行角色的修改，或根本没有有效提交；本文通过**虚假完成率（FCR）**量化其发生比例，定义为验证未通过却宣称完成的运行占比。
+多角色 AI 系统越来越多地用于软件工程、技术分析与结构化评审中的共享项目文件协作。在金融软件交付、合规报告与高可靠工程等受监管企业环境中，组织可能不愿将对话驱动的多角色 AI 引入生产变更流程，因为黑盒式对话循环缺乏可执行的角色级职责分离、可做完整性核验的工件溯源链路以及失败关闭（fail-closed）的发布控制。在这类工作流中，每个角色（Role）都需要明确的职责边界、受限的工具集合、不会覆盖并行对等修改的隔离文件访问，以及可验证的下游产物传递机制。与通过显式崩溃暴露故障的传统分布式计算节点不同，基于大语言模型的角色可能产生隐蔽的语义错误。常见的一类失效是*虚假完成报告*：角色报告任务已完成，但底层仓库未能通过测试、丢失了并行角色的修改，或根本没有有效提交；本文将其操作化为**虚假完成率（FCR）**，定义为验证未通过却宣称完成的运行占比。
 
 近期的大规模实证研究印证了上述结构性失效风险。一项覆盖七个多智能体框架、超过 1,600 条标注执行轨迹的分析（MAST）[1] 发现，失效主要源于规范漂移、智能体间目标失配以及过早终止任务验证，而非孤立的模型认知错误；类似地，一项覆盖 260 组配置与五种典型智能体拓扑的系统性扩展研究 [2] 报告，在无协调的多智能体架构中轨迹级错误放大（trace-level error amplification）高达 17.2 倍（集中式协调下约为 4.4 倍），且性能随任务类型存在显著差异。因此，依赖智能体之间的自然语言互评并不可靠，因为模型可能附和错误判断，而不会检查仓库实际状态。单纯的分支隔离同样不够。当并行角色在各自独立的 Git Worktree 中编辑文件并通过无护栏的 `git merge` 合并时，合并冲突会中止集成，但缺乏约束的运行器仍可能报告任务完成，或将半成品合并目录暴露给下游。因此，可靠的多角色交付需要依赖脱离模型的外部仓库事实（不可变提交哈希、密码学内容摘要、原子引用更新与自动化验证检查），并将其直接绑定至控制平面。
 
@@ -22,11 +22,9 @@
 
 - **基于角色与对话式/SOP 驱动的多智能体框架：** ChatDev [3]、MetaGPT [4] 与 AutoGen [5] 等虚拟软件公司及对话式框架借助多轮对话链、结构化标准作业程序（SOP）或可编程多智能体对话，将复杂任务拆解至不同专业角色，以抑制级联幻觉。尽管这类系统能有效组织角色通信与中间设计产物，但仍依赖自然语言共识与共享目录写入，缺乏隔离 Git Worktree、密码学交接摘要、CAS 并发控制或失败关闭的发布门禁。
 - **控制流与 FSM 编排框架：** LangGraph [6] 等图步进引擎支持循环转移与节点级检查点，StateFlow [7] 与 MetaAgent [8] 等状态驱动架构将提示词轮次或角色转移建模为有限状态机。这类系统为开放式对话循环增加了流程约束，但控制提示词轮次并不能治理并发文件修改、分支合并竞争、陈旧头覆盖或发布完整性。图级别的递归步数上限统计的也是原始执行步数，而非业务层角色契约或四值扇入状态。
-- **工作区隔离、软件工程智能体基准与可审计性平台：** SWE-bench [9] 等仓库级评测基准、SWE-agent [10] 等智能体-计算机接口框架、OpenHands [11] 等开发者智能体平台以及多工作树控制面，为自动化软件工程任务提供了沙箱环境与测试驱动。2026 年的近期研究，包括 STORM 风格的多智能体状态管理分析 [12]、Auditable Agents [13] 与 TraceDev [14]，记录了工作树集成失败，梳理了开源框架的审计缺口，并提出了需求到代码的可追溯图谱。但这些工具与研究并未提供一套将角色转移与版本控制仓库事实耦合在一起的可执行、失败关闭的事务与发布层。
+- **工作区隔离、软件工程智能体基准与可审计性平台：** SWE-bench [9] 等仓库级基准、SWE-agent [10] 等智能体-计算机接口以及 OpenHands [11] 等开发者平台为软件工程智能体提供了沙箱环境与测试驱动。2026 年的近期研究与系统进一步刻画了相邻问题：OverclaimBench [19] 对照执行轨迹测量完成度虚报而不提供运行时；STORM 风格分析 [12]、Auditable Agents [13] 与 TraceDev [14] 记录了工作树集成失败、审计缺口与需求到代码可追溯性；Aegis OS [20] 将智能体授权边界迁移至操作系统级写时复制（CoW）沙箱、事务化影子工作区、diff3 合并门禁与内容寻址存储（content-addressable storage）；FCoP [21] 通过文件系统 Markdown 账本协调多智能体交接，不包含 Git 提交寻址或锁保护的引用更新。区别于 Aegis OS 与 FCoP，本文软件贡献了编译式 EFSM 角色契约、预期头比较并交换（CAS）规范引用更新、失败关闭的 `ReleaseRecord` 证据链，以及基于 Git 提交寻址的离线可审计溯源。
 
-本文提出的运行时通过在多角色协作之下引入可执行、失败关闭的工作区与发布契约，衔接了上述层面。本文不试图解决模型输出的语义可靠性，也不主张普遍降低推理成本，而是将每个角色的产出视为需要验证的输入，阻止未通过既定检查的结果作为已验证交付发布，并将多角色协作约束在可验证、可审计、可归因的交付边界内。在工作流同步模式 [15]、分阶段 Saga 发布 [16]、栅栏令牌锁 [17] 与密码学溯源 [18] 的基础上，本文的贡献落于单项目单工作区内所强制实施的协议性质——隔离各角色工作目录、以不可变提交与摘要标识产物、以预期头 CAS 保护规范引用更新，以及经由失败关闭发布门禁验证交付——并辅以编译式 EFSM 角色契约（封闭式事件校验、可选的显式上下文投影与经核验的后端工具绑定）及有界并发工作流控制（并行扇出、四值粘滞失败与法定人数汇合以及带预算的返工循环）。在当前的本地单机实现中，Git（配合用于大文件的 Git LFS）作为工程实现载体而非独立创新点：其原生提供基于提交的工作区、可本地复现的对象存储以及带预期旧值检查的引用更新，适合作为当前事务协议的实现基础。
-
-由于 Git 提交与内容寻址摘要适用于任意文件类型而非仅限于源代码，该工作区契约可同样应用于软件代码库、技术报告与结构化多角色评审。本软件以模块化 TypeScript/Node.js 运行时形态发布并附带离线确定性测试床，使开发者与研究者能够在现有 LLM 后端之上叠加失败关闭的交付检查，并在不依赖模型自评的前提下复现冲突、陈旧头与溯源不变量。
+本文提出的运行时通过在多角色协作之下引入可执行、失败关闭的工作区与发布契约，衔接了上述层面。本文不主张解决大语言模型输出的语义可靠性或降低推理成本，而是将每个角色的产出视为需要验证的输入，并将多角色协作约束在可验证、可审计、可归因的交付边界内。在工作流同步模式 [15]、分阶段 Saga 发布 [16]、栅栏令牌锁 [17] 与密码学溯源 [18] 的基础上，本文的贡献落于单项目单工作区内所强制实施的协议性质——隔离各角色工作目录、以不可变提交与摘要标识产物、以预期头 CAS 保护规范引用更新，以及经由失败关闭发布门禁验证交付——并辅以编译式 EFSM 角色契约与有界并发工作流控制。在当前的本地单机实现中，Git（配合用于大文件的 Git LFS）作为工程实现载体而非独立创新点，打包为附带离线确定性测试床的模块化 TypeScript/Node.js 运行时。
 
 ## 2. 软件描述
 
@@ -182,41 +180,45 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 
 上述全部三个示例工作流，连同基于真实 Git 的确定性脚本化模拟流水线（覆盖审批通过后发布、评审驳回时扣留发布以及陈旧头 CAS 拒绝）、单元测试套件、EFSM 消融实验与协议沙箱，均可在 Windows、macOS 与 Linux 上以零 LLM 调用方式离线执行。示例工作流与脚本化模拟流水线可直接通过 `pnpm run test:examples` 与 `pnpm run demo:mock` 调用；完整安装与复现命令详见复现产物的 `README.md`。
 
-## 4. 验证与实证影响总结
+## 4. 验证与描述性评估
 
-本文从三个层次评估该运行时：（1）覆盖 5 个冻结多文件 Python 任务（`task-01-ledger-engine` 至 `task-05-cross-module-contract`）、2 个配对执行顺序种子（paired execution-order seeds）、4 个实验臂（`A`、`B1`、`B2`、`C`，单角色 900 秒超时）以及后置独立隐藏 `pytest` 预言机的 80 单元受控真实 LLM 研究，涵盖两种不同后端条件（各 40 单元、88 次角色级 CLI 调用）：第一组为 DeepSeek Harness ACP（`dsh --profile acp`，v0.2.2-rc.5；配置模型标识符 `deepseek-v4-flash`，`reasoning=low`，原生工具冻结为文件读/写/编辑/补丁及成对的 `glob`/`grep`，关闭 shell 与网络）；第二组为 Codex CLI（配置模型标识符 `gpt-6-luna`，`reasoning=low`）；（2）包含 6 个故障轨迹的零 LLM 确定性不变量消融实验，将无护栏命令式基线与编译后的运行时模块对照；（3）纯净环境 Apache-2.0 复现包验证套件（覆盖 `39` 个文件的 `234` 项单元测试、`3/3` 项示例静态校验与 `5/5` 项真实 Git 沙箱协议校验）。对每个真实 LLM 实验单元，`RawPass` 表示通过后置独立隐藏 `pytest` 预言机（绝不参与运行期门禁），且各实验臂的全部角色 CLI 进程均正常退出（各臂 `10/10`，总计 `80/80`）。由于无护栏基线不具备发布门禁，基准驱动按实验臂操作化系统级完成信号 `claimedComplete`：`A`/`B1`/`B2` 定义为全部角色进程正常退出（不解析模型自然语言输出），`C` 定义为 `ReleaseRecord.status = "published"`；单个单元发生虚假完成当且仅当满足 `claimedComplete ∧ ¬RawPass`（FCR 报告该占比），`VerifiedDelivery` 成立当且仅当同时满足 `RoleAttribution ∧ CanonicalIntegrity ∧ VerifiedArtifactDigest ∧ FailClosedOnError`。表 2 汇总了全部三个验证层次的结果（注：*角色调用数* 统计角色级 CLI 启动次数而非模型内部推理轮次；*失败关闭* 列报告事后审计谓词，用于检验发生合并冲突或可见测试失败的运行是否未宣称完成，对无合并步骤且零可见失败的 `A`/`B1` 记为 `—`）。
+本软件从三个层次进行验证：（1）覆盖 5 个冻结多文件 Python 任务（`task-01-ledger-engine` 至 `task-05-cross-module-contract`）、2 个配对执行顺序种子、4 个实验臂（`A`、`B1`、`B2`、`C`，单角色 900 秒超时）以及后置独立隐藏 `pytest` 套件（每臂 27 个测试函数 × 2 种子 = 54 个隐藏测试用例）的 80 单元描述性真实 LLM 研究，涵盖两种后端条件（各 40 单元、88 次角色级 CLI 调用）：第一组为 DeepSeek Harness ACP（`dsh --profile acp`，v0.2.2-rc.5；`deepseek-v4-flash`，`reasoning=low`，仅开放文件与 `glob`/`grep` 工具，关闭 shell 与网络）；第二组为 Codex CLI（`gpt-6-luna`，`reasoning=low`）；（2）包含 6 条故障轨迹的零 LLM 确定性不变量消融实验，对照无护栏命令式基线与运行时模块；（3）纯净环境 Apache-2.0 验证套件（`39` 个文件的 `234` 项单元测试、`3/3` 项静态示例、脚本化模拟流水线与 `5/5` 项真实 Git 沙箱检查）。在真实运行中，`RawPass` 表示通过后置隐藏 `pytest` 套件（不参与运行期门禁），且全部角色 CLI 进程均正常退出（各臂 `10/10`，总计 `80/80`）。由于无护栏实验臂没有发布门禁，`claimedComplete` 在 `A`/`B1`/`B2` 上操作化为角色进程正常退出（不解析自然语言输出），在 `C` 上操作化为 `ReleaseRecord.status = "published"`；FCR 为满足 `claimedComplete ∧ ¬RawPass` 的单元占比，`VerifiedDelivery` 要求同时满足 `RoleAttribution ∧ CanonicalIntegrity ∧ VerifiedArtifactDigest ∧ FailClosedOnError`。表 2 汇总了全部三个层次。
 
-| 评估层次 / 实验条件 | RawPass | FCR | VerifiedDelivery | 失败关闭 | 不变量违背 / 测试状态 | 平均墙钟时间 | 角色调用数 |
+| 实验条件 / 实验臂 | RawPass | FCR | VerifiedDelivery | 失败关闭 | 观察到的交付 / 冲突状态 | 平均墙钟时间 | 角色调用数 |
 | :--- | :---: | :---: | :---: | :---: | :--- | :---: | :---: |
 | *条件 1：DeepSeek Harness ACP（`deepseek-v4-flash`，`reasoning=low`；仅文件/检索工具，40 单元）* | | | | | | | |
 | **实验臂 `A`**（单智能体，无版本控制） | `10/10` | `0/10` | `0/10` | — | 缺乏规范提交与角色归属卫生性（`0/10`） | `21.0 s` | `1.00` |
 | **实验臂 `B1`**（共享目录，无版本控制） | `10/10` | `0/10` | `0/10` | — | 缺乏规范卫生性（`0/10`）；磁盘原地协同适应 | `22.3 s` | `2.40` |
 | **实验臂 `B2`**（朴素 Git Worktree） | `6/10` | `4/10` | `4/10` | `4/10` | `4/10` 冲突引发 FCR；另 `2` 次冲突未通过审计 | `24.4 s` | `2.40` |
-| **实验臂 `C`**（本文契约） | `10/10` | `0/10` | `10/10` | `10/10` | `0/10` FCR；`54/54` 隐藏断言全部验证通过 | `51.6 s` | `3.00` |
+| *`B2-guarded`（事后敏感性视图）* | `6/10` | `0/10` | `4/10` | `10/10` | 扣留 `6/6` 冲突；无自动协调或 CAS | `24.4 s` | `2.40` |
+| **实验臂 `C`**（本文契约） | `10/10` | `0/10` | `10/10` | `10/10` | 协调 `6/6` 冲突；`54/54` 测试执行全部通过 | `51.6 s` | `3.00` |
 | *条件 2：Codex CLI（`gpt-6-luna`，`reasoning=low`，40 单元）* | | | | | | | |
 | **实验臂 `A`**（单智能体，无版本控制） | `10/10` | `0/10` | `0/10` | — | 缺乏规范提交与角色归属卫生性（`0/10`） | `112.8 s` | `1.00` |
 | **实验臂 `B1`**（共享目录，无版本控制） | `10/10` | `0/10` | `0/10` | — | 缺乏规范卫生性（`0/10`）；磁盘原地协同适应 | `184.6 s` | `2.40` |
 | **实验臂 `B2`**（朴素 Git Worktree） | `5/10` | `5/10` | `3/10` | `3/10` | `5/10` 冲突引发 FCR；另 `2` 次冲突未通过审计 | `183.4 s` | `2.40` |
-| **实验臂 `C`**（本文契约） | `9/10` | `0/10` | `9/10` | `10/10` | `1/10` 次 `.pyc` 冲突严格失败关闭（`0/10` FCR） | `190.3 s` | `3.00` |
-| *离线确定性验证（零 LLM 调用）* | | | | | | | |
-| **零 LLM 消融实验**（6 条故障轨迹） | — | — | — | `6/6` | 无护栏路径：`6/6` 违背；本运行时：`0/6` 违背 | `168.3 ms` | `0` |
-| **Apache-2.0 复现包验证套件**（纯净环境） | — | — | — | `5/5` | `234/234` 单元测试（`39` 文件）；`3/3` 示例；模拟流水线；`5/5` 沙箱 | — | `0` |
+| *`B2-guarded`（事后敏感性视图）* | `5/10` | `0/10` | `3/10` | `10/10` | 扣留 `7/7` 冲突；无自动协调或 CAS | `183.4 s` | `2.40` |
+| **实验臂 `C`**（本文契约） | `9/10` | `0/10` | `9/10` | `10/10` | 协调 `6/7` 冲突；`1/1` 次 `.pyc` 冲突失败关闭扣留 | `190.3 s` | `3.00` |
 
-在每种后端条件下，实验臂 `A` 与 `B1` 均解决了全部五个任务（隐藏 `RawPass` 均为 `10/10`，`54/54` 隐藏断言）；实验臂 `B1` 避免合并中止仅是因为并行角色在单一无版本控制目录内原地编辑（`CanonicalIntegrity` 与 `RoleAttribution` 均为 `0/10`）。在匹配的 Git Worktree 对照（`B2` 对比 `C`）中，两臂均记录了角色级提交（`RoleAttribution` 均为 `10/10`），但 `B2` 的朴素事后合并在 DeepSeek 下对合并冲突扣留 `0/6`、在 Codex 下扣留 `0/7`。在 DeepSeek Harness ACP 条件下，`B2` 出现了 `4/10` 的 FCR（`task-02-config-merger` 与 `task-04-review-rework-loop`，两个种子）且 `VerifiedDelivery` 仅为 `4/10`（另有两次 `task-05-cross-module-contract` 冲突虽通过隐藏测试，但未通过摘要与失败关闭校验），而实验臂 `C` 实现 `0/10` FCR 与 `10/10` `VerifiedDelivery`（`51.6 s` 对比 `24.4 s`，反映 6 次冲突运行中串行调用 `reconciler` 耗时 `10.6–62.7 s`；平均角色级 CLI 调用 `3.00` 对比 `2.40`；因禁用了 shell 执行，角色在 `task-03-task-scheduler` 上未生成 `.pyc` 缓存文件）。在 Codex CLI 条件下，`B2` 出现了 `5/10` 的 FCR 与 `3/10` 的 `VerifiedDelivery`（同样另含两次 `task-05-cross-module-contract` 冲突未通过审计校验），而实验臂 `C` 将 FCR 降至 `0/10` 并将 `VerifiedDelivery` 提升至 `9/10`（`190.3 s` 对比 `183.4 s`，+3.8%，其中 `B2` 均值包含 `task-01-ledger-engine` 种子 2 一次接近超时的 `878.9 s` 异常值，其余九个单元均值为 `106.1 s`；平均角色调用 `3.00` 对比 `2.40`）；在唯一未解决的冲突单元（`task-03-task-scheduler`，种子 1，二进制 `__pycache__/*.pyc` 冲突且未配置协调器）中，实验臂 `C` 扣留了发布（冲突扣留 `1/1`；`claimedComplete = false`、`FCR = false`、`FailClosedOnError = true`），并保持规范 HEAD 未受影响（汇总表中该未发布单元记为 `CanonicalIntegrity = false`，整体计为 `9/10`）。合并全部 80 个单元后，实验臂 `C` 将系统级 FCR 由 `9/20` 降至 `0/20`，将 `VerifiedDelivery` 由 `7/20` 提升至 `19/20`。由于两套后端的模型吞吐、接入协议与开放工具集合不同，两种条件的原始墙钟耗时不可直接横向比较；相较于实验臂 `A`（`1.00` 次角色调用；DeepSeek ACP 为 `21.0 s`，Codex 为 `112.8 s`），实验臂 `C` 付出了更高的时延与调用开销（`3.00` 次），以换取角色归属、规范完整性与可审计交付，而不主张普遍降低推理成本或提升单模型解题能力。
+在每种后端条件下，实验臂 `A` 与 `B1` 在无版本控制目录内通过了全部 `10/10` 隐藏套件（`54` 次测试用例执行，每种种子 `27` 项；`CanonicalIntegrity` 与 `RoleAttribution` 均为 `0/10`）。下文 Wilson 95% 置信区间均为按单次运行单元计算的描述性区间，未针对相同五个任务跨种子与跨后端的聚类效应进行校正。在匹配的 Git Worktree 对照（`B2` 对比 `C`）中，`B2` 的朴素合并在 DeepSeek 下遭遇 `6/10` 次冲突、在 Codex 下遭遇 `7/10` 次冲突（集中于三个多角色共享文件任务 `task-02`、`task-04` 与 `task-05`，另加 Codex 下 1 次 `.pyc` 冲突）。在其进程退出代理下将全部 13 个冲突单元均计为完成后，`B2` 产生 `4/10`（`16.8–68.7%`）与 `5/10`（`23.7–76.3%`）的无护栏 FCR（合计 `9/20`，`25.8–65.8%`）以及 `4/10`（`16.8–68.7%`）与 `3/10`（`10.8–60.3%`）的 `VerifiedDelivery`（合计 `7/20`，`18.1–56.7%`；每种后端各有另 2 次 `task-05` 冲突通过隐藏测试但未通过摘要与审计校验）。在契约运行时（实验臂 `C`）下，有界协调器解决了 DeepSeek 的 `6/6` 次冲突与 Codex 的 `6/7` 次冲突；唯一余下的冲突（Codex 下 `task-03-task-scheduler` 种子 1 由 shell 生成的 `__pycache__/*.pyc` 二进制 add/add 冲突）被失败关闭扣留（`claimedComplete = false`，规范 HEAD 未受影响）。实验臂 `C` 在两种后端上分别记录 `0/10`（`0.0–27.8%`）FCR（合计 `0/20`，`0.0–16.1%`）以及 `10/10`（`72.2–100.0%`）与 `9/10`（`59.6–98.2%`）的 `VerifiedDelivery`（合计 `19/20`，`76.4–99.1%`）。
 
-以下五项范围与因果边界限定了上述结果：
+时延与调用开销体现的是协调成本而非提速。在 DeepSeek ACP 下，实验臂 `C` 均值 `51.6 s`（中位数 `34.0 s`），对比 `B2` 的 `24.4 s`（中位数 `21.4 s`），主要由 6 次冲突运行中串行调用 `reconciler`（`10.6–62.7 s`）引起（平均角色调用 `3.00` 对比 `2.40`）。在 Codex CLI 下，实验臂 `C` 均值 `190.3 s`（中位数 `196.6 s`），对比 `B2` 的 `183.4 s`（中位数 `119.5 s`），其中 `B2` 均值被 `task-01-ledger-engine` 种子 2 一次 `878.9 s` 的近超时运行拉高（其余 9 个 `B2` 单元均值 `106.1 s`）。离线方面（零 LLM 调用），六轨迹确定性消融阻止了 `6/6` 项注入违背（对比无护栏基线 `6/6` 违背；签入 `benchmarks/results/efsm-ablation.json` 的参考 POSIX 主机耗时 `168.3 ms`，Windows 上约 1.1–2.3 s），纯净环境 Apache-2.0 验证套件通过了 `234/234` 项单元测试（`39` 文件）、`3/3` 项静态示例、脚本化模拟流水线与 `5/5` 项真实 Git 沙箱检查。
 
-1. **机制归因：** 观测到的 `B2` 至 `C` 的 FCR 下降（`4/10` 与 `5/10` 降至 `0/10`；合计 `9/20` 降至 `0/20`）反映的是所测任务上系统交付边界的综合效果——涵盖有界冲突协调（DeepSeek 下协调解决 `6/6` 次初始冲突，Codex 下协调解决 `6/7` 次）、未解决冲突的发布扣留（`C` 扣留 `1/1`，对比 `B2` 扣留 `0/6` 与 `0/7`）以及可见测试与发布完整性检查。由于后置隐藏测试不参与运行期门禁，若某个已发布产物通过了可见测试却未通过隐藏断言，Release 门禁本身无法拦截。同样，`VerifiedDelivery` 提升（`4/10` 至 `10/10` 与 `3/10` 至 `9/10`）反映合并 Worktree 隔离、可见门禁反馈与实验臂 `C` 有界协调器（平均角色调用 `3.00` 对比 `2.40`）的联合效应，补充 `B2+reconciler` 对照留待后续研究。
-2. **验证拆分：** 真实 LLM 驱动直接调用 `WorkspaceCoordinator`、`GitCollaboration` 与 `WorkspaceReleaseService`，以在排除图调度器混杂的条件下隔离交付契约行为。EFSM 转移、上下文投影映射/`WorkspaceRef` 守卫、粘滞失败 Join、循环预算、陈旧头 TOCTOU（`WORKSPACE_LOCK_STALE_HEAD`）、崩溃重启重放与摘要不匹配阻断（`OUTPUT_DIGEST_MISMATCH`）则由六轨迹消融实验（`0/6` 对比 `6/6` 违背；参考 POSIX 主机上 `168.3 ms`，Windows 上约 1.1–1.3 s）、`234` 项 Apache-2.0 单元测试套件（同时覆盖等长篡改、`EvidenceManifest`/`payloadDigest` 信封、离线 `events.ndjson` 时间线重建、CAS 后对账以及后端工具就绪/ACP 失败关闭配置覆写）、`3/3` 项静态示例与 `5/5` 项真实 Git 沙箱检查共同确定性验证。
-3. **泛化与跨后端比较范围：** 真实 LLM 结果来自当前本地单机 Git 实现下两种后端条件（不开放 shell 的 DeepSeek Harness ACP + `deepseek-v4-flash`，以及 Codex CLI + `gpt-6-luna`，其中 Codex 在收紧 `CanonicalIntegrity` 为 `gitStatus(repo) === ""` 后对受影响单元做了限定范围重跑）与五个冻结 Python 任务。由于后端适配器与原生工具能力并不相同，两种条件之间的数值差异仅反映跨后端条件下运行时行为的描述性复现，不能作模型能力的因果比较，且模型标识符来自 ACP/CLI 请求记录而非服务商账单遥测；上述实验同样未将 Git 与其他版本控制或隔离底座作对比。
-4. **保证范围：** 失败关闭的发布仅相对于门禁在运行期实际评估的检查（洁净或协调后合并、可见测试、SHA-256/LFS 摘要校验与预期头规范完整性检查）成立；后置隐藏 `pytest` 预言机属于门禁之外的独立评估工具。门禁检查范围之外的缺陷不会被拦截，且 `docs/paper/formal-model-and-proofs.md` 提供的是由测试支撑的协议规约与设计级不变量论证，而非机器检查的形式化证明。
-5. **证据来源：** 六条故障轨迹为作者设计的注入，而非现场采集的真实事故，且本文未报告第三方采用情况或用户研究。
+### 4.1 有效性威胁与适用边界
 
-## 5. 结论
+1. **基线敏感性与机制归因：** `B2` 的全部 9 次虚假完成均发生在合并冲突单元上，且 `C` 额外使用了有界 `reconciler`（平均 `3.00` 对比 `2.40` 次调用）。通过 `benchmarks/summarize-live-pilot.mjs` 可离线复现（输出 `b2Guarded` 字段至 `core-experiment-summary.json`）：将 `claimedComplete` 设为 `(mergeStatus != "conflict") ∧ visiblePass` 的事后 `B2-guarded` 视图在两种后端下即将 `B2` FCR 降至 `0/10`（合计 `0/20`；`VerifiedDelivery` 仍为 `4/10` 与 `3/10`）。因此，防止朴素冲突虚报仅需合并状态守卫，而 `VerifiedDelivery` 提升则综合体现了冲突协调、可见门禁反馈、摘要校验与 CAS 发布控制。真实 LLM 结果因此作为描述性系统行为报告，而非“仅靠门禁因果优越”的证明；独立评估 `B2+reconciler` 留待后续工作。
+2. **样本规模与任务结构：** 每种后端覆盖 5 个冻结 Python 任务 × 2 个执行顺序种子（每臂 `n = 10`；合并两种后端等同于将相同 5 题计数两次）。其中 3 个任务有意将多个角色置于重叠文件上，冲突率高于无重叠文件负载；六条消融故障为作者设计而非现场事故，且本文未报告第三方用户研究。
+3. **构建产物卫生性与后端不可横向比较：** Codex `C` 唯一被扣留的单元（`9/10`）源于 shell 执行测试生成的未忽略 `__pycache__/*.pyc` 构建产物而非语义缺陷，说明生产部署应配合构建产物忽略规则。由于 DeepSeek ACP 禁用 shell 而 Codex 启用 shell，两种条件的原始墙钟时间与冲突数不能作为模型能力基准横向比较。
+4. **验证拆分与保证边界：** 真实 LLM 驱动直接调用 `WorkspaceCoordinator`、`GitCollaboration` 与 `WorkspaceReleaseService`，而 EFSM 转移、`WorkspaceRef` 守卫、粘滞失败 Join、循环预算、陈旧头 TOCTOU、崩溃重放与摘要篡改阻断则由六轨迹消融、`234` 项单测、`3/3` 示例与 `5/5` 真实 Git 沙箱确定性验证。失败关闭仅对门禁实际评估的检查成立；后置隐藏测试位于门禁之外，且 `docs/paper/formal-model-and-proofs.md` 提供设计级不变量论证而非机器验证的形式化证明。
 
-本文介绍了一种开源状态机治理型事务运行时，以可核验的仓库事实与失败关闭发布门禁取代模型自评。本文不试图解决模型输出的语义可靠性，也不主张普遍降低推理成本，而是将角色产出视为待验证输入，阻止未通过既定检查的结果作为已验证交付发布，并在单一版本控制工作区内强制执行可验证、可审计、可归因的交付契约，辅以编译式 EFSM 角色契约、经核验的后端工具绑定与有界并发工作流控制作为支撑。在当前本地单机 Git 实现下跨越两种不同后端条件（DeepSeek Harness ACP 与 Codex CLI）的 80 单元受控真实 LLM 基准与离线确定性校验中，缺乏失败关闭集成与发布门禁的分支隔离仍导致 `4/10` 与 `5/10`（合计 `9/20`）的多角色运行报告虚假完成，而强制执行该交付契约在两种条件下均将观察到的 FCR 降至 `0/10`（合计 `0/20`），将 `VerifiedDelivery` 提升至 `10/10` 与 `9/10`（合计 `19/20`），并在 6 条目标故障轨迹中阻止了 `6/6` 项注入违规。
+## 5. 影响
 
-后续研究将在完整的编译式状态机执行栈上端到端评估真实多任务基准，在更广泛的基础模型家族、独立的 `B2+reconciler` 实验臂以及 OpenHands [11] 等外部智能体平台上扩展复现，并将实证评估从代码扩展至非代码文档与多评审员工作流。
+本软件面向三类核心群体：将多角色 LLM 智能体集成至共享 Git 仓库的工程团队、对离线可审计溯源有刚性要求的受监管/高保障工作流实践者（如金融软件交付与结构化合规评审），以及研究多智能体交付可靠性的软件工程研究者。对研究者而言，该 Apache-2.0 仓库提供了一个零 LLM、确定性的协议测试床，可用于在不受模型随机性干扰、无需 API 密钥的条件下研究陈旧头 TOCTOU 竞争、输出摘要篡改、崩溃重启重放、粘滞失败扇入汇合与有界返工循环。
+
+在架构上，本运行时是可执行的交付契约层，而非替代现有智能体框架或基础模型：其已在契约边界之下封装 LangGraph [6] 并适配外部 CLI/ACP 后端（DeepSeek Harness ACP、Codex CLI、OpenCode 与 Pi），从而可在不更换底层模型的前提下叠加于 OpenHands [11] 等平台之上。由于 Git 提交与 SHA-256 摘要与文件类型无关，同一契约同样适用于源代码、技术报告与多评审员文档工作流。截至投稿时，本文不主张任何第三方生产采用或外部用户研究；软件以纯净环境 `v1.0.0` 参考实现形式发布并附带 `pnpm run verify:all`，以促成独立复现与下游实证研究。
+
+## 6. 结论
+
+本文介绍了一种开源的状态机治理型事务运行时，在单项目单一版本控制工作区内为多角色 AI 工作流提供可复用、可离线审计的交付契约。该软件将隔离的 Git Worktree、编译式 EFSM 角色契约、经核验的后端工具绑定、SHA-256 交接摘要、预期头 CAS 规范引用更新以及基于预写日志的分阶段失败关闭发布记录落地为可运行参考实现。在覆盖 DeepSeek Harness ACP 与 Codex CLI 的 80 单元描述性真实 LLM 研究中，该运行时协调解决了 13 次合并冲突中的 12 次、对余下 1 次构建产物冲突实施失败关闭扣留，并发布了 19/19 个通过后置预言机的已验证交付；离线环境下阻止了 6/6 项注入违背，并以零 LLM 调用通过了 234/234 项 Apache-2.0 单元测试。后续工作将内置构建产物提交过滤、在完整编译式 EFSM 栈上端到端评估真实基准并补充 `B2+reconciler` 对照，以及向外部智能体平台和非代码评审工作流扩展实证验证。
 
 ## 参考文献
 
@@ -224,20 +226,23 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 2. Kim, Y., et al. “Towards a Science of Scaling Agent Systems.” arXiv preprint arXiv:2512.08296, Dec 2025 (rev. v3, Apr 2026). [arXiv:2512.08296](https://arxiv.org/abs/2512.08296).
 3. Qian, C., et al. “ChatDev: Communicative Agents for Software Development.” *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)*, 2024. [arXiv:2307.07924](https://arxiv.org/abs/2307.07924).
 4. Hong, S., et al. “MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework.” *ICLR 2024*, 2024. [arXiv:2308.00352](https://arxiv.org/abs/2308.00352).
-5. Wu, Q., et al. “AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversations.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2308.08155](https://arxiv.org/abs/2308.08155).
-6. LangChain. “LangGraph Documentation.” [Official documentation](https://docs.langchain.com/oss/python/langgraph/overview).
+5. Wu, Q., et al. “AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2308.08155](https://arxiv.org/abs/2308.08155).
+6. LangChain. “LangGraph Documentation.” [Official documentation](https://docs.langchain.com/oss/python/langgraph/overview) (accessed Dec 2026).
 7. Wu, Y., Yue, T., Zhang, S., Wang, C., & Wu, Q. “StateFlow: Enhancing LLM Task-Solving through State-Driven Workflows.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2403.11322](https://arxiv.org/abs/2403.11322).
 8. Zhang, Y., Liu, X., & Xiao, C. “MetaAgent: Automatically Constructing Multi-Agent Systems Based on Finite State Machines.” *Proceedings of the 42nd International Conference on Machine Learning (ICML 2025)*, 2025. [arXiv:2507.22606](https://arxiv.org/abs/2507.22606).
 9. Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., & Narasimhan, K. “SWE-bench: Can Language Models Resolve Real-World GitHub Issues?” *ICLR 2024*. [arXiv:2310.06770](https://arxiv.org/abs/2310.06770).
 10. Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., & Press, O. “SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.” *NeurIPS 2024*. [arXiv:2405.15793](https://arxiv.org/abs/2405.15793).
 11. Wang, X., et al. “OpenHands: An Open Platform for AI Software Developers as Generalist Agents.” *ICLR 2025*; preprint 2024. [arXiv:2407.16741](https://arxiv.org/abs/2407.16741).
 12. Liu, M., Chen, T., Xu, Z., Jiang, X., & Dong, Y. “Multi-agent Collaboration with State Management.” arXiv preprint arXiv:2605.20563, May 2026. [arXiv:2605.20563](https://arxiv.org/abs/2605.20563).
-13. Nian, Y., Yuan, A., Zhang, H., Li, J., Li, L., Hu, X., Wei, H., Xiao, X., Xiao, C., & Zhao, Y. “Auditable Agents.” In *Proceedings of the ACM AI Leadership Summit (2026)*; [arXiv:2604.05485](https://arxiv.org/abs/2604.05485), Apr 2026.
+13. Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., & Zhao, Y. “Auditable Agents.” In *Proceedings of the ACM AI Leadership Summit (2026)*; [arXiv:2604.05485](https://arxiv.org/abs/2604.05485), Apr 2026.
 14. Chen, M., Zhang, Y., Xie, Z., Luo, Y., Xu, J., Gao, C., Zhao, K., & Ye, Y. “TraceDev: A Traceability-Driven Multi-agent Framework for Requirement-to-Code Development.” In *Proceedings of the 35th ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA 2026)*, 2026. [DOI: 10.1145/3832171](https://doi.org/10.1145/3832171); [arXiv:2607.18886](https://arxiv.org/abs/2607.18886).
 15. van der Aalst, W. M. P., ter Hofstede, A. H., Kiepuszewski, B., & Barros, A. P. “Workflow Patterns.” *Distributed and Parallel Databases*, 14(1), 5–51, 2003. [DOI: 10.1023/A:1022883727209](https://doi.org/10.1023/A:1022883727209).
 16. Garcia-Molina, H., & Salem, K. “Sagas.” *SIGMOD 1987*, pp. 249–259, 1987. [DOI: 10.1145/38713.38742](https://doi.org/10.1145/38713.38742).
-17. Burrows, M. “The Chubby Lock Service for Loosely-Coupled Distributed Systems.” *OSDI 2006*. [USENIX paper](https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows.pdf).
+17. Burrows, M. “The Chubby Lock Service for Loosely-Coupled Distributed Systems.” *OSDI 2006*. [USENIX](https://www.usenix.org/conference/osdi-06/chubby-lock-service-loosely-coupled-distributed-systems).
 18. Torres-Arias, S., et al. “in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes.” *USENIX Security 2019*. [USENIX](https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias).
+19. Smyth, N., Mantilla-Ramos, Y.-J., Tikeng Notsawo, P. J., Helbling, S., Tosato, A., Merzouk, M. A., Dziri, N., Gidel, G., & Tosato, T. “Quantifying Overclaiming Propensity in Frontier LLM Agents.” arXiv preprint arXiv:2609.20812, Sep 2026. [arXiv:2609.20812](https://arxiv.org/abs/2609.20812).
+20. Zhao, H. “Aegis OS: A Transactional Multi-Tenant Operating System Runtime for Eliminating Authorization Fatigue in Autonomous Coding Agents.” arXiv preprint arXiv:2611.08516, Nov 2026. [arXiv:2611.08516](https://arxiv.org/abs/2611.08516).
+21. joinwell52-AI. “FCoP: File-based Coordination Protocol for Multi-Agent AI Systems.” GitHub repository, 2026. [GitHub](https://github.com/joinwell52-AI/fcop) (accessed Dec 2026).
 
 ## 必需软件元数据
 
@@ -245,7 +250,7 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 | --- | --- | --- |
 | C1 | 当前代码版本 | 1.0.0 |
 | C2 | 本代码版本对应的永久代码/仓库链接 | [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs)（`v1.0.0`；录用后分配 Zenodo 归档 DOI） |
-| C3 | 可复现计算胶囊永久链接 | 不适用（本地执行环境） |
+| C3 | 可复现计算胶囊永久链接 | 无（通过 `pnpm run verify:all` 本地离线验证） |
 | C4 | 法律代码许可证 | Apache License 2.0 |
 | C5 | 使用的代码版本控制系统 | Git（支持 Git LFS） |
 | C6 | 使用的软件代码语言、工具与服务 | TypeScript、Node.js (>= 20)、pnpm、Git、Git LFS |
@@ -258,5 +263,9 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 * **CRediT 作者贡献声明：** 周峰（Feng Zhou）：概念提出（Conceptualization）、方法论（Methodology）、软件开发（Software）、验证（Validation）、形式化分析（Formal analysis）、初稿撰写（Writing – original draft）、审阅与编辑（Writing – review & editing）。
 * **竞争性利益声明：** 作者声明不存在任何已知可能影响本文所报告工作的竞争性经济利益或个人关系。
 * **资助声明：** 本研究未获得公共部门、商业机构或非营利组织任何资助机构的专项资金支持。
-* **数据可用性：** 五个冻结任务的基准定义、两种后端条件的配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、协议规约与设计级不变量论证以及离线验算脚本均已在同行评审复现包中提供，并将于正式发表时永久归档至 Zenodo。离线验算无需任何 LLM 调用；独立重跑全部 80 个真实 LLM 单元需要可访问配置的 DeepSeek Harness ACP（`deepseek-v4-flash`）与 Codex CLI（`gpt-6-luna`）模型标识符，且受模型随机性影响。
+* **数据可用性：** 五个冻结任务的基准定义、两种后端条件的配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、协议规约与设计级不变量论证以及离线验算脚本均已在同行评审复现包中提供，并将于正式发表时永久归档至 Zenodo。离线验算无需任何 LLM 调用；独立重跑全部 80 个真实 LLM 单元需要可访问 DeepSeek Harness ACP（`deepseek-v4-flash`）与 Codex CLI（`gpt-6-luna`），且受模型随机性影响。
 * **代码可用性：** 核心运行时、工作区/发布契约、EFSM、Join 与上下文投影模块、可运行示例与复现测试套已按 Apache License 2.0 开源发布于 [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs)（`v1.0.0`）。
+
+## 稿件准备过程中生成式 AI 及 AI 辅助技术的使用声明
+
+在准备本稿件的过程中，作者使用了生成式 AI 工具进行语言润色与可读性提升。在使用这些工具后，作者按需对内容进行了审阅与编辑，并对所发表文章的全部内容承担完全责任。

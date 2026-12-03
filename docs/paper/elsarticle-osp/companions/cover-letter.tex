@@ -13,7 +13,7 @@
 \begin{document}
 
 \textbf{Feng Zhou}\\
-Independent Researcher\\
+Independent Researcher, Shanghai, China\\
 ORCID: \url{https://orcid.org/0009-0009-6089-971X}\\
 Email: \href{mailto:zhoufeng_nuaa@163.com}{zhoufeng\_nuaa@163.com}
 
@@ -31,11 +31,11 @@ Dear Editors-in-Chief and Software Track Editors,
 
 Please consider the enclosed manuscript, \emph{``A State-Machine-Governed Transactional Runtime for Auditable Multi-Role AI Collaboration,''} for publication as an \textbf{Original Software Publication (OSP)} in the \textbf{Software Track} of \emph{Science of Computer Programming}.
 
-Multi-role LLM systems are increasingly applied to shared repository workflows, yet existing conversational and graph-stepping frameworks rely on model self-reporting or unguarded workspace writes, exposing production engineering workflows to silent merge conflicts, stale-head overwrites, and false completion claims. Directly aligned with \emph{Science of Computer Programming}'s core scope across formal workflow specification, software architecture, and verifiable software engineering tools, this submission presents \texttt{ogs} (\texttt{v1.0.0}), an open-source TypeScript/Node.js transactional governance runtime. Rather than claiming to solve the semantic reliability of model outputs, the software treats Role outputs as inputs requiring verification and prevents results that fail declared checks from being published as verified deliveries by coupling control-plane write-ahead logs with isolated Git + LFS Worktrees, digest-verified \texttt{WorkspaceRef} handoffs, expected-head compare-and-swap (CAS) locking, and four-stage fail-closed Release materialization---supported by compiled Extended Finite-State Machine (EFSM) role contracts, verified backend tool bindings, and bounded concurrent workflow controls.
+Multi-role LLM systems are increasingly applied to shared repository workflows, yet many workflows still leave delivery verification to model self-reporting or ad-hoc workspace writes, exposing production engineering to silent merge conflicts, stale-head overwrites, and unverified handoffs. Directly aligned with \emph{Science of Computer Programming}'s core scope across formal workflow specification, software architecture, and verifiable software engineering tools, this submission presents \texttt{ogs} (\texttt{v1.0.0}), an open-source TypeScript/Node.js transactional governance runtime that adds an enforceable, offline-auditable delivery contract above existing orchestration engines and LLM backends rather than replacing them. It couples control-plane write-ahead logs with isolated Git + LFS Worktrees, digest-verified \texttt{WorkspaceRef} handoffs, expected-head compare-and-swap (CAS) locking, and four-stage fail-closed Release materialization---supported by compiled Extended Finite-State Machine (EFSM) role contracts, verified backend tool bindings, and bounded concurrent workflow controls.
 
 In accordance with the SCICO Software Track criteria for originality, documentation, and reproducibility:
 \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item \textbf{Open-source availability and archival readiness:} The complete core runtime, JSON schemas, three illustrative workflow scenarios, deterministic mock pipeline, benchmark and ablation harnesses, 234 decoupled runtime unit tests (39 files), and developer documentation are released under the OSI-approved \textbf{Apache License 2.0} at \url{https://github.com/maplezhou13/ogs} (release tag \texttt{v1.0.0}). Upon acceptance, the repository is ready to be mirrored under the official \emph{Science of Computer Programming} GitHub organization and permanently archived on Zenodo with a versioned DOI.
+  \item \textbf{Open-source availability and archival readiness:} The complete core runtime, JSON schemas, three illustrative workflow scenarios, deterministic mock pipeline, benchmark and ablation harnesses, 234 decoupled runtime unit tests (39 files), and developer documentation are released under the OSI-approved \textbf{Apache License 2.0} at \url{https://github.com/maplezhou13/ogs} (release tag \texttt{v1.0.0}). Upon acceptance, the release is ready to be permanently archived on Zenodo with a versioned DOI.
   \item \textbf{Zero-LLM offline verification:} Reviewers can verify all compilation checks, illustrative workflows, scripted real-Git multi-role transactions, 234 unit tests, 6 deterministic fault-injection ablation traces, and recorded benchmark aggregations completely offline with zero API keys via \texttt{pnpm run verify:all} (with individual walkthroughs via \texttt{pnpm run test:examples} and \texttt{pnpm run demo:mock}). A supplementary protocol specification and design-level invariant arguments document is also provided.
 \end{itemize}
 
@@ -47,7 +47,7 @@ Sincerely,
 
 \vspace{0.5em}
 \textbf{Feng Zhou}\\
-Independent Researcher\\
+Independent Researcher, Shanghai, China\\
 \href{mailto:zhoufeng_nuaa@163.com}{zhoufeng\_nuaa@163.com}
 
 \end{document}
