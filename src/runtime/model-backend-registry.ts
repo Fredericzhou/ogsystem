@@ -15,6 +15,7 @@ import { ollamaBackendAdapter, ollamaBackendDescriptor } from "./ollama-adapter.
 import { piBackendAdapter, piBackendDescriptor } from "./pi-adapter.js";
 import { qwenBackendAdapter, qwenBackendDescriptor } from "./qwen-adapter.js";
 import { kimiBackendAdapter, kimiBackendDescriptor } from "./kimi-adapter.js";
+import { dshBackendAdapter, dshBackendDescriptor } from "./dsh-adapter.js";
 import { discoverOpencodeNativeTools, executeOpencodeModelRole, startOpencodeRunClient } from "./opencode-executor.js";
 import { stringifyJson } from "./runtime-support.js";
 import { resolveExecutable } from "./cli-adapter-support.js";
@@ -859,6 +860,7 @@ export function createDefaultBackendRegistry(): BackendRegistry {
   registry.register(piBackendDescriptor, piBackendAdapter);
   registry.register(qwenBackendDescriptor, qwenBackendAdapter);
   registry.register(kimiBackendDescriptor, kimiBackendAdapter);
+  registry.register(dshBackendDescriptor, dshBackendAdapter);
 
   return registry;
 }

@@ -217,6 +217,27 @@ test("Studio model selector shows runnable backend/model pairs and discovery sta
   assert.match(html, /Claude Code: unavailable/);
 });
 
+test("Studio exposes discovered DeepSeek Harness ACP models and readiness details", () => {
+  const html = renderStudioRoleConfigEditor({
+    roleId: "writer",
+    editor: { roleId: "writer", data: { bindingKind: "model", backend: "dsh", modelId: "deepseek-chat" } },
+    modelCatalog: {
+      sources: [{
+        backend: "dsh",
+        displayName: "DeepSeek Harness ACP",
+        status: "runnable",
+        detail: "DeepSeek Harness 0.2.2-rc.5 ACP ready; 1 configured model found."
+      }],
+      models: [{ backend: "dsh", runnable: true, modelId: "deepseek-chat", name: "DeepSeek Chat" }]
+    }
+  });
+  assert.match(html, /<option value="dsh" selected>DeepSeek Harness ACP \(dsh\)<\/option>/);
+  assert.match(html, /<option value="deepseek-chat" selected>DeepSeek Chat · deepseek-chat<\/option>/);
+  assert.match(html, /data-model-backend-status="dsh"/);
+  assert.match(html, /DeepSeek Harness ACP: runnable — DeepSeek Harness 0\.2\.2-rc\.5 ACP ready/);
+  assert.match(html, /data-model-catalog-sync/);
+});
+
 test("Studio defaults new role binding to Agent and prefers OpenCode when available", () => {
   const html = renderStudioRoleConfigEditor({
     roleId: "new-role",

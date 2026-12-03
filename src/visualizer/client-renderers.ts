@@ -1267,7 +1267,13 @@ export function renderStudioRoleConfigEditor(args: {
               : "";
             const unavailable = !choices.length && !staleModel ? '<option value="">' + escapeText(t("studio.form.noModels", undefined, "No runnable models. Run ogs models sync.")) + '</option>' : "";
             const sourceLabels = new Map(sources.map((source) => [String(source.backend || ""), String(source.displayName || source.backend || "")]));
-            return '<div class="actions compact"><button class="button subtle" type="button" data-model-catalog-sync' + disabled + '>' + escapeText(t("action.refresh", undefined, "Refresh installed CLIs and models")) + '</button><span class="hint">' + escapeText(sources.map((source) => `${source.displayName || source.backend}: ${source.status || "unavailable"}`).join(" · ")) + '</span></div><label class="field"><span>' + escapeText(t("studio.form.backend", undefined, "CLI backend")) + '</span><select data-role-config-field="backend"' + disabled + '>' +
+            const sourceStatus = sources.map((source) => {
+              const backendId = String(source.backend || "");
+              const detail = String(source.detail || "");
+              const label = `${source.displayName || backendId}: ${source.status || "unavailable"}${detail ? ` — ${detail}` : ""}`;
+              return '<span class="hint" data-model-backend-status="' + escapeText(backendId) + '" title="' + escapeText(detail) + '">' + escapeText(label) + '</span>';
+            }).join('<span aria-hidden="true"> · </span>');
+            return '<div class="actions compact"><button class="button subtle" type="button" data-model-catalog-sync' + disabled + '>' + escapeText(t("action.refresh", undefined, "Refresh installed CLIs and models")) + '</button>' + sourceStatus + '</div><label class="field"><span>' + escapeText(t("studio.form.backend", undefined, "CLI backend")) + '</span><select data-role-config-field="backend"' + disabled + '>' +
               backends.map((item) => {
                 const display = sourceLabels.get(item) || item;
                 return '<option value="' + escapeText(item) + '"' + (item === selectedBackend ? ' selected' : '') + '>' + escapeText(discoveredBackends.includes(item) ? `${display} (${item})` : `${display} (${item} · not currently runnable)`) + '</option>';

@@ -177,7 +177,7 @@ test("Codex protocol notifications normalize to bounded agent progress events", 
 
 test("backend capability directory is read-only and fail-closed for incomplete adapters", () => {
   const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry());
-  assert.deepEqual(entries.map((entry) => entry.backendId), ["codex", "kimi", "ollama", "opencode", "pi", "qwen"]);
+  assert.deepEqual(entries.map((entry) => entry.backendId), ["codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen"]);
   const codex = entries.find((entry) => entry.backendId === "codex");
   assert.equal(codex.readiness, "degraded");
   assert.equal(codex.nativeTools.status, "refresh_required");
@@ -198,6 +198,11 @@ test("backend capability directory is read-only and fail-closed for incomplete a
   const opencode = entries.find((entry) => entry.backendId === "opencode");
   assert.equal(opencode.resources.filesystem, false);
   assert.equal(opencode.resources.process, false);
+  const dsh = entries.find((entry) => entry.backendId === "dsh");
+  assert.equal(dsh.readiness, "degraded");
+  assert.equal(dsh.nativeTools.status, "refresh_required");
+  assert.equal(dsh.nativeTools.configurable, true);
+  assert.deepEqual(dsh.resources, { filesystem: true, process: false, network: false });
   for (const backendId of ["kimi", "ollama", "qwen"]) {
     const entry = entries.find((item) => item.backendId === backendId);
     if (["kimi", "qwen"].includes(backendId)) {

@@ -71,6 +71,14 @@ visualizer. `ogs run start --visualize` is the temporary visualizer mode for one
 checkout, contributor-only helpers are `pnpm run run:doctor`, `pnpm run run:nl2mmd`, and
 `pnpm run lint:system`; installed operators should use the `ogs` commands above.
 
+The `dsh` backend connects to DeepSeek Harness through its ACP stdio profile and uses the model and
+provider options advertised by that ACP session. OGS applies a per-execution profile overlay and
+supports file read/write/edit/patch tools plus `glob` and `grep` together. Shell execution, web,
+MCP, jobs, subagents, and unknown tools stay unavailable; unsupported tool subsets fail readiness
+rather than widening the profile. DSH credentials remain in the Harness user's configuration.
+The adapter currently admits only the verified DeepSeek Harness `0.2.2-rc.5` ACP profile and plugin
+inventory; other versions or profile changes fail closed until their tool boundary is verified.
+
 ## Verification
 
 ```bash
