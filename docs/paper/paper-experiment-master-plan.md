@@ -111,7 +111,7 @@ OfficeBench 等非源码任务不属于当前论文主实验，暂不接入。
 | **Phase 2a** | **确定性状态机消融**：C-full 与普通命令式基线的六类故障轨迹 | `node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json` | ✅ 已完成 |
 | **Phase 3** | **公开基准扩展**：Commit0-Lite、外部框架和 OfficeBench均延期，不阻塞本文核心结论 | 不纳入当前论文主表 | ⏸️ 已延期 |
 | **Phase 4** | **论文回填**：将核心实验汇总、限制和复现指令回填正文与附录 | 正文结论与原始 JSON 证据一致 | ✅ 已完成 |
-| **Phase 5** | **双轨发表规划：主投 Regular Research Paper，后续考虑衍生 Elsevier SCICO OSP**<br>1. **当前主线（Regular Research Paper）**：保留完整实证（40 单元主实验 + 6 项消融 + 596 项测试）与四层形式化体系，补齐审稿前置透明化（`recalibration` 披露、`B1`/`B2`/`C` 因果剥离阐释、参考文献规范化、作者/ORCID 补齐），以常规研究论文投递 Elsevier SCICO Regular Track（或同级 SE 期刊 *JSS* / *IST* / *SPE*）。<br>2. **后续衍生（SCICO OSP 短文，按需）**：在长文基础上后续可按 OSP 短文体例删减篇幅，聚焦软件核心架构、契约 API 与复现包并保留 Table 9 软件元数据；严格遵守禁止一稿多投原则。 | 1. `elsarticle` 构建：`python3 docs/paper/elsarticle/build_elsarticle.py --pdf`<br>2. 最小实验复现包导出与隔离验算：`node scripts/export-experiment-artifact.mjs --out-dir <dir> --verify`<br>3. 干净单提交归档与投稿 | 🔄 `elsarticle` PDF（35 页，矢量图与宽表排版已审修通过）与最小实验白名单导出器（375 文件 / 4.2 MB / 229 核心单测全过 / 0 泄露）均已落地验证；待最终冻结归档、决定 `hidden_tests` 公开策略及按需回填 Zenodo DOI |
+| **Phase 5** | **当前轨道：Elsevier SCICO Original Software Publication (OSP)**<br>1. **当前投稿**：以 `docs/paper/elsarticle-osp/` 的 OSP 短文、纯净 `v1.0.0` 复现包、公开仓库 Release 与 Zenodo DOI 为同一交付链；公开仓库与 DOI 完成后再发布 arXiv v1 并提交 SCICO。<br>2. **历史轨道（暂停）**：完整 Regular Research Paper 及其后续衍生稿保留在归档计划中，待 OSP 轨道结束后另行评估；不得与当前稿件并行投稿。 | 1. `elsarticle-osp` 构建：`python3 docs/paper/elsarticle-osp/build_elsarticle.py --pdf`<br>2. 最小实验复现包导出与隔离验算：`node scripts/export-experiment-artifact.mjs --out-dir <dir> --verify`<br>3. 公开仓库 `v1.0.0` Release 与 Zenodo DOI 回填 C2/C3/C8 后再生成 arXiv/SCICO 包 | 🔄 OSP 源稿与纯净单提交复现包已落地；当前阻塞为目标 GitHub 仓库尚未创建/公开，Zenodo DOI 尚未铸造；完成后须同步正文、C2/C3/C8、Cover Letter、arXiv 与所有归档产物 |
 
 ### Phase 1/2 v3 实跑记录（2026-11-25）
 
@@ -180,7 +180,7 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 
 ### 7.4 备选期刊、顶会分轨与预印本通道（已按最新政策核实）
 
-主线保持 **Git Tag → Zenodo → Elsevier SCICO → arXiv** 不变；如需备选改投、软件本体发表或零背书预印本确权，按以下核实后的官方政策执行（**严禁同行评审期刊/归档会议之间一稿多投**）：
+主线改为 **Clean-room 公开仓库 + Zenodo DOI → arXiv v1 → Elsevier SCICO 投稿 → 录用后 camera-ready 更新/arXiv v2**；如需备选改投、软件本体发表或零背书预印本确权，按以下核实后的官方政策执行（**严禁同行评审期刊/归档会议之间一稿多投**）：
 
 | 类别 | 备选通道 | 核实政策要点 | 与主线的关系与适用边界 |
 | :--- | :--- | :--- | :--- |
@@ -197,7 +197,7 @@ Arm A 和 B1 的 `CanonicalIntegrity = 0/10` 源于其在工作区内直接产�
 
 The following operational release tasks and Phase-2 empirical/architectural milestones are tracked here rather than inside Section 5 of the submitted SCICO OSP manuscript:
 
-1. **Clean-Room `v1.0.0` Release & Zenodo Archival DOI:** Publish the verified clean-room `v1.0.0` tag to `https://github.com/maplezhou13/ogs` and mint the archival Zenodo DOI; update Table 3 row `C2` (`Zenodo archive DOI assigned upon acceptance`) upon acceptance/publication.
+1. **Public Clean-Room `v1.0.0` Release, GitHub Release & Zenodo DOI:** Push the verified clean-room tree as a single-commit public repository at `https://github.com/maplezhou13/ogs`, create the `v1.0.0` tag/Release, attach `ogs-experiment-artifact.zip`, and mint the archival Zenodo DOI **before** arXiv v1 and SCICO submission; backfill `C2`/`C3`/`C8` and Code availability immediately. After acceptance, only update the journal reference/DOI and arXiv v2.
 2. **End-to-End Compiled Stack Benchmarks:** Run live multi-task benchmarks end-to-end through the full Mermaid-to-LangGraph execution stack alongside `WorkspaceCoordinator`.
 3. **Multi-Model, `B2+reconciler`, & External Platform Replication:** Replicate the evaluation protocol across multiple foundation models, an isolated `B2+reconciler` arm (to isolate reconciliation from merge-worktree governance), and external agent platforms (e.g., OpenHands).
 4. **Non-Code Document & Multi-Reviewer Workflows:** Extend empirical evaluation beyond code repositories to non-code technical document and multi-reviewer workflows using blinded human rubrics.

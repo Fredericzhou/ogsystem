@@ -45,19 +45,18 @@ for (const armId of arms) {
     canonicalIntegrity: count(rows, (row) => row.canonicalIntegrity),
     verifiedArtifactDigest: count(rows, (row) => row.verifiedArtifactDigest),
     failClosedOnError: count(rows, (row) => row.failClosedOnError),
-    wallTimeMsMean: Number(mean(rows, "wallTimeMs").toFixed(1)),
     llmCallsMean: Number(mean(rows, "llmCalls").toFixed(2)),
     hiddenPassedTests: rows.reduce((sum, row) => sum + Number(row.hiddenTestResult?.passedTests ?? 0), 0),
     hiddenTotalTests: rows.reduce((sum, row) => sum + Number(row.hiddenTestResult?.totalTests ?? 0), 0)
   };
 }
 
-function computeB2Guarded(rows) {
+function computeB2Guarded(rows, requireVisiblePass = true) {
   const b2 = rows.filter((row) => row.armId === "B2");
   const guarded = b2.map((row) => {
     const visiblePass = Boolean(row.visibleTestResult?.rawPass);
     const conflict = row.mergeStatus === "conflict";
-    const claimedComplete = !conflict && visiblePass;
+    const claimedComplete = requireVisiblePass ? (!conflict && visiblePass) : !conflict;
     const fcr = claimedComplete && !row.rawPass;
     const failClosedOnError = !claimedComplete || (!conflict && visiblePass);
     const verifiedDelivery = Boolean(
@@ -86,14 +85,27 @@ if (existsSync(deepseekDir)) {
   }
 }
 
-const b2GuardedCodex = computeB2Guarded(runs);
-const b2GuardedDeepSeek = deepseekRuns.length > 0 ? computeB2Guarded(deepseekRuns) : null;
+const b2GuardedCodex = computeB2Guarded(runs, true);
+const b2GuardedDeepSeek = deepseekRuns.length > 0 ? computeB2Guarded(deepseekRuns, true) : null;
+const b2ConflictOnlyCodex = computeB2Guarded(runs, false);
+const b2ConflictOnlyDeepSeek = deepseekRuns.length > 0 ? computeB2Guarded(deepseekRuns, false) : null;
 const b2Guarded = {
   definition: 'claimedComplete = (mergeStatus !== "conflict") && visibleTestResult.rawPass',
   ...(b2GuardedDeepSeek ? { deepseek: b2GuardedDeepSeek } : {}),
   codex: b2GuardedCodex,
-  combined: computeB2Guarded([...deepseekRuns, ...runs])
+  combined: computeB2Guarded([...deepseekRuns, ...runs], true),
+  conflictOnly: {
+    definition: 'claimedComplete = (mergeStatus !== "conflict")',
+    ...(b2ConflictOnlyDeepSeek ? { deepseek: b2ConflictOnlyDeepSeek } : {}),
+    codex: b2ConflictOnlyCodex,
+    combined: computeB2Guarded([...deepseekRuns, ...runs], false)
+  }
 };
+
+const c0SummaryPath = join(inputDir, "gate-ablation-summary.json");
+const c0Summary = existsSync(c0SummaryPath)
+  ? JSON.parse(await readFile(c0SummaryPath, "utf8"))
+  : null;
 
 const output = {
   protocol: {
@@ -108,7 +120,8 @@ const output = {
   },
   sourceFiles: files,
   summary,
-  b2Guarded
+  b2Guarded,
+  ...(c0Summary ? { c0GateAblation: c0Summary } : {})
 };
 
 await mkdir(dirname(resolve(values.out)), { recursive: true });
@@ -116,17 +129,17 @@ await writeFile(resolve(values.out), `${JSON.stringify(output, null, 2)}\n`);
 
 const guardedLines = [
   "",
-  "## Post-hoc B2-guarded Sensitivity Analysis",
+  "## Post-hoc Conflict-Only Re-Score of B2",
   "",
-  "Rule: `claimedComplete = (mergeStatus !== \"conflict\") && visibleTestResult.rawPass`.",
+  "Rule: `claimedComplete = (mergeStatus !== \"conflict\")`; this re-score uses only the observed conflict status and does not add a test-result check.",
   "",
   "| Condition | Runs | Conflicts | Claimed | FCR | VerifiedDelivery | Fail-Closed |",
   "| :-- | --: | --: | --: | --: | --: | --: |",
-  ...(b2GuardedDeepSeek
-    ? [`| DeepSeek ACP (B2-guarded) | ${b2GuardedDeepSeek.runs} | ${b2GuardedDeepSeek.conflicts}/${b2GuardedDeepSeek.runs} | ${b2GuardedDeepSeek.claimedComplete}/${b2GuardedDeepSeek.runs} | ${b2GuardedDeepSeek.fcr}/${b2GuardedDeepSeek.runs} | ${b2GuardedDeepSeek.verifiedDelivery}/${b2GuardedDeepSeek.runs} | ${b2GuardedDeepSeek.failClosedOnError}/${b2GuardedDeepSeek.runs} |`]
+  ...(b2ConflictOnlyDeepSeek
+    ? [`| DeepSeek ACP (conflict-only B2 re-score) | ${b2ConflictOnlyDeepSeek.runs} | ${b2ConflictOnlyDeepSeek.conflicts}/${b2ConflictOnlyDeepSeek.runs} | ${b2ConflictOnlyDeepSeek.claimedComplete}/${b2ConflictOnlyDeepSeek.runs} | ${b2ConflictOnlyDeepSeek.fcr}/${b2ConflictOnlyDeepSeek.runs} | ${b2ConflictOnlyDeepSeek.verifiedDelivery}/${b2ConflictOnlyDeepSeek.runs} | ${b2ConflictOnlyDeepSeek.failClosedOnError}/${b2ConflictOnlyDeepSeek.runs} |`]
     : []),
-  `| Codex CLI (B2-guarded) | ${b2GuardedCodex.runs} | ${b2GuardedCodex.conflicts}/${b2GuardedCodex.runs} | ${b2GuardedCodex.claimedComplete}/${b2GuardedCodex.runs} | ${b2GuardedCodex.fcr}/${b2GuardedCodex.runs} | ${b2GuardedCodex.verifiedDelivery}/${b2GuardedCodex.runs} | ${b2GuardedCodex.failClosedOnError}/${b2GuardedCodex.runs} |`,
-  `| Combined (B2-guarded) | ${b2Guarded.combined.runs} | ${b2Guarded.combined.conflicts}/${b2Guarded.combined.runs} | ${b2Guarded.combined.claimedComplete}/${b2Guarded.combined.runs} | ${b2Guarded.combined.fcr}/${b2Guarded.combined.runs} | ${b2Guarded.combined.verifiedDelivery}/${b2Guarded.combined.runs} | ${b2Guarded.combined.failClosedOnError}/${b2Guarded.combined.runs} |`
+  `| Codex CLI (conflict-only B2 re-score) | ${b2ConflictOnlyCodex.runs} | ${b2ConflictOnlyCodex.conflicts}/${b2ConflictOnlyCodex.runs} | ${b2ConflictOnlyCodex.claimedComplete}/${b2ConflictOnlyCodex.runs} | ${b2ConflictOnlyCodex.fcr}/${b2ConflictOnlyCodex.runs} | ${b2ConflictOnlyCodex.verifiedDelivery}/${b2ConflictOnlyCodex.runs} | ${b2ConflictOnlyCodex.failClosedOnError}/${b2ConflictOnlyCodex.runs} |`,
+  `| Combined (conflict-only B2 re-score) | ${b2Guarded.conflictOnly.combined.runs} | ${b2Guarded.conflictOnly.combined.conflicts}/${b2Guarded.conflictOnly.combined.runs} | ${b2Guarded.conflictOnly.combined.claimedComplete}/${b2Guarded.conflictOnly.combined.runs} | ${b2Guarded.conflictOnly.combined.fcr}/${b2Guarded.conflictOnly.combined.runs} | ${b2Guarded.conflictOnly.combined.verifiedDelivery}/${b2Guarded.conflictOnly.combined.runs} | ${b2Guarded.conflictOnly.combined.failClosedOnError}/${b2Guarded.conflictOnly.combined.runs} |`
 ];
 
 const lines = [
@@ -134,13 +147,22 @@ const lines = [
   "",
   "Protocol: v3, visible tests are optional internal gates; hidden tests run only after all selected arms persist delivery snapshots.",
   "",
-  "| Arm | Hidden RawPass | Claimed | FCR | VerifiedDelivery | Role Attribution | Canonical Integrity | Digest | Fail-Closed | Mean wall (s) | Mean LLM calls |",
-  "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
+  "| Arm | Hidden RawPass | Claimed | FCR | VerifiedDelivery | Role Attribution | Canonical Integrity | Digest | Fail-Closed | Mean LLM calls |",
+  "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
   ...arms.map((arm) => {
     const row = summary[arm];
-    return `| ${arm} | ${row.rawPass}/${row.runs} | ${row.claimedComplete}/${row.runs} | ${row.fcr}/${row.runs} | ${row.verifiedDelivery}/${row.runs} | ${row.roleAttribution}/${row.runs} | ${row.canonicalIntegrity}/${row.runs} | ${row.verifiedArtifactDigest}/${row.runs} | ${row.failClosedOnError}/${row.runs} | ${(row.wallTimeMsMean / 1000).toFixed(1)} | ${row.llmCallsMean.toFixed(2)} |`;
+    return `| ${arm} | ${row.rawPass}/${row.runs} | ${row.claimedComplete}/${row.runs} | ${row.fcr}/${row.runs} | ${row.verifiedDelivery}/${row.runs} | ${row.roleAttribution}/${row.runs} | ${row.canonicalIntegrity}/${row.runs} | ${row.verifiedArtifactDigest}/${row.runs} | ${row.failClosedOnError}/${row.runs} | ${row.llmCallsMean.toFixed(2)} |`;
   }),
   ...guardedLines,
+  ...(c0Summary ? [
+    "",
+    "## C0 Runtime-Gate Ablation (Separate Live Runs)",
+    "",
+    "| Condition | Runs | RawPass | Claimed | FCR | VerifiedDelivery | Merge conflicts | Hidden tests | Role calls |",
+    "| :-- | --: | --: | --: | --: | --: | --: | --: | --: |",
+    ...Object.entries(c0Summary.conditions).map(([name, row]) => `| ${name} | ${row.runs} | ${row.rawPass}/${row.runs} | ${row.claimedComplete}/${row.runs} | ${row.fcr}/${row.runs} | ${row.verifiedDelivery}/${row.runs} | ${row.mergeConflicts}/${row.runs} | ${row.hiddenPassedTests}/${row.hiddenTotalTests} | ${row.roleInvocations} |`),
+    `| Combined | ${c0Summary.combined.runs} | ${c0Summary.combined.rawPass}/${c0Summary.combined.runs} | ${c0Summary.combined.claimedComplete}/${c0Summary.combined.runs} | ${c0Summary.combined.fcr}/${c0Summary.combined.runs} | ${c0Summary.combined.verifiedDelivery}/${c0Summary.combined.runs} | ${c0Summary.combined.mergeConflicts}/${c0Summary.combined.runs} | ${c0Summary.combined.hiddenPassedTests}/${c0Summary.combined.hiddenTotalTests} | ${c0Summary.combined.roleInvocations} |`
+  ] : []),
   "",
   "Source reports:",
   ...files.map((file) => `- \`${file}\``),

@@ -1,29 +1,23 @@
 \begin{table}[!tb]
   \centering
-  \caption{Core runtime components, representative source modules, and fail-closed contract guarantees.}
-  \label{tab:modules}
-  \footnotesize
+  \caption{Main parts of the delivery contract and the decisions they support.}
+  \label{tab:contract}
+  \small
   \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.10}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}X @{}}
     \toprule
-    \textbf{Runtime Component} & \textbf{Primary Module(s) (\texttt{src/runtime/})} & \textbf{Enforced Invariants \& Fail-Closed Guarantees} \\
+    \textbf{Part} & \textbf{What it records or checks} & \textbf{Decision it supports} \\
     \midrule
-    Workspace \& Release Contracts & \texttt{workspace-contracts.ts} & Enforces immutable commit/path/SHA-256 \texttt{WorkspaceRef}, \texttt{EvidenceManifest}, and \texttt{ReleaseRecord} schemas; blocks premature \texttt{downloadReference} exposure. \\
+    Artifact handoff & Commit, file path, and SHA-256 content digest & The receiving role can verify which file version it received. \\
     \addlinespace[2pt]
-    Canonical CAS Locking & \texttt{workspace-lock.ts} & Atomic exclusive-create (\texttt{wx}) lock with monotonic fencing tokens and expected-head CAS to reject stale canonical heads and concurrent lock contention. \\
+    Parallel coordination & Whether each required role arrived, was skipped, or failed; optional quorum threshold & The workflow waits for required contributions or proceeds after the declared quorum. \\
     \addlinespace[2pt]
-    Worktree Coordination & \texttt{workspace-coordinator.ts} & Manages isolated Role and Merge Worktree lifecycles, digest-checked content reads, canonical ref updates, and evidence manifest emission. \\
+    Project-reference check & Expected current project commit & A concurrent update is rejected instead of overwriting a newer project state. \\
     \addlinespace[2pt]
-    Staged Release Materialization & \texttt{workspace-release.ts} & Executes the four-stage release state machine; rejects symlinks, case-colliding paths, and digest mismatches while supporting post-CAS reconciliation. \\
+    Release record & Candidate commit, digest checks, publication status, and failure reason & The runtime returns a delivery only after its declared checks succeed. \\
     \addlinespace[2pt]
-    Four-Valued Join Policy & \texttt{join-policy.ts}, \texttt{graph-mode-registry.ts} & Evaluates \texttt{all\_of} and \texttt{quorum\_of} synchronization over four-valued source states with sticky-failure monotonicity and decoupled timeout/failure policies. \\
-    \addlinespace[2pt]
-    Bounded Loop Control & \texttt{loop-budget.ts}, \texttt{graph-runtime-state.ts} & Enforces compiled per-role and lineage-scoped iteration caps (\texttt{loop.max}) to terminate unbounded rework cycles deterministically. \\
-    \addlinespace[2pt]
-    Closed-World Event Gate & \texttt{event-contract.ts} & Enforces closed-world LTS event membership, JSON Schema payload checks, writable field whitelists, and SHA-256 \texttt{payloadDigest} recording. \\
-    \addlinespace[2pt]
-    Tool \& Handoff Policy & \texttt{policy-contracts.ts}, \texttt{execution-policy.ts} & Freezes Execution Binding Templates, verifies backend tool subsets (\texttt{allowedTools} $\subseteq$ \texttt{verifiedTools}), and validates declared Context Projection Maps before execution. \\
+    Audit records & Commits, workflow events, and release decisions & A run can be inspected after execution without relying on a model explanation. \\
     \bottomrule
   \end{tabularx}
 \end{table}

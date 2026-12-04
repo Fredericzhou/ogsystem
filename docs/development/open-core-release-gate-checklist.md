@@ -87,12 +87,12 @@ Open-Core 分层架构旨在同时满足**学术严谨可复现（Academic Repro
   - 确认无任何真实的商业大模型 API Key、网关 Token 或私有业务请求明文。
 - [ ] **Commit 历史清理**：导出的 Git 历史中不得包含包含敏感信息的旧 commit 节点。
 
-### Gate 5: 论文链接真实化与消除占位符 (Real Repository & Zenodo DOI upon Publication)
+### Gate 5: 论文链接真实化与消除占位符 (Real Repository & Zenodo DOI before arXiv/SCICO Submission)
 - [x] **作者信息实名化与消除虚假链接**：
   - 论文主体（`ogs-submission-paper-en.md`、`ogsystem-paper-en.md`、`ogsystem-paper-zh.md`）已补齐作者（`Feng Zhou` / `Independent Researcher` / ORCID `0009-0009-6089-971X` / `zhoufeng_nuaa@163.com`），并清除 `<org>/<repo>` 与虚假 Zenodo DOI 占位符；
 - [ ] **分阶段 Zenodo DOI 铸造与回填规范**：
-  - **初投 / 评审阶段（阶段 A）**：保持 `C2` 永久链接/Zenodo DOI 为待定（`TBD`）并随附 `export-open-source-core.mjs` 脱敏复现包；如需审稿期间外链核查，先在 `sandbox.zenodo.org` 演练无敏感泄露后，于 `zenodo.org` 上传纯净包并通过 **Reserve DOI + Restricted** 生成受限共享链接（未点 Publish 的 Reserved DOI 不可写入正文）；
-  - **终稿录用 / Open-Core GA 阶段（阶段 B）**：仅在 Gate 1–8 全通、公开 GitHub 仓库创建正式 Release Tag 且 Zenodo Webhook（或正式 Open Access Publish）生成可解析的永久 DOI 后，方可一次性回填定稿。
+  - **首次公开 / arXiv 前（阶段 A）**：先通过 Gate 1–8，创建公开 GitHub clean-room 仓库、`v1.0.0` tag/Release，并在 `zenodo.org` 正式 Publish 取得可解析的永久 DOI；随后回填 `C2`/`C3`/`C8`，再发布 arXiv v1 与投 SCICO。禁止将未 Publish 的 Reserved DOI 写入正文；
+  - **录用 / camera-ready（阶段 B）**：代码与 DOI 已公开，仅补充 arXiv v2 的 Journal Reference/DOI 与期刊最终元数据。
 
 ### Gate 6: 评测数据分级与 Hidden Tests 保密 (Benchmark Tiering & Test Secrecy)
 - [ ] **公开与隐藏测试严格隔离**：

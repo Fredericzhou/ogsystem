@@ -66,7 +66,7 @@ pnpm run reproduce:paper-evidence
 
 - **公开开源核心（Apache-2.0，`dist/experiment-artifact` 白名单范围）**：核心状态机与工作区事务运行时（`src/runtime/`、`src/design/`、`schemas/`）、协议规约与设计级不变量论证（`docs/paper/formal-model-and-proofs.md`）、3 个业务场景静态校验示例（`examples/`）、零 LLM 模拟流水线与基准/消融套件（`benchmarks/`）以及 `39` 个独立运行时测试文件（`234` 项用例）。
 - **私有商业与内部资产（不进入公开复现包）**：Team Site 协同工作台（`apps/team-site/`）、Studio/Visualizer 图形界面（`src/visualizer/`）、商业导入角色包（`og-roles/roles/imported.*`）、Electron 宿主以及 `docs/paper/archive/` 下的历史文档与第三方 PDF。
-- **独立研究者投稿信息**：作者 `Feng Zhou (Independent Researcher)`，ORCID `0009-0009-6089-971X`；提交 Elsevier Editorial Manager 时使用 `elsarticle-osp/scico-osp-submission.zip` 与 `elsarticle-osp/highlights.txt`；正式公开仓库并铸造永久 Zenodo DOI 后回填 C2 软件元数据表（详见 [`paper-experiment-master-plan.md`](paper-experiment-master-plan.md)）。
+- **独立研究者投稿信息**：作者 `Feng Zhou (Independent Researcher)`，ORCID `0009-0009-6089-971X`；提交 Elsevier Editorial Manager 时使用 `elsarticle-osp/scico-osp-submission.zip` 与 `elsarticle-osp/highlights.txt`；**先公开 clean-room `v1.0.0` 仓库并铸造 Zenodo DOI、回填 C2/C3，再发布 arXiv、投 SCICO**（详见 [`paper-experiment-master-plan.md`](paper-experiment-master-plan.md)）。
 
 ---
 

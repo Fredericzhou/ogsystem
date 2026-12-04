@@ -9,7 +9,7 @@ resolves through a v2 Harness Template; historical Profile/Tool and `exec.bind` 
 | Example | Coverage |
 | --- | --- |
 | `target-model-binding-system.mmd` | Minimal Harness-bound linear flow |
-| `langgraph-debate-current/` | Parallel split, all-of Join, and bounded loop |
+| `architecture-debate/` | Parallel split, all-of Join, and bounded loop |
 | `medical-quorum-consultation/` | Quorum Join, context projection, and flow contract |
 | `legal-rag-dev-team/` | Parallel delivery planning, strict handoff, and review |
 

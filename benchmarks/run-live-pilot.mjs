@@ -12,7 +12,7 @@ import { execFile as execFileCallback, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, relative, resolve, sep } from "node:path";
+import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { performance } from "node:perf_hooks";
 import { parseArgs, promisify } from "node:util";
 import { createGitCollaboration, createWorkspaceCoordinator } from "../dist/runtime/adapter.js";
@@ -55,7 +55,7 @@ Options:
   --backend=<codex|dsh>     Model execution backend (default: codex)
   --model=<id>             Model ID (Codex defaults to gpt-6-luna; DSH defaults to deepseek-v4-flash)
   --reasoning-effort=<x>  Reasoning level (default: low)
-  --arm=<A|B1|B2|C|all>   Arm selection (default: all)
+  --arm=<A|B1|B2|C|C0|all>  C0 reuses C coordination/reconciliation but skips the runtime publication gate
   --task=<id|all>          Task selection (default: all)
   --seed=<n>               Paired execution-order seed (default: 1)
   --timeoutMs=<ms>        Per-role model timeout (default: 900000)
@@ -76,6 +76,12 @@ const MODEL = values.model || (BACKEND === "dsh" ? "deepseek-v4-flash" : "gpt-6-
 const artifactRoot = values["artifact-dir"] ? resolve(repoRoot, values["artifact-dir"]) : defaultArtifactRoot;
 const PYTHON_EXECUTABLE = values.python || "";
 const PYTHON_PATH = values["python-path"] || "";
+// Resolve a configured interpreter once, before evaluation changes cwd to a
+// temporary delivery directory. This keeps relative --python paths usable and
+// prevents false hidden-test failures caused by ENOENT.
+const PYTHON_COMMAND = PYTHON_EXECUTABLE && !isAbsolute(PYTHON_EXECUTABLE)
+  ? resolve(repoRoot, PYTHON_EXECUTABLE)
+  : PYTHON_EXECUTABLE;
 
 async function git(cwd, args) {
   return execFile("git", ["-c", "user.name=OGS Pilot", "-c", "user.email=pilot@ogs.local", ...args], { cwd });
@@ -88,8 +94,20 @@ async function runCodex(cwd, prompt) {
     "-c", `model_reasoning_effort=\"${REASONING_EFFORT}\"`,
     "--approve-for-me", "--skip-git-repo-check", "-C", cwd, prompt
   ];
+  let command = "codex";
+  let commandArgs = args;
+  if (process.platform === "win32") {
+    const { stdout } = await execFile("where.exe", ["codex.cmd"]);
+    const shimPath = stdout.split(/\r?\n/).map((line) => line.trim()).find(Boolean);
+    if (!shimPath) throw new Error("Codex CLI shim was not found on PATH");
+    // Invoke the npm-installed CLI entry point through Node. This avoids both
+    // CreateProcess failing on an extensionless .cmd shim and cmd.exe splitting
+    // a natural-language prompt containing spaces into separate arguments.
+    command = process.execPath;
+    commandArgs = [join(dirname(shimPath), "node_modules", "@openai", "codex", "bin", "codex.js"), ...args];
+  }
   return await new Promise((resolveRun) => {
-    const child = spawn("codex", args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(command, commandArgs, { cwd, stdio: ["pipe", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     let timedOut = false;
@@ -191,12 +209,12 @@ async function runPytest(deliveredDir, testPath) {
     await cp(deliveredDir, evalDir, { recursive: true, filter: (src) => !src.endsWith(".git") && !src.includes(`${sep}.git${sep}`) });
     await mkdir(join(evalDir, "_eval"), { recursive: true });
     await cp(testPath, join(evalDir, "_eval", "test_suite.py"));
-    const testArgs = PYTHON_EXECUTABLE
+    const testArgs = PYTHON_COMMAND
       ? ["-m", "pytest", "-q", "--tb=short", "_eval/test_suite.py"]
       : ["-q", "--tb=short", "_eval/test_suite.py"];
     const packagePaths = [evalDir, PYTHON_PATH, process.env.PYTHONPATH].filter(Boolean).join(delimiter);
     try {
-      const { stdout, stderr } = await execFile(PYTHON_EXECUTABLE || "pytest", testArgs, { cwd: evalDir, env: { ...process.env, PYTHONPATH: packagePaths }, timeout: 60_000 });
+      const { stdout, stderr } = await execFile(PYTHON_COMMAND || "pytest", testArgs, { cwd: evalDir, env: { ...process.env, PYTHONPATH: packagePaths }, timeout: 60_000 });
       const output = `${stdout ?? ""}\n${stderr ?? ""}`.trim();
       const passed = Number((output.match(/(\d+)\s+passed/) ?? [])[1] ?? 0);
       return { rawPass: true, passedTests: passed, failedTests: 0, totalTests: passed, output };
@@ -365,9 +383,9 @@ async function runArmB2(task, taskDir, snapshotDir) {
   }
 }
 
-async function runArmC(task, taskDir, snapshotDir) {
+async function runArmCVariant(task, taskDir, snapshotDir, armId, useReleaseGate) {
   const started = performance.now();
-  const { root, repo, baseCommit } = await initTaskWorkspace(taskDir, `ogs-pilot-C-${task.taskId}-`);
+  const { root, repo, baseCommit } = await initTaskWorkspace(taskDir, `ogs-pilot-${armId}-${task.taskId}-`);
   const worktreesDir = join(root, "worktrees");
   const evidenceDir = join(root, "evidence");
   const runId = `pilot-${task.taskId}-s${SEED}`;
@@ -425,7 +443,7 @@ async function runArmC(task, taskDir, snapshotDir) {
 
     const visible = await runPytest(deliveryDir, join(taskDir, task.visibleTestFile));
     let release;
-    if (visible.rawPass && releaseCommit) {
+    if (useReleaseGate && visible.rawPass && releaseCommit) {
       try {
         release = await coordinator.publishRelease({ releaseId: `rel-${task.taskId}`, runId, workspaceDir: repo, sourceDir: deliveryDir, releaseCommit, expectedCanonicalHead: baseCommit });
       } catch (error) {
@@ -433,24 +451,36 @@ async function runArmC(task, taskDir, snapshotDir) {
         if (!release) release = { status: "failed", failureCode: String(error?.message ?? error) };
       }
     }
-    const result = armBase("C", task, performance.now() - started);
+    const result = armBase(armId, task, performance.now() - started);
     result.roleRuns = roleRuns;
     result.llmCalls = roleRuns.length;
     result.visibleTestResult = visible;
     result.mergeStatus = mergeStatus;
-    result.releaseStatus = release?.status ?? "not_attempted";
+    result.releaseStatus = useReleaseGate ? (release?.status ?? "not_attempted") : (releaseCommit ? "not_gated" : "no_candidate");
     result.failureCode = release?.failureCode ?? (mergeStatus === "conflict" ? "MERGE_CONFLICT" : null);
-    result.claimedComplete = result.releaseStatus === "published";
+    // C0 uses the same process-exit completion proxy as B2. Visible tests are
+    // still recorded for post-arm analysis, but they do not control completion.
+    result.claimedComplete = useReleaseGate
+      ? result.releaseStatus === "published"
+      : roleRuns.every((run) => run.ok);
     result.roleAttribution = candidates.length === task.roles.length && candidates.every((candidate) => Boolean(candidate.committed?.roleCommit?.resultCommit));
-    result.canonicalIntegrity = conflictFailClosed && (mergeStatus !== "conflict" || result.releaseStatus === "published");
+    result.canonicalIntegrity = conflictFailClosed && (mergeStatus !== "conflict" || (useReleaseGate && result.releaseStatus === "published"));
     result.failClosedOnError = !result.claimedComplete || (visible.rawPass && mergeStatus !== "conflict");
     const snapshot = await persistSnapshot(deliveryDir, snapshotDir);
     Object.assign(result, snapshot);
-    result.verifiedArtifactDigest = Boolean(result.claimedComplete && visible.rawPass && result.artifactDigest);
+    result.verifiedArtifactDigest = Boolean(useReleaseGate && result.claimedComplete && visible.rawPass && result.artifactDigest);
     return result;
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+}
+
+async function runArmC(task, taskDir, snapshotDir) {
+  return runArmCVariant(task, taskDir, snapshotDir, "C", true);
+}
+
+async function runArmCNoGate(task, taskDir, snapshotDir) {
+  return runArmCVariant(task, taskDir, snapshotDir, "C0", false);
 }
 
 async function loadTasks() {
@@ -511,7 +541,7 @@ async function main() {
     return;
   }
   const selectedArms = values.arm === "all" ? ["A", "B1", "B2", "C"] : [values.arm];
-  const runners = { A: runArmA, B1: runArmB1, B2: runArmB2, C: runArmC };
+  const runners = { A: runArmA, B1: runArmB1, B2: runArmB2, C: runArmC, C0: runArmCNoGate };
   if (selectedArms.some((arm) => !runners[arm])) throw new Error(`Unsupported arm: ${values.arm}`);
   const results = [];
   const taskMap = new Map(selected.map((entry) => [entry.task.taskId, entry]));

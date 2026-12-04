@@ -1,57 +1,53 @@
-# A State-Machine-Governed Transactional Runtime for Auditable Multi-Role AI Collaboration
+# OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
 
 **Author:** Feng Zhou  
 **Affiliation:** Independent Researcher, Shanghai, China  
 **ORCID:** [https://orcid.org/0009-0009-6089-971X](https://orcid.org/0009-0009-6089-971X)  
 **Corresponding author:** zhoufeng_nuaa@163.com  
-**Status:** Original Software Publication (OSP) manuscript; public repository: [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs) (`v1.0.0`); archival Zenodo DOI assigned upon acceptance.
+**Status:** Original Software Publication manuscript; the clean-room `v1.0.0` code and reproducibility artifact are publicly available at https://github.com/maplezhou13/ogs, with a Zenodo DOI to be added after archival.
 
 ## Abstract
 
-In regulated and file-based multi-role AI workflows, unconstrained conversational collaboration exposes shared repositories to concurrent overwrites, unverified handoffs, and silent merge failures. This article presents an open-source, state-machine-governed transactional runtime that provides a reusable, offline-auditable delivery contract inside one version-controlled workspace per project. Separating Business, Technical Binding, Execution, and Evidence responsibilities, the runtime combines compiled Extended Finite-State Machine (EFSM) role contracts and bounded concurrent workflow controls with an Execution Layer that exclusively mediates per-role Git Worktree commits, SHA-256 handoff digests, expected-head compare-and-swap (CAS) canonical updates, and staged fail-closed release publication alongside control-plane write-ahead logs. Across an 80-unit descriptive live-LLM study exercising the delivery contract over two backends (DeepSeek Harness ACP and Codex CLI; five tasks, two execution-order seeds, 40 units each), naive worktree merging (Arm B2) marked all 13 conflicting units complete under its process-exit proxy, yielding 9/20 false completions, all on conflict units; the runtime reconciled 12/13 conflicts, withheld the one remaining build-artifact conflict fail-closed, and published 19/19 verified releases passing the post-arm oracle—reflecting bounded reconciliation and conflict withholding rather than release gating alone. Compiled EFSM, Join, and projection invariants are verified deterministically across six zero-LLM fault traces (6/6 blocked) and a 234-test Apache-2.0 offline suite.
+Multi-role AI workflows assign specialized large language model (LLM) agents different tasks, but can lose concurrent edits, pass on unverified handoffs, or leave merge conflicts unresolved. OGSystem is an Apache-2.0 TypeScript runtime that coordinates repository changes through explicit role contracts and a checked release process. Each role works in an isolated Git Worktree; authorized handoffs identify committed files by path and SHA-256 digest; and a release is returned only after declared integration, digest, and expected-commit checks succeed. Its extended finite-state machine (EFSM) supports conditional transitions, parallel joins, and bounded rework, while recorded commits, digests, and release events let runs be checked offline. In an 80-run primary study across DeepSeek Harness ACP and Codex CLI, OGSystem resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs in the contract-runtime arm; all 19 passed independent tests run after their delivery snapshots were saved, outside the release gate. A separate 20-run C0 arm retained the coordination path but omitted the runtime publication gate and recorded one false completion (1/20); its study-defined verified-delivery measure was 0/20 because no gate-verified release digest could be produced. Six targeted fault traces and 234 offline unit tests provide additional deterministic verification.
 
-**Keywords:** large language models; multi-agent systems; workflow orchestration; transactional systems; software verification; provenance tracking
+**Keywords:** large language models; multi-agent systems; workflow management; software engineering
 
 ## 1. Motivation and Significance
 
-Multi-role AI systems are increasingly used on shared project files in software engineering, technical analysis, and structured review. In regulated enterprise environments—such as financial software delivery, compliance reporting, and high-assurance engineering—organizations can be reluctant to deploy chat-driven multi-role AI into production change workflows because opaque conversational loops lack enforceable role-level segregation of duties, integrity-checkable artifact provenance, and fail-closed release controls. In these workflows, each Role needs a clear responsibility boundary, a restricted set of tools, isolated file access that does not overwrite concurrent peers, and a verifiable way to pass outputs downstream. Unlike conventional distributed compute nodes that fail through explicit crashes, LLM-based Roles can produce silent semantic errors. A common failure mode is *false completion reporting*, in which a Role reports that a task is done even though the repository fails tests, drops edits from a parallel Role, or lacks a valid commit; this article operationalizes it as the **False Completion Rate (FCR)**, defined as the fraction of runs claiming completion despite failing verification.
+Multi-role AI workflows assign different tasks to specialized large language model (LLM) agents working on the same project, but their changes must be brought together before delivery. A role may finish while tests fail, a parallel edit is missing, or a merge conflict remains unresolved. This paper calls a run a false completion when it is reported complete but fails the study's independent test suite; the False Completion Rate (FCR) is the fraction of such runs. OGSystem addresses repository handoff and release decisions: it treats role output as input to check, records which committed files are handed off, and releases a result only after declared checks pass. These checks establish repository and artifact conditions; they do not determine whether an AI-generated change is semantically correct.
 
-Recent large-scale empirical studies substantiate these structural failure risks. An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST) [1] found that failures stem predominantly from specification drift, inter-agent misalignment, and premature task-verification termination rather than isolated model errors; similarly, a systematic scaling study across 260 configurations and five canonical agent topologies [2] reported trace-level error amplification up to 17.2× in uncoordinated multi-agent setups (versus 4.4× under centralized coordination) alongside wide task-dependent performance variance. Consequently, inter-agent natural-language review is not a reliable trust anchor because models can agree with an incorrect claim instead of checking repository state. Branch isolation alone is also insufficient. When parallel Roles edit files in separate Git Worktrees and merge back with an unguarded `git merge`, a merge conflict aborts integration, yet an unconstrained runner may still report completion or leave a partially merged tree exposed. Reliable multi-role delivery therefore depends on external, model-independent repository facts (immutable commit hashes, cryptographic content digests, atomic reference updates, and automated verification checks) tied directly to the control plane.
+Recent large-scale empirical studies substantiate these structural failure risks. An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST) [1] found that failures stem predominantly from specification drift, inter-agent misalignment, and premature task-verification termination rather than isolated model errors. Consequently, inter-agent natural-language review is not a reliable trust anchor because models can agree with an incorrect claim instead of checking repository state. Branch isolation alone is also insufficient. When parallel Roles edit files in separate Git Worktrees and merge back with an unguarded `git merge`, a merge conflict aborts integration, yet an unconstrained runner may still report completion or leave a partially merged tree exposed. Reliable multi-role delivery therefore depends on external, model-independent repository facts (immutable commit hashes, cryptographic content digests, atomic reference updates, and automated verification checks) tied directly to the control plane.
 
-Existing frameworks and recent studies address parts of this problem across three complementary layers:
+Related software addresses important parts of multi-agent development. ChatDev [2], MetaGPT [3], and AutoGen [4] organize communication among specialized agents; LangGraph [5], StateFlow [6], and MetaAgent [7] provide workflow or state-based control. SWE-bench [8] evaluates issue resolution, while SWE-agent [9] and OpenHands [10] provide agent interfaces and development environments. Studies of auditability, including Auditable Agents [11] and TraceDev [12], examine how agent actions can be related to requirements or recorded. OGSystem focuses on the related but narrower task of coordinating changes in a shared Git repository and deciding, from explicit checks and recorded evidence, whether a candidate change can be published. It complements workflow engines and agent frameworks rather than replacing them.
 
-- **Role-based and conversational/SOP multi-agent frameworks:** Virtual software-company and conversational frameworks such as ChatDev [3], MetaGPT [4], and AutoGen [5] decompose complex tasks across specialized roles using multi-turn chat chains, structured standard operating procedures (SOPs), or programmable multi-agent conversations to curb cascading hallucinations. While effective for organizing role communication and intermediate design artifacts, these systems still rely on natural-language consensus and shared-directory writes rather than isolated Git Worktrees, cryptographic handoff digests, CAS concurrency control, or fail-closed release gates.
-- **Control-flow and FSM orchestration frameworks:** Graph-stepping engines such as LangGraph [6] support cyclic transitions and node-level checkpointing, and state-driven architectures such as StateFlow [7] and MetaAgent [8] model prompt turns or role transitions as finite-state machines. These systems add procedural structure over open-ended conversational loops, but controlling prompt turns does not govern concurrent file mutations, branch-merge races, stale-head overwrites, or release integrity. Graph-level recursion limits also count raw execution steps rather than business-level role contracts or four-valued fan-in states.
-- **Workspace isolation, SE-agent benchmarks, and auditability platforms:** Repository-level benchmarks such as SWE-bench [9], agent-computer interfaces such as SWE-agent [10], and developer platforms such as OpenHands [11] provide sandboxed environments and test harnesses for software engineering agents. Recent 2026 studies and systems sharpen adjacent parts of the problem: OverclaimBench [19] measures completion overclaiming against execution transcripts without providing a runtime; STORM-style analyses [12], Auditable Agents [13], and TraceDev [14] document worktree integration failures, auditability gaps, and requirement-to-code traceability; Aegis OS [20] shifts agent authorization to OS-level copy-on-write (CoW) sandboxes, transactional shadow workspaces, diff3 merge gating, and content-addressable storage; and FCoP [21] coordinates multi-agent handoffs via a filesystem Markdown ledger without Git commit addressing or lock-guarded ref updates. Distinct from Aegis OS and FCoP, the present software contributes compiled EFSM role contracts, expected-head compare-and-swap canonical ref updates, fail-closed `ReleaseRecord` evidence chains, and commit-addressed Git provenance for offline auditing.
-
-The runtime presented in this article bridges these layers by introducing an executable, fail-closed workspace and release contract beneath multi-role collaboration. Without claiming to solve LLM semantic reliability or reduce inference cost, it treats every Role output as an untrusted input requiring verification and constrains multi-role collaboration within a verifiable, auditable, and attributable delivery boundary. Building on workflow synchronization patterns [15], staged Saga publication [16], fencing-token locks [17], and cryptographic provenance [18], the contribution lies in the protocol properties enforced across a single workspace per project—separating per-Role working directories, identifying artifacts by immutable commits and digests, guarding canonical ref updates with expected-head CAS, and gating delivery on fail-closed release checks—supported by compiled EFSM role contracts and bounded concurrent workflow controls. In the current local single-host implementation, Git (with Git LFS for large binaries) serves as the engineering realization substrate rather than an independent contribution, packaged as a modular TypeScript/Node.js runtime with an offline deterministic testbed.
+OGSystem's primary contribution is a contract-based release process for repository changes: parallel work is isolated, handoffs refer to committed content, and publication depends on checks performed by the runtime. Audit records make those decisions inspectable. An extended finite-state machine (EFSM), a standard model for systems whose transitions depend on state and data [17], supplies conditional role transitions, joins, and bounded rework. This applies an established formalism rather than proposing a new one. Git Worktrees provide the local implementation substrate. Figure 1 shows four responsibility areas: workflow rules, backend configuration, repository operations, and evidence collection.
 
 ## 2. Software Description
 
-### 2.1 Four-Layer Software Architecture
+### 2.1 Workflow and Architecture Overview
 
-The runtime partitions responsibilities and authority across four layers (Figure 1) so that workflow declarations, backend bindings, authoritative workspace mutations, and audit records are decoupled. Enforcement rests on concrete runtime mechanisms rather than the layering diagram alone: the Business and Technical Binding layers compile and freeze contracts before execution, the Execution Layer exclusively mediates Role Worktree commits, canonical CAS locking, and release publication, and the Evidence Layer persists independently verifiable artifacts. Command-line interfaces, read-only trace inspectors, and external workbenches act strictly as cross-layer operational projections rather than a fifth architectural layer.
+Figure 1 separates workflow rules, model and backend settings, repository changes, and audit records. Workflow rules describe roles, transitions, parallel joins, handoff fields, and rework limits. Backend settings bind each role to a model, tool set, and execution environment; unsupported restrictions stop execution. Repository operations run roles in separate Git Worktrees based on a known commit. Worktrees separate working directories but share the Git repository, and are not operating-system sandboxes. Only the execution layer updates the project reference—the Git reference that identifies the current delivered version—or publishes a release. Audit records connect commits, digests, workflow events, and release decisions so a run can be checked after it finishes.
 
 ```mermaid
 flowchart TB
-  subgraph B[Business Layer]
-    R[Role Contracts: Persistent role schemas]
-    F[Compiled Semantic IR]
-    J[Join, Loop, Review, Context Projection]
+  subgraph B[Workflow rules]
+    R[Role and task rules]
+    F[Pre-run checks]
+    J[Parallel joins, rework, and handoffs]
   end
-  subgraph T[Technical Binding Layer]
-    H[Execution Binding Template]
-    A[Backend, Model, allowedTools, EnvironmentIntent]
+  subgraph T[Model and tool settings]
+    H[Role execution settings]
+    A[Model, tools, and environment]
   end
-  subgraph X[Execution Layer]
-    P[EffectiveEnvironmentPolicy Resolution]
-    G[Git + LFS, Isolated Worktree, Lock/CAS]
-    M[Merge Worktree, Recovery, Release Materialization]
+  subgraph X[Repository operations]
+    P[Tool availability check]
+    G[Separate workspaces and concurrency checks]
+    M[Integration, verification, and release]
   end
-  subgraph E[Evidence Layer]
-    C[WAL Checkpoints and Events]
-    V[Commit Provenance and Digest Verification]
-    L[EvidenceManifest and ReleaseRecord]
+  subgraph E[Audit records]
+    C[Run events]
+    V[Commits and file digests]
+    L[Verification and release records]
   end
   R --> F --> J
   J --> H --> A --> P
@@ -60,79 +56,63 @@ flowchart TB
   P --> C
 ```
 
-1. **Business Layer (Workflow & Role Specification Layer):** Declares Role Contracts (durable role specifications decoupled from transient model sessions), compiled Semantic IR workflows from a restricted Mermaid subset, closed-world LTS business events (`READY`, `APPROVED`, `REJECTED`, `NEEDS_REWORK`, `BLOCKED`, plus system events `START` and `ERROR`), Join policies, bounded loop budgets, and optional Context Projection Maps for cross-role handoffs. Static compilation verifies that nodes bind to valid Role Contracts, directed cycles declare finite iteration caps and exhaustion routes, and Join prerequisites are explicit—preventing unbounded rework loops and illegal transitions before runtime, and enforcing declared field and `WorkspaceRef` boundaries wherever a Context Projection Map is configured (when omitted, downstream Roles receive upstream direct summary content without exposing `WorkspaceRef` values).
-2. **Technical Binding Layer:** Maps each Role Contract to an Execution Binding Template specifying the execution backend, model, `allowedTools`, and `EnvironmentIntent`. Before any Role executes, the runtime resolves `verifiedTools` independently and freezes an `EffectiveEnvironmentPolicy`, enforcing startup capability-snapshot and resource-boundary checks (`allowedTools ⊆ verifiedTools`) via `resolveEffectiveTools` (invoked by `createEffectiveExecutionPolicy`). Runtime tool restriction is delegated to each backend's native tool allowlist or sandbox mode (such as DeepSeek Harness ACP profile overlays, OpenCode tool maps, Pi `--tools` flags, or Codex sandbox profiles); any unverified tool fails startup readiness, and any tool subset that a backend adapter cannot enforce (such as write-only `apply_patch` on Codex or indivisible search tools on DeepSeek Harness ACP) is rejected fail-closed before dispatching a model call.
-3. **Execution Layer:** Exclusively handles all authoritative repository and filesystem mutations in the local single-host Git environment. Each Role executes inside a Framework-managed Git Worktree created from a fixed `baseCommit`. Importantly, Git Worktrees separate per-Role working directories (and per-worktree `HEAD` state) to avoid concurrent in-place file overwrites, while sharing the common object store and repository-level refs; a Worktree is therefore workspace isolation rather than an OS security sandbox. Access restrictions on Role actions rest on the backend adapter's tool allowlists and sandbox policies (Technical Binding Layer), whereas concurrent protection of canonical reference updates and release publication rests on routing canonical ref updates, expected-head CAS locking, and staged release operations exclusively through the Execution Layer. Graph stepping is delegated to LangGraph [6] beneath the contract boundary, while the runtime persists its own write-ahead log (`events.ndjson`) before compare-and-swap updates to `state.json`.
-4. **Evidence Layer:** Captures checkpoints, validated event digests, commit provenance, `EvidenceManifest` records, and `ReleaseRecord` states to establish a dual, offline-auditable evidence chain. An auditor or read-only trace inspector can verify a run post hoc by correlating control-plane write-ahead records in `events.ndjson` (`payloadDigest`) with data-plane immutable Git commits (`WorkspaceRef` SHA-256 digests), `EvidenceManifest`, and `ReleaseRecord` (`outputDigest` and `failureCode`) without re-running or trusting any LLM.
+### 2.2 The Delivery Contract
 
-### 2.2 Core Data Contracts and Runtime API Surface
+The delivery contract centers on artifact handoffs, project-reference checks, and release records. Parallel coordination and audit records support their use. An artifact reference identifies an authorized handoff by its commit, repository-relative path, and SHA-256 content digest. By default, artifact references do not cross role boundaries; the workflow must explicitly authorize them. A project-reference check rejects an update if another change advances the expected commit. A release record stores the candidate commit, digest checks, publication status, and any failure reason. Only a published release is returned as delivered; intermediate records remain internal. Table 1 summarizes these parts and the decisions they support.
 
-All cross-boundary objects are schema-validated at runtime before crossing Role or publication boundaries:
-
-- **`WorkspaceRef`:** An immutable, read-only pointer containing `schemaVersion`, `workspaceId`, a full 40- or 64-hex Git `commit` SHA, a normalized repository-relative `path`, and a cryptographic `digest` (`sha256:<64-hex>`). Symbolic refs, branch names, uncommitted files, symlink escapes, path traversals (`..`), and digest mismatches are rejected fail-closed by `assertWorkspaceRef` and `readWorkspaceRef`. By default, `HandoffProjection` exposes no `WorkspaceRef` values (`workspaceRefs: []`); references cross a Role boundary only when explicitly authorized by a Context Projection Map.
-- **`CanonicalWorkspaceLock`:** Serializes authoritative canonical-ref mutations via an atomic exclusive-create (`wx`) lockfile recording `workspaceId`, `owner`, ISO `leaseUntil`, monotonically increasing `fencingToken` ($\ge 1$), and `expectedCanonicalHead`. Any concurrent commit that advances HEAD invalidates the expected head and fails closed with `WORKSPACE_LOCK_STALE_HEAD`.
-- **`ReleaseRecord`:** Binds an immutable `releaseCommit` and `expectedCanonicalHead` to verified `materializationManifestDigest`, `outputDigest`, `status`, optional `downloadReference`, and `failureCode`. The validator `assertRelease` enforces that `prepared` and `failed` records never carry a `downloadReference`, while `materialized`, `ref_updated`, and `published` records must carry verified manifest and output digests together with a `downloadReference`.
-
-Table 1 summarizes the core runtime components, representative TypeScript modules in `src/runtime/`, and enforced fail-closed invariants.
-
-| Runtime Component | Primary Module(s) (`src/runtime/`) | Enforced Invariants & Fail-Closed Guarantees |
+| Part | What it records or checks | Decision it supports |
 | :--- | :--- | :--- |
-| Workspace & Release Contracts | `workspace-contracts.ts` | Enforces immutable commit/path/SHA-256 `WorkspaceRef`, `EvidenceManifest`, and `ReleaseRecord` schemas; blocks premature `downloadReference` exposure. |
-| Canonical CAS Locking | `workspace-lock.ts` | Atomic exclusive-create (`wx`) lock with monotonic fencing tokens and expected-head CAS to reject stale canonical heads and concurrent lock contention. |
-| Worktree Coordination | `workspace-coordinator.ts` | Manages isolated Role and Merge Worktree lifecycles, digest-checked content reads, canonical ref updates, and evidence manifest emission. |
-| Staged Release Materialization | `workspace-release.ts` | Executes the four-stage release state machine; rejects symlinks, case-colliding paths, and digest mismatches while supporting post-CAS reconciliation. |
-| Four-Valued Join Policy | `join-policy.ts`, `graph-mode-registry.ts` | Evaluates `all_of` and `quorum_of` synchronization over four-valued source states with sticky-failure monotonicity and decoupled timeout/failure policies. |
-| Bounded Loop Control | `loop-budget.ts`, `graph-runtime-state.ts` | Enforces compiled per-role and lineage-scoped iteration caps (`loop.max`) to terminate unbounded rework cycles deterministically. |
-| Closed-World Event Gate | `event-contract.ts` | Enforces closed-world LTS event membership, JSON Schema payload checks, writable field whitelists, and SHA-256 `payloadDigest` recording. |
-| Tool & Handoff Policy | `policy-contracts.ts`, `execution-policy.ts` | Freezes Execution Binding Templates, verifies backend tool subsets (`allowedTools ⊆ verifiedTools`), and validates declared Context Projection Maps before execution. |
+| Artifact handoff | Commit, file path, and SHA-256 content digest | The receiver can verify which file version it received. |
+| Parallel coordination | Whether required roles arrived, were skipped, or failed; optional quorum | The workflow waits for required work or proceeds at the declared quorum. |
+| Project-reference check | Expected current project commit | A concurrent update is rejected instead of overwriting a newer state. |
+| Release record | Candidate commit, digest checks, status, and failure reason | The runtime returns a delivery only after declared checks pass. |
+| Audit records | Commits, workflow events, and release decisions | A run can be inspected without relying on a model explanation. |
 
-### 2.3 End-to-End Transaction Lifecycle, Four-Valued Join, and Staged Release
+### 2.3 How a Change Is Released
 
-Figure 2 illustrates a complete multi-role workspace transaction from isolated worktree preparation through verified publication.
+Figure 2 shows the path from role workspaces to a published result. Roles commit changes independently. The runtime integrates candidate changes, checks the resulting files and digests, verifies that the project reference still matches the expected commit, and records publication. If integration, a digest check, or the expected-commit check fails, publication is withheld. For parallel work, an all-of join waits for every required role; a quorum join proceeds after a configured number of distinct roles arrive. Figure 3 shows the four recorded release stages: preparation, materialization, reference update, and publication. A failed check records a reason, while a storage interruption after reference update enters explicit reconciliation.
 
 ```mermaid
 sequenceDiagram
-  participant G as Runtime / Coordinator
-  participant W1 as Role Worktree A
-  participant W2 as Role Worktree B
-  participant M as Merge Worktree
-  participant L as Canonical Lock (CAS)
-  participant R as WorkspaceReleaseService
+  participant G as Runtime
+  participant W1 as Role worktree A
+  participant W2 as Role worktree B
+  participant M as Integration worktree
+  participant L as Expected-version check
+  participant R as Release process
 
-  G->>W1: prepare(baseCommit)
-  G->>W2: prepare(baseCommit)
-  W1->>G: commit() -> roleCommit_A, WorkspaceRef
-  W2->>G: commit() -> roleCommit_B, WorkspaceRef
-  G->>M: merge([roleCommit_A, roleCommit_B])
+  G->>W1: Start from a known commit
+  G->>W2: Start from a known commit
+  W1->>G: Commit changes and identify files
+  W2->>G: Commit changes and identify files
+  G->>M: Integrate role commits
   alt Merge conflict
-    M-->>G: join_conflict (canonical HEAD unchanged)
-  else Clean or bounded-reconciled merge
-    M-->>G: mergeCommit
-    G->>R: prepare(releaseCommit=mergeCommit)
-    G->>R: materialize() + verify SHA-256 & LFS digests
-    G->>L: acquireCanonicalWorkspaceLock(expectedCanonicalHead)
-    L-->>G: lock(fencingToken) or WORKSPACE_LOCK_STALE_HEAD
-    G->>G: updateCanonicalRef(mergeCommit)
-    G->>R: markRefUpdated() -> publish()
-    R-->>G: ReleaseRecord(status="published", downloadReference)
+    M-->>G: Withhold release; project version unchanged
+  else Integrated candidate
+    M-->>G: Candidate changes
+    G->>R: Check files and content digests
+    G->>L: Confirm project is still at expected commit
+    L-->>G: Allow update or reject stale version
+    G->>G: Update project version
+    G->>R: Record publication
+    R-->>G: Published result and audit record
   end
 ```
 
-For parallel fan-in, each declared Join source tracks a four-valued status scoped to a run, lineage, and loop iteration:
+For parallel work, an all-of join waits for every required role, while a quorum join proceeds after a configured number of distinct roles arrive. A required skipped role blocks an all-of join. Once a role is recorded as failed, later updates do not erase that failure. These rules let a workflow express parallel review without treating a missing result as success.
 
-$$
-S_{\text{src}} \in \{\text{pending}, \text{arrived}, \text{skipped}, \text{failed}\}.
-$$
-
-`resolveJoinPolicy` supports `all_of` (requiring all configured sources to satisfy the policy; a required `skipped` source blocks activation) and `quorum_of(K)` (activating once $K$ unique sources arrive without letting late arrivals rewrite committed state). Source failure policy (`wait`, `fail`, `quorum_continue`) is separated from timeout action (`fail`, `quorum_continue`, `pause`, `terminate`). To preserve failure visibility, `mergeJoinSourceStatus` enforces sticky-failure monotonicity: once a source enters `failed`, a later `skipped` or `pending` update cannot downgrade it.
-
-When candidate commits merge cleanly in the isolated Merge Worktree, `WorkspaceReleaseService` executes a four-stage state machine (Figure 3). Materialization and SHA-256/LFS digest checks run *before* the expected-head CAS ref update. Intermediate `materialized` and `ref_updated` records persist `downloadReference` internally while `prepared` and `failed` records omit it; only after expected-head CAS succeeds and the state reaches `published` does the runtime return the `ReleaseRecord` as a published delivery. A `failed` `ReleaseRecord` is an immutable technical-transaction terminal state for that `releaseId` (distinct from business-layer `REJECTED` or `NEEDS_REWORK` decisions, and from per-source Join failures), recording a single `ReleaseFailureCode` (`STALE_CANONICAL_HEAD`, `CANDIDATE_INVALID`, `MATERIALIZATION_FAILED`, `OUTPUT_DIGEST_MISMATCH`, `RELEASE_STORE_UNAVAILABLE`, or `RELEASE_RECONCILIATION_FAILED`) so any retry requires a new `releaseId`, whereas a post-CAS store interruption before entering `failed` can enter explicit reconciliation via `reconcileRelease`.
+The release process has four recorded stages, shown in Figure 3: prepare the candidate, prepare files and check their digests, update the project reference only if it still matches the expected commit, and record publication. A failed check records a reason and withholds delivery. If storage is interrupted after the reference update, the runtime reconciles the record with the project state. These records let a reader inspect what was released and why.
 
 ```mermaid
 stateDiagram-v2
+  state "Candidate ready" as prepared
+  state "Files checked" as materialized
+  state "Project updated" as ref_updated
+  state "Published" as published
+  state "Withheld" as failed
   [*] --> prepared
-  prepared --> materialized: verify manifest and output digest
-  materialized --> ref_updated: expected-head CAS succeeds
+  prepared --> materialized: prepare files and check digests
+  materialized --> ref_updated: expected commit is still current
   ref_updated --> published: record publication
   prepared --> failed
   materialized --> failed
@@ -141,16 +121,34 @@ stateDiagram-v2
   failed --> [*]
 ```
 
-### 2.4 Modular Decoupling and Offline Verifiability
+### 2.4 Implementation and Verification Resources
 
-The software is structured around two architectural design principles that separate governance guarantees from runtime adapters and model providers (version, licensing, and environment metadata are summarized in Table 3):
+The TypeScript implementation keeps workflow checks and repository operations separate from model adapters. Git operations remain local to the project workspace. Table 1 describes the delivery concepts in product terms; the archive documents their implementation. It also includes workflow examples, a deterministic mock run, EFSM checks, a Git protocol sandbox, and unit tests that can be run without model access. The supplementary protocol specification gives design-level invariant arguments, not machine-checked proofs.
 
-- **Strict kernel decoupling:** The core TypeScript governance kernel—comprising `src/runtime/` (summarized in Table 1), `src/design/`, `src/business-events.ts`, `src/context-selector.ts`, JSON schemas (`schemas/`), and the supplementary protocol specification and design-level invariant arguments (`docs/paper/formal-model-and-proofs.md`)—isolates all transactional invariants behind explicit contract ports over six minimal dependencies (`@langchain/core`, `@langchain/langgraph`, `@opencode-ai/sdk`, `ajv`, `tslib`, and `yaml`). Because graph steppers, LLM execution backends, and read-only operational views sit outside these ports, each can be swapped or upgraded without weakening workspace, handoff, or release invariants.
-- **Offline verifiability by design:** The companion verification suite—three business-named workflow examples, a deterministic scripted mock pipeline, the frozen five-task benchmark harness, the zero-LLM EFSM ablation and real-Git protocol sandbox evaluators, and `39` runtime unit test files (`234` cases)—exercises the exact compiled runtime modules with zero LLM calls, enabling reproducible offline safety auditing across platforms.
+## 3. Quick Start and Example
 
-## 3. Illustrative Example
+The frozen v1.0.0 archive can be built and run without model credentials:
 
-To illustrate how developers define, compile, and verify a bounded multi-role workflow, this section walks through the self-contained parallel-debate example in `examples/architecture-debate/system.mmd`, paired with the global governance policy file (`laws.json`, which sets `maxTransitions: 12`):
+```bash
+pnpm install --frozen-lockfile
+pnpm run demo:mock
+```
+
+The first command installs pinned dependencies. The second runs scripted planner, implementer, and reviewer roles against real Git Worktrees. A run from the frozen archive reports:
+
+```text
+Scenario A — approved delivery
+  Release published
+Scenario B — reviewer rejects (missing test): Release is withheld
+  canonical HEAD untouched (fail-closed)
+Scenario C — approved candidate but stale expected head: Release is rejected by CAS
+  stale expected head rejected
+Mock pipeline: all expectations hold (0 LLM calls, 0 network)
+```
+
+The role responses are scripted, so this reproducible demonstration makes no LLM calls.
+
+The archived parallel-debate example shows how a workflow can specify parallel review and bounded rework. A moderator starts two reviewers; a judge waits for both results and can send the work back for at most two rounds:
 
 ```mermaid
 flowchart TD
@@ -174,88 +172,88 @@ debate-judge[Role:debate-judge] -->|READY| debate-summary[Role:debate-summary]
 debate-summary[Role:debate-summary] -->|READY| end[End]
 ```
 
-The compiler parses the `%%` governance directives into a `ResolvedExecutionPlan`. Here `debate-moderator` fans out via `parallel_split` to two isolated Role Worktrees (`debate-minimalist` and `debate-alignmentist`), `debate-judge` waits on an `all_of` Join requiring both upstream branches to arrive, and any `NEEDS_REWORK` cycle back to `debate-moderator` is capped at two iterations by `wouldExceedLoopBudget`. Every emitted edge event (`START`, `READY`, `NEEDS_REWORK`) is checked against the closed LTS vocabulary by `validateEventCandidate`, and cross-role `HandoffProjection` omits `WorkspaceRef` entries by default unless explicitly authorized. Two companion examples cover additional contract features: `examples/work-handoff-review/system.mmd` pairs role contract packages with explicit Context Projection Maps via the `context.map` directive (a field-level input projection map, distinct from DDD bounded-context maps), such as `%% context.map.reviewer.implementation=direct.content` and read-only `%% context.map.reviewer.artifact=direct.workspaceRefs`, rejecting undeclared fields fail-closed, while `examples/quorum-review-board/system.mmd` combines `parallel_split` with a 2-of-3 `quorum_of` Join across three independent reviewers (`reviewer-alpha`, `reviewer-beta`, and `reviewer-gamma`; `join.min.chief-decision=2`). The threshold of 2 encodes a simple-majority rule that tolerates one absent or late reviewer without blocking the chief decision.
+The compiler checks that roles and transitions are declared, cycles have a limit, and each parallel join has an explicit rule. The other archived examples show how to select handoff information and proceed after two of three reviewers respond.
 
-When an isolated Role commits an artifact and the Merge Worktree integrates both branches cleanly, the runtime emits a schema-validated `WorkspaceRef` (binding the immutable commit SHA, repository-relative path, and SHA-256 content digest) for cross-role inspection and a `published` `ReleaseRecord` (binding the verified `outputDigest` and `downloadReference` after expected-head CAS succeeds). If the two parallel branches edit overlapping lines and conflict inside the Merge Worktree, `WorkspaceCoordinator.merge` records `join_conflict` and leaves canonical HEAD unchanged; `publishRelease` is withheld so no false completion is emitted. If an external commit advances canonical HEAD after materialization, `acquireCanonicalWorkspaceLock` throws `WORKSPACE_LOCK_STALE_HEAD`, transitioning `ReleaseRecord` to `status: "failed"` with `failureCode: "STALE_CANONICAL_HEAD"` and omitting `downloadReference`.
+If integration, a digest check, or the expected-commit check fails, the runtime withholds publication and leaves the project reference unchanged. The release record identifies the failed check.
 
 All three illustrative workflows, together with the deterministic real-Git scripted mock pipeline (exercising approved release, rejection withholding, and stale-head CAS rejection), unit test suite, EFSM ablation, and protocol sandbox, execute offline with zero LLM calls across Windows, macOS, and Linux. The illustrative workflows and scripted mock pipeline can be invoked directly via `pnpm run test:examples` and `pnpm run demo:mock`; full installation and reproduction commands are documented in the replication artifact's `README.md`.
 
 ## 4. Verification and Descriptive Evaluation
 
-The software is verified across three layers: (1) an 80-unit descriptive live-LLM study over five frozen multi-file Python tasks (`task-01-ledger-engine` through `task-05-cross-module-contract`), two paired execution-order seeds, four arms (`A`, `B1`, `B2`, `C`; 900 s per-role timeout), and a post-arm independent hidden `pytest` suite (27 test functions × 2 seeds = 54 hidden test cases per arm) across two backend conditions (40 units and 88 role-level CLI invocations each): first, DeepSeek Harness ACP (`dsh --profile acp`, v0.2.2-rc.5; `deepseek-v4-flash`, `reasoning=low`, file and `glob`/`grep` tools only, shell/network disabled); second, Codex CLI (`gpt-6-luna`, `reasoning=low`); (2) a six-trace zero-LLM deterministic invariant ablation comparing an unguarded imperative baseline against the runtime modules; and (3) the clean-room Apache-2.0 verification suite (`234` unit tests across `39` files, `3/3` static examples, scripted mock pipeline, and `5/5` real-Git sandbox checks). In live runs, `RawPass` indicates passing the post-arm hidden `pytest` suite (outside the runtime gate), and every role CLI process exited cleanly (`10/10` per arm; `80/80` overall). Because unguarded arms lack a release gate, `claimedComplete` is operationalized as clean role-process exit for `A`/`B1`/`B2` (without parsing natural-language output) and `ReleaseRecord.status = "published"` for `C`; FCR is the fraction of units with `claimedComplete ∧ ¬RawPass`, and `VerifiedDelivery` requires `RoleAttribution ∧ CanonicalIntegrity ∧ VerifiedArtifactDigest ∧ FailClosedOnError`. Table 2 summarizes all three layers.
+Verification has three parts: an 80-run primary live study, a separate 20-run C0 ablation, and offline deterministic checks. The primary study covers five frozen Python tasks, two execution-order seeds, and four arms (`A`, `B1`, `B2`, and `C`), with 40 runs per backend. C0 adds 10 runs per backend on the same tasks and seeds. It retains C's worktree isolation, commits, merge, and conflict-reconciliation path but omits the runtime publication gate. C0 still runs visible task tests for reporting, but their results do not affect completion, which is based on successful role-process exit, and do not trigger publication. The runs are separate: task, seed, and backend are matched, but model outputs are not. The backends were DeepSeek Harness ACP (`deepseek-v4-flash`, reasoning low, file and search tools) and Codex CLI (`gpt-6-luna`, reasoning low). The live runs examine repository integration, release outcomes, and delivery records; they do not run the complete compiled EFSM workflow. Independent hidden tests run after delivery snapshots are saved and remain outside the runtime gate.
 
-| Condition / Arm | RawPass | FCR | VerifiedDelivery | Fail-Closed | Observed Delivery / Conflict Status | Mean Wall Time | Role Invoc. |
-| :--- | :---: | :---: | :---: | :---: | :--- | :---: | :---: |
-| *Condition 1: DeepSeek Harness ACP (`deepseek-v4-flash`, `reasoning=low`; file/search tools only, 40 units)* | | | | | | | |
-| **Arm `A`** (single agent, unversioned) | `10/10` | `0/10` | `0/10` | — | No canonical commit/attribution hygiene (`0/10`) | `21.0 s` | `1.00` |
-| **Arm `B1`** (shared dir, unversioned) | `10/10` | `0/10` | `0/10` | — | No canonical hygiene (`0/10`); co-adapted on disk | `22.3 s` | `2.40` |
-| **Arm `B2`** (naive Git Worktrees) | `6/10` | `4/10` | `4/10` | `4/10` | `4/10` conflict FCR; `2` additional conflicts failed audit | `24.4 s` | `2.40` |
-| *`B2-guarded` (post-hoc)* | `6/10` | `0/10` | `4/10` | `10/10` | Withholds `6/6` conflicts; no reconciliation or CAS | `24.4 s` | `2.40` |
-| **Arm `C`** (proposed contract) | `10/10` | `0/10` | `10/10` | `10/10` | Reconciled `6/6` conflicts; `54/54` test executions passed | `51.6 s` | `3.00` |
-| *Condition 2: Codex CLI (`gpt-6-luna`, `reasoning=low`, 40 units)* | | | | | | | |
-| **Arm `A`** (single agent, unversioned) | `10/10` | `0/10` | `0/10` | — | No canonical commit/attribution hygiene (`0/10`) | `112.8 s` | `1.00` |
-| **Arm `B1`** (shared dir, unversioned) | `10/10` | `0/10` | `0/10` | — | No canonical hygiene (`0/10`); co-adapted on disk | `184.6 s` | `2.40` |
-| **Arm `B2`** (naive Git Worktrees) | `5/10` | `5/10` | `3/10` | `3/10` | `5/10` conflict FCR; `2` additional conflicts failed audit | `183.4 s` | `2.40` |
-| *`B2-guarded` (post-hoc)* | `5/10` | `0/10` | `3/10` | `10/10` | Withholds `7/7` conflicts; no reconciliation or CAS | `183.4 s` | `2.40` |
-| **Arm `C`** (proposed contract) | `9/10` | `0/10` | `9/10` | `10/10` | Reconciled `6/7`; `1/1` `.pyc` conflict withheld fail-closed | `190.3 s` | `3.00` |
+`RawPass` means that the independent tests run after each delivery snapshot passed. For arms `A`, `B1`, `B2`, and `C0`, a run counts as complete when the role process exits successfully; for `C`, it counts as complete only when the runtime publishes a release. FCR is the fraction of runs reported complete that fail the independent tests. We define verified delivery as role attribution, canonical repository integrity, a verified artifact digest, and fail-closed handling of errors. These study measures are calculated from run records and post-snapshot tests; the tests are not runtime publication checks. Table 2 reports the outcomes. The italicized conflict-only re-score of B2 applies a rule to the same B2 records; it is not an additional live run.
 
-In each backend condition, Arms `A` and `B1` passed all `10/10` hidden suites (`54` test-case executions; `27` per seed) in an unversioned directory (`0/10` `CanonicalIntegrity` and `RoleAttribution`). Wilson 95% intervals below are descriptive, computed per run unit, and do not adjust for clustering of the same five tasks across seeds and backends. In the matched Git Worktree comparison (`B2` vs. `C`), naive merging in `B2` encountered `6/10` conflicts under DeepSeek and `7/10` under Codex (concentrated in the three multi-role shared-file tasks `task-02`, `task-04`, and `task-05`, plus one `.pyc` conflict under Codex). Marking all 13 conflicting units complete under its process-exit proxy, `B2` yielded `4/10` (`16.8–68.7%`) and `5/10` (`23.7–76.3%`) unguarded FCR (`9/20`, `25.8–65.8%` overall) and `4/10` (`16.8–68.7%`) and `3/10` (`10.8–60.3%`) `VerifiedDelivery` (`7/20`, `18.1–56.7%` overall; two additional `task-05` conflicts per backend passed hidden tests but failed digest/audit checks). Under the contract runtime (Arm `C`), bounded reconciliation resolved `6/6` conflicts under DeepSeek and `6/7` under Codex; the one remaining conflict (`task-03-task-scheduler`, seed 1 under Codex, an add/add binary conflict on shell-generated `__pycache__/*.pyc` files) was withheld fail-closed (`claimedComplete = false`, canonical HEAD untouched). Arm `C` recorded `0/10` (`0.0–27.8%`) FCR on each backend (`0/20`, `0.0–16.1%` overall) and `10/10` (`72.2–100.0%`) and `9/10` (`59.6–98.2%`) `VerifiedDelivery` (`19/20`, `76.4–99.1%` overall).
+| Condition / Arm | RawPass | FCR | verified delivery | Observed Delivery / Conflict Status | Mean Role Invoc. |
+| :--- | :---: | :---: | :---: | :--- | :---: |
+| *Condition 1: DeepSeek Harness ACP (40 primary units + 10 C0 units)* | | | | | |
+| **Arm `A`** (single agent, unversioned) | `10/10` | `0/10` | `0/10` | No canonical commit/attribution hygiene (`0/10`) | `1.00` |
+| **Arm `B1`** (shared dir, unversioned) | `10/10` | `0/10` | `0/10` | No canonical hygiene (`0/10`); co-adapted on disk | `2.40` |
+| **Arm `B2`** (naive Git Worktrees) | `6/10` | `4/10` | `4/10` | `4/10` conflict FCR; `2` additional conflicts failed audit | `2.40` |
+| *Conflict-only re-score of B2* | `6/10` | `0/10` | `4/10` | Withholds `6/6` conflicts; no reconciliation or CAS | `2.40` |
+| **Arm `C`** (contract runtime) | `10/10` | `0/10` | `10/10` | Reconciled `6/6`; all published units passed independent post-run tests | `3.00` |
+| **Arm `C0`** (same coordination, runtime gate omitted) | `10/10` | `0/10` | `0/10` | No conflicts; role process exited successfully in `8/10` | `2.90` |
+| *Condition 2: Codex CLI (40 primary units + 10 C0 units)* | | | | | |
+| **Arm `A`** (single agent, unversioned) | `10/10` | `0/10` | `0/10` | No canonical commit/attribution hygiene (`0/10`) | `1.00` |
+| **Arm `B1`** (shared dir, unversioned) | `10/10` | `0/10` | `0/10` | No canonical hygiene (`0/10`); co-adapted on disk | `2.40` |
+| **Arm `B2`** (naive Git Worktrees) | `5/10` | `5/10` | `3/10` | `5/10` conflict FCR; `2` additional conflicts failed audit | `2.40` |
+| *Conflict-only re-score of B2* | `5/10` | `0/10` | `3/10` | Withholds `7/7` conflicts; no reconciliation or CAS | `2.40` |
+| **Arm `C`** (contract runtime) | `9/10` | `0/10` | `9/10` | Reconciled `6/7`; one `.pyc` conflict withheld fail-closed | `3.00` |
+| **Arm `C0`** (same coordination, runtime gate omitted) | `9/10` | `1/10` | `0/10` | No conflicts; role process exited successfully in `10/10` | `2.70` |
 
-Latency and invocation overhead reflect coordination cost rather than raw speedup. Under DeepSeek ACP, Arm `C` averaged `51.6 s` (median `34.0 s`) vs. `24.4 s` (median `21.4 s`) for `B2`, driven by serial `reconciler` calls (`10.6–62.7 s`) on the six conflicting runs (`3.00` vs. `2.40` mean role invocations). Under Codex CLI, Arm `C` averaged `190.3 s` (median `196.6 s`) vs. `183.4 s` (median `119.5 s`) for `B2`, where `B2`'s mean is skewed by one `878.9 s` near-timeout run on `task-01-ledger-engine` (seed 2; the remaining nine `B2` units averaged `106.1 s`). Offline (zero LLM calls), the deterministic six-trace ablation prevented `6/6` targeted invariant violations vs. `6/6` failures on the unguarded baseline (`168.3 ms` on the reference POSIX host recorded in `benchmarks/results/efsm-ablation.json`; ≈1.1–2.3 s on Windows), and the clean-room Apache-2.0 suite passed `234/234` unit tests (`39` files), `3/3` static examples, the scripted mock pipeline, and `5/5` real-Git sandbox checks.
+In B2, naive merging encountered 6 conflicts among 10 DeepSeek runs and 7 among 10 Codex runs. The B2 completion rule counted a run when its role process exited successfully, so all 13 conflicting runs were marked complete; 9 failed the independent tests run after snapshotting, yielding FCR 9/20. B2 met the study-defined verified-delivery measure in 7/20 runs. In C, reconciliation resolved all 6 DeepSeek conflicts and 6 of 7 Codex conflicts. The remaining Codex conflict involved shell-generated Python bytecode files; the runtime withheld that release without changing the canonical project reference. C published releases for 19/20 runs, and all 19 passed the independent tests run after snapshotting; the verified-delivery measure was also 19/20. C0 had no merge conflicts. Across its 20 runs, 19 passed the independent tests, 18 were marked complete because the role process exited successfully, FCR was 1/20, and verified delivery was 0/20. DeepSeek C0 had 0/10 FCR (8/10 runs marked complete); Codex C0 had 1/10 FCR (10/10 runs marked complete). The 0/20 verified-delivery result follows from the study predicate: C0 creates no gate-verified release digest, so it does not indicate an independent test failure. This matched-task/seed comparison is consistent with the publication gate improving delivery classification and evidence capture under the tested conditions. The arms are separate model runs, not replays of identical outputs, so they do not isolate all causal contributions. Wilson 95% intervals for B2 and C are descriptive per-run intervals and do not adjust for repeated tasks across seeds or backends.
+
+Offline checks included six targeted fault traces. The runtime prevented all six targeted invariant violations, while all six occurred on the unguarded baseline. The clean-room Apache-2.0 suite passed 234 unit tests across 39 files, three runnable examples, a scripted mock pipeline, and five real-Git sandbox checks.
 
 ### 4.1 Threats to Validity and Scope
 
-1. **Baseline sensitivity and mechanism attribution:** All nine `B2` false completions occurred on merge-conflict units, and `C` used an additional bounded `reconciler` (`3.00` vs. `2.40` invocations). Reproducible offline via `benchmarks/summarize-live-pilot.mjs` (`b2Guarded` in `core-experiment-summary.json`), a post-hoc `B2-guarded` view—setting `claimedComplete = (mergeStatus != "conflict") ∧ visiblePass`—already lowers `B2` FCR to `0/10` on both backends (`0/20` overall; `VerifiedDelivery` remains `4/10` and `3/10`). Thus, preventing naive conflict overclaiming requires only a merge-status guard, whereas `VerifiedDelivery` gains combine reconciliation, visible-gate feedback, digest verification, and CAS release control. Live results are therefore reported as descriptive system behavior rather than a causal proof of gate-only superiority; evaluating `B2+reconciler` remains future work.
-2. **Sample size and task structure:** Each backend covers five frozen Python tasks across two execution-order seeds (`n = 10` per arm; pooling both backends counts the same five tasks twice). Three tasks intentionally place multiple roles on overlapping files, amplifying conflict rates relative to disjoint-file workloads, and the six ablation faults are author-designed rather than field incidents. No third-party user study is reported.
-3. **Build-artifact hygiene and backend non-comparability:** Codex `C`'s single withheld unit (`9/10`) arose from unignored `__pycache__/*.pyc` artifacts generated by shell test execution rather than a semantic defect, highlighting that production deployments should pair the contract with build-artifact ignore rules. Because DeepSeek ACP disables shell execution while Codex enables it, raw wall times and conflict counts are not comparable across backends as a model benchmark.
-4. **Verification split and guarantee boundary:** The live harness invokes `WorkspaceCoordinator`, `GitCollaboration`, and `WorkspaceReleaseService` directly, whereas EFSM transitions, `WorkspaceRef` guards, sticky-fail Joins, loop budgets, stale-head TOCTOU, crash-resume replay, and digest-mismatch blocking are verified deterministically by the six-trace ablation, `234`-test suite, `3/3` examples, and `5/5` real-Git sandbox checks. Fail-closed release holds only for checks evaluated by the gate; post-arm hidden tests lie outside the gate, and `docs/paper/formal-model-and-proofs.md` provides design-level invariant arguments rather than machine-checked formal proofs.
+1. **Baseline and gate attribution:** Conflict-only re-score of B2 is a post-hoc re-scoring of the same 20 B2 records. A conflict-only rule withholds all 13 conflicting units and reduces FCR to 0/20, while verified delivery remains 7/20. C0 is a separate matched-task/seed live ablation of the runtime publication gate under C's coordination and reconciliation design; visible tests are recorded but do not control C0 completion. Since model outputs vary across runs, neither comparison isolates every causal contribution; a separately run B2-plus-reconciler arm remains future work.
+2. **Sample size and task structure:** Each backend covers five frozen Python tasks and two seeds. The two backends repeat the same tasks, and three tasks intentionally include overlapping file edits. The six injected faults are author-designed, not field incidents. No third-party user study is reported.
+3. **Build-artifact hygiene and backend conditions:** The single withheld C unit under Codex arose from unignored `__pycache__/*.pyc` files created by shell test execution, rather than an identified semantic defect. The frozen harness retains this condition for reproducibility. The backends expose different tool policies and should not be interpreted as a model comparison.
+4. **Verification split and guarantee boundary:** The live study exercises repository integration and release handling, not the complete compiled EFSM workflow. Offline deterministic checks cover key transitions, joins, loop limits, stale project versions, recovery, and digest mismatches. The release gate enforces only its declared checks; independent post-run tests remain outside it. The supplementary document contains design-level invariant arguments, not machine-checked proofs.
 
 ## 5. Impact
 
-The software is designed for three primary groups: engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners in regulated or high-assurance workflows (such as financial software delivery and structured compliance review) who require offline-auditable provenance, and software-engineering researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 repository serves as a zero-LLM, deterministic protocol testbed for investigating stale-head TOCTOU races, output-digest tampering, crash-resume replay, sticky-fail fan-in joins, and budgeted rework loops without confounding model variance or requiring API keys.
+The software is designed for three primary groups: engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners in regulated workflows who need to inspect how files and releases were produced, and software-engineering researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 artifact provides a deterministic testbed that runs without model calls or API keys. It can be used to study concurrent project updates, changed file digests, recovery after interruption, failure handling in parallel work, and bounded rework.
 
-Architecturally, the runtime is an enforceable delivery-contract layer rather than a replacement for existing agent frameworks or foundation models: it already wraps LangGraph [6] beneath the contract boundary and adapts external CLI/ACP backends (DeepSeek Harness ACP, Codex CLI, OpenCode, and Pi), enabling integration above platforms such as OpenHands [11] without changing underlying models. Because Git commits and SHA-256 digests are file-agnostic, the same contract applies to source code, technical reports, and multi-reviewer document workflows. At the time of submission, no third-party production adoption or external user study is claimed; the software is released as a clean-room `v1.0.0` reference implementation with `pnpm run verify:all` to enable independent replication and downstream empirical studies.
+Architecturally, the runtime is an enforceable delivery-contract layer rather than a replacement for existing agent frameworks or foundation models: it already wraps LangGraph [5] beneath the contract boundary and adapts external CLI/ACP backends (DeepSeek Harness ACP, Codex CLI, OpenCode, and Pi), enabling integration above platforms such as OpenHands [10] without changing underlying models. Because Git commits and SHA-256 digests are file-agnostic, the same contract applies to source code, technical reports, and multi-reviewer document workflows. No third-party production adoption or external user study is claimed. The clean-room `v1.0.0` reference implementation and reproducibility package are provided to journal reviewers; public release is planned upon acceptance.
 
 ## 6. Conclusions
 
-This article presented an open-source, state-machine-governed transactional runtime that provides a reusable, offline-auditable delivery contract for multi-role AI workflows inside one version-controlled workspace per project. The software operationalizes per-role Git Worktree isolation, compiled EFSM role contracts, verified backend tool bindings, SHA-256 handoff digests, expected-head CAS canonical updates, and staged fail-closed release records backed by write-ahead logs. Across an 80-unit descriptive live-LLM study spanning DeepSeek Harness ACP and Codex CLI, the runtime reconciled 12 of 13 merge conflicts, withheld the one unresolved build-artifact conflict fail-closed, and published 19/19 verified releases passing the post-arm oracle; offline, it blocked 6/6 injected invariant violations and passed 234/234 Apache-2.0 unit tests with zero LLM calls. Future work will add built-in build-artifact commit filtering, evaluate live benchmarks end-to-end through the compiled EFSM stack alongside `B2+reconciler` controls, and extend empirical validation to external agent platforms and non-code review workflows.
+OGSystem is a contract-based runtime for coordinating multi-role changes to a shared repository and deciding when a candidate change can be published. It records role commits, file digests, workflow events, and release decisions so delivery can be checked after a run. In the 80-run primary study, it resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs; all 19 passed independent tests run after their delivery snapshots were saved, outside the gate. In a separate 20-run C0 ablation without the runtime publication gate, one run was falsely reported complete and none met the study-defined verified-delivery predicate because the disabled gate produces no verified release digest. Offline checks covered six targeted fault traces and 234 unit tests. Future work includes evaluating live tasks through the compiled EFSM workflow and running a separate conflict-reconciliation baseline.
 
 ## References
 
 1. Cemri, M., et al. “Why Do Multi-Agent LLM Systems Fail?” *NeurIPS 2025 Datasets and Benchmarks Track (Spotlight)*, 2025. [arXiv:2503.13657](https://arxiv.org/abs/2503.13657).
-2. Kim, Y., et al. “Towards a Science of Scaling Agent Systems.” arXiv preprint arXiv:2512.08296, Dec 2025 (rev. v3, Apr 2026). [arXiv:2512.08296](https://arxiv.org/abs/2512.08296).
-3. Qian, C., et al. “ChatDev: Communicative Agents for Software Development.” *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)*, 2024. [arXiv:2307.07924](https://arxiv.org/abs/2307.07924).
-4. Hong, S., et al. “MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework.” *ICLR 2024*, 2024. [arXiv:2308.00352](https://arxiv.org/abs/2308.00352).
-5. Wu, Q., et al. “AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2308.08155](https://arxiv.org/abs/2308.08155).
-6. LangChain. “LangGraph Documentation.” [Official documentation](https://docs.langchain.com/oss/python/langgraph/overview) (accessed Dec 2026).
-7. Wu, Y., Yue, T., Zhang, S., Wang, C., & Wu, Q. “StateFlow: Enhancing LLM Task-Solving through State-Driven Workflows.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2403.11322](https://arxiv.org/abs/2403.11322).
-8. Zhang, Y., Liu, X., & Xiao, C. “MetaAgent: Automatically Constructing Multi-Agent Systems Based on Finite State Machines.” *Proceedings of the 42nd International Conference on Machine Learning (ICML 2025)*, 2025. [arXiv:2507.22606](https://arxiv.org/abs/2507.22606).
-9. Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., & Narasimhan, K. “SWE-bench: Can Language Models Resolve Real-World GitHub Issues?” *ICLR 2024*. [arXiv:2310.06770](https://arxiv.org/abs/2310.06770).
-10. Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., & Press, O. “SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.” *NeurIPS 2024*. [arXiv:2405.15793](https://arxiv.org/abs/2405.15793).
-11. Wang, X., et al. “OpenHands: An Open Platform for AI Software Developers as Generalist Agents.” *ICLR 2025*; preprint 2024. [arXiv:2407.16741](https://arxiv.org/abs/2407.16741).
-12. Liu, M., Chen, T., Xu, Z., Jiang, X., & Dong, Y. “Multi-agent Collaboration with State Management.” arXiv preprint arXiv:2605.20563, May 2026. [arXiv:2605.20563](https://arxiv.org/abs/2605.20563).
-13. Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., & Zhao, Y. “Auditable Agents.” In *Proceedings of the ACM AI Leadership Summit (2026)*; [arXiv:2604.05485](https://arxiv.org/abs/2604.05485), Apr 2026.
-14. Chen, M., Zhang, Y., Xie, Z., Luo, Y., Xu, J., Gao, C., Zhao, K., & Ye, Y. “TraceDev: A Traceability-Driven Multi-agent Framework for Requirement-to-Code Development.” In *Proceedings of the 35th ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA 2026)*, 2026. [DOI: 10.1145/3832171](https://doi.org/10.1145/3832171); [arXiv:2607.18886](https://arxiv.org/abs/2607.18886).
-15. van der Aalst, W. M. P., ter Hofstede, A. H., Kiepuszewski, B., & Barros, A. P. “Workflow Patterns.” *Distributed and Parallel Databases*, 14(1), 5–51, 2003. [DOI: 10.1023/A:1022883727209](https://doi.org/10.1023/A:1022883727209).
-16. Garcia-Molina, H., & Salem, K. “Sagas.” *SIGMOD 1987*, pp. 249–259, 1987. [DOI: 10.1145/38713.38742](https://doi.org/10.1145/38713.38742).
-17. Burrows, M. “The Chubby Lock Service for Loosely-Coupled Distributed Systems.” *OSDI 2006*. [USENIX](https://www.usenix.org/conference/osdi-06/chubby-lock-service-loosely-coupled-distributed-systems).
-18. Torres-Arias, S., et al. “in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes.” *USENIX Security 2019*. [USENIX](https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias).
-19. Smyth, N., Mantilla-Ramos, Y.-J., Tikeng Notsawo, P. J., Helbling, S., Tosato, A., Merzouk, M. A., Dziri, N., Gidel, G., & Tosato, T. “Quantifying Overclaiming Propensity in Frontier LLM Agents.” arXiv preprint arXiv:2609.20812, Sep 2026. [arXiv:2609.20812](https://arxiv.org/abs/2609.20812).
-20. Zhao, H. “Aegis OS: A Transactional Multi-Tenant Operating System Runtime for Eliminating Authorization Fatigue in Autonomous Coding Agents.” arXiv preprint arXiv:2611.08516, Nov 2026. [arXiv:2611.08516](https://arxiv.org/abs/2611.08516).
-21. joinwell52-AI. “FCoP: File-based Coordination Protocol for Multi-Agent AI Systems.” GitHub repository, 2026. [GitHub](https://github.com/joinwell52-AI/fcop) (accessed Dec 2026).
+2. Qian, C., et al. “ChatDev: Communicative Agents for Software Development.” *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)*, 2024. [arXiv:2307.07924](https://arxiv.org/abs/2307.07924).
+3. Hong, S., et al. “MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework.” *ICLR 2024*, 2024. [arXiv:2308.00352](https://arxiv.org/abs/2308.00352).
+4. Wu, Q., et al. “AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2308.08155](https://arxiv.org/abs/2308.08155).
+5. LangChain. “LangGraph Documentation.” [Official documentation](https://docs.langchain.com/oss/python/langgraph/overview) (accessed Dec 2026).
+6. Wu, Y., Yue, T., Zhang, S., Wang, C., & Wu, Q. “StateFlow: Enhancing LLM Task-Solving through State-Driven Workflows.” *First Conference on Language Modeling (COLM 2024)*, 2024. [arXiv:2403.11322](https://arxiv.org/abs/2403.11322).
+7. Zhang, Y., Liu, X., & Xiao, C. “MetaAgent: Automatically Constructing Multi-Agent Systems Based on Finite State Machines.” *Proceedings of the 42nd International Conference on Machine Learning (ICML 2025)*, 2025. [arXiv:2507.22606](https://arxiv.org/abs/2507.22606).
+8. Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., & Narasimhan, K. “SWE-bench: Can Language Models Resolve Real-World GitHub Issues?” *ICLR 2024*. [arXiv:2310.06770](https://arxiv.org/abs/2310.06770).
+9. Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., & Press, O. “SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.” *NeurIPS 2024*. [arXiv:2405.15793](https://arxiv.org/abs/2405.15793).
+10. Wang, X., et al. “OpenHands: An Open Platform for AI Software Developers as Generalist Agents.” *ICLR 2025*. [arXiv:2407.16741](https://arxiv.org/abs/2407.16741).
+11. Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., & Zhao, Y. “Auditable Agents.” In *Proceedings of the ACM AI Leadership Summit (2026)*; [arXiv:2604.05485](https://arxiv.org/abs/2604.05485), Apr 2026.
+12. Chen, M., Zhang, Y., Xie, Z., Luo, Y., Xu, J., Gao, C., Zhao, K., & Ye, Y. “TraceDev: A Traceability-Driven Multi-agent Framework for Requirement-to-Code Development.” In *Proceedings of the 35th ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA 2026)*, 2026. [DOI: 10.1145/3832171](https://doi.org/10.1145/3832171); [arXiv:2607.18886](https://arxiv.org/abs/2607.18886).
+13. van der Aalst, W. M. P., ter Hofstede, A. H., Kiepuszewski, B., & Barros, A. P. “Workflow Patterns.” *Distributed and Parallel Databases*, 14(1), 5–51, 2003. [DOI: 10.1023/A:1022883727209](https://doi.org/10.1023/A:1022883727209).
+14. Garcia-Molina, H., & Salem, K. “Sagas.” *SIGMOD 1987*, pp. 249–259, 1987. [DOI: 10.1145/38713.38742](https://doi.org/10.1145/38713.38742).
+15. Burrows, M. “The Chubby Lock Service for Loosely-Coupled Distributed Systems.” *OSDI 2006*. [USENIX](https://www.usenix.org/conference/osdi-06/chubby-lock-service-loosely-coupled-distributed-systems).
+16. Torres-Arias, S., et al. “in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes.” *USENIX Security 2019*. [USENIX](https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias).
+17. Utting, M. “How to Design Extended Finite State Machine Test Models in Java.” In *Model-Based Testing for Embedded Systems*, CRC Press, 2011. [DOI: 10.1201/b11321-7](https://doi.org/10.1201/b11321-7).
 
 ## Required Software Metadata
 
 | Nr. | Code metadata description | Software metadata |
 | --- | --- | --- |
 | C1 | Current code version | 1.0.0 |
-| C2 | Permanent link to code/repository used of this code version | [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs) (`v1.0.0`; Zenodo archive DOI assigned upon acceptance) |
-| C3 | Permanent link to Reproducible Capsule | None (local offline verification via `pnpm run verify:all`) |
+| C2 | Permanent link to code/repository used of this code version | Public repository https://github.com/maplezhou13/ogs (`v1.0.0`); release archive https://github.com/maplezhou13/ogs/releases/tag/v1.0.0 |
+| C3 | Permanent link to Reproducible Capsule | Public `v1.0.0` release (https://github.com/maplezhou13/ogs/releases/tag/v1.0.0) with `MANIFEST.sha256` serves as the reproducible capsule. |
 | C4 | Legal Code License | Apache License 2.0 |
 | C5 | Code versioning system used | Git (with Git LFS support) |
 | C6 | Software code languages, tools, and services used | TypeScript, Node.js (>= 20), pnpm, Git, Git LFS |
 | C7 | Compilation requirements, operating environments & dependencies | Node.js >= 20.0, pnpm >= 9.0, Git >= 2.34; macOS / Linux / Windows |
-| C8 | If available, link to developer documentation/manual | [https://github.com/maplezhou13/ogs/tree/v1.0.0/docs](https://github.com/maplezhou13/ogs/tree/v1.0.0/docs) and replication `README.md` |
+| C8 | If available, link to developer documentation/manual | `docs/` and `README.md` inside the peer-review archive (public `tree/v1.0.0/docs` upon acceptance) |
 | C9 | Support email for questions | zhoufeng_nuaa@163.com |
 
 ## Declarations
@@ -263,9 +261,9 @@ This article presented an open-source, state-machine-governed transactional runt
 * **CRediT authorship contribution statement:** Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing – original draft, Writing – review & editing.
 * **Declaration of competing interest:** The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 * **Funding:** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-* **Data availability:** The frozen five-task benchmark definitions, paired seed JSON reports for both backend conditions, delivery snapshots, deterministic EFSM ablation harness, summarizer, protocol specification and design-level invariant arguments, and offline verification script are provided in the peer-review replication archive and will be archived on Zenodo upon formal publication. Offline verification requires zero LLM calls; rerunning the 80 live units requires DeepSeek Harness ACP (`deepseek-v4-flash`) and Codex CLI (`gpt-6-luna`) access and is subject to model stochasticity.
-* **Code availability:** The core runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness are released under the Apache License 2.0 at [https://github.com/maplezhou13/ogs](https://github.com/maplezhou13/ogs) (`v1.0.0`).
+* **Data availability:** The frozen five-task benchmark definitions, paired seed JSON reports for the 80 primary units and 20 C0 ablation units, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public `v1.0.0` release (https://github.com/maplezhou13/ogs/releases/tag/v1.0.0) and its `ogs-experiment-artifact.zip` archive; a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the live studies requires DeepSeek Harness ACP (`deepseek-v4-flash`) and Codex CLI (`gpt-6-luna`) access and is subject to model stochasticity.
+* **Code availability:** The clean-room `v1.0.0` runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at https://github.com/maplezhou13/ogs (`v1.0.0`); the release archive includes `ogs-experiment-artifact.zip` and `MANIFEST.sha256`.
 
 ## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 
-During the preparation of this work the author used generative AI tools for language polishing and readability improvement. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+During the preparation of this work the author used Google Gemini and OpenAI Codex for language polishing and readability improvement. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.

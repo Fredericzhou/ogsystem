@@ -17,26 +17,27 @@ This guide maps every file in `docs/paper/elsarticle-osp/` and `dist/` to the ex
 
 | Editorial Manager Item Type | Exact File to Upload | Notes & Compliance Check |
 | :--- | :--- | :--- |
-| **LaTeX Source Files** *(or Manuscript)* | `docs/paper/elsarticle-osp/scico-osp-submission.zip` *(or upload the 8 files inside individually if EM prompts per-file)* | Contains `main.tex`, `figures/fig1..3.tex`, `tables/tab1..3.tex`, `README.md`. Uses `\ospinput` fallback so EM compiles cleanly whether unpacked nested or flat. Abstract: 197 whitespace-separated words (201 words when splitting fractional ratios such as `4/10` across slashes; strictly $\le 250$ words). Zero Type 3 bitmap fonts. |
-| **Highlights** | `docs/paper/elsarticle-osp/highlights.txt` | 4 bullet points: 75–77 characters including leading `- ` (73–75 characters text; strictly $\le 85$ characters including spaces). |
-| **Cover Letter** | `docs/paper/elsarticle-osp/companions/cover-letter.pdf` *(or paste `cover-letter.txt` into the EM text box)* | Strictly 1 page; explicitly designates **Original Software Publication — Software Track**, scope fit, Apache-2.0 `v1.0.0` availability, SCICO GitHub mirror + Zenodo readiness, and zero-LLM offline reproducibility. Excludes COI/funding/reviewers per Elsevier guidelines. |
+| **LaTeX Source Files** *(or Manuscript)* | `docs/paper/elsarticle-osp/scico-osp-submission.zip` *(or upload the 8 files inside individually if EM prompts per-file)* | Contains `main.tex`, `figures/fig1..3.tex`, `tables/tab1..3.tex`, `README.md`. Uses `\ospinput` fallback so EM compiles cleanly whether unpacked nested or flat. Current abstract: 197 whitespace-separated words (199 when the two slash-separated ratios count as two words); below the 250-word limit. Recompile the PDF and recheck page count, warnings, and embedded fonts after final freeze. |
+| **Highlights** | `docs/paper/elsarticle-osp/highlights.txt` | 4 bullet points: 73–77 characters including leading `- ` (71–75 characters text; strictly $\le 85$ characters including spaces). |
+| **Cover Letter** | `docs/paper/elsarticle-osp/companions/cover-letter.pdf` *(or paste `cover-letter.txt` into the EM text box)* | Recompile the PDF from the synchronized source before upload; it should designate **Original Software Publication — Software Track**, describe scope fit, the peer-review archive, planned public release upon acceptance, and zero-LLM offline reproducibility. Excludes COI/funding/reviewers per Elsevier guidelines. |
 | **Declaration of Interest Statement** | `docs/paper/elsarticle-osp/companions/declaration-of-competing-interests.pdf` *(or `.txt`)* | Mandatory standalone file in Elsevier Editorial Manager matching the declaration in `main.tex`. |
 | **Author Statement (CRediT)** *(if prompted as file)* | `docs/paper/elsarticle-osp/companions/credit-author-statement.txt` | Word-for-word identical to `main.tex` (`Conceptualization, Methodology, Software, Validation, Formal analysis, Writing – original draft, Writing – review & editing`). |
-| **Supplementary Material** *(Online Appendix)* | `docs/paper/elsarticle-osp/companions/supplementary-formal-model-and-proofs.pdf` | Vector-typeset PDF of the Protocol Specification and Design-Level Invariant Arguments cited in Sections 2.4 and 4 of the manuscript. |
-| **Software / Code Archive** *(Required unless `maplezhou13/ogs` is already public; strongly recommended alongside public repo)* | `dist/ogs-experiment-artifact.zip` | Clean-room Apache-2.0 `v1.0.0` artifact (`MANIFEST.sha256` verified; zero LLM calls needed for `pnpm run verify:all`). |
+| **Supplementary Material** *(Online Appendix)* | `docs/paper/elsarticle-osp/companions/supplementary-formal-model-and-proofs.pdf` | Recompile from the synchronized TeX source before upload; this is the Protocol Specification and Design-Level Invariant Arguments cited in Sections 2.4 and 4. |
+| **Software / Code Archive** *(Public repository + v1.0.0 Release; archive as backup)* | `dist/ogs-experiment-artifact.zip` | Upload as **Software** (or Supplementary Material) only as a backup. The primary code link is the public `v1.0.0` repository/Release; clean-room Apache-2.0 artifact (`MANIFEST.sha256` verified; zero LLM calls needed for `pnpm run verify:all`). |
 
 ---
 
 ## 3. Mandatory Questionnaire Check: Generative AI Disclosure
 
-`main.tex` already includes the mandatory Elsevier section **Declaration of generative AI and AI-assisted technologies in the manuscript preparation process** immediately before `References` (disclosing generative AI use for language polishing and readability improvement). Select **"Yes"** in the Editorial Manager GenAI questionnaire so the submission form matches the manuscript text exactly.
+`main.tex` already includes the mandatory Elsevier section **Declaration of generative AI and AI-assisted technologies in the manuscript preparation process** immediately before `References` (disclosing Google Gemini and OpenAI Codex for language polishing and readability improvement). Select **"Yes"** in the Editorial Manager GenAI questionnaire so the submission form matches the manuscript text exactly.
 
 ---
 
-## 4. Pre-Submit Final Remote Repository Check (`maplezhou13/ogs`)
+## 4. Planned Staged Release & Submission Workflow (Current Plan)
 
-Before clicking **Approve Submission** on the compiled Editorial Manager PDF proof, open an incognito browser window and verify these three public URLs cited in `main.tex` (Table 1 and Table 3 `C2`/`C8`):
+Current release strategy — **do not repackage or publish source code yet; finalize manuscript first, then package once at freeze**:
 
-1. `https://github.com/maplezhou13/ogs` (public, `LICENSE` = Apache-2.0)
-2. `https://github.com/maplezhou13/ogs/releases/tag/v1.0.0` (or tag `v1.0.0` pointing to the clean-room `dist/experiment-artifact` tree containing `src/runtime/policy-contracts.ts` and updated `examples/architecture-debate/system.mmd`)
-3. `https://github.com/maplezhou13/ogs/tree/v1.0.0/docs` (contains `paper/formal-model-and-proofs.md` and `development/v2-workspace-contracts.md`)
+1. **Stage 1 — Public Clean-Room Release:** Push the verified clean-room `v1.0.0` tree to the public repository, create the `v1.0.0` tag and GitHub Release, attach `ogs-experiment-artifact.zip`, and mint the Zenodo DOI. `C2`/`C3`/`C8` and Code availability point to the public repository, release, and DOI.
+2. **Stage 2 — arXiv Preprint (Public Code):** Upload the arXiv source package. `C2`/`C3`/`C8` and `Impact` / Data & Code availability cite the public repository/DOI; code remains outside the arXiv LaTeX package.
+3. **Stage 3 — SCICO OSP Submission:** Submit with the public repository/DOI in `C2`/`C3`, disclose the arXiv identifier, and keep `ogs-experiment-artifact.zip` as the review backup.
+4. **Stage 4 — Camera-Ready:** Update the journal reference/DOI in arXiv `v2` and any final metadata.

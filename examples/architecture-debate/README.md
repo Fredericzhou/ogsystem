@@ -15,7 +15,7 @@ ogs run start \
   --system system.mmd \
   --laws laws.json \
   --user-profile user-profile.json \
-  --ogs-dir examples/langgraph-debate-current \
+  --ogs-dir examples/architecture-debate \
   --input "是否继续保持最小化"
 ```
 

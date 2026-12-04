@@ -65,11 +65,11 @@ function transformDotOgsReadme(text) {
 // Plain-text illustrative examples cited by the paper, remapped to clean business-scenario names.
 const EXAMPLE_MAPPINGS = [
   {
-    src: "examples/langgraph-debate-current",
+    src: "examples/architecture-debate",
     dest: "examples/architecture-debate",
     transform: (text, destRel) => {
       const norm = destRel.replace(/\\/g, "/");
-      let out = text.replaceAll("examples/langgraph-debate-current", "examples/architecture-debate");
+      let out = text;
       if (norm === "examples/architecture-debate/system.mmd") {
         out = out
           .replaceAll("%% system.id=architecture.debate.current", "%% system.id=architecture.debate")
@@ -976,12 +976,23 @@ if (values.archive) {
   const tarRes = spawnSync("tar", ["-czf", tarPath, "-C", dirname(outDir), basename(outDir)], { stdio: "inherit" });
   if (tarRes.status !== 0) { console.error("✗ tar failed"); process.exit(4); }
   let zipRes = spawnSync("zip", ["-r", "-q", zipPath, basename(outDir)], { cwd: dirname(outDir), stdio: "inherit" });
-  if (zipRes.error?.code === "ENOENT" && process.platform === "win32") {
-    zipRes = spawnSync(
-      "powershell",
-      ["-NoProfile", "-Command", `$ProgressPreference = 'SilentlyContinue'; Compress-Archive -Path '${outDir.replace(/'/g, "''")}' -DestinationPath '${zipPath.replace(/'/g, "''")}' -Force`],
-      { stdio: "inherit" }
-    );
+  if ((zipRes.error?.code === "ENOENT" || zipRes.status !== 0) && process.platform === "win32") {
+    const psZip = [
+      "Add-Type -AssemblyName System.IO.Compression",
+      "Add-Type -AssemblyName System.IO.Compression.FileSystem",
+      `$src = '${outDir.replace(/'/g, "''")}'`,
+      `$dst = '${zipPath.replace(/'/g, "''")}'`,
+      `$prefix = '${basename(outDir).replace(/'/g, "''")}'`,
+      "if (Test-Path $dst) { Remove-Item $dst -Force }",
+      "$zip = [System.IO.Compression.ZipFile]::Open($dst, [System.IO.Compression.ZipArchiveMode]::Create)",
+      "try {",
+      "  Get-ChildItem -Path $src -Recurse -Force -File | ForEach-Object {",
+      "    $rel = $_.FullName.Substring($src.Length).TrimStart('\\','/') -replace '\\\\','/'",
+      "    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, \"$prefix/$rel\", [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null",
+      "  }",
+      "} finally { $zip.Dispose() }"
+    ].join("; ");
+    zipRes = spawnSync("powershell", ["-NoProfile", "-Command", psZip], { stdio: "inherit" });
   }
   if (zipRes.status !== 0) { console.error("✗ zip failed"); process.exit(4); }
 

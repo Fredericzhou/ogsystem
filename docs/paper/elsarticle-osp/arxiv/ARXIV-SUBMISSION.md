@@ -16,7 +16,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
 
 - **Title:**
   ```text
-  A State-Machine-Governed Transactional Runtime for Auditable Multi-Role AI Collaboration
+  OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
   ```
 - **Authors:**
   ```text
@@ -30,19 +30,19 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-  11 pages, 3 figures, 3 tables. Open-source runtime (v1.0.0, Apache-2.0) and zero-LLM offline verification suite available at https://github.com/maplezhou13/ogs
+  9 pages, 3 figures, 3 tables. Evaluation: an 80-run primary live study and a separate 20-run runtime publication-gate ablation. Code and reproduction materials: https://github.com/maplezhou13/ogs (v1.0.0).
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
-  - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license — zero conflict with Elsevier publishing agreements; avoids granting third-party commercial reuse rights prior to journal acceptance).*
+  - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*
 - **Abstract (plain text, ready to paste):**
   ```text
-  In regulated and file-based multi-role AI workflows, unconstrained conversational collaboration exposes shared repositories to concurrent overwrites, unverified handoffs, and silent merge failures. This article presents an open-source, state-machine-governed transactional runtime that provides a reusable, offline-auditable delivery contract inside one version-controlled workspace per project. Separating Business, Technical Binding, Execution, and Evidence responsibilities, the runtime combines compiled Extended Finite-State Machine (EFSM) role contracts and bounded concurrent workflow controls with an Execution Layer that exclusively mediates per-role Git Worktree commits, SHA-256 handoff digests, expected-head compare-and-swap (CAS) canonical updates, and staged fail-closed release publication alongside control-plane write-ahead logs. Across an 80-unit descriptive live-LLM study exercising the delivery contract over two backends (DeepSeek Harness ACP and Codex CLI; five tasks, two execution-order seeds, 40 units each), naive worktree merging (Arm B2) marked all 13 conflicting units complete under its process-exit proxy, yielding 9/20 false completions, all on conflict units; the runtime reconciled 12/13 conflicts, withheld the one remaining build-artifact conflict fail-closed, and published 19/19 verified releases passing the post-arm oracle—reflecting bounded reconciliation and conflict withholding rather than release gating alone. Compiled EFSM, Join, and projection invariants are verified deterministically across six zero-LLM fault traces (6/6 blocked) and a 234-test Apache-2.0 offline suite.
+  Multi-role AI workflows can lose concurrent edits, pass on unverified handoffs, or leave merge conflicts unresolved. OGSystem is an Apache-2.0 TypeScript runtime that coordinates repository changes through explicit role contracts and a checked release process. Each role works in an isolated Git Worktree; authorized handoffs identify committed files by path and SHA-256 digest; and a release is returned only after declared integration, digest, and expected-commit checks succeed. Its extended finite-state machine (EFSM) supports conditional transitions, parallel joins, and bounded rework, while recorded commits, digests, and release events allow runs to be checked offline. In an 80-run primary study across DeepSeek Harness ACP and Codex CLI, OGSystem resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs in the contract-runtime arm; all 19 passed independent tests run after their delivery snapshots were saved, outside the release gate. A separate 20-run C0 arm retained the coordination path but omitted the runtime publication gate and recorded one false completion (1/20); its study-defined verified-delivery measure was 0/20 because no gate-verified release digest could be produced. Six targeted fault traces and 234 offline unit tests provide additional deterministic verification.
   ```
 
 ---
 
-## 3. Pre-Upload Checklist
+## 3. Pre-Upload Checklist (Staged Release Plan)
 
-1. **Public GitHub repository:** Confirm `https://github.com/maplezhou13/ogs` is set to **Public** and synced with the latest verified `dist/experiment-artifact` (`v1.0.0`) before announcing the arXiv link.
+1. **Before uploading arXiv v1 (public repository + v1.0.0 release):** Verify that `arxiv/tables/tab3-metadata.tex` (`C2`/`C3`/`C8`), `arxiv/main.tex` (`Impact`, `Data availability`, `Code availability`), and `Comments` above cite the public repository/release and contain no broken or private URL. Code is not included in the arXiv LaTeX package.
 2. **Endorsement (first-time `cs.SE` submitters):** If your arXiv account does not hold automatic endorsement for `cs.SE`, arXiv will generate an endorsement link/code during Step 1; send it to any researcher with recent `cs.SE` papers on arXiv to unlock submission.
-3. **Post-acceptance update:** Once accepted by *Science of Computer Programming*, update the arXiv record metadata with the official Journal Reference and DOI.
+3. **After acceptance (arXiv v2):** Add the Journal Reference and DOI; the clean-room `v1.0.0` repository and Zenodo archive are already public.

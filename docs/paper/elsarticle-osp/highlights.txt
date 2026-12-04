@@ -1,4 +1,4 @@
 - State-machine-governed runtime gates multi-role AI delivery on repo facts.
 - Execution layer isolates worktree commits, CAS locking, and staged release.
 - Compiled EFSM contracts and bounded concurrent controls constrain AI loops.
-- 19/20 verified deliveries; sole unresolved conflict withheld fail-closed.
+- 19/20 contract units passed delivery checks; one conflict was withheld.

@@ -27,7 +27,7 @@
 \begin{frontmatter}
 
 \title{Supplementary Material: Protocol Specification and Design-Level Invariant Arguments\\
-{\normalsize\normalfont\itshape Accompanying ``A State-Machine-Governed Transactional Runtime for Auditable Multi-Role AI Collaboration''}}
+{\normalsize\normalfont\itshape Accompanying ``OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows''}}
 
 \author[a]{Feng Zhou\corref{cor1}}
 \ead{zhoufeng\_nuaa@163.com}
@@ -188,7 +188,7 @@ Assume Git's ref-update CAS primitive is atomic with respect to concurrent ref w
 Let $\mathcal{M}$ be a compiled workflow with finite Role set $|V| < \infty$ where every static cycle strongly connected component (SCC) carries a compile-time iteration cap $B(\ell) \in \mathbb{N}^+$ (\texttt{loop.max.<roleId>}). Assume each individual Role invocation terminates within its configured execution timeout (returning either a declared event $e \in \Sigma$ or a timeout/failure status). Then:
 \begin{enumerate}
   \item \textbf{Per-cycle budget enforcement:} Within any single budget epoch (without human \texttt{additionalBudget} grants), no cycle can iterate beyond its declared cap $B(\ell)$; once $c(\ell) = B(\ell)$, the runtime halts cycle progression and parks the Run in \texttt{waiting\_review} (\texttt{loop\_exhausted}, recording \texttt{onExhausted} metadata).
-  \item \textbf{Configured role-transition cap (conditional on \texttt{effectiveLaw.maxTransitions}):} For any Run in which the optional global policy constraint \texttt{effectiveLaw.maxTransitions} (a positive integer in \texttt{laws.json}) is configured, once the runtime-tracked role-execution transition counter (\texttt{transitionCount}) reaches the configured cap, the runtime fails closed before dispatching any subsequent Role invocation ($\texttt{nextTransitionCount} > \texttt{effectiveLaw.maxTransitions}$), bounding total dispatched Role executions to a finite number even across nested multi-cycle topologies or human \texttt{additionalBudget} grants.
+  \item \textbf{Configured role-transition cap} (conditional on \texttt{effectiveLaw.maxTransitions}): For any Run in which the optional global policy constraint \texttt{effectiveLaw.maxTransitions} (a positive integer in \texttt{laws.json}) is configured, once the runtime-tracked role-execution transition counter (\texttt{transitionCount}) reaches the configured cap, the runtime fails closed before dispatching any subsequent Role invocation ($\mathtt{nextTransitionCount} > \mathtt{effectiveLaw.maxTransitions}$), bounding total dispatched Role executions to a finite number even across nested multi-cycle topologies or human \texttt{additionalBudget} grants.
 \end{enumerate}
 \end{property}
 

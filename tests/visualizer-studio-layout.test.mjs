@@ -216,7 +216,7 @@ test("Chinese role names stay readable in compact graph cards", () => {
 });
 
 test("both shipped example graphs keep bounded roles and complete routes in automatic layouts", async () => {
-  const examples = ["langgraph-debate-current", "medical-quorum-consultation"];
+  const examples = ["architecture-debate", "medical-quorum-consultation"];
   for (const example of examples) {
     const systemPath = new URL(`../examples/${example}/system.mmd`, import.meta.url);
     const source = await readFile(systemPath, "utf8");

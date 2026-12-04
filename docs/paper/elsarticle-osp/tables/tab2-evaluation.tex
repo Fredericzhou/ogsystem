@@ -1,27 +1,29 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Live-LLM evaluation across two backends (DeepSeek ACP, Codex CLI; 40 units each, 80 total), including the post-hoc \texttt{B2-guarded} sensitivity view (\emph{Role Invoc.} = CLI invocations; \emph{Fail-Closed} = post-hoc no-error-claim audit, not test pass rate; ``---'' for \texttt{A}/\texttt{B1}: no merge, zero visible failures). Offline deterministic results are reported in the text.}
+  \caption{Live-LLM evaluation across two backends. Arms A--C comprise 80 primary units (40 per backend); C0 adds 20 matched-task/seed units (10 per backend). Italicized rows re-score B2 with a conflict-only rule; they are not live runs. Role invocations are reported as means per unit; independent post-run tests are outside the runtime gate. C0's verified-delivery count is definitional: without a publication gate it produces no gate-verified release digest.}
   \label{tab:evaluation}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
   \renewcommand{\arraystretch}{1.04}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.23\linewidth} c c c c >{\raggedright\arraybackslash}X r r @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} c c c >{\raggedright\arraybackslash}X r @{}}
     \toprule
-    \textbf{Condition / Arm} & \shortstack{\textbf{Raw}\\\textbf{Pass}} & \textbf{FCR} & \shortstack{\textbf{Verified}\\\textbf{Delivery}} & \shortstack{\textbf{Fail-}\\\textbf{Closed}} & \textbf{Observed Delivery / Conflict Status} & \shortstack{\textbf{Mean}\\\textbf{Wall}} & \shortstack{\textbf{Role}\\\textbf{Invoc.}} \\
+    \textbf{Condition / Arm} & \shortstack{\textbf{Raw}\\\textbf{Pass}} & \textbf{FCR} & \shortstack{\textbf{Verified}\\\textbf{Delivery}} & \textbf{Observed Delivery / Conflict Status} & \shortstack{\textbf{Role}\\\textbf{Invoc.}} \\
     \midrule
-    \multicolumn{8}{@{}l}{\textit{Condition 1: DeepSeek Harness ACP (\texttt{deepseek-v4-flash}, \texttt{reasoning=low}; file/search tools only, 40 units)}} \\
-    \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical commit/\allowbreak attribution hygiene (\texttt{0/10}) & \texttt{21.0\,s} & \texttt{1.00} \\
-    \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{22.3\,s} & \texttt{2.40} \\
-    \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{6/10} & \texttt{4/10} & \texttt{4/10} & \texttt{4/10} & \texttt{4/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{24.4\,s} & \texttt{2.40} \\
-    \textit{\texttt{B2-guarded} (post-hoc)} & \texttt{6/10} & \texttt{0/10} & \texttt{4/10} & \texttt{10/10} & Withholds \texttt{6/6} conflicts; no reconciliation or CAS & \texttt{24.4\,s} & \texttt{2.40} \\
-    \textbf{Arm \texttt{C}} (proposed contract) & \texttt{10/10} & \texttt{0/10} & \texttt{10/10} & \texttt{10/10} & Reconciled \texttt{6/6} conflicts; \texttt{54/54} test executions passed & \texttt{51.6\,s} & \texttt{3.00} \\
+    \multicolumn{6}{@{}l}{\textit{Condition 1: DeepSeek Harness ACP (\texttt{deepseek-v4-flash}, \texttt{reasoning=low}; 40 primary units + 10 C0 units)}} \\
+    \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical commit/attribution hygiene (\texttt{0/10}) & \texttt{1.00} \\
+    \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{2.40} \\
+    \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{6/10} & \texttt{4/10} & \texttt{4/10} & \texttt{4/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{2.40} \\
+    \textit{Conflict-only re-score of B2} & \texttt{6/10} & \texttt{0/10} & \texttt{4/10} & Withholds \texttt{6/6} conflicts; no reconciliation or CAS & \texttt{2.40} \\
+    \textbf{Arm \texttt{C}} (contract runtime) & \texttt{10/10} & \texttt{0/10} & \texttt{10/10} & Reconciled \texttt{6/6}; all published units passed independent post-run tests & \texttt{3.00} \\
+    \textbf{Arm \texttt{C0}} (same coordination, runtime gate omitted) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No conflicts; role process exited successfully in \texttt{8/10} & \texttt{2.90} \\
     \midrule
-    \multicolumn{8}{@{}l}{\textit{Condition 2: Codex CLI (\texttt{gpt-6-luna}, \texttt{reasoning=low}, 40 units)}} \\
-    \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical commit/\allowbreak attribution hygiene (\texttt{0/10}) & \texttt{112.8\,s} & \texttt{1.00} \\
-    \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & --- & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{184.6\,s} & \texttt{2.40} \\
-    \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{5/10} & \texttt{5/10} & \texttt{3/10} & \texttt{3/10} & \texttt{5/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{183.4\,s} & \texttt{2.40} \\
-    \textit{\texttt{B2-guarded} (post-hoc)} & \texttt{5/10} & \texttt{0/10} & \texttt{3/10} & \texttt{10/10} & Withholds \texttt{7/7} conflicts; no reconciliation or CAS & \texttt{183.4\,s} & \texttt{2.40} \\
-    \textbf{Arm \texttt{C}} (proposed contract) & \texttt{9/10} & \texttt{0/10} & \texttt{9/10} & \texttt{10/10} & Reconciled \texttt{6/7}; \texttt{1/1} \texttt{.pyc} conflict withheld fail-closed & \texttt{190.3\,s} & \texttt{3.00} \\
+    \multicolumn{6}{@{}l}{\textit{Condition 2: Codex CLI (\texttt{gpt-6-luna}, \texttt{reasoning=low}; 40 primary units + 10 C0 units)}} \\
+    \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical commit/attribution hygiene (\texttt{0/10}) & \texttt{1.00} \\
+    \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{2.40} \\
+    \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{5/10} & \texttt{5/10} & \texttt{3/10} & \texttt{5/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{2.40} \\
+    \textit{Conflict-only re-score of B2} & \texttt{5/10} & \texttt{0/10} & \texttt{3/10} & Withholds \texttt{7/7} conflicts; no reconciliation or CAS & \texttt{2.40} \\
+    \textbf{Arm \texttt{C}} (contract runtime) & \texttt{9/10} & \texttt{0/10} & \texttt{9/10} & Reconciled \texttt{6/7}; one \texttt{.pyc} conflict withheld fail-closed & \texttt{3.00} \\
+    \textbf{Arm \texttt{C0}} (same coordination, runtime gate omitted) & \texttt{9/10} & \texttt{1/10} & \texttt{0/10} & No conflicts; role process exited successfully in \texttt{10/10} & \texttt{2.70} \\
     \bottomrule
   \end{tabularx}
 \end{table}

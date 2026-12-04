@@ -22,7 +22,7 @@ async function loadFixtures() {
       });
       const modelRef = context.defaultModelRef ?? "openai/gpt-5-nano";
       const validMermaid = await readFile(
-        path.resolve(repoRoot, "examples/langgraph-debate-current/system.mmd"),
+        path.resolve(repoRoot, "examples/architecture-debate/system.mmd"),
         "utf8"
       );
       return {
@@ -31,7 +31,7 @@ async function loadFixtures() {
         timeoutMs: context.defaultTimeoutMs ?? 120000,
         maxOutputBytes: context.defaultMaxOutputBytes ?? 65536,
         validMermaid,
-        lawsPath: path.resolve(repoRoot, "examples/langgraph-debate-current/laws.json")
+        lawsPath: path.resolve(repoRoot, "examples/architecture-debate/laws.json")
       };
     })();
   }

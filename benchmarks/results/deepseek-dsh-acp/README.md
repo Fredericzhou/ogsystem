@@ -36,6 +36,10 @@ All four false-completion records occurred in B2 merge-conflict cases: the two a
 
 The task set, seeds, arms, protocol version, and hidden-evaluation timing match the Codex run summarized in `../core-experiment-summary.json`. This is a descriptive comparison between backend conditions, not a model-only causal comparison: Codex and DSH ACP use different execution backends and tool interfaces, and their effective tool affordances are not identical. The observed counts do not establish that one model is generally more capable or reliable.
 
+## Separate C0 publication-check ablation
+
+The separate C0 live arm is recorded under `../gate-ablation/deepseek-seed1.json` and `../gate-ablation/deepseek-seed2.json`. It adds five task runs per seed (10 total), retains the worktree/commit/merge/reconciliation path of Arm C, and omits publication checks. Across these 10 units, `RawPass` was 10/10, the process-exit completion proxy marked 8/10 complete, FCR was 0/10, and study-defined `VerifiedDelivery` was 0/10. No merge conflicts occurred. This is a distinct arm with the same task and seed conditions; it is not a replay of Arm C outputs.
+
 ## Reproduction
 
 Run each seed separately from the repository root, with the DSH ACP CLI available and a Python environment containing pytest 8.4.2. Use `--python` and, when needed, `--python-path` to point the evaluator at that environment.
