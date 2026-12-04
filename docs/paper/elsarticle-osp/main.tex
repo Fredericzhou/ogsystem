@@ -74,7 +74,7 @@ Multi-role AI workflows assign different tasks to specialized large language mod
 
 An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST)~\cite{b1} reports failures involving specification drift, inter-agent misalignment, and premature verification. This motivates checking repository state directly instead of relying only on role reports. Isolated working directories reduce concurrent in-place edits, but do not by themselves decide whether conflicting changes can be integrated or whether a result is safe to publish. OGSystem therefore connects role workflow control to repository facts such as commit identifiers, content digests, and guarded updates to the project reference.
 
-Related software addresses important parts of multi-agent development. ChatDev~\cite{b3}, MetaGPT~\cite{b4}, and AutoGen~\cite{b5} organize communication among specialized agents; LangGraph~\cite{b6}, StateFlow~\cite{b7}, and MetaAgent~\cite{b8} provide explicit workflow or state-based control. SWE-bench~\cite{b9} evaluates issue resolution, while SWE-agent~\cite{b10} and OpenHands~\cite{b11} provide agent interfaces and development environments. Studies of auditability, including Auditable Agents~\cite{b13} and TraceDev~\cite{b14}, examine how agent actions can be related to requirements or recorded. OGSystem focuses on a related but narrower software task: coordinating changes in a shared Git repository and deciding, from explicit checks and recorded evidence, whether a candidate change can be published. It complements workflow engines and agent frameworks rather than replacing them.
+Related software addresses parts of multi-agent development. ChatDev~\cite{b3}, MetaGPT~\cite{b4}, and AutoGen~\cite{b5} organize communication among specialized agents; LangGraph~\cite{b6} provides explicit workflow control. SWE-bench~\cite{b9} evaluates issue resolution, while SWE-agent~\cite{b10} and OpenHands~\cite{b11} provide agent interfaces and environments; Auditable Agents~\cite{b13} relates agent actions to requirements. OGSystem focuses on a narrower software task: coordinating changes in a shared Git repository and deciding, from explicit checks and recorded evidence, whether a candidate can be published. It complements these systems rather than replacing them.
 
 OGSystem's primary contribution is a contract-based release process for repository changes: parallel work is isolated, handoffs refer to committed content, and publication depends on checks performed by the runtime. Audit records make those decisions inspectable. An extended finite-state machine (EFSM), a standard model for systems whose transitions depend on state and data~\cite{b19}, supplies conditional role transitions, joins, and bounded rework; this is an application of an established formalism, not a new theory. The implementation uses Git Worktrees as a local engineering mechanism, with Git LFS for large files. Its four-layer architecture separates workflow declarations, backend configuration, repository operations, and evidence collection (Fig.~\ref{fig:layers}).
 
@@ -105,19 +105,11 @@ An artifact reference identifies an authorized handoff by the commit that contai
 \subsection{How a Change Is Released}
 \label{sec:lifecycle}
 
-Figure~\ref{fig:sequence} shows the path from role workspaces to a published result. Roles commit their changes independently. The runtime then integrates the candidate changes, checks the resulting files and digests, verifies that the project reference is still at the expected commit, and records publication. If integration, a digest check, or the expected-commit check fails, publication is withheld and the project reference is left unchanged by that release attempt.
+The release path starts from isolated role worktrees. Roles commit independently; the runtime integrates the candidate, checks the resulting files and digests, verifies that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt (Fig.~\ref{fig:release}).
 
-\ospinput{figures}{fig2-lifecycle}
+For parallel work, each role's contribution is tracked as pending, arrived, skipped, or failed. An all-of join waits for every required role; a quorum join proceeds after $K$ distinct roles arrive. A required skipped role blocks an all-of join, and a failed role is not erased by later updates.
 
-For parallel work, the workflow can wait for every required role or proceed after a configured quorum. Each role's contribution is tracked as pending, arrived, skipped, or failed:
-\begin{equation}
-  S_{\text{src}} \in \{\text{pending}, \text{arrived}, \text{skipped}, \text{failed}\}.
-  \label{eq:join-status}
-\end{equation}
-
-An all-of join waits for every required role; a quorum join proceeds after $K$ distinct roles arrive. A required skipped role blocks an all-of join. Once a role is marked failed, later pending or skipped updates do not erase that failure. These rules let a workflow express parallel review without treating every missing result as success.
-
-The release process has four recorded stages (Fig.~\ref{fig:release}). The runtime prepares the candidate, prepares the release files and checks their digests, updates the project reference only if it still matches the expected commit, and records publication. A failed check records a reason and withholds delivery. A storage interruption after the reference update is handled by an explicit reconciliation step. These records support later inspection of the release decision and the files it covered.
+The release process has four recorded stages (Fig.~\ref{fig:release}): prepare the candidate, check release files and digests, update the project reference only if it still matches the expected commit, and record publication. A failed check records a reason and withholds delivery; a storage interruption after the reference update is handled by an explicit reconciliation step.
 
 \ospinput{figures}{fig3-release}
 
@@ -144,83 +136,47 @@ pnpm run demo:mock
 The first command installs the pinned dependencies; the second runs scripted planner, implementer, and reviewer roles against real Git Worktrees. A run from the frozen archive prints the following outcomes (commit identifiers are omitted because they vary between runs):
 
 \begin{lstlisting}
-Scenario A -- approved delivery
-  Release published
-Scenario B -- reviewer rejects (missing test): Release is withheld
-  canonical HEAD untouched (fail-closed)
-Scenario C -- approved candidate but stale expected head: Release is rejected by CAS
-  stale expected head rejected
+Scenario A -- approved delivery: Release published
+Scenario B -- reviewer rejects: Release withheld; canonical HEAD untouched
+Scenario C -- stale expected head: Release rejected by CAS
 Mock pipeline: all expectations hold (0 LLM calls, 0 network)
 \end{lstlisting}
 
 The mock supplies role responses, so this example demonstrates repository and release behavior without making an LLM call.
 
-The workflow declarations used by the runtime can also express parallel work and bounded rework. Listing~\ref{lst:debate} shows the archived parallel-debate example. The moderator starts two reviewers; the judge waits for both and may send the work back for at most two iterations.
-
-\begin{lstlisting}[float=!htbp,caption={Bounded parallel-debate workflow specification (\texttt{examples/architecture-debate/system.mmd}).},label={lst:debate}]
-flowchart TD
-%% system.id=architecture.debate
-%% system.version=1.0.0
-%% law.global=law.debate.base
-%% role.mode.debate-moderator=parallel_split
-%% join.mode.debate-judge=all_of
-%% join.sources.debate-judge=debate-minimalist,debate-alignmentist
-%% loop.max.debate-moderator=2
-
-start[Start] -->|START| debate-moderator[Role:debate-moderator]
-debate-moderator[Role:debate-moderator] -->|READY| debate-minimalist[Role:debate-minimalist]
-debate-moderator[Role:debate-moderator] -->|READY| debate-alignmentist[Role:debate-alignmentist]
-
-debate-minimalist[Role:debate-minimalist] -->|READY| debate-judge[Role:debate-judge]
-debate-alignmentist[Role:debate-alignmentist] -->|READY| debate-judge[Role:debate-judge]
-
-debate-judge[Role:debate-judge] -->|NEEDS_REWORK| debate-moderator[Role:debate-moderator]
-debate-judge[Role:debate-judge] -->|READY| debate-summary[Role:debate-summary]
-debate-summary[Role:debate-summary] -->|READY| end[End]
-\end{lstlisting}
-
-The compiler checks that each role and transition is declared, each cycle has a limit, and each join has an explicit rule. In this example, the judge's all-of join requires both reviewers; the moderator's rework loop stops after two iterations. Two other archived examples demonstrate explicit handoff-field selection and a two-of-three reviewer quorum. These examples show how a workflow can define its coordination policy before roles run.
-
-When commits integrate and the declared checks pass, the runtime records a published release that identifies the commit and verified output. If integration conflicts, a digest differs, or another change advances the project commit before publication, the release is withheld. A rejected release attempt does not advance the project reference. The mock pipeline demonstrates approval, rejection, and stale-commit paths; the live study below separately evaluates delivery outcomes on frozen coding tasks.
+The same specification language also expresses parallel work and bounded rework; the archived parallel-debate example starts two reviewers, waits for both at an all-of join, and stops after at most two rework iterations. The compiler checks declared roles and transitions, bounded cycles, and explicit join rules. Two further examples cover handoff-field selection and a two-of-three quorum; their full specifications are in the archive.
 
 All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the archive's \texttt{README.md}.
 
 \section{Verification and Descriptive Evaluation}
 \label{sec:evaluation}
 
-The primary live study covers five frozen Python tasks, two execution-order seeds, and four arms (\texttt{A}, \texttt{B1}, \texttt{B2}, and \texttt{C}), for 40 units per backend and 80 overall. A separate C0 ablation adds 10 matched task/seed units per backend (20 total): it retains C's worktree, commit, merge, and reconciliation path but omits the runtime publication gate. C0 still runs the visible task tests for reporting, but their results do not control its successful role-process exit rule or trigger release publication. The arms are separate model runs, so matching controls task, seed, and backend conditions but not model output. The live studies exercise repository integration, release outcomes, and the records used to assess delivery; they do not run the complete compiled EFSM workflow stack. Independent hidden tests run after delivery snapshots are saved; they are not part of the runtime gate. The recorded backend settings, task definitions, and raw reports are in the replication archive.
+The live study uses five frozen Python tasks, two execution-order seeds, and four arms (\texttt{A}, \texttt{B1}, \texttt{B2}, and \texttt{C}), for 80 units, plus 20 matched C0 units that retain C's coordination and reconciliation path but omit the publication gate. Arms are separate model runs, so conditions are matched but outputs vary. Hidden tests run after each delivery snapshot and are outside the gate; the study does not execute the full compiled EFSM stack. Raw reports, task definitions, and backend settings are in the archive.
 
-For the live study, \texttt{RawPass} means that the independent test suite run after each delivery snapshot passed. For arms without a release gate, a run counts as complete when the role process exits successfully; for arm C, completion requires a published release. Thus FCR is the fraction of runs reported complete that fail the independent tests. We define verified delivery as role attribution, canonical repository integrity, a verified artifact digest, and fail-closed handling of errors. These are study measures calculated from run records and post-snapshot tests; they are not all runtime gate checks. The six targeted fault traces and offline suite separately exercise EFSM transitions, joins, projections, and recovery behavior. Table~\ref{tab:evaluation} summarizes the live outcomes.
+\texttt{RawPass} means the post-snapshot tests passed. For arms without a gate, completion is successful role-process exit; for C it requires a published release. FCR is the fraction of runs reported complete that fail the independent tests; verified delivery adds role attribution, canonical repository integrity, a verified artifact digest, and fail-closed handling. Table~\ref{tab:evaluation} summarizes the outcomes.
 
 \ospinput{tables}{tab2-evaluation}
 
-Arms \texttt{A} and \texttt{B1} passed all independent tests run after snapshotting but did not preserve canonical commit attribution. In the matched Git Worktree comparison, naive merging (B2) encountered 6 conflicts in 10 DeepSeek runs and 7 in 10 Codex runs. Because B2 treated successful role-process exit as completion, it marked all 13 conflicting runs complete; 9 failed the independent tests run after snapshotting, giving an FCR of 9/20 overall. B2 met the study-defined verified-delivery predicate in 7/20 runs. The Wilson 95\% intervals are descriptive per-run intervals and do not adjust for repeated tasks across seeds or backends.
+\texttt{A} and \texttt{B1} passed all post-snapshot tests but did not preserve canonical commit attribution. \texttt{B2} produced 13 merge conflicts and, because it treated process exit as completion, marked them complete; 9 failed post-snapshot tests (FCR 9/20; verified delivery 7/20). \texttt{C} reconciled 12 of 13 conflicts and published 19/20 releases; all 19 passed post-snapshot tests. \texttt{C0} recorded 18/20 completions and FCR 1/20; its verified-delivery count is 0/20 by definition because no gate-verified digest exists. This matched comparison is consistent with the gate improving delivery classification and evidence capture; it is not a replay of identical outputs and does not test semantic correctness.
 
-The contract runtime (C) reconciled all 6 DeepSeek conflicts and 6 of 7 Codex conflicts. The remaining Codex conflict involved shell-generated Python bytecode files; the runtime withheld that release and left the project reference unchanged. C therefore published releases for 19 of 20 task runs; all 19 passed the independent tests run after their delivery snapshots were saved, outside the runtime gate. The study-defined verified-delivery count was also 19/20. In separate C0 runs, which omitted the runtime publication gate but retained the same coordination and reconciliation path, 19/20 runs passed the independent tests, 18/20 were marked complete because the role process exited successfully, FCR was 1/20, and study-defined verified delivery was 0/20. This zero follows from the predicate: C0 does not generate a gate-verified release digest, so it is not an independent test failure. By backend, C0 recorded 0/10 FCR under DeepSeek (8/10 runs marked complete) and 1/10 under Codex (10/10 runs marked complete). This matched-task/seed comparison is consistent with the runtime publication gate improving delivery classification and evidence capture under the tested conditions; it is not a replay of identical model outputs and does not test semantic correctness at the gate.
-
-Offline (zero LLM calls), the deterministic six-trace ablation prevented \texttt{6/6} targeted invariant violations, while all six violations occurred on the unguarded baseline. The clean-room Apache-2.0 suite passed \texttt{234/234} unit tests (\texttt{39} files), \texttt{3/3} static examples, the scripted mock pipeline, and \texttt{5/5} real-Git sandbox checks.
+Offline, the suite passes 234/234 unit tests, all six targeted fault traces, the examples, and the Git sandbox checks without LLM calls.
 
 \subsection{Threats to Validity and Scope}
 \label{sec:threats}
 
-\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Baseline and gate attribution:} The conflict-only B2 result is a post-hoc re-scoring of the same 20 B2 records, not an additional live arm. Applying only a conflict guard would withhold all 13 conflicting runs and reduce FCR to 0/20, while study-defined verified delivery remains 7/20. C0 provides a separate matched-task/seed live ablation of the runtime publication gate under C's coordination and reconciliation design; visible tests are recorded but do not affect completion, which is based on successful role-process exit. Model outputs vary across runs, so neither comparison isolates all causal contributions. A separately run B2-plus-reconciler arm remains future work.
-  \item \textbf{Sample size and task structure:} Each backend covers five frozen Python tasks across two execution-order seeds ($n = 10$ per arm; pooling both backends counts the same five tasks twice). Three tasks intentionally place multiple roles on overlapping files, amplifying conflict rates relative to disjoint-file workloads, and the six ablation faults are author-designed rather than field incidents. No third-party user study is reported.
-  \item \textbf{Build-artifact hygiene and backend conditions:} Codex \texttt{C}'s single withheld unit (\texttt{9/10}) arose from unignored \texttt{\_\_pycache\_\_/*.pyc} artifacts generated by shell test execution. These transient files can be excluded with repository ignore rules or role-commit filters in deployment; this exclusion is absent from the frozen \texttt{v1.0.0} harness to preserve benchmark reproducibility. The backends expose different tool policies and should not be interpreted as a model comparison.
-  \item \textbf{Verification split and guarantee boundary:} The live study exercises repository integration and release handling directly; deterministic checks separately cover key EFSM transitions, joins, loop limits, rejection of outdated project versions, recovery, and digest mismatches. The six fault traces, unit suite, examples, and Git sandbox checks provide this offline evidence. The release gate enforces only its declared checks; the independent tests run after snapshotting are outside the gate. The supplementary document gives design-level invariant arguments, not machine-checked proofs.
-\end{enumerate}
+Two limitations bound the results. First, attribution is not fully isolated: the \texttt{B2} conflict-only result is a post-hoc re-scoring, \texttt{C0} is a separate matched run, and a \texttt{B2}-plus-reconciler control remains future work. Second, the sample is small (five frozen tasks, overlapping files, author-designed faults, no third-party study); the gate checks declared repository and artifact conditions, not semantic correctness, and the independent tests are outside it. The supplementary document gives design-level invariant arguments, not machine-checked proofs.
 
 \section{Impact}
 \label{sec:impact}
 
-The software is designed for three primary groups: engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners in regulated workflows who need to inspect how files and releases were produced, and software-engineering researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 artifact provides a deterministic testbed that runs without model calls or API keys. It can be used to study concurrent project updates, changed file digests, recovery after interruption, failure handling in parallel work, and bounded rework.
+The software targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners in regulated workflows who must inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
 
-Architecturally, the runtime is an enforceable delivery-contract layer rather than a replacement for existing agent frameworks or foundation models: it already wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external CLI/ACP backends (DeepSeek Harness ACP, Codex CLI, OpenCode, and Pi), enabling integration above platforms such as OpenHands~\cite{b11} without changing underlying models. Because Git commits and SHA-256 digests are file-agnostic, the same contract applies to source code, technical reports, and multi-reviewer document workflows. At the time of submission, no third-party production adoption or external user study is claimed; the software is provided to reviewers as a clean-room \texttt{v1.0.0} reference implementation, with public release planned upon acceptance.
+Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external CLI/ACP backends, so it can sit above platforms such as OpenHands~\cite{b11} without changing models. Because commits and SHA-256 digests are file-agnostic, the contract also applies to technical reports and multi-reviewer documents. No third-party production adoption or external user study is claimed; the \texttt{v1.0.0} release is publicly available under Apache-2.0 at \url{https://github.com/maplezhou13/ogs}.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
-OGSystem is a contract-based runtime for coordinating multi-role changes to a shared repository and checking whether a candidate satisfies its declared publication conditions. It records role commits, file digests, workflow events, and release decisions for later inspection. In the 80-run primary study, it resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs; all 19 passed independent tests run after their delivery snapshots were saved, outside the gate. In a separate 20-run C0 ablation without the runtime publication gate, one run was falsely reported complete and none met the study-defined verified-delivery predicate because the disabled gate produces no verified release digest. Offline checks covered six targeted fault traces and 234 unit tests. Future work includes evaluating live tasks through the compiled EFSM workflow and running a separate conflict-reconciliation baseline.
+OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. In the 80-unit study it resolved 12 of 13 conflicts and published 19/20 releases, all of which passed post-snapshot tests; the C0 ablation isolated the gate's classification and evidence role. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
 
 \needspace{12\baselineskip}
 \section*{Required Software Metadata}
@@ -244,7 +200,7 @@ During the preparation of this work the author used Google Gemini and OpenAI Cod
 
 \setlength{\bibsep}{0pt plus 0.4pt}
 {\footnotesize
-\begin{thebibliography}{17}
+\begin{thebibliography}{10}
 
 \bibitem{b1}
 Cemri, M., et al. ``Why Do Multi-Agent LLM Systems Fail?'' \emph{NeurIPS 2025 Datasets and Benchmarks Track (Spotlight)}, 2025. \url{https://arxiv.org/abs/2503.13657}.
@@ -261,12 +217,6 @@ Wu, Q., et al. ``AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Con
 \bibitem{b6}
 LangChain. ``LangGraph Documentation.'' \url{https://docs.langchain.com/oss/python/langgraph/overview} (accessed Dec 2026).
 
-\bibitem{b7}
-Wu, Y., Yue, T., Zhang, S., Wang, C., \& Wu, Q. ``StateFlow: Enhancing LLM Task-Solving through State-Driven Workflows.'' \emph{First Conference on Language Modeling (COLM 2024)}, 2024. \url{https://arxiv.org/abs/2403.11322}.
-
-\bibitem{b8}
-Zhang, Y., Liu, X., \& Xiao, C. ``MetaAgent: Automatically Constructing Multi-Agent Systems Based on Finite State Machines.'' \emph{Proceedings of the 42nd International Conference on Machine Learning (ICML 2025)}, 2025. \url{https://arxiv.org/abs/2507.22606}.
-
 \bibitem{b9}
 Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., \& Narasimhan, K. ``SWE-bench: Can Language Models Resolve Real-World GitHub Issues?'' \emph{ICLR 2024}. \url{https://arxiv.org/abs/2310.06770}.
 
@@ -278,21 +228,6 @@ Wang, X., et al. ``OpenHands: An Open Platform for AI Software Developers as Gen
 
 \bibitem{b13}
 Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., \& Zhao, Y. ``Auditable Agents.'' In \emph{Proceedings of the ACM AI Leadership Summit (2026)}; arXiv:2604.05485, Apr 2026. \url{https://arxiv.org/abs/2604.05485}.
-
-\bibitem{b14}
-Chen, M., Zhang, Y., Xie, Z., Luo, Y., Xu, J., Gao, C., Zhao, K., \& Ye, Y. ``TraceDev: A Traceability-Driven Multi-agent Framework for Requirement-to-Code Development.'' In \emph{Proceedings of the 35th ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA 2026)}, 2026. \url{https://doi.org/10.1145/3832171}; \url{https://arxiv.org/abs/2607.18886}.
-
-\bibitem{b15}
-van der Aalst, W. M. P., ter Hofstede, A. H., Kiepuszewski, B., \& Barros, A. P. ``Workflow Patterns.'' \emph{Distributed and Parallel Databases}, 14(1), 5--51, 2003. \url{https://doi.org/10.1023/A:1022883727209}.
-
-\bibitem{b16}
-Garcia-Molina, H., \& Salem, K. ``Sagas.'' \emph{SIGMOD 1987}, pp.~249--259, 1987. \url{https://doi.org/10.1145/38713.38742}.
-
-\bibitem{b17}
-Burrows, M. ``The Chubby Lock Service for Loosely-Coupled Distributed Systems.'' \emph{OSDI 2006}. \url{https://www.usenix.org/conference/osdi-06/chubby-lock-service-loosely-coupled-distributed-systems}.
-
-\bibitem{b18}
-Torres-Arias, S., et al. ``in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes.'' \emph{USENIX Security 2019}. \url{https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias}.
 
 \bibitem{b19}
 Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Shoichi Sato and Yasushi K. Sato (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
