@@ -1,0 +1,71 @@
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}[t]{0.96\linewidth}
+    \centering
+    {\scriptsize\sffamily\textbf{(a) Handoff and integration}}\\[1pt]
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize\sffamily,
+      box/.style={draw=black!70, rounded corners=2pt, fill=blue!5, minimum width=2.35cm, minimum height=0.72cm, align=center, line width=0.6pt},
+      msg/.style={->, thick, black!80},
+      ret/.style={->, thick, dashed, black!75},
+      lbl/.style={above=1pt, font=\tiny\ttfamily, fill=white, inner sep=1.2pt}
+    ]
+      \node[box] (R) at (0,0)    {\textbf{Runtime}};
+      \node[box] (W) at (3.35,0) {\textbf{Role worktrees}};
+      \node[box] (I) at (6.70,0) {\textbf{Integration}};
+      \node[box] (P) at (10.05,0){\textbf{Release record}};
+      \foreach \p in {R,W,I,P} {
+        \draw[dashed, black!35, line width=0.5pt] (\p.south) -- ++(0,-6.6);
+      }
+      \draw[msg] (0,-0.85) -- node[lbl] {start from known commit} (3.35,-0.85);
+      \draw[ret] (3.35,-1.70) -- node[lbl, pos=0.48] {commit + WorkspaceRef (path, SHA-256)} (0,-1.70);
+      \draw[msg] (0,-2.55) -- node[lbl, pos=0.50] {integrate candidate} (6.70,-2.55);
+      \draw[ret] (6.70,-3.40) -- node[lbl, pos=0.50] {integrated candidate / conflict} (0,-3.40);
+      \draw[msg] (0,-4.25) -- node[lbl, pos=0.45] {digest and expected-head checks} (10.05,-4.25);
+      \draw[ret] (10.05,-5.10) -- node[lbl, pos=0.42] {published / withheld; project ref unchanged} (0,-5.10);
+      \node[draw=red!50!black, rounded corners=2pt, fill=red!4, align=left, font=\tiny\sffamily, inner sep=2pt] at (5.0,-5.95) {fail-closed: any failed check withholds the release; the project reference is unchanged};
+    \end{tikzpicture}%
+    }
+  \end{minipage}\\[4pt]
+  \begin{minipage}[t]{0.96\linewidth}
+    \centering
+    {\scriptsize\sffamily\textbf{(b) Release-gate states}}\\[1pt]
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\sffamily\scriptsize,
+      state/.style={draw=black!75, rounded corners=4pt, fill=blue!6, minimum width=2.35cm, minimum height=0.78cm, align=center, line width=0.7pt},
+      pub/.style={state, fill=green!10, draw=green!45!black},
+      fail/.style={state, fill=red!8, draw=red!55!black, minimum width=2.6cm},
+      arr/.style={->, thick, black!80},
+      failarr/.style={->, thick, dashed, red!65!black},
+      lbl/.style={font=\sffamily\tiny, align=center, fill=white, inner sep=1.2pt}
+    ]
+      \node[circle, fill=black!85, inner sep=2.2pt] (start) at (0,2.0) {};
+      \node[state] (prep) at (2.0,2.0) {Candidate ready};
+      \node[state] (mat)  at (6.0,2.0) {Files checked};
+      \node[state] (ref)  at (10.0,2.0) {Project updated};
+      \node[pub]   (pub)  at (13.8,2.0) {Published};
+      \node[circle, draw=black!85, line width=0.7pt, minimum size=7pt, inner sep=0pt] (end1) at (15.6,2.0) {};
+      \node[circle, fill=black!85, inner sep=1.6pt] at (end1) {};
+      \node[fail] (fail) at (8.0,-0.35) {Withheld};
+      \node[circle, draw=black!85, line width=0.7pt, minimum size=7pt, inner sep=0pt] (end2) at (10.6,-0.35) {};
+      \node[circle, fill=black!85, inner sep=1.6pt] at (end2) {};
+      \draw[arr] (start) -- (prep);
+      \draw[arr] (prep) -- node[lbl, above=2pt] {prepare files and\\check digests} (mat);
+      \draw[arr] (mat)  -- node[lbl, above=2pt] {expected commit\\still current} (ref);
+      \draw[arr] (ref)  -- node[lbl, above=2pt] {record\\publication} (pub);
+      \draw[arr] (pub)  -- (end1);
+      \draw[failarr] (prep.south) |- node[lbl, pos=0.25, right=2pt] {invalid candidate} ([yshift=3pt]fail.west);
+      \draw[failarr] (mat.south)  -- ++(0,-0.8) -| node[lbl, pos=0.25, above=1pt] {digest / CAS fail} ([xshift=-10pt]fail.north);
+      \draw[failarr] (ref.south)  -- ++(0,-0.8) -| node[lbl, pos=0.25, above=1pt] {reconciliation fails} ([xshift=10pt]fail.north);
+      \draw[arr] (fail) -- (end2);
+      \node[font=\sffamily\tiny, text=red!55!black, align=center] at (8.0,-1.15) {release record explains why publication was withheld};
+    \end{tikzpicture}%
+    }
+  \end{minipage}
+  \caption{Lifecycle and release semantics. (a) Authorized handoffs move committed files (path + SHA-256 digest) from role worktrees through integration to a release record. (b) The release gate publishes only after digest and expected-head checks; any failed check withholds publication and leaves the project reference unchanged.}
+  \label{fig:lifecycle}
+\end{figure}

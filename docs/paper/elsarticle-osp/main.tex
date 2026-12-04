@@ -105,13 +105,13 @@ An artifact reference identifies an authorized handoff by the commit that contai
 \subsection{How a Change Is Released}
 \label{sec:lifecycle}
 
-The release path starts from isolated role worktrees. Roles commit independently; the runtime integrates the candidate, checks the resulting files and digests, verifies that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt (Fig.~\ref{fig:release}).
+The release path starts from isolated role worktrees. Roles commit independently; the runtime integrates the candidate, checks the resulting files and digests, verifies that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt (Fig.~\ref{fig:lifecycle}).
 
-For parallel work, each role's contribution is tracked as pending, arrived, skipped, or failed. An all-of join waits for every required role; a quorum join proceeds after $K$ distinct roles arrive. A required skipped role blocks an all-of join, and a failed role is not erased by later updates.
+\ospinput{figures}{fig2-lifecycle-release}
 
-The release process has four recorded stages (Fig.~\ref{fig:release}): prepare the candidate, check release files and digests, update the project reference only if it still matches the expected commit, and record publication. A failed check records a reason and withholds delivery; a storage interruption after the reference update is handled by an explicit reconciliation step.
+For parallel work, each role's contribution is tracked as pending, arrived, skipped, or failed. An all-of join waits for every required role; a quorum join proceeds after $K$ distinct roles arrive. A required skipped role blocks an all-of join, and a failed role is not erased by later updates. Fig.~\ref{fig:joinloop} shows the corresponding EFSM structures: a parallel split, an all-of or quorum join, and a bounded rework loop.
 
-\ospinput{figures}{fig3-release}
+\ospinput{figures}{fig3-join-loop}
 
 \subsection{Implementation and Verification Resources}
 \label{sec:implementation}
