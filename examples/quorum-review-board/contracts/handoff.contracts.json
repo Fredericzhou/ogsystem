@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "contracts": [
+    {
+      "id": "review-dispatch.to.alpha.v1",
+      "kind": "flow",
+      "match": {
+        "fromRoleId": "review-dispatch",
+        "mode": "split",
+        "toRoleId": "reviewer-alpha"
+      },
+      "schema": "flow-envelope.schema.json",
+      "onViolation": "FAIL"
+    },
+    {
+      "id": "review-dispatch.to.beta.v1",
+      "kind": "flow",
+      "match": {
+        "fromRoleId": "review-dispatch",
+        "mode": "split",
+        "toRoleId": "reviewer-beta"
+      },
+      "schema": "flow-envelope.schema.json",
+      "onViolation": "FAIL"
+    },
+    {
+      "id": "review-dispatch.to.gamma.v1",
+      "kind": "flow",
+      "match": {
+        "fromRoleId": "review-dispatch",
+        "mode": "split",
+        "toRoleId": "reviewer-gamma"
+      },
+      "schema": "flow-envelope.schema.json",
+      "onViolation": "FAIL"
+    },
+    {
+      "id": "reviewer-alpha.to.review.v1",
+      "kind": "flow",
+      "match": {
+        "fromRoleId": "reviewer-alpha",
+        "eventType": "READY",
+        "toRoleId": "chief-decision"
+      },
+      "schema": "flow-envelope.schema.json",
+      "onViolation": "FAIL"
+    },
+    {
+      "id": "reviewer-beta.to.review.v1",
+      "kind": "flow",
+      "match": {
+        "fromRoleId": "reviewer-beta",
+        "eventType": "READY",
+        "toRoleId": "chief-decision"
+      },
+      "schema": "flow-envelope.schema.json",
+      "onViolation": "FAIL"
+    },
+    {
+      "id": "reviewer-gamma.to.review.v1",
+      "kind": "flow",
+      "match": {
+        "fromRoleId": "reviewer-gamma",
+        "eventType": "READY",
+        "toRoleId": "chief-decision"
+      },
+      "schema": "flow-envelope.schema.json",
+      "onViolation": "FAIL"
+    },
+    {
+      "id": "chief-decision.input.v1",
+      "kind": "role_input",
+      "match": {
+        "roleId": "chief-decision"
+      },
+      "schema": "chief-review-input.schema.json",
+      "onViolation": "FAIL"
+    }
+  ]
+}

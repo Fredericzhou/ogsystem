@@ -1,0 +1,44 @@
+{
+  "roleId": "demo-intake",
+  "roleVersion": "1.0.0",
+  "name": "Demo Intake",
+  "description": "Consumes a prompt and completes the minimal example flow.",
+  "preferredModelTags": [
+    "fast",
+    "instruction-following"
+  ],
+  "promptTemplate": "prompt.md",
+  "outputSchema": "output.schema.json",
+  "tags": [
+    "demo"
+  ],
+  "purpose": "Consumes a prompt and completes the minimal example flow.",
+  "responsibility": {
+    "kind": "atomic",
+    "owns": [],
+    "contributes": [],
+    "doesNotOwn": []
+  },
+  "inputs": {
+    "preconditions": []
+  },
+  "outputs": {
+    "postconditions": [],
+    "decisionCriteria": []
+  },
+  "authority": {
+    "controlActions": []
+  },
+  "constraints": {
+    "writableStateFields": []
+  },
+  "failure": {
+    "retryableErrorCodes": [],
+    "terminalErrorCodes": []
+  },
+  "audit": {
+    "requiredFields": []
+  },
+  "ogsContractVersion": 2,
+  "schemaVersion": 2
+}

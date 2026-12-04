@@ -1,0 +1,27 @@
+{
+  "suite": "v3-no-oracle-leakage",
+  "tasks": "all",
+  "seeds": [1, 2],
+  "reasoningEffort": "low",
+  "timeoutMs": 900000,
+  "conditions": {
+    "C-ACP": {
+      "mixed": false,
+      "backend": "dsh",
+      "models": { "dsh": "deepseek-v4-flash" }
+    },
+    "C-AppServer": {
+      "mixed": false,
+      "backend": "codex",
+      "codexProtocol": "app-server",
+      "models": { "codex": "gpt-6-luna" }
+    },
+    "C-Mixed": {
+      "mixed": true,
+      "plannerBackend": "dsh",
+      "workerBackend": "codex",
+      "codexProtocol": "app-server",
+      "models": { "dsh": "deepseek-v4-flash", "codex": "gpt-6-luna" }
+    }
+  }
+}

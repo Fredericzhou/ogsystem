@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "required": ["event", "content", "data"],
+  "properties": {
+    "event": {
+      "type": "string",
+      "enum": ["READY"]
+    },
+    "content": { "type": "string" },
+    "data": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

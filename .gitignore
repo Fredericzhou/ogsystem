@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+benchmarks/results/*.verify.json
+.ogs/runs/
+.ogs/runs-index.json

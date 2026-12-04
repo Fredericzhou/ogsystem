@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery"
+version: 1.0.0
+license: Apache-2.0
+repository-code: "https://github.com/maplezhou13/ogs"
+authors:
+  - family-names: Zhou
+    given-names: Feng

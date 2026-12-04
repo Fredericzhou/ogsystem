@@ -1,0 +1,10 @@
+flowchart TD
+%% system.id=work.handoff.review
+%% system.version=2.0.0
+%% law.global=law.work.handoff
+%% context.map.reviewer.implementation=direct.content
+%% context.map.reviewer.artifact=direct.workspaceRefs
+start[开始] -->|START| planner[Role:planner]
+planner[Role:planner] -->|READY| implementer[Role:implementer]
+implementer[Role:implementer] -->|READY| reviewer[Role:reviewer]
+reviewer[Role:reviewer] -->|READY| end[结束]

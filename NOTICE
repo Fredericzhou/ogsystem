@@ -1,0 +1,6 @@
+ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
+Copyright 2026 Feng Zhou
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Third-party runtime dependencies are declared in package.json / pnpm-lock.yaml
+(@langchain/langgraph, @langchain/core, @opencode-ai/sdk, ajv, yaml, tslib: MIT/Apache-2.0).
