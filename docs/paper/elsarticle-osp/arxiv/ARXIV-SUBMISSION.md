@@ -30,14 +30,14 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-  9 pages, 3 figures, 3 tables. Evaluation: an 80-run primary live study and a separate 20-run runtime publication-gate ablation. Code and reproduction materials: https://github.com/maplezhou13/ogs (v1.0.0).
+  7 pages, 4 figures, 2 tables. Evaluation: an 80-run primary study, a 20-run gate ablation, and a one-unit ACP + app-server mixed-harness smoke run. Code and reproduction materials: https://github.com/maplezhou13/ogs (v1.0.0).
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*
 - **Abstract (plain text, ready to paste):**
   ```text
-  Multi-role AI workflows can lose concurrent edits, pass on unverified handoffs, or leave merge conflicts unresolved. OGSystem is an Apache-2.0 TypeScript runtime that coordinates repository changes through explicit role contracts and a checked release process. Each role works in an isolated Git Worktree; authorized handoffs identify committed files by path and SHA-256 digest; and a release is returned only after declared integration, digest, and expected-commit checks succeed. Its extended finite-state machine (EFSM) supports conditional transitions, parallel joins, and bounded rework, while recorded commits, digests, and release events allow runs to be checked offline. In an 80-run primary study across DeepSeek Harness ACP and Codex CLI, OGSystem resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs in the contract-runtime arm; all 19 passed independent tests run after their delivery snapshots were saved, outside the release gate. A separate 20-run C0 arm retained the coordination path but omitted the runtime publication gate and recorded one false completion (1/20); its study-defined verified-delivery measure was 0/20 because no gate-verified release digest could be produced. Six targeted fault traces and 234 offline unit tests provide additional deterministic verification.
-  ```
+Multi-role AI workflows let teams of specialized agents work in parallel on the same software project, often on different agent platforms, but coordination alone does not make their changes safe to deliver. Work can be lost, a handoff can point to an unverified version, conflicts can remain unresolved, and a run can be reported complete before anyone has checked the result. OGSystem addresses this delivery gap: it separates role coordination from release, lets each role run on its own agent platform under one delivery contract, records what each role produced and handed over, and publishes a result only after the workflow's declared checks pass. Failed checks block publication and leave the current project state unchanged; parallel work can wait for all required contributions, and rework can be bounded. The resulting record lets teams inspect how a delivery was produced instead of trusting an agent's summary. OGSystem thereby gives multi-role projects a reusable, auditable delivery layer that is independent of any single agent framework and supports both engineering and regulated workflows.
+```
 
 ---
 

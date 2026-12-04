@@ -1,0 +1,54 @@
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    {\scriptsize\sffamily\textbf{(a) Parallel split and join}}\\[2pt]
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize\sffamily,
+      state/.style={draw=black!70, rounded corners=3pt, fill=blue!5, minimum width=2.1cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      arr/.style={->, thick, black!80},
+      lbl/.style={font=\tiny\sffamily, align=center, fill=white, inner sep=1pt}
+    ]
+      \node[state] (c) at (0,0) {Coordinator};
+      \node[state] (a) at (2.7,1.25) {Reviewer A};
+      \node[state] (b) at (2.7,-1.25) {Reviewer B};
+      \node[state] (j) at (5.4,0) {Join};
+      \node[state] (n) at (8.1,0) {Next role};
+      \draw[arr] (c) -- node[lbl, above left] {split} (a);
+      \draw[arr] (c) -- node[lbl, below left] {split} (b);
+      \draw[arr] (a) -- node[lbl, above] {arrived} (j);
+      \draw[arr] (b) -- node[lbl, below] {arrived} (j);
+      \draw[arr] (j) -- node[lbl, above] {all-of / quorum($K$)} (n);
+      \node[draw=black!35, rounded corners=2pt, fill=gray!4, align=left, font=\tiny\sffamily, inner sep=2pt, anchor=north west] at (-0.7,-2.35) {pending / arrived / skipped / failed; required skipped blocks all-of; failed sticky};
+    \end{tikzpicture}%
+    }
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    {\scriptsize\sffamily\textbf{(b) Bounded rework loop}}\\[2pt]
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize\sffamily,
+      state/.style={draw=black!70, rounded corners=3pt, fill=blue!5, minimum width=2.1cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      arr/.style={->, thick, black!80},
+      loop/.style={->, thick, dashed, red!60!black},
+      lbl/.style={font=\tiny\sffamily, align=center, fill=white, inner sep=1pt}
+    ]
+      \node[state] (c) at (0,0) {Coordinator};
+      \node[state] (j) at (3.8,0) {Judge};
+      \node[state] (p) at (7.4,1.6) {Published};
+      \node[state] (f) at (7.4,-1.6) {Withheld};
+      \draw[arr] (c) -- node[lbl, above] {roles} (j);
+      \draw[arr] (j) -- node[lbl, above] {READY} (p);
+      \draw[arr] (j) -- node[lbl, below] {FAILED / max} (f);
+      \draw[loop] (j.north) .. controls (3.0,1.4) and (0.8,1.4) .. (c.north);
+      \node[lbl] at (1.9,1.55) {rework if $i<\mathit{max}$};
+    \end{tikzpicture}%
+    }
+  \end{minipage}
+  \caption{EFSM semantic structures: (a) a parallel split with an all-of or quorum($K$) join; (b) a bounded rework loop. A required skipped role blocks an all-of join, a failed role is sticky, and the loop stops at \texttt{max}.}
+  \label{fig:semantics}
+\end{figure}

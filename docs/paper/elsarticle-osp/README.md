@@ -12,11 +12,11 @@ docs/paper/elsarticle-osp/
 ├── figures/
 │   ├── fig1-architecture.tex     # Fig. 1: Four-layer software architecture (native TikZ)
 │   ├── fig2-lifecycle.tex        # Fig. 2: End-to-end workspace transaction lifecycle (native TikZ)
-│   └── fig3-release.tex          # Fig. 3: Four-stage Release state machine (native TikZ)
+│   ├── fig3-release.tex          # Fig. 3: Four-stage Release state machine (native TikZ)
+│   └── fig4-semantics.tex        # Fig. 4: EFSM join and bounded-rework structures (native TikZ)
 ├── tables/
-│   ├── tab1-modules.tex          # Table 1: Delivery contract parts and the decisions they support
-│   ├── tab2-evaluation.tex       # Table 2: Consolidated live-LLM, ablation, and clean-room verification results
-│   └── tab3-metadata.tex         # Table 3: Required Software Metadata (C1–C9)
+│   ├── tab2-evaluation.tex       # Table 1: Consolidated live-LLM, ablation, and clean-room verification results
+│   └── tab3-metadata.tex         # Table 2: Required Software Metadata (C1–C9)
 ├── README.md                     # This build and revision guide
 ├── SUBMISSION-GUIDE.md           # Step-by-step Elsevier Editorial Manager upload & policy checklist
 ├── highlights.txt                # Elsevier Editorial Manager companion highlights (4 bullets, <=85 chars)
@@ -64,7 +64,7 @@ grep -E "Warning|Overfull|Error" main.log
 
 ## Editing Assets During Peer Review
 
-- **Figures (`figures/fig1-architecture.tex`, `fig2-lifecycle.tex`, `fig3-release.tex`):** Each file contains a self-contained `\begin{figure}...\end{figure}` environment with native TikZ vector drawing, caption, and `\label`. Edit node text, styles, or captions directly without touching `main.tex`.
-- **Tables (`tables/tab1-modules.tex`, `tab2-evaluation.tex`, `tab3-metadata.tex`):** Each file contains a self-contained `\begin{table}...\end{table}` using `tabularx` and `booktabs`. Table 1 explains the delivery contract in product terms; implementation paths are documented in the artifact archive. Update experiment metrics or metadata rows (such as the Zenodo DOI in `C2`) directly in the corresponding file.
-- **Equations, Listing, and Prose (`main.tex`):** Eq.~\ref{eq:join-status}, the Mermaid workflow listing (`Listing~\ref{lst:debate}`), prose, and the 17-entry bibliography (`[1]`–`[17]`) live in `main.tex`, which includes all figures and tables via `\input{figures/...}` and `\input{tables/...}`.
-- **Elsevier Highlights (`highlights.txt`):** Companion plain-text file for direct upload in Elsevier Editorial Manager (4 bullets, each strictly $\le 85$ characters including spaces); kept outside `scico-osp-submission.zip` so the ZIP remains a clean 8-file LaTeX build archive.
+- **Figures (`figures/fig1-architecture.tex`, `fig2-lifecycle.tex`, `fig3-release.tex`, `fig4-semantics.tex`):** Each file contains a self-contained `\begin{figure}...\end{figure}` environment with native TikZ vector drawing, caption, and `\label`. Edit node text, styles, or captions directly without touching `main.tex`.
+- **Tables (`tables/tab2-evaluation.tex`, `tab3-metadata.tex`):** Each file contains a self-contained `\begin{table}...\end{table}` using `tabularx` and `booktabs`. Table 1 summarizes the live outcomes; Table 2 carries the required software metadata. Update experiment metrics or metadata rows (such as the Zenodo DOI in `C2`) directly in the corresponding file.
+- **Prose and Bibliography (`main.tex`):** Workflow prose, the compact quick-start examples, and the 10-entry bibliography live in `main.tex`, which includes all figures and tables via `\input{figures/...}` and `\input{tables/...}`.
+- **Elsevier Highlights (`highlights.txt`):** Companion plain-text file for direct upload in Elsevier Editorial Manager (5 bullets, each strictly $\le 85$ characters including spaces); kept outside `scico-osp-submission.zip` so the ZIP remains a clean 8-file LaTeX build archive.

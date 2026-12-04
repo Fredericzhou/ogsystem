@@ -1,29 +1,23 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Live-LLM evaluation across two backends. Arms A--C comprise 80 primary units (40 per backend); C0 adds 20 matched-task/seed units (10 per backend). Italicized rows re-score B2 with a conflict-only rule; they are not live runs. Role invocations are reported as means per unit; independent post-run tests are outside the runtime gate. C0's verified-delivery count is definitional: without a publication gate it produces no gate-verified release digest.}
+  \caption{Summary of the live study: 80 primary units (four arms, 20 per arm) plus 20 C0 units, across DeepSeek Harness ACP and Codex CLI. RawPass counts runs whose post-snapshot tests passed; FCR is the fraction of runs reported complete that failed those tests. C0's verified-delivery count is definitional: without a publication gate it produces no gate-verified release digest.}
   \label{tab:evaluation}
-  \scriptsize
-  \setlength{\tabcolsep}{3pt}
-  \renewcommand{\arraystretch}{1.04}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} c c c >{\raggedright\arraybackslash}X r @{}}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.06}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} c c c >{\raggedright\arraybackslash}X @{}}
     \toprule
-    \textbf{Condition / Arm} & \shortstack{\textbf{Raw}\\\textbf{Pass}} & \textbf{FCR} & \shortstack{\textbf{Verified}\\\textbf{Delivery}} & \textbf{Observed Delivery / Conflict Status} & \shortstack{\textbf{Role}\\\textbf{Invoc.}} \\
+    \textbf{Arm} & \textbf{RawPass} & \textbf{FCR} & \textbf{Verified delivery} & \textbf{Observed outcome} \\
     \midrule
-    \multicolumn{6}{@{}l}{\textit{Condition 1: DeepSeek Harness ACP (\texttt{deepseek-v4-flash}, \texttt{reasoning=low}; 40 primary units + 10 C0 units)}} \\
-    \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical commit/attribution hygiene (\texttt{0/10}) & \texttt{1.00} \\
-    \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{2.40} \\
-    \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{6/10} & \texttt{4/10} & \texttt{4/10} & \texttt{4/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{2.40} \\
-    \textit{Conflict-only re-score of B2} & \texttt{6/10} & \texttt{0/10} & \texttt{4/10} & Withholds \texttt{6/6} conflicts; no reconciliation or CAS & \texttt{2.40} \\
-    \textbf{Arm \texttt{C}} (contract runtime) & \texttt{10/10} & \texttt{0/10} & \texttt{10/10} & Reconciled \texttt{6/6}; all published units passed independent post-run tests & \texttt{3.00} \\
-    \textbf{Arm \texttt{C0}} (same coordination, runtime gate omitted) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No conflicts; role process exited successfully in \texttt{8/10} & \texttt{2.90} \\
-    \midrule
-    \multicolumn{6}{@{}l}{\textit{Condition 2: Codex CLI (\texttt{gpt-6-luna}, \texttt{reasoning=low}; 40 primary units + 10 C0 units)}} \\
-    \textbf{Arm \texttt{A}} (single agent, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical commit/attribution hygiene (\texttt{0/10}) & \texttt{1.00} \\
-    \textbf{Arm \texttt{B1}} (shared dir, unversioned) & \texttt{10/10} & \texttt{0/10} & \texttt{0/10} & No canonical hygiene (\texttt{0/10}); co-adapted on disk & \texttt{2.40} \\
-    \textbf{Arm \texttt{B2}} (naive Git Worktrees) & \texttt{5/10} & \texttt{5/10} & \texttt{3/10} & \texttt{5/10} conflict FCR; \texttt{2} additional conflicts failed audit & \texttt{2.40} \\
-    \textit{Conflict-only re-score of B2} & \texttt{5/10} & \texttt{0/10} & \texttt{3/10} & Withholds \texttt{7/7} conflicts; no reconciliation or CAS & \texttt{2.40} \\
-    \textbf{Arm \texttt{C}} (contract runtime) & \texttt{9/10} & \texttt{0/10} & \texttt{9/10} & Reconciled \texttt{6/7}; one \texttt{.pyc} conflict withheld fail-closed & \texttt{3.00} \\
-    \textbf{Arm \texttt{C0}} (same coordination, runtime gate omitted) & \texttt{9/10} & \texttt{1/10} & \texttt{0/10} & No conflicts; role process exited successfully in \texttt{10/10} & \texttt{2.70} \\
+    \texttt{A} (single agent) & 20/20 & 0/20 & 0/20 & no canonical commit attribution \\
+    \addlinespace[1pt]
+    \texttt{B1} (shared directory) & 20/20 & 0/20 & 0/20 & no canonical hygiene; co-adapted on disk \\
+    \addlinespace[1pt]
+    \texttt{B2} (naive worktrees) & 11/20 & 9/20 & 7/20 & 13 merge conflicts; 9 post-snapshot failures \\
+    \addlinespace[1pt]
+    \texttt{C} (contract runtime) & 19/20 & 0/20 & 19/20 & 12/13 conflicts reconciled; one \texttt{.pyc} release withheld \\
+    \addlinespace[1pt]
+    \texttt{C0} (\texttt{C} without gate) & 19/20 & 1/20 & 0/20 & 18/20 marked complete; FCR 1/20 \\
     \bottomrule
   \end{tabularx}
 \end{table}
