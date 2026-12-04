@@ -383,7 +383,10 @@ const pkg = {
     "experiment:ablation": "pnpm build && node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json",
     "experiment:protocol-sandbox": "pnpm build && node benchmarks/run-protocol-eval.mjs --mode=sandbox",
     "experiment:summarize": "node benchmarks/summarize-live-pilot.mjs",
-    "experiment:live-dry-run": "pnpm build && node benchmarks/run-live-pilot.mjs --dry-run"
+    "experiment:live-dry-run": "pnpm build && node benchmarks/run-live-pilot.mjs --dry-run",
+    "experiment:mixed:dry-run": "node benchmarks/run-mixed-harness.mjs --dry-run",
+    "experiment:mixed": "node benchmarks/run-mixed-harness.mjs",
+    "experiment:mixed:replay": "node benchmarks/replay-mixed-harness.mjs"
   },
   dependencies: pick(rootPkg.dependencies, ["@langchain/core", "@langchain/langgraph", "@opencode-ai/sdk", "ajv", "tslib", "yaml"]),
   devDependencies: pick(rootPkg.devDependencies, ["@types/node", "typescript"])
@@ -670,7 +673,7 @@ Transactional single-workspace governance runtime for verifiable multi-role AI d
 
 ## Prerequisites
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`); without it those checks report \`0/0\` visible tests instead of real counts. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and/or \`codex\` CLI credentials (not needed for \`verify:all\`).
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; without it those checks report \`0/0\` visible tests instead of real counts. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and Codex app-server (\`codex app-server\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
 
 ## Quick Start (Windows / macOS / Linux, Zero LLM Calls)
 
@@ -748,7 +751,8 @@ ${hiddenRow}
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
 | \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded benchmark reports into summary tables |
-| \`benchmarks/results/\` | Recorded paired seed reports (DeepSeek Harness ACP & Codex CLI), delivery snapshots, ablation, and summary |
+| \`benchmarks/mixed-harness/\` | Pinned C-ACP / C-AppServer / C-Mixed configuration, driver, and offline replay contract |
+| \`benchmarks/results/\` | Recorded paired seed reports (DeepSeek Harness ACP & Codex CLI), mixed-harness smoke report, delivery snapshots, ablation, and summary |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
@@ -761,6 +765,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
+- **Mixed-harness reproducibility package**: pinned config, driver, replay validator, and a sanitized one-unit ACP + app-server smoke record; a full run requires both harnesses.
 
 ## Step-by-Step Commands
 
@@ -774,6 +779,8 @@ pnpm test                              # ${keptTests.length} runtime unit test f
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:summarize              # regenerate tables from recorded seed reports
+pnpm experiment:mixed:dry-run          # zero LLM calls (validate mixed task/role/harness config)
+pnpm experiment:mixed:replay -- benchmarks/results/mixed-harness  # zero LLM calls (recompute mixed summary)
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
 Re-running the 80 live units additionally needs DeepSeek Harness ACP (\`benchmarks/results/deepseek-dsh-acp/README.md\`) and Codex CLI (\`benchmarks/CORE-EXPERIMENT-REPRO.md\`) configured for the named models (not bundled). Recorded reports are provided so all tables can be re-derived without model access.

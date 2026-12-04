@@ -17,6 +17,7 @@ import { performance } from "node:perf_hooks";
 import { parseArgs, promisify } from "node:util";
 import { createGitCollaboration, createWorkspaceCoordinator } from "../dist/runtime/adapter.js";
 import { dshBackendAdapter } from "../dist/runtime/dsh-adapter.js";
+import { CodexAppServerClient } from "../dist/runtime/codex-app-server.js";
 
 const execFile = promisify(execFileCallback);
 const repoRoot = resolve(import.meta.dirname, "..");
@@ -28,6 +29,12 @@ const { values } = parseArgs({
   options: {
     backend: { type: "string", default: "codex" },
     model: { type: "string" },
+    mixed: { type: "boolean", default: false },
+    "planner-backend": { type: "string", default: "dsh" },
+    "worker-backend": { type: "string", default: "codex" },
+    "dsh-model": { type: "string", default: "deepseek-v4-flash" },
+    "codex-model": { type: "string", default: "gpt-6-luna" },
+    "codex-protocol": { type: "string", default: "cli" },
     "reasoning-effort": { type: "string", default: "low" },
     arm: { type: "string", default: "all" },
     task: { type: "string", default: "all" },
@@ -50,10 +57,17 @@ Usage:
   node benchmarks/run-live-pilot.mjs --dry-run
   node benchmarks/run-live-pilot.mjs --task=all --arm=all --seed=1 --out=benchmarks/results/v3-s1.json
   node benchmarks/run-live-pilot.mjs --backend=dsh --model=deepseek-v4-flash --reasoning-effort=low --task=all --arm=all --seed=1 --out=benchmarks/results/deepseek/v3-s1.json --artifact-dir=benchmarks/results/deepseek/artifacts
+  node benchmarks/run-live-pilot.mjs --mixed --task=task-01-ledger-engine --arm=C --seed=1 --out=benchmarks/results/mixed/v3-s1.json
 
 Options:
   --backend=<codex|dsh>     Model execution backend (default: codex)
   --model=<id>             Model ID (Codex defaults to gpt-6-luna; DSH defaults to deepseek-v4-flash)
+  --mixed                  Bind the first role to --planner-backend and the rest to --worker-backend
+  --planner-backend=<x>   Mixed mode planner backend (default: dsh, ACP)
+  --worker-backend=<x>    Mixed mode worker backend (default: codex, app-server)
+  --dsh-model=<id>        Mixed mode DSH model (default: deepseek-v4-flash)
+  --codex-model=<id>      Mixed mode Codex model (default: gpt-6-luna)
+  --codex-protocol=<x>    Codex protocol for non-mixed runs (default: cli); mixed forces app-server
   --reasoning-effort=<x>  Reasoning level (default: low)
   --arm=<A|B1|B2|C|C0|all>  C0 reuses C coordination/reconciliation but skips the runtime publication gate
   --task=<id|all>          Task selection (default: all)
@@ -83,14 +97,42 @@ const PYTHON_COMMAND = PYTHON_EXECUTABLE && !isAbsolute(PYTHON_EXECUTABLE)
   ? resolve(repoRoot, PYTHON_EXECUTABLE)
   : PYTHON_EXECUTABLE;
 
+const MIXED = values.mixed;
+const PLANNER_BACKEND = values["planner-backend"];
+const WORKER_BACKEND = values["worker-backend"];
+const CODEX_PROTOCOL = values["codex-protocol"];
+
+function modelFor(backend) {
+  if (backend === "dsh") return values["dsh-model"] || (BACKEND === "dsh" ? MODEL : "deepseek-v4-flash");
+  if (backend === "codex") return values["codex-model"] || (BACKEND === "codex" ? MODEL : "gpt-6-luna");
+  throw new Error(`Unsupported backend: ${backend}`);
+}
+
+function roleExecution(index, reconciler = false) {
+  if (!MIXED) {
+    return {
+      backend: BACKEND,
+      protocol: BACKEND === "codex" ? CODEX_PROTOCOL : "acp",
+      model: MODEL
+    };
+  }
+  const backend = reconciler || index > 0 ? WORKER_BACKEND : PLANNER_BACKEND;
+  if (!["dsh", "codex"].includes(backend)) throw new Error(`Unsupported mixed backend: ${backend}`);
+  return {
+    backend,
+    protocol: backend === "codex" ? "app-server" : "acp",
+    model: modelFor(backend)
+  };
+}
+
 async function git(cwd, args) {
   return execFile("git", ["-c", "user.name=OGS Pilot", "-c", "user.email=pilot@ogs.local", ...args], { cwd });
 }
 
-async function runCodex(cwd, prompt) {
+async function runCodex(cwd, prompt, model = MODEL) {
   const started = performance.now();
   const args = [
-    "exec", "-m", MODEL,
+    "exec", "-m", model,
     "-c", `model_reasoning_effort=\"${REASONING_EFFORT}\"`,
     "--approve-for-me", "--skip-git-repo-check", "-C", cwd, prompt
   ];
@@ -129,7 +171,7 @@ async function runCodex(cwd, prompt) {
   });
 }
 
-async function runDsh(cwd, prompt) {
+async function runDsh(cwd, prompt, model = MODEL) {
   const started = performance.now();
   const root = resolve(cwd);
   const effectiveTools = ["apply_patch", "edit", "glob", "grep", "read", "write"];
@@ -152,7 +194,7 @@ async function runDsh(cwd, prompt) {
       roleId: "live-pilot-role",
       prompt,
       schema: undefined,
-      modelId: MODEL,
+      modelId: model,
       reasoningEffort: REASONING_EFFORT,
       workdir: root,
       directory: root,
@@ -189,7 +231,7 @@ async function runDsh(cwd, prompt) {
       signal: null,
       timedOut: /timed out/i.test(String(error?.message ?? error)),
       backend: "dsh",
-      actualModelId: MODEL,
+      actualModelId: model,
       command: "dsh --profile acp"
     };
   } finally {
@@ -197,10 +239,70 @@ async function runDsh(cwd, prompt) {
   }
 }
 
-async function runRoleModel(cwd, prompt) {
-  if (BACKEND === "codex") return runCodex(cwd, prompt);
-  if (BACKEND === "dsh") return runDsh(cwd, prompt);
-  throw new Error(`Unsupported backend: ${BACKEND}`);
+async function runCodexAppServer(cwd, prompt, model) {
+  const started = performance.now();
+  const root = resolve(cwd);
+  let client;
+  try {
+    client = await CodexAppServerClient.start({ cwd: root, timeoutMs: 15000 });
+    const result = await client.execute({
+      roleId: "live-pilot-role",
+      prompt,
+      schema: undefined,
+      modelId: model,
+      cwd: root,
+      timeoutMs: TIMEOUT_MS,
+      workspaceCapabilityPolicy: { root, read: true, write: true, command: true }
+    });
+    return {
+      ok: true,
+      elapsedMs: performance.now() - started,
+      stdout: result.stdout,
+      stderr: "",
+      exitCode: 0,
+      signal: null,
+      timedOut: false,
+      backend: "codex",
+      protocol: "app-server",
+      actualModelId: model,
+      command: "codex app-server --stdio"
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      elapsedMs: performance.now() - started,
+      stdout: "",
+      stderr: String(error?.message ?? error),
+      exitCode: null,
+      signal: null,
+      timedOut: /timed out/i.test(String(error?.message ?? error)),
+      backend: "codex",
+      protocol: "app-server",
+      actualModelId: model,
+      command: "codex app-server --stdio"
+    };
+  } finally {
+    await client?.close();
+  }
+}
+
+async function runRoleModel(cwd, prompt, backend = BACKEND, protocol = CODEX_PROTOCOL, model = MODEL) {
+  let result;
+  if (backend === "codex" && protocol === "app-server") {
+    result = await runCodexAppServer(cwd, prompt, model);
+  } else if (backend === "codex") {
+    result = await runCodex(cwd, prompt, model);
+  } else if (backend === "dsh") {
+    result = await runDsh(cwd, prompt, model);
+  } else {
+    throw new Error(`Unsupported backend: ${backend}`);
+  }
+  return {
+    ...result,
+    backend,
+    protocol: result.protocol ?? (backend === "codex" ? "cli" : "acp"),
+    actualModelId: result.actualModelId ?? model
+  };
 }
 
 async function runPytest(deliveredDir, testPath) {
@@ -394,8 +496,9 @@ async function runArmCVariant(task, taskDir, snapshotDir, armId, useReleaseGate)
     const coordinator = createWorkspaceCoordinator({ repositoryRoot: repo, evidenceDir, collaboration, workspaceId: `ws-${task.taskId}` });
     const prepared = [];
     for (const role of task.roles) prepared.push({ role, prep: await coordinator.prepare({ runId, nodeId: role.roleId, roleId: role.roleId, executionId: `exec-${role.roleId}`, baseCommit }) });
-    const roleRuns = await Promise.all(prepared.map(async ({ role, prep }) => {
-      const run = await runRoleModel(prep.worktree.path, role.prompt);
+    const roleRuns = await Promise.all(prepared.map(async ({ role, prep }, index) => {
+      const execution = roleExecution(index);
+      const run = await runRoleModel(prep.worktree.path, role.prompt, execution.backend, execution.protocol, execution.model);
       try {
         const committed = await coordinator.commit({ runId, nodeId: role.roleId, roleId: role.roleId, worktree: prep.worktree, message: `role ${role.roleId} output`, checkpoint: prep.checkpoint });
         return { roleId: role.roleId, ...run, committed };
@@ -423,7 +526,8 @@ async function runArmCVariant(task, taskDir, snapshotDir, armId, useReleaseGate)
     if (mergeStatus === "conflict" && task.reconcilerPrompt) {
       const diffs = await Promise.all(candidates.map(async (candidate) => `--- role ${candidate.roleId} ---\n${(await git(repo, ["diff", baseCommit, candidate.committed.roleCommit.resultCommit])).stdout}`));
       const recPrep = await coordinator.prepare({ runId, nodeId: "reconciler", roleId: "reconciler", executionId: "exec-reconciler", baseCommit });
-      const recRun = await runRoleModel(recPrep.worktree.path, `${task.reconcilerPrompt}\n\nImmutable upstream role diffs:\n${diffs.join("\n")}`);
+      const recExecution = roleExecution(task.roles.length, true);
+      const recRun = await runRoleModel(recPrep.worktree.path, `${task.reconcilerPrompt}\n\nImmutable upstream role diffs:\n${diffs.join("\n")}`, recExecution.backend, recExecution.protocol, recExecution.model);
       const recRecord = { roleId: "reconciler", ...recRun };
       try {
         const recCommit = await coordinator.commit({ runId, nodeId: "reconciler", roleId: "reconciler", worktree: recPrep.worktree, message: "bounded review reconciliation", checkpoint: recPrep.checkpoint });
@@ -523,6 +627,14 @@ async function main() {
   const selected = await loadTasks();
   if (!selected.length) throw new Error(`No matching tasks found for --task=${values.task}`);
   if (!["codex", "dsh"].includes(BACKEND)) throw new Error(`Unsupported backend: ${BACKEND}`);
+  if (!["cli", "app-server"].includes(CODEX_PROTOCOL)) throw new Error(`Unsupported Codex protocol: ${CODEX_PROTOCOL}`);
+  if (MIXED) {
+    if (!["codex", "dsh"].includes(PLANNER_BACKEND)) throw new Error(`Unsupported planner backend: ${PLANNER_BACKEND}`);
+    if (!["codex", "dsh"].includes(WORKER_BACKEND)) throw new Error(`Unsupported worker backend: ${WORKER_BACKEND}`);
+    if (PLANNER_BACKEND === "codex" && WORKER_BACKEND === "codex") {
+      throw new Error("--mixed requires at least one ACP and one app-server side");
+    }
+  }
   if (values["dry-run"]) {
     let backendVersion = "unavailable (skipped in --dry-run)";
     if (BACKEND === "codex") {
@@ -543,6 +655,9 @@ async function main() {
   const selectedArms = values.arm === "all" ? ["A", "B1", "B2", "C"] : [values.arm];
   const runners = { A: runArmA, B1: runArmB1, B2: runArmB2, C: runArmC, C0: runArmCNoGate };
   if (selectedArms.some((arm) => !runners[arm])) throw new Error(`Unsupported arm: ${values.arm}`);
+  if (MIXED && selectedArms.some((arm) => arm !== "C" && arm !== "C0")) {
+    throw new Error("--mixed supports only arm C or C0; run A/B1/B2 as single-harness controls");
+  }
   const results = [];
   const taskMap = new Map(selected.map((entry) => [entry.task.taskId, entry]));
   for (const { task, taskDir } of selected) {
@@ -567,7 +682,16 @@ async function main() {
   }));
   const report = {
     protocolVersion: "v3-no-oracle-leakage", backend: BACKEND,
-    backendProfile: BACKEND === "dsh" ? "dsh --profile acp" : "codex exec",
+    mixed: MIXED,
+    roleExecution: MIXED
+      ? {
+          planner: { backend: PLANNER_BACKEND, protocol: PLANNER_BACKEND === "codex" ? "app-server" : "acp", model: modelFor(PLANNER_BACKEND) },
+          worker: { backend: WORKER_BACKEND, protocol: WORKER_BACKEND === "codex" ? "app-server" : "acp", model: modelFor(WORKER_BACKEND) }
+        }
+      : null,
+    backendProfile: MIXED
+      ? `${PLANNER_BACKEND} ACP + ${WORKER_BACKEND} app-server`
+      : (BACKEND === "dsh" ? "dsh --profile acp" : "codex exec"),
     nativeToolPolicy: BACKEND === "dsh" ? ["apply_patch", "edit", "glob", "grep", "read", "write"] : "Codex defaults under the existing pilot runner",
     testRunner: PYTHON_EXECUTABLE ? { command: "python -m pytest", pythonPathConfigured: Boolean(PYTHON_PATH) } : { command: "pytest", pythonPathConfigured: false },
     model: MODEL, reasoningEffort: REASONING_EFFORT,
