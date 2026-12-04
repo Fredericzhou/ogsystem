@@ -13,6 +13,17 @@ resolves through a v2 Harness Template; historical Profile/Tool and `exec.bind` 
 | `medical-quorum-consultation/` | Quorum Join, context projection, and flow contract |
 | `legal-rag-dev-team/` | Parallel delivery planning, strict handoff, and review |
 
+## Semantic coverage retained in the public artifact
+
+These examples are intentionally retained in the clean-room artifact and validated offline by
+`pnpm run test:examples`; packaging must not drop them:
+
+- `architecture-debate/` — parallel split, all-of join, bounded rework loop;
+- `work-handoff-review/` (exported from `gate-c-software/`) — explicit handoff, context projection, review;
+- `quorum-review-board/` (exported from `medical-quorum-consultation/`) — quorum join (2-of-3).
+
+A mixed-harness example is added separately and does not replace these semantic examples.
+
 ## Smoke Commands
 
 ```bash
