@@ -58,7 +58,7 @@
 \address[a]{Independent Researcher, Shanghai, China}
 
 \begin{abstract}
-Multi-role AI workflows let teams of specialized agents work in parallel on the same software project, but coordination alone does not make their changes safe to deliver. Work can be lost, a handoff can point to an unverified version, conflicts can remain unresolved, and a run can be reported complete before anyone has checked the result. OGSystem addresses this delivery gap: it separates role coordination from release, records what each role produced and handed over, and publishes a result only after the workflow's declared checks pass. Failed checks block publication and leave the current project state unchanged; parallel work can wait for all required contributions, and rework can be bounded. The resulting record lets teams inspect how a delivery was produced instead of trusting an agent's summary. OGSystem thereby gives multi-role projects a reusable, auditable delivery layer that complements existing agent frameworks and supports both engineering and regulated workflows.
+Multi-role AI workflows let teams of specialized agents work in parallel on the same software project, often on different agent platforms, but coordination alone does not make their changes safe to deliver. Work can be lost, a handoff can point to an unverified version, conflicts can remain unresolved, and a run can be reported complete before anyone has checked the result. OGSystem addresses this delivery gap: it separates role coordination from release, lets each role run on its own agent platform under one delivery contract, records what each role produced and handed over, and publishes a result only after the workflow's declared checks pass. Failed checks block publication and leave the current project state unchanged; parallel work can wait for all required contributions, and rework can be bounded. The resulting record lets teams inspect how a delivery was produced instead of trusting an agent's summary. OGSystem thereby gives multi-role projects a reusable, auditable delivery layer that is independent of any single agent framework and supports both engineering and regulated workflows.
 \end{abstract}
 
 \begin{keyword}
@@ -76,7 +76,7 @@ An analysis of more than 1,600 annotated traces across seven multi-agent framewo
 
 Related software addresses parts of multi-agent development. ChatDev~\cite{b3}, MetaGPT~\cite{b4}, and AutoGen~\cite{b5} organize communication among specialized agents; LangGraph~\cite{b6} provides explicit workflow control. SWE-bench~\cite{b9} evaluates issue resolution, while SWE-agent~\cite{b10} and OpenHands~\cite{b11} provide agent interfaces and environments; Auditable Agents~\cite{b13} relates agent actions to requirements. OGSystem focuses on a narrower software task: coordinating changes in a shared Git repository and deciding, from explicit checks and recorded evidence, whether a candidate can be published. It complements these systems rather than replacing them.
 
-OGSystem's primary contribution is a contract-based release process for repository changes: parallel work is isolated, handoffs refer to committed content, and publication depends on checks performed by the runtime. Audit records make those decisions inspectable. An extended finite-state machine (EFSM), a standard model for systems whose transitions depend on state and data~\cite{b19}, supplies conditional role transitions, joins, and bounded rework; this is an application of an established formalism, not a new theory. The implementation uses Git Worktrees as a local engineering mechanism, with Git LFS for large files. Its four-layer architecture separates workflow declarations, backend configuration, repository operations, and evidence collection (Fig.~\ref{fig:layers}).
+OGSystem's primary contribution is a contract-based release process for repository changes: parallel work is isolated, handoffs refer to committed content, and publication depends on checks performed by the runtime. A key design choice is harness-neutral role execution: each role is bound to its own execution setting, so one workflow can mix agent harnesses such as DeepSeek Harness ACP and Codex CLI instead of forcing every role through a single harness. Audit records make those decisions inspectable. An extended finite-state machine (EFSM), a standard model for systems whose transitions depend on state and data~\cite{b19}, supplies conditional role transitions, joins, and bounded rework; this is an application of an established formalism, not a new theory. The implementation uses Git Worktrees as a local engineering mechanism, with Git LFS for large files. Its four-layer architecture separates workflow declarations, role execution settings, repository operations, and evidence collection (Fig.~\ref{fig:layers}).
 
 \section{Software Description}
 \label{sec:software}
@@ -84,13 +84,13 @@ OGSystem's primary contribution is a contract-based release process for reposito
 \subsection{Workflow and Architecture Overview}
 \label{sec:architecture}
 
-Figure~\ref{fig:layers} shows how OGSystem separates workflow rules, model/backend settings, repository changes, and records. The separation assigns all changes to the authoritative repository to one execution layer; the diagram summarizes responsibilities, while the runtime checks described below enforce the contract.
+Figure~\ref{fig:layers} shows how OGSystem separates workflow rules, role execution settings, repository changes, and records. The separation assigns all changes to the authoritative repository to one execution layer; the diagram summarizes responsibilities, while the runtime checks described below enforce the contract.
 
 \ospinput{figures}{fig1-architecture}
 
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \item \textbf{Workflow rules} describe roles, allowed transitions, parallel joins, handoff fields, and rework limits. The compiler checks these declarations before execution.
-  \item \textbf{Backend settings} bind each role to a model, tool set, and execution environment. Before dispatch, the runtime checks that requested tools are available and that the backend can enforce the requested restrictions; unsupported restrictions stop the run.
+  \item \textbf{Role execution settings} bind each role to a harness, model, tool set, and environment; different roles may use different harnesses, so a workflow can mix agent platforms while retaining one delivery contract. Before dispatch, the runtime checks that requested tools are available and that the selected harness can enforce the requested restrictions; unsupported restrictions stop the run.
   \item \textbf{Repository operations} run each role in a separate Git Worktree based on a known commit. Worktrees isolate working directories while sharing the Git repository; they are not operating-system sandboxes. Only the execution layer updates the project reference (the Git reference that identifies the current delivered version) or publishes a release. Git Worktrees are the implementation substrate, not a new isolation primitive.
   \item \textbf{Evidence records} connect role commits, content digests, workflow events, and release decisions. A reader can check these records after a run without asking a model to explain what happened.
 \end{itemize}
@@ -117,7 +117,7 @@ For parallel work, each role's contribution is tracked as pending, arrived, skip
 \subsection{Implementation and Verification Resources}
 \label{sec:implementation}
 
-The TypeScript implementation keeps workflow checks and repository operations separate from model adapters. The archive documents implementation details; version, license, platform, and package metadata appear in Table~\ref{tab:metadata}.
+The implementation keeps workflow checks and repository operations separate from model adapters. The archive documents implementation details; version, license, platform, and package metadata appear in Table~\ref{tab:metadata}.
 
 \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
   \item The runtime uses LangGraph for workflow stepping and provides adapters for model execution. Git operations remain local to the project workspace; a Git Worktree is a way to separate files and commits, not a security boundary.
@@ -127,7 +127,7 @@ The TypeScript implementation keeps workflow checks and repository operations se
 \section{Quick Start and Example}
 \label{sec:example}
 
-The frozen \texttt{v1.0.0} archive can be built and exercised without model credentials. From the archive root, run:
+The TypeScript package in the frozen \texttt{v1.0.0} archive can be built and exercised without model credentials. From the archive root, run:
 
 \begin{lstlisting}[language=bash]
 pnpm install --frozen-lockfile
@@ -152,7 +152,7 @@ All three workflow examples, the mock pipeline, the unit tests, the EFSM checks,
 \section{Verification and Descriptive Evaluation}
 \label{sec:evaluation}
 
-The live study uses five frozen Python tasks, two execution-order seeds, and four arms (\texttt{A}, \texttt{B1}, \texttt{B2}, and \texttt{C}), for 80 units, plus 20 matched C0 units that retain C's coordination and reconciliation path but omit the publication gate. Arms are separate model runs, so conditions are matched but outputs vary. Hidden tests run after each delivery snapshot and are outside the gate; the study does not execute the full compiled EFSM stack. Raw reports, task definitions, and backend settings are in the archive.
+The live study uses five frozen Python tasks, two execution-order seeds, and four arms (\texttt{A}, \texttt{B1}, \texttt{B2}, and \texttt{C}), for 80 units, plus 20 matched C0 units that retain C's coordination and reconciliation path but omit the publication gate. Arms are separate model runs, so conditions are matched but outputs vary. Hidden tests run after each delivery snapshot and are outside the gate; the study does not execute the full compiled EFSM stack. Raw reports, task definitions, and backend settings are in the archive. The study is a functional validation of the runtime's delivery controls—contract handoffs, fail-closed release, and audit evidence—not a comparison of models or harnesses. Each live run binds all roles to one harness; a mixed-harness workflow is supported by role execution settings and exercised by the offline configuration tests, but its end-to-end evaluation remains future work.
 
 \texttt{RawPass} means the post-snapshot tests passed. For arms without a gate, completion is successful role-process exit; for C it requires a published release. FCR is the fraction of runs reported complete that fail the independent tests; verified delivery adds role attribution, canonical repository integrity, a verified artifact digest, and fail-closed handling. Table~\ref{tab:evaluation} summarizes the outcomes.
 
@@ -172,7 +172,7 @@ Two limitations bound the results. First, attribution is not fully isolated: the
 
 The software targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners in regulated workflows who must inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
 
-Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external CLI/ACP backends, so it can sit above platforms such as OpenHands~\cite{b11} without changing models. Because commits and SHA-256 digests are file-agnostic, the contract also applies to technical reports and multi-reviewer documents. No third-party production adoption or external user study is claimed; the \texttt{v1.0.0} release is publicly available under Apache-2.0 at \url{https://github.com/maplezhou13/ogs}.
+Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external CLI/ACP backends, so it can sit above platforms such as OpenHands~\cite{b11} without changing models. Because role execution settings are independent, one workflow can mix harnesses instead of committing every role to a single agent stack; this avoids single-platform lock-in while keeping one delivery contract. Because commits and SHA-256 digests are file-agnostic, the contract also applies to technical reports and multi-reviewer documents. No third-party production adoption or external user study is claimed; the \texttt{v1.0.0} release is publicly available under Apache-2.0 at \url{https://github.com/maplezhou13/ogs}.
 
 \section{Conclusions}
 \label{sec:conclusions}
