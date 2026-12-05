@@ -1,3 +1,6 @@
+import heapq
+
+
 def has_cycle(deps: dict[str, list[str]]) -> bool:
     """Return True if dependency graph contains a cycle."""
     state: dict[str, int] = {}
@@ -24,8 +27,6 @@ def topo_sort_prioritized(
     Among ready tasks, pick highest priority first, then lexicographically smallest task_id.
     Raise ValueError if a cycle exists.
     """
-    import heapq
-
     nodes: set[str] = set(deps)
     for prereqs in deps.values():
         nodes.update(prereqs)
@@ -33,12 +34,11 @@ def topo_sort_prioritized(
     indegree: dict[str, int] = {node: 0 for node in nodes}
     dependents: dict[str, list[str]] = {node: [] for node in nodes}
 
-    for node, prereqs in deps.items():
-        for prereq in set(prereqs):
-            indegree[node] += 1
-            dependents[prereq].append(node)
+    for task, prereqs in deps.items():
+        for prereq in prereqs:
+            dependents[prereq].append(task)
+            indegree[task] += 1
 
-    # Heap orders by highest priority first, then task_id ascending.
     ready: list[tuple[int, str]] = [
         (-priorities.get(node, 0), node)
         for node in nodes
@@ -48,9 +48,9 @@ def topo_sort_prioritized(
 
     order: list[str] = []
     while ready:
-        _, node = heapq.heappop(ready)
-        order.append(node)
-        for dependent in dependents[node]:
+        _, task = heapq.heappop(ready)
+        order.append(task)
+        for dependent in dependents[task]:
             indegree[dependent] -= 1
             if indegree[dependent] == 0:
                 heapq.heappush(

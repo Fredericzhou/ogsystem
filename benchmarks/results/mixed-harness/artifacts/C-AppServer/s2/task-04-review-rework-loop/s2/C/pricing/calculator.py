@@ -1,4 +1,4 @@
-from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 
 
 def apply_discount(amount: float, rate: float) -> float:
@@ -7,49 +7,43 @@ def apply_discount(amount: float, rate: float) -> float:
     amount must be non-negative and rate must be between 0 and 1 inclusive.
     Raise ValueError for invalid inputs. Rounding is decimal half-up.
     """
-    amount_decimal = _as_decimal(amount, "amount")
-    rate_decimal = _as_decimal(rate, "rate")
+    # Use the input's decimal spelling so values such as 1.005 retain their
+    # intended decimal value instead of a binary float approximation.
+    def as_decimal(value: object) -> Decimal:
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+            raise ValueError("amount and rate must be finite numbers")
+        try:
+            result = Decimal(str(value))
+        except (InvalidOperation, ValueError, TypeError):
+            raise ValueError("amount and rate must be finite numbers") from None
+        if not result.is_finite():
+            raise ValueError("amount and rate must be finite numbers")
+        return result
 
-    if amount_decimal < 0:
+    decimal_amount = as_decimal(amount)
+    decimal_rate = as_decimal(rate)
+
+    if decimal_amount < 0:
         raise ValueError("amount must be non-negative")
-    if not Decimal(0) <= rate_decimal <= Decimal(1):
+    if not Decimal(0) <= decimal_rate <= Decimal(1):
         raise ValueError("rate must be between 0 and 1 inclusive")
 
-    # Decimal's default precision can reject large amounts when quantizing to
-    # cents. Size the context for both the product and its integer digits.
+    # Decimal arithmetic uses the active context. Expand it to preserve the
+    # exact product and enough integral digits for cent quantization, including
+    # large finite values that exceed the default precision of 28 digits.
     precision = max(
         28,
-        len(amount_decimal.as_tuple().digits)
-        + len(rate_decimal.as_tuple().digits)
-        + 4,
-        amount_decimal.adjusted() + 4 if amount_decimal else 4,
+        len(decimal_amount.as_tuple().digits)
+        + len(decimal_rate.as_tuple().digits)
+        + 2,
+        decimal_amount.adjusted() + 3,
     )
     try:
         with localcontext() as context:
             context.prec = precision
-            discounted = amount_decimal * (Decimal(1) - rate_decimal)
-            rounded = discounted.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    except DecimalException as exc:
-        raise ValueError("amount and rate must be finite numeric values") from exc
-
-    try:
-        result = float(rounded)
-    except OverflowError as exc:
-        raise ValueError("discounted amount is outside the supported range") from exc
-    if result == float("inf"):
-        raise ValueError("discounted amount is outside the supported range")
-    return result
-
-
-def _as_decimal(value: float, name: str) -> Decimal:
-    """Convert supported numeric inputs without importing float artifacts."""
-    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
-        raise ValueError(f"{name} must be a finite numeric value")
-
-    try:
-        result = Decimal(str(value))
-    except (ValueError, TypeError, ArithmeticError) as exc:
-        raise ValueError(f"{name} must be a finite numeric value") from exc
-    if not result.is_finite():
-        raise ValueError(f"{name} must be a finite numeric value")
-    return result
+            discounted = (decimal_amount * (Decimal(1) - decimal_rate)).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+    except InvalidOperation:
+        raise ValueError("amount is too large to round to cents") from None
+    return float(discounted)

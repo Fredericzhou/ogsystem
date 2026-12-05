@@ -210,7 +210,7 @@ debate-summary[Role:debate-summary] -->|READY| end[End]
 
 在 B2 中，朴素合并在 DeepSeek 的 10 个单元中遇到 6 次冲突，在 Codex 的 10 个单元中遇到 7 次冲突。按进程退出代理，B2 将全部 13 个冲突单元记为完成，其中 9 个未通过后置测试，因此合计 FCR 为 `9/20`，研究定义的 verified delivery 为 `7/20`。C 的协调器解决了 DeepSeek 下全部 `6/6` 次冲突和 Codex 下 `6/7` 次冲突。Codex 剩余冲突来自 shell 生成的 Python 字节码文件；运行时扣留了该发布，规范项目引用未改变。C 发布 `19/20` 个单元，这 19 个均通过独立后置测试，verified delivery 也是 `19/20`。C0 未发生合并冲突；20 个单元中 19 个通过后置测试，18 个被进程退出代理记为完成，FCR 为 `1/18`，verified delivery 为 `0/20`。由于 C0 未启用发布门禁，这个 0/20 是指标定义所致，并不表示测试失败。DeepSeek C0 的 FCR 为 `0/8`（`8/10` 被记为完成）；Codex C0 的 FCR 为 `1/10`（`10/10` 被记为完成）。这些结果与“运行时发布门禁改善交付判定并留下可核验记录”的解释一致，但各实验臂是独立模型运行，并未重放相同模型输出，因此不能视为完整的因果分离。主实验 B2 与 C 的 Wilson 95% 区间按单次运行单元计算，未校正跨种子和后端重复任务造成的聚类。
 
-另一个 30 单元跨 harness pilot（3 条件 × 5 任务 × 2 seeds）分别将全部角色绑定到 ACP、全部角色绑定到 Codex app-server，以及 ACP planner 配合 app-server workers。30 个单元均发布 release 并通过后置测试；每个条件均为 10/10 verified delivery，且 87 个 role runs 全部具备完整的 backend/protocol 归属。由于没有失败样本，该 pilot 支持协议兼容性，不用于估计失败率。
+另一个 30 单元跨 harness pilot（3 条件 × 5 任务 × 2 seeds）分别将全部角色绑定到 ACP、全部角色绑定到 Codex app-server，以及 ACP planner 配合 app-server workers。30 个单元均发布 release 并通过后置测试；每个条件均为 10/10 verified delivery，且 86 个 role runs 全部具备完整的 backend/protocol 归属。由于没有失败样本，该 pilot 支持协议兼容性，不用于估计失败率。
 
 离线确定性检查包含 6 条定向故障轨迹。运行时阻止了全部 6 项目标不变量违规；无护栏基线中 6 项违规均出现。Apache-2.0 纯净验证套件通过 39 个文件中的 234 项单元测试、3 个可运行示例、脚本化模拟流水线和 5 项真实 Git 沙箱检查。
 

@@ -20,11 +20,9 @@ def total_value(catalog: dict[str, Product], quantities: dict[str, int]) -> floa
     """Return the sum of unit_price * quantity; reject unknown IDs or negative quantities."""
     total = 0.0
     for product_id, quantity in quantities.items():
+        if product_id not in catalog:
+            raise KeyError(product_id)
         if quantity < 0:
-            raise ValueError(f"quantity for {product_id!r} must be non-negative")
-        try:
-            product = catalog[product_id]
-        except KeyError:
-            raise KeyError(product_id) from None
-        total += product.unit_price * quantity
+            raise ValueError(f"quantity cannot be negative: {product_id}")
+        total += catalog[product_id].unit_price * quantity
     return total

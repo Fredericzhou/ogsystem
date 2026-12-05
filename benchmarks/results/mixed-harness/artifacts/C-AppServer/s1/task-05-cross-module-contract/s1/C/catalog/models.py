@@ -11,9 +11,9 @@ class Product:
 
     def __post_init__(self) -> None:
         """Reject empty identifiers/names and negative prices."""
-        if not isinstance(self.product_id, str) or not self.product_id:
-            raise ValueError("product_id must be a non-empty string")
-        if not isinstance(self.name, str) or not self.name:
-            raise ValueError("name must be a non-empty string")
+        if not self.product_id:
+            raise ValueError("product_id must not be empty")
+        if not self.name:
+            raise ValueError("name must not be empty")
         if self.unit_price < 0:
             raise ValueError("unit_price must be non-negative")

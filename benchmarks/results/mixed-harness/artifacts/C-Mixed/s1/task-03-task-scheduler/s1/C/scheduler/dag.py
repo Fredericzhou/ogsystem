@@ -27,36 +27,35 @@ def topo_sort_prioritized(
     Among ready tasks, pick highest priority first, then lexicographically smallest task_id.
     Raise ValueError if a cycle exists.
     """
-    # Collect every task, including prerequisites that are not explicit keys.
-    tasks: set[str] = set(deps)
+    # Include every task mentioned, whether it is a key or only a prerequisite.
+    nodes: set[str] = set(deps)
     for prereqs in deps.values():
-        tasks.update(prereqs)
+        nodes.update(prereqs)
 
-    # Build the graph, ignoring duplicate prerequisite entries.
-    successors: dict[str, list[str]] = {task: [] for task in tasks}
-    indegree: dict[str, int] = {task: 0 for task in tasks}
-    for task, prereqs in deps.items():
-        for prereq in dict.fromkeys(prereqs):
-            successors[prereq].append(task)
-            indegree[task] += 1
+    # Deduplicate edges so repeated prerequisites count only once.
+    prereq_sets = {node: set(deps.get(node, [])) for node in nodes}
+    dependents: dict[str, set[str]] = {node: set() for node in nodes}
+    indegree: dict[str, int] = {node: 0 for node in nodes}
+    for node, prereqs in prereq_sets.items():
+        indegree[node] = len(prereqs)
+        for prereq in prereqs:
+            dependents[prereq].add(node)
 
+    # Min-heap keyed by (-priority, task_id): highest priority, then smallest id.
     ready: list[tuple[int, str]] = [
-        (-priorities.get(task, 0), task)
-        for task, degree in indegree.items()
-        if degree == 0
+        (-priorities.get(node, 0), node) for node in nodes if indegree[node] == 0
     ]
     heapq.heapify(ready)
 
-    result: list[str] = []
+    order: list[str] = []
     while ready:
-        _, task = heapq.heappop(ready)
-        result.append(task)
-        for successor in successors[task]:
-            indegree[successor] -= 1
-            if indegree[successor] == 0:
-                heapq.heappush(ready, (-priorities.get(successor, 0), successor))
+        _, node = heapq.heappop(ready)
+        order.append(node)
+        for dependent in dependents[node]:
+            indegree[dependent] -= 1
+            if indegree[dependent] == 0:
+                heapq.heappush(ready, (-priorities.get(dependent, 0), dependent))
 
-    if len(result) != len(tasks):
+    if len(order) != len(nodes):
         raise ValueError("dependency graph contains a cycle")
-
-    return result
+    return order

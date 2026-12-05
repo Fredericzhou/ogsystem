@@ -56,8 +56,9 @@ three conditions even though every condition runs arm `C`.
 
 ## Reproducibility contract
 
-1. The task suite, seeds, role-to-harness mapping, model IDs, and reasoning level are pinned in
-   `config.json`.
+1. The task suite, seeds, role-to-harness mapping, and model IDs are pinned in
+   `config.json`. Reasoning level uses each harness's default unless
+   `config.reasoningEffort` explicitly overrides it.
 2. Raw per-unit reports are retained. The replay script groups results by `conditionId`,
    re-derives completion, false completions, FCR, verified delivery, audit completeness, and
    protocol attribution without model calls, and writes a per-condition summary. Replay reads the

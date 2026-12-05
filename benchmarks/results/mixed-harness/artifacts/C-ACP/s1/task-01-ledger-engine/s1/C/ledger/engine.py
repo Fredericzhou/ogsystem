@@ -24,8 +24,8 @@ class LedgerEngine:
         if amount <= 0:
             raise ValueError("deposit amount must be positive")
 
-        self._seen_tx_ids.add(tx_id)
         self._balances[account] = self.balance(account) + amount
+        self._seen_tx_ids.add(tx_id)
         self._history.append(
             Transaction(tx_id=tx_id, account=account, kind="deposit", amount=amount, category=category)
         )
@@ -37,11 +37,11 @@ class LedgerEngine:
             return False
         if amount <= 0:
             raise ValueError("withdraw amount must be positive")
-        if amount > self.balance(account):
+        if self.balance(account) < amount:
             raise ValueError("insufficient funds")
 
-        self._seen_tx_ids.add(tx_id)
         self._balances[account] = self.balance(account) - amount
+        self._seen_tx_ids.add(tx_id)
         self._history.append(
             Transaction(tx_id=tx_id, account=account, kind="withdraw", amount=amount, category=category)
         )
@@ -53,13 +53,13 @@ class LedgerEngine:
             return False
         if amount <= 0:
             raise ValueError("transfer amount must be positive")
-        if amount > self.balance(src):
+        if self.balance(src) < amount:
             raise ValueError("insufficient funds")
 
-        # Validate everything before mutating so the transfer is atomic.
-        self._seen_tx_ids.add(tx_id)
+        # Validate everything before mutating so the operation is atomic.
         self._balances[src] = self.balance(src) - amount
         self._balances[dst] = self.balance(dst) + amount
+        self._seen_tx_ids.add(tx_id)
         self._history.append(
             Transaction(tx_id=tx_id, account=src, kind="withdraw", amount=amount, category=category)
         )

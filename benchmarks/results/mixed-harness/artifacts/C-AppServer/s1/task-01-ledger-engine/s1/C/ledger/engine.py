@@ -35,10 +35,11 @@ class LedgerEngine:
             return False
         if amount <= 0:
             raise ValueError("amount must be positive")
-        if self.balance(account) < amount:
+        current_balance = self.balance(account)
+        if amount > current_balance:
             raise ValueError("insufficient funds")
 
-        self._balances[account] = self.balance(account) - amount
+        self._balances[account] = current_balance - amount
         self._history.append(Transaction(tx_id, account, "withdraw", amount, category))
         self._seen_tx_ids.add(tx_id)
         return True
@@ -49,11 +50,13 @@ class LedgerEngine:
             return False
         if amount <= 0:
             raise ValueError("amount must be positive")
-        if self.balance(src) < amount:
+        source_balance = self.balance(src)
+        if amount > source_balance:
             raise ValueError("insufficient funds")
 
-        # Validate before mutating either account so a failed transfer is atomic.
-        self._balances[src] = self.balance(src) - amount
+        # Validate everything before changing either account so a failed
+        # transfer cannot leave a partial debit behind.
+        self._balances[src] = source_balance - amount
         self._balances[dst] = self.balance(dst) + amount
         self._history.extend(
             (

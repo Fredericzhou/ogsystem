@@ -1,29 +1,21 @@
-from decimal import Decimal, localcontext
-
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 
 _CENT = Decimal("0.01")
+_ZERO = Decimal(0)
+_ONE = Decimal(1)
 
 
-def _to_decimal(value: object, name: str) -> Decimal:
-    """Convert a numeric input to an exact ``Decimal`` or raise ``ValueError``."""
-    if isinstance(value, bool):
-        raise ValueError(f"{name} must be a number, not a boolean")
-
-    if isinstance(value, Decimal):
-        result = value
-    elif isinstance(value, int):
-        result = Decimal(value)
-    elif isinstance(value, float):
-        # str() avoids exposing the binary floating-point representation, so
-        # 0.1 is treated as the decimal value 0.1.
-        result = Decimal(str(value))
-    else:
-        raise ValueError(f"{name} must be a number")
-
-    if not result.is_finite():
-        raise ValueError(f"{name} must be finite")
-
-    return result
+def _to_finite_decimal(name: str, value: int | float | Decimal) -> Decimal:
+    """Convert a numeric input to Decimal, rejecting invalid values."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise ValueError(f"{name} must be a finite number")
+    try:
+        converted = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a finite number") from exc
+    if not converted.is_finite():
+        raise ValueError(f"{name} must be a finite number")
+    return converted
 
 
 def apply_discount(amount: float, rate: float) -> float:
@@ -32,31 +24,26 @@ def apply_discount(amount: float, rate: float) -> float:
     amount must be non-negative and rate must be between 0 and 1 inclusive.
     Raise ValueError for invalid inputs. Rounding is decimal half-up.
     """
-    amount_decimal = _to_decimal(amount, "amount")
-    rate_decimal = _to_decimal(rate, "rate")
+    amount_decimal = _to_finite_decimal("amount", amount)
+    rate_decimal = _to_finite_decimal("rate", rate)
 
-    if amount_decimal < 0:
+    if amount_decimal < _ZERO:
         raise ValueError("amount must be non-negative")
-    if rate_decimal < 0 or rate_decimal > 1:
+    if rate_decimal < _ZERO or rate_decimal > _ONE:
         raise ValueError("rate must be between 0 and 1 inclusive")
 
-    # Work with exact integer ratios so neither the discount calculation nor
-    # the final cent rounding is affected by the current decimal context.
-    try:
-        amount_numerator, amount_denominator = amount_decimal.as_integer_ratio()
-        rate_numerator, rate_denominator = rate_decimal.as_integer_ratio()
-    except (OverflowError, ValueError) as exc:
-        raise ValueError("amount and rate must produce a finite result") from exc
+    amount_digits = len(amount_decimal.as_tuple().digits)
+    rate_digits = len(rate_decimal.as_tuple().digits)
+    rate_scale = max(0, -rate_decimal.as_tuple().exponent)
 
-    numerator = amount_numerator * (rate_denominator - rate_numerator)
-    denominator = amount_denominator * rate_denominator
-
-    # Both values are non-negative, so decimal half-up is
-    # floor(value * 100 + 1/2) cents.
-    cents = (200 * numerator + denominator) // (2 * denominator)
-
+    # Keep both (1 - rate) and the multiplication exact, leaving the single
+    # half-up quantize as the only rounding step.
+    precision = max(28, amount_digits + rate_digits + rate_scale + 2)
     with localcontext() as context:
-        context.prec = max(28, len(str(cents)) + 2)
-        rounded = Decimal(cents) * _CENT
+        context.prec = precision
+        discounted = amount_decimal * (_ONE - rate_decimal)
+        # Large magnitudes need extra digits to represent their cents exactly.
+        context.prec = max(context.prec, max(0, discounted.adjusted()) + 4)
+        rounded = discounted.quantize(_CENT, rounding=ROUND_HALF_UP)
 
     return float(rounded)

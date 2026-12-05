@@ -1,3 +1,6 @@
+import heapq
+
+
 def has_cycle(deps: dict[str, list[str]]) -> bool:
     """Return True if dependency graph contains a cycle."""
     state: dict[str, int] = {}
@@ -24,34 +27,29 @@ def topo_sort_prioritized(
     Among ready tasks, pick highest priority first, then lexicographically smallest task_id.
     Raise ValueError if a cycle exists.
     """
-    import heapq
-
-    # Include prerequisite-only nodes as tasks with no prerequisites of their own.
-    tasks = set(deps)
+    nodes = set(deps)
     for prerequisites in deps.values():
-        tasks.update(prerequisites)
+        nodes.update(prerequisites)
 
-    indegree = {task: 0 for task in tasks}
-    dependents = {task: [] for task in tasks}
-    for task, prerequisites in deps.items():
-        indegree[task] += len(prerequisites)
+    dependents: dict[str, list[str]] = {node: [] for node in nodes}
+    indegree = {node: 0 for node in nodes}
+    for task_id, prerequisites in deps.items():
+        indegree[task_id] = len(prerequisites)
         for prerequisite in prerequisites:
-            dependents[prerequisite].append(task)
+            dependents[prerequisite].append(task_id)
 
-    # Negating priority makes the heap return higher-priority tasks first;
-    # task_id provides deterministic ascending order for ties.
-    ready = [(-priorities.get(task, 0), task) for task in tasks if indegree[task] == 0]
+    ready = [(-priorities.get(node, 0), node) for node in nodes if indegree[node] == 0]
     heapq.heapify(ready)
 
-    order = []
+    order: list[str] = []
     while ready:
-        _, task = heapq.heappop(ready)
-        order.append(task)
-        for dependent in dependents[task]:
+        _, task_id = heapq.heappop(ready)
+        order.append(task_id)
+        for dependent in dependents[task_id]:
             indegree[dependent] -= 1
             if indegree[dependent] == 0:
                 heapq.heappush(ready, (-priorities.get(dependent, 0), dependent))
 
-    if len(order) != len(tasks):
+    if len(order) != len(nodes):
         raise ValueError("dependency graph contains a cycle")
     return order

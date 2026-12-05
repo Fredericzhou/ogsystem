@@ -26,22 +26,22 @@ def topo_sort_prioritized(
     """
     import heapq
 
-    # Include prerequisite-only tasks as nodes too; they have no prerequisites
-    # unless they also appear as a key in deps.
     tasks = set(deps)
     for prerequisites in deps.values():
         tasks.update(prerequisites)
 
     dependents: dict[str, list[str]] = {task: [] for task in tasks}
-    remaining: dict[str, int] = {task: 0 for task in tasks}
-
+    remaining_prerequisites = {task: 0 for task in tasks}
     for task, prerequisites in deps.items():
-        # A repeated prerequisite is still a single dependency edge.
-        for prerequisite in set(prerequisites):
+        remaining_prerequisites[task] = len(prerequisites)
+        for prerequisite in prerequisites:
             dependents[prerequisite].append(task)
-            remaining[task] += 1
 
-    ready = [(-priorities.get(task, 0), task) for task in tasks if remaining[task] == 0]
+    ready = [
+        (-priorities.get(task, 0), task)
+        for task, count in remaining_prerequisites.items()
+        if count == 0
+    ]
     heapq.heapify(ready)
 
     order: list[str] = []
@@ -49,11 +49,13 @@ def topo_sort_prioritized(
         _, task = heapq.heappop(ready)
         order.append(task)
         for dependent in dependents[task]:
-            remaining[dependent] -= 1
-            if remaining[dependent] == 0:
-                heapq.heappush(ready, (-priorities.get(dependent, 0), dependent))
+            remaining_prerequisites[dependent] -= 1
+            if remaining_prerequisites[dependent] == 0:
+                heapq.heappush(
+                    ready,
+                    (-priorities.get(dependent, 0), dependent),
+                )
 
     if len(order) != len(tasks):
         raise ValueError("dependency graph contains a cycle")
-
     return order

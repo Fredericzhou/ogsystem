@@ -8,14 +8,13 @@ def run_with_retries(fn: Callable[[], Any], max_retries: int = 2) -> dict[str, A
     Returns {'status': 'ok', 'result': ..., 'attempts': int}
     or {'status': 'failed', 'error': str, 'attempts': int}.
     """
-    retry_limit = max(0, max_retries)
     attempts = 0
     while True:
         attempts += 1
         try:
             result = fn()
         except Exception as exc:
-            if attempts > retry_limit:
+            if attempts > max_retries:
                 return {"status": "failed", "error": str(exc), "attempts": attempts}
         else:
             return {"status": "ok", "result": result, "attempts": attempts}

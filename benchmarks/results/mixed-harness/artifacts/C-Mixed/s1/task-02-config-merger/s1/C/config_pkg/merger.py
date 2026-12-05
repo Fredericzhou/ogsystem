@@ -1,5 +1,4 @@
-import copy
-import re
+from copy import deepcopy
 from typing import Any
 
 
@@ -14,29 +13,25 @@ def merge_dicts(
     """
     if list_strategy not in ("replace", "append"):
         raise ValueError(
-            f"Unsupported list_strategy: {list_strategy!r}; "
-            "expected 'replace' or 'append'"
+            f"list_strategy must be 'replace' or 'append', got {list_strategy!r}"
         )
 
-    def _merge(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
-        merged: dict[str, Any] = copy.deepcopy(left)
-        for key, override_value in right.items():
-            if key in merged and isinstance(merged[key], dict) and isinstance(
-                override_value, dict
-            ):
-                merged[key] = _merge(merged[key], override_value)
-            elif (
-                key in merged
-                and isinstance(merged[key], list)
-                and isinstance(override_value, list)
-                and list_strategy == "append"
-            ):
-                merged[key] = copy.deepcopy(merged[key]) + copy.deepcopy(
-                    override_value
-                )
-            else:
-                merged[key] = copy.deepcopy(override_value)
-        return merged
+    def _merge(base_value: Any, override_value: Any) -> Any:
+        if isinstance(base_value, dict) and isinstance(override_value, dict):
+            merged = {key: deepcopy(value) for key, value in base_value.items()}
+            for key, value in override_value.items():
+                if key in merged:
+                    merged[key] = _merge(merged[key], value)
+                else:
+                    merged[key] = deepcopy(value)
+            return merged
+
+        if isinstance(base_value, list) and isinstance(override_value, list):
+            if list_strategy == "append":
+                return deepcopy(base_value) + deepcopy(override_value)
+            return deepcopy(override_value)
+
+        return deepcopy(override_value)
 
     return _merge(base, override)
 
@@ -46,19 +41,24 @@ def resolve_env_vars(config: Any, env: dict[str, str]) -> Any:
 
     Raise KeyError if VAR is not in env and no default is provided.
     """
-    placeholder = re.compile(r"\$\{([^}:]+)(?::([^}]*))?\}")
+    import re
+
+    placeholder = re.compile(r"\$\{([^{}:]+)(?::([^{}]*))?\}")
+
+    def resolve_string(value: str) -> str:
+        def replace(match: re.Match[str]) -> str:
+            name, default = match.groups()
+            if name in env:
+                return env[name]
+            if default is not None:
+                return default
+            raise KeyError(name)
+
+        return placeholder.sub(replace, value)
 
     def resolve(value: Any) -> Any:
         if isinstance(value, str):
-            def replace(match: re.Match[str]) -> str:
-                name, default = match.groups()
-                if name in env:
-                    return env[name]
-                if default is not None:
-                    return default
-                raise KeyError(name)
-
-            return placeholder.sub(replace, value)
+            return resolve_string(value)
         if isinstance(value, dict):
             return {key: resolve(item) for key, item in value.items()}
         if isinstance(value, list):

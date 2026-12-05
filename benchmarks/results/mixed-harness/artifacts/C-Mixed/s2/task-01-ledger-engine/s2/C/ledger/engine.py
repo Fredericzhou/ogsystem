@@ -22,19 +22,10 @@ class LedgerEngine:
         if tx_id in self._seen_tx_ids:
             return False
         if amount <= 0:
-            raise ValueError("amount must be positive")
-
+            raise ValueError("deposit amount must be positive")
         self._balances[account] = self.balance(account) + amount
+        self._history.append(Transaction(tx_id, account, "deposit", amount, category))
         self._seen_tx_ids.add(tx_id)
-        self._history.append(
-            Transaction(
-                tx_id=tx_id,
-                account=account,
-                kind="deposit",
-                amount=amount,
-                category=category,
-            )
-        )
         return True
 
     def withdraw(self, tx_id: str, account: str, amount: float, category: str = "general") -> bool:
@@ -42,21 +33,12 @@ class LedgerEngine:
         if tx_id in self._seen_tx_ids:
             return False
         if amount <= 0:
-            raise ValueError("amount must be positive")
+            raise ValueError("withdraw amount must be positive")
         if self.balance(account) < amount:
             raise ValueError("insufficient funds")
-
         self._balances[account] = self.balance(account) - amount
+        self._history.append(Transaction(tx_id, account, "withdraw", amount, category))
         self._seen_tx_ids.add(tx_id)
-        self._history.append(
-            Transaction(
-                tx_id=tx_id,
-                account=account,
-                kind="withdraw",
-                amount=amount,
-                category=category,
-            )
-        )
         return True
 
     def transfer(self, tx_id: str, src: str, dst: str, amount: float, category: str = "transfer") -> bool:
@@ -64,30 +46,14 @@ class LedgerEngine:
         if tx_id in self._seen_tx_ids:
             return False
         if amount <= 0:
-            raise ValueError("amount must be positive")
+            raise ValueError("transfer amount must be positive")
         if self.balance(src) < amount:
             raise ValueError("insufficient funds")
-
-        # Both mutations happen only after all validation, so the transfer is atomic.
+        # Validate everything before mutating either balance so a failed
+        # transfer never leaves the ledger partially updated.
         self._balances[src] = self.balance(src) - amount
         self._balances[dst] = self.balance(dst) + amount
+        self._history.append(Transaction(tx_id, src, "withdraw", amount, category))
+        self._history.append(Transaction(tx_id, dst, "deposit", amount, category))
         self._seen_tx_ids.add(tx_id)
-        self._history.append(
-            Transaction(
-                tx_id=tx_id,
-                account=src,
-                kind="withdraw",
-                amount=amount,
-                category=category,
-            )
-        )
-        self._history.append(
-            Transaction(
-                tx_id=tx_id,
-                account=dst,
-                kind="deposit",
-                amount=amount,
-                category=category,
-            )
-        )
         return True

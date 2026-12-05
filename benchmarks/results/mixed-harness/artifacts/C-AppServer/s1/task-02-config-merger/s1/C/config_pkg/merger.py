@@ -1,5 +1,9 @@
+import re
 from typing import Any
 from copy import deepcopy
+
+
+_ENV_VAR_PATTERN = re.compile(r"\$\{([^}:]+)(?::([^}]*))?\}")
 
 
 def merge_dicts(
@@ -11,27 +15,25 @@ def merge_dicts(
 
     list_strategy: 'replace' overwrites lists; 'append' concatenates base + override lists.
     """
-    if list_strategy not in {"replace", "append"}:
-        raise ValueError("list_strategy must be 'replace' or 'append'")
+    merged = {key: deepcopy(value) for key, value in base.items()}
 
-    def merge(base_value: Any, override_value: Any) -> Any:
+    for key, override_value in override.items():
+        if key not in base:
+            merged[key] = deepcopy(override_value)
+            continue
+
+        base_value = base[key]
         if isinstance(base_value, dict) and isinstance(override_value, dict):
-            result = deepcopy(base_value)
-            for key, value in override_value.items():
-                if key in result:
-                    result[key] = merge(result[key], value)
-                else:
-                    result[key] = deepcopy(value)
-            return result
-
-        if isinstance(base_value, list) and isinstance(override_value, list):
+            merged[key] = merge_dicts(base_value, override_value, list_strategy)
+        elif isinstance(base_value, list) and isinstance(override_value, list):
             if list_strategy == "append":
-                return deepcopy(base_value) + deepcopy(override_value)
-            return deepcopy(override_value)
+                merged[key] = deepcopy(base_value) + deepcopy(override_value)
+            else:
+                merged[key] = deepcopy(override_value)
+        else:
+            merged[key] = deepcopy(override_value)
 
-        return deepcopy(override_value)
-
-    return merge(base, override)
+    return merged
 
 
 def resolve_env_vars(config: Any, env: dict[str, str]) -> Any:
@@ -39,25 +41,18 @@ def resolve_env_vars(config: Any, env: dict[str, str]) -> Any:
 
     Raise KeyError if VAR is not in env and no default is provided.
     """
-    import re
+    if isinstance(config, dict):
+        return {key: resolve_env_vars(value, env) for key, value in config.items()}
+    if isinstance(config, list):
+        return [resolve_env_vars(value, env) for value in config]
+    if isinstance(config, str):
+        def replace(match: re.Match[str]) -> str:
+            name, default = match.groups()
+            if name in env:
+                return env[name]
+            if default is not None:
+                return default
+            raise KeyError(name)
 
-    placeholder = re.compile(r"\$\{([^}:]+)(?::([^}]*))?\}")
-
-    def resolve(value: Any) -> Any:
-        if isinstance(value, dict):
-            return {key: resolve(item) for key, item in value.items()}
-        if isinstance(value, list):
-            return [resolve(item) for item in value]
-        if isinstance(value, str):
-            def replace(match: re.Match[str]) -> str:
-                name, default = match.groups()
-                if name in env:
-                    return env[name]
-                if default is not None:
-                    return default
-                raise KeyError(name)
-
-            return placeholder.sub(replace, value)
-        return value
-
-    return resolve(config)
+        return _ENV_VAR_PATTERN.sub(replace, config)
+    return config

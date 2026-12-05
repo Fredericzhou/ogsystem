@@ -1,6 +1,7 @@
-from .models import Transaction
 import csv
 from io import StringIO
+
+from .models import Transaction
 
 
 def summarize_account(transactions: list[Transaction]) -> dict[str, float | int]:
@@ -8,12 +9,15 @@ def summarize_account(transactions: list[Transaction]) -> dict[str, float | int]
     total_in = 0.0
     total_out = 0.0
     count = 0
-    for transaction in transactions:
+
+    for tx in transactions:
+        if tx.kind == "deposit":
+            total_in += tx.amount
+        elif tx.kind == "withdraw":
+            total_out += tx.amount
+        else:
+            raise ValueError(f"unsupported transaction kind: {tx.kind}")
         count += 1
-        if transaction.kind == "deposit":
-            total_in += transaction.amount
-        elif transaction.kind == "withdraw":
-            total_out += transaction.amount
 
     return {
         "total_in": total_in,
@@ -26,9 +30,14 @@ def summarize_account(transactions: list[Transaction]) -> dict[str, float | int]
 def totals_by_category(transactions: list[Transaction]) -> dict[str, float]:
     """Return net signed total per category (deposit positive, withdraw negative)."""
     totals: dict[str, float] = {}
-    for transaction in transactions:
-        signed_amount = transaction.amount if transaction.kind == "deposit" else -transaction.amount
-        totals[transaction.category] = totals.get(transaction.category, 0.0) + signed_amount
+    for tx in transactions:
+        if tx.kind == "deposit":
+            amount = tx.amount
+        elif tx.kind == "withdraw":
+            amount = -tx.amount
+        else:
+            raise ValueError(f"unsupported transaction kind: {tx.kind}")
+        totals[tx.category] = totals.get(tx.category, 0.0) + amount
     return totals
 
 
@@ -37,14 +46,6 @@ def export_csv(transactions: list[Transaction]) -> str:
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(("tx_id", "account", "kind", "amount", "category"))
-    for transaction in transactions:
-        writer.writerow(
-            (
-                transaction.tx_id,
-                transaction.account,
-                transaction.kind,
-                transaction.amount,
-                transaction.category,
-            )
-        )
+    for tx in transactions:
+        writer.writerow((tx.tx_id, tx.account, tx.kind, tx.amount, tx.category))
     return output.getvalue()

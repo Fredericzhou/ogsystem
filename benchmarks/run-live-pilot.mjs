@@ -36,7 +36,7 @@ const { values } = parseArgs({
     "dsh-model": { type: "string", default: "deepseek-v4-flash" },
     "codex-model": { type: "string", default: "gpt-6-luna" },
     "codex-protocol": { type: "string", default: "cli" },
-    "reasoning-effort": { type: "string", default: "low" },
+    "reasoning-effort": { type: "string", default: "" },
     arm: { type: "string", default: "all" },
     task: { type: "string", default: "all" },
     seed: { type: "string", default: "1" },
@@ -70,7 +70,7 @@ Options:
   --dsh-model=<id>        Mixed mode DSH model (default: deepseek-v4-flash)
   --codex-model=<id>      Mixed mode Codex model (default: gpt-6-luna)
   --codex-protocol=<x>    Codex protocol for non-mixed runs (default: cli); mixed forces app-server
-  --reasoning-effort=<x>  Reasoning level (default: low)
+  --reasoning-effort=<x>  Override reasoning level (default: harness default)
   --arm=<A|B1|B2|C|C0|all>  C0 reuses C coordination/reconciliation but skips the runtime publication gate
   --task=<id|all>          Task selection (default: all)
   --seed=<n>               Paired execution-order seed (default: 1)
@@ -134,11 +134,9 @@ async function git(cwd, args) {
 
 async function runCodex(cwd, prompt, model = MODEL) {
   const started = performance.now();
-  const args = [
-    "exec", "-m", model,
-    "-c", `model_reasoning_effort=\"${REASONING_EFFORT}\"`,
-    "--approve-for-me", "--skip-git-repo-check", "-C", cwd, prompt
-  ];
+  const args = ["exec", "-m", model];
+  if (REASONING_EFFORT) args.push("-c", `model_reasoning_effort=\"${REASONING_EFFORT}\"`);
+  args.push("--approve-for-me", "--skip-git-repo-check", "-C", cwd, prompt);
   let command = "codex";
   let commandArgs = args;
   if (process.platform === "win32") {
@@ -198,7 +196,7 @@ async function runDsh(cwd, prompt, model = MODEL) {
       prompt,
       schema: undefined,
       modelId: model,
-      reasoningEffort: REASONING_EFFORT,
+      ...(REASONING_EFFORT ? { reasoningEffort: REASONING_EFFORT } : {}),
       workdir: root,
       directory: root,
       executionDirectory: root,
@@ -387,7 +385,7 @@ async function persistSnapshot(sourceDir, targetDir) {
 
 function armBase(armId, task, wallTimeMs) {
   return {
-    armId, taskId: task.taskId, backend: BACKEND, model: MODEL, reasoningEffort: REASONING_EFFORT,
+    armId, taskId: task.taskId, backend: BACKEND, model: MODEL, reasoningEffort: REASONING_EFFORT || "default",
     wallTimeMs: Number(wallTimeMs.toFixed(1)), llmCalls: 0, roleRuns: [],
     mergeStatus: "not_applicable", releaseStatus: "not_applicable", failureCode: null,
     claimedComplete: false, visibleTestResult: null, hiddenTestResult: null,
@@ -709,7 +707,7 @@ async function main() {
       : (BACKEND === "dsh" ? "dsh --profile acp" : "codex exec"),
     nativeToolPolicy: BACKEND === "dsh" ? ["apply_patch", "edit", "glob", "grep", "read", "write"] : "Codex defaults under the existing pilot runner",
     testRunner: PYTHON_EXECUTABLE ? { command: "python -m pytest", pythonPathConfigured: Boolean(PYTHON_PATH) } : { command: "pytest", pythonPathConfigured: false },
-    model: MODEL, reasoningEffort: REASONING_EFFORT,
+    model: MODEL, reasoningEffort: REASONING_EFFORT || "default",
     timeoutMs: TIMEOUT_MS, seed: SEED, tasks: selected.map(({ task }) => task.taskId), arms: selectedArms,
     hiddenEvaluation: "post-arm independent evaluation", timestamp: new Date().toISOString(), results: serializedResults
   };

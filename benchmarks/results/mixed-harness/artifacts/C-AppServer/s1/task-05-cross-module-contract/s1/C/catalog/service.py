@@ -21,13 +21,10 @@ def total_value(catalog: dict[str, Product], quantities: dict[str, int]) -> floa
     total = 0.0
     for product_id, quantity in quantities.items():
         if quantity < 0:
-            raise ValueError(f"quantity for {product_id!r} cannot be negative")
-
+            raise ValueError("quantity must be non-negative")
         try:
             product = catalog[product_id]
         except KeyError:
             raise KeyError(product_id) from None
-
         total += product.unit_price * quantity
-
     return total

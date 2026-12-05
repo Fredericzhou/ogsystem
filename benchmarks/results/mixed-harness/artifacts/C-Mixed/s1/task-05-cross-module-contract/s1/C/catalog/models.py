@@ -1,16 +1,25 @@
+import math
 from dataclasses import dataclass
 
 
-def _validate_non_empty(value: str, field_name: str) -> None:
-    """Raise ValueError when a required string field is empty."""
-    if not value:
-        raise ValueError(f"{field_name} must be non-empty")
+def validate_product_id(product_id: str) -> None:
+    """Reject empty or whitespace-only product identifiers."""
+    if not isinstance(product_id, str) or not product_id.strip():
+        raise ValueError("product_id must be a non-empty string")
 
 
-def _validate_non_negative(value: float, field_name: str) -> None:
-    """Raise ValueError when a numeric field is negative."""
-    if value < 0:
-        raise ValueError(f"{field_name} must be non-negative")
+def validate_name(name: str) -> None:
+    """Reject empty or whitespace-only product names."""
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("name must be a non-empty string")
+
+
+def validate_unit_price(unit_price: float) -> None:
+    """Reject negative, non-numeric, or NaN unit prices."""
+    if isinstance(unit_price, bool) or not isinstance(unit_price, (int, float)):
+        raise ValueError("unit_price must be a non-negative number")
+    if unit_price < 0 or math.isnan(unit_price):
+        raise ValueError("unit_price must be non-negative")
 
 
 @dataclass(frozen=True)
@@ -23,6 +32,6 @@ class Product:
 
     def __post_init__(self) -> None:
         """Reject empty identifiers/names and negative prices."""
-        _validate_non_empty(self.product_id, "product_id")
-        _validate_non_empty(self.name, "name")
-        _validate_non_negative(self.unit_price, "unit_price")
+        validate_product_id(self.product_id)
+        validate_name(self.name)
+        validate_unit_price(self.unit_price)

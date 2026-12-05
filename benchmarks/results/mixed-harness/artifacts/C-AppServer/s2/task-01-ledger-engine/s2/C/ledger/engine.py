@@ -21,7 +21,7 @@ class LedgerEngine:
         """Deposit positive amount. Return False if tx_id already applied; raise ValueError if amount <= 0."""
         if tx_id in self._seen_tx_ids:
             return False
-        if not amount > 0:
+        if amount <= 0:
             raise ValueError("amount must be positive")
 
         self._balances[account] = self.balance(account) + amount
@@ -33,7 +33,7 @@ class LedgerEngine:
         """Withdraw positive amount. Return False if tx_id already applied; raise ValueError if amount <= 0 or insufficient funds."""
         if tx_id in self._seen_tx_ids:
             return False
-        if not amount > 0:
+        if amount <= 0:
             raise ValueError("amount must be positive")
         if self.balance(account) < amount:
             raise ValueError("insufficient funds")
@@ -47,13 +47,13 @@ class LedgerEngine:
         """Atomically transfer positive amount from src to dst. Return False if tx_id already applied; raise ValueError on invalid amount or overdraft."""
         if tx_id in self._seen_tx_ids:
             return False
-        if not amount > 0:
+        if amount <= 0:
             raise ValueError("amount must be positive")
         if self.balance(src) < amount:
             raise ValueError("insufficient funds")
 
-        # Validate the entire operation before changing either balance so a
-        # rejected transfer leaves the ledger untouched.
+        # Validate before changing either account so a failed transfer cannot
+        # leave the ledger in a partially updated state.
         self._balances[src] = self.balance(src) - amount
         self._balances[dst] = self.balance(dst) + amount
         self._history.extend(

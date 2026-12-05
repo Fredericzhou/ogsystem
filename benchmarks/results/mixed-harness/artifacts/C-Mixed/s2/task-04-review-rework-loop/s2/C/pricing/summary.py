@@ -9,17 +9,14 @@ def summarize(values: Iterable[float]) -> dict[str, float | int]:
 
     for value in values:
         # Converting through str avoids importing the binary approximation of
-        # floats into the decimal calculation, and also preserves Decimal
-        # inputs such as Decimal("1.20").
+        # floats into the decimal arithmetic, and also accepts Decimal inputs.
         total += Decimal(str(value))
         count += 1
 
+    if count == 0:
+        return {"count": 0, "total": 0.0, "average": 0.0}
+
     cents = Decimal("0.01")
     rounded_total = total.quantize(cents, rounding=ROUND_HALF_UP)
-    average = (total / count).quantize(cents, rounding=ROUND_HALF_UP) if count else Decimal("0.00")
-
-    return {
-        "count": count,
-        "total": float(rounded_total),
-        "average": float(average),
-    }
+    average = (total / count).quantize(cents, rounding=ROUND_HALF_UP)
+    return {"count": count, "total": float(rounded_total), "average": float(average)}

@@ -96,7 +96,7 @@ function validateConfig(config) {
 
 function conditionArgs(conditionId, condition, seed) {
   const args = [`--task=${task}`, "--arm=C", `--seed=${seed}`, `--condition-id=${conditionId}`];
-  args.push(`--reasoning-effort=${config.reasoningEffort}`);
+  if (config.reasoningEffort) args.push(`--reasoning-effort=${config.reasoningEffort}`);
   args.push(`--timeoutMs=${config.timeoutMs}`);
   if (values.python) args.push(`--python=${values.python}`);
   if (condition.mixed) {
