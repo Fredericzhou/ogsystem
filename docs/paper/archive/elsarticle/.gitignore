@@ -1,9 +1,0 @@
-*.aux
-*.log
-*.out
-*.bbl
-*.blg
-*.fls
-*.fdb_latexmk
-main.pdf
-*.spl

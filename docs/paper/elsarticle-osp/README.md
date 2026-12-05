@@ -1,6 +1,6 @@
 # SCICO OSP `elsarticle` LaTeX Submission Package
 
-This directory contains the standalone Elsevier `elsarticle` LaTeX submission package for the **Original Software Publication (OSP)** manuscript submitted to *Science of Computer Programming* (`\documentclass[final,3p,times]{elsarticle}`, `\journal{Science of Computer Programming}`), separate from the archived Regular Research Paper drafts in `docs/paper/archive/elsarticle/`.
+This directory contains the standalone Elsevier `elsarticle` LaTeX submission package for the **Original Software Publication (OSP)** manuscript submitted to *Science of Computer Programming* (`\documentclass[final,3p,times]{elsarticle}`, `\journal{Science of Computer Programming}`), maintained as the current and only submission line.
 
 All figures are native vector TikZ sources and all monospace fonts use Latin Modern Typewriter (`\renewcommand{\ttdefault}{lmtt}`), guaranteeing 100% embedded Type 1 vector fonts (zero Type 3 bitmap fonts) and zero external image dependencies.
 
