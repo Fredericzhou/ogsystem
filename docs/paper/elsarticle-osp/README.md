@@ -15,11 +15,11 @@ docs/paper/elsarticle-osp/
 │   ├── fig3-release.tex          # Fig. 3: Four-stage Release state machine (native TikZ)
 │   └── fig4-semantics.tex        # Fig. 4: EFSM join and bounded-rework structures (native TikZ)
 ├── tables/
-│   ├── tab2-evaluation.tex       # Table 1: Consolidated live-LLM, ablation, and clean-room verification results
+│   ├── tab2-evaluation.tex       # Table 1: Live-study summary (RawPass, claimed completions, FCR, verified delivery)
 │   └── tab3-metadata.tex         # Table 2: Required Software Metadata (C1–C9)
 ├── README.md                     # This build and revision guide
 ├── SUBMISSION-GUIDE.md           # Step-by-step Elsevier Editorial Manager upload & policy checklist
-├── highlights.txt                # Elsevier Editorial Manager companion highlights (4 bullets, <=85 chars)
+├── highlights.txt                # Elsevier Editorial Manager companion highlights (5 bullets, <=85 chars)
 ├── companions/                   # Separate EM administrative & supplementary files (kept outside submission zip)
 │   ├── cover-letter.{tex,pdf,txt}
 │   ├── declaration-of-competing-interests.{tex,pdf,txt}
