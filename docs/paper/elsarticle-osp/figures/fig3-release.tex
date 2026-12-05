@@ -1,6 +1,6 @@
 \begin{figure}[!htbp]
   \centering
-  \resizebox{0.77\linewidth}{!}{%
+  \resizebox{0.99\linewidth}{!}{%
   \begin{tikzpicture}[
     >=Stealth,
     font=\sffamily\footnotesize,
@@ -14,25 +14,26 @@
     % Start dot
     \node[circle, fill=black!85, inner sep=2.5pt] (start) at (0, 2.2) {};
 
-    % Main horizontal pipeline
-    \node[state] (prep) at (2.1, 2.2) {Candidate ready};
-    \node[state] (mat)  at (6.3, 2.2) {Files checked};
-    \node[state] (ref)  at (10.5, 2.2) {Project updated};
-    \node[pub]   (pub)  at (14.4, 2.2) {Published};
+    % Main horizontal pipeline. The first gap is deliberately wider because
+    % the two-line edge label is the longest one in the figure.
+    \node[state] (prep) at (2.3, 2.2) {Candidate ready};
+    \node[state] (mat)  at (8.5, 2.2) {Files checked};
+    \node[state] (ref)  at (13.5, 2.2) {Project updated};
+    \node[pub]   (pub)  at (18.5, 2.2) {Published};
 
     % End bullseye for published
-    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end1) at (16.3, 2.2) {};
+    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end1) at (20.4, 2.2) {};
     \node[circle, fill=black!85, inner sep=1.8pt] at (end1) {};
 
     % Failed terminal state cleanly below
-    \node[fail] (fail) at (8.4, -0.35) {Withheld};
-    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end2) at (11.1, -0.35) {};
+    \node[fail] (fail) at (10.8, -0.35) {Withheld};
+    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end2) at (12.8, -0.35) {};
     \node[circle, fill=black!85, inner sep=1.8pt] at (end2) {};
 
     % Happy path transitions
     \draw[arr] (start) -- (prep);
     \draw[arr] (prep) -- node[lbl, above=3pt] {prepare files and\\check content digests} (mat);
-    \draw[arr] (mat)  -- node[lbl, above=3pt] {expected commit\\is still current} (ref);
+    \draw[arr] (mat)  -- node[lbl, above=3pt] {expected commit\\still current} (ref);
     \draw[arr] (ref)  -- node[lbl, above=3pt] {record\\publication} (pub);
     \draw[arr] (pub)  -- (end1);
 
@@ -43,8 +44,8 @@
     \draw[arr] (fail) -- (end2);
 
     % Annotations
-    \node[font=\sffamily\scriptsize, text=green!45!black, align=center] at (14.4, 1.32) {returned as\\published delivery};
-    \node[font=\sffamily\scriptsize, text=red!55!black, align=center] at (8.4, -1.18) {the release record explains why publication was withheld};
+    \node[font=\sffamily\scriptsize, text=green!45!black, align=center] at (18.5, 1.32) {returned as\\published delivery};
+    \node[font=\sffamily\scriptsize, text=red!55!black, align=center] at (10.8, -1.18) {the release record explains why publication was withheld};
   \end{tikzpicture}%
   }
   \caption{A release progresses through file checks and a guarded project update; any failed check withholds publication.}
