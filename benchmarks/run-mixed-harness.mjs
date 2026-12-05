@@ -134,15 +134,41 @@ const expectedTaskIds = task === "all"
       .sort()
   : [task];
 
-async function reportIsComplete(reportPath, conditionId, seed) {
+async function reportIsComplete(reportPath, conditionId, condition, seed) {
   if (!existsSync(reportPath)) return false;
   try {
     const report = JSON.parse(await readFile(reportPath, "utf8"));
     if (report.conditionId !== conditionId) return false;
     if (String(report.seed) !== String(seed)) return false;
+    if (Number(report.timeoutMs) !== Number(config.timeoutMs)) return false;
+    if ((report.reasoningEffort || "default") !== (config.reasoningEffort || "default")) return false;
+    if (report.mixed !== Boolean(condition.mixed)) return false;
     if (!Array.isArray(report.results) || report.results.length !== expectedTaskIds.length) return false;
     const taskIds = report.results.map((result) => result.taskId).sort();
-    return taskIds.every((taskId, index) => taskId === expectedTaskIds[index]);
+    if (!taskIds.every((taskId, index) => taskId === expectedTaskIds[index])) return false;
+
+    if (condition.mixed) {
+      const execution = report.roleExecution;
+      if (!execution?.planner || !execution?.worker) return false;
+      const expectedPlannerProtocol = condition.plannerBackend === "codex" ? "app-server" : "acp";
+      const expectedWorkerProtocol = condition.workerBackend === "codex" ? "app-server" : "acp";
+      if (execution.planner.backend !== condition.plannerBackend) return false;
+      if (execution.planner.protocol !== expectedPlannerProtocol) return false;
+      if (execution.planner.model !== condition.models[condition.plannerBackend]) return false;
+      if (execution.worker.backend !== condition.workerBackend) return false;
+      if (execution.worker.protocol !== expectedWorkerProtocol) return false;
+      if (execution.worker.model !== condition.models[condition.workerBackend]) return false;
+    } else {
+      const expectedProtocol = condition.backend === "codex" ? (condition.codexProtocol ?? "cli") : "acp";
+      if (report.backend !== condition.backend) return false;
+      if (report.model !== condition.models[condition.backend]) return false;
+      for (const result of report.results) {
+        for (const role of result.roleRuns ?? []) {
+          if (role.backend !== condition.backend || role.protocol !== expectedProtocol) return false;
+        }
+      }
+    }
+    return true;
   } catch {
     return false;
   }
@@ -171,13 +197,13 @@ for (const [conditionId, condition] of conditionEntries) {
     const stem = `${conditionId.toLowerCase()}-s${seed}`;
     const report = join(outDir, `${stem}.json`);
     const artifactDir = join(outDir, "artifacts", conditionId, `s${seed}`);
-    if (values.resume && await reportIsComplete(report, conditionId, seed)) {
+    if (values.resume && await reportIsComplete(report, conditionId, condition, seed)) {
       console.log(`[mixed] ${conditionId} seed=${seed}: reusing existing report ${report}`);
       reportFiles.push(report);
       continue;
     }
     if (values.resume && existsSync(report)) {
-      console.log(`[mixed] ${conditionId} seed=${seed}: existing report does not match the current condition/seed/tasks; rerunning`);
+      console.log(`[mixed] ${conditionId} seed=${seed}: existing report does not match the current condition/model/protocol/timeout/reasoning/tasks; rerunning`);
     }
     const args = [
       driver,

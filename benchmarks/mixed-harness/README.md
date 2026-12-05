@@ -34,6 +34,13 @@ are in `benchmarks/results/mixed-harness/` and the offline summary is in
   and authenticated in the user's environment. Credentials are never written into the repository.
 - No credentials are needed for `--dry-run` or replay.
 
+## Recorded environment
+
+The archived 30-unit pilot was produced on Windows 11 (NT 10.0.26300), x64, with
+Node.js 22.22.0, pnpm 10.33.2, Python 3.12.13, pytest 8.4.2, Codex CLI 0.172.0,
+and DeepSeek Harness 0.2.2-rc.5 (ACP). Model-service snapshots are not controlled
+by this repository. This is a reproduction record, not a version requirement.
+
 ## Commands
 
 ```bash
