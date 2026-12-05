@@ -30,6 +30,7 @@ const { values } = parseArgs({
     backend: { type: "string", default: "codex" },
     model: { type: "string" },
     mixed: { type: "boolean", default: false },
+    "condition-id": { type: "string", default: "" },
     "planner-backend": { type: "string", default: "dsh" },
     "worker-backend": { type: "string", default: "codex" },
     "dsh-model": { type: "string", default: "deepseek-v4-flash" },
@@ -63,6 +64,7 @@ Options:
   --backend=<codex|dsh>     Model execution backend (default: codex)
   --model=<id>             Model ID (Codex defaults to gpt-6-luna; DSH defaults to deepseek-v4-flash)
   --mixed                  Bind the first role to --planner-backend and the rest to --worker-backend
+  --condition-id=<id>     Label the report with a condition identifier for grouped replay
   --planner-backend=<x>   Mixed mode planner backend (default: dsh, ACP)
   --worker-backend=<x>    Mixed mode worker backend (default: codex, app-server)
   --dsh-model=<id>        Mixed mode DSH model (default: deepseek-v4-flash)
@@ -98,6 +100,7 @@ const PYTHON_COMMAND = PYTHON_EXECUTABLE && !isAbsolute(PYTHON_EXECUTABLE)
   : PYTHON_EXECUTABLE;
 
 const MIXED = values.mixed;
+const CONDITION_ID = values["condition-id"];
 const PLANNER_BACKEND = values["planner-backend"];
 const WORKER_BACKEND = values["worker-backend"];
 const CODEX_PROTOCOL = values["codex-protocol"];
@@ -329,6 +332,16 @@ async function runPytest(deliveredDir, testPath) {
     }
   } finally {
     await rm(evalDir, { recursive: true, force: true });
+  }
+}
+
+async function assertPytestAvailable() {
+  const command = PYTHON_COMMAND || "pytest";
+  const args = PYTHON_COMMAND ? ["-m", "pytest", "--version"] : ["--version"];
+  try {
+    await execFile(command, args, { timeout: 30_000 });
+  } catch (error) {
+    throw new Error(`pytest is not available (${command}); install pytest or pass --python <interpreter>. ${error?.message ?? error}`);
   }
 }
 
@@ -626,6 +639,7 @@ async function evaluateHidden(results, taskMap) {
 async function main() {
   const selected = await loadTasks();
   if (!selected.length) throw new Error(`No matching tasks found for --task=${values.task}`);
+  await assertPytestAvailable();
   if (!["codex", "dsh"].includes(BACKEND)) throw new Error(`Unsupported backend: ${BACKEND}`);
   if (!["cli", "app-server"].includes(CODEX_PROTOCOL)) throw new Error(`Unsupported Codex protocol: ${CODEX_PROTOCOL}`);
   if (MIXED) {
@@ -683,6 +697,7 @@ async function main() {
   const report = {
     protocolVersion: "v3-no-oracle-leakage", backend: BACKEND,
     mixed: MIXED,
+    conditionId: CONDITION_ID || null,
     roleExecution: MIXED
       ? {
           planner: { backend: PLANNER_BACKEND, protocol: PLANNER_BACKEND === "codex" ? "app-server" : "acp", model: modelFor(PLANNER_BACKEND) },

@@ -4,10 +4,16 @@
  *
  * Usage:
  *   node benchmarks/run-mixed-harness.mjs --dry-run
- *   node benchmarks/run-mixed-harness.mjs [--config ...] [--out ...] [--python <exe>]
+ *   node benchmarks/run-mixed-harness.mjs [--config ...] [--out ...] [--python <exe>] [--resume]
  *   node benchmarks/run-mixed-harness.mjs --replay-only <report.json...>
+ *
+ * The driver runs three conditions (two single-harness controls and one mixed
+ * condition) over the same frozen tasks and seeds, then asks the offline replay
+ * validator to recompute the per-condition summary. Reports are labelled with
+ * their condition id so replay can group them even when all conditions use arm C.
  */
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +28,8 @@ function parseArgs(argv) {
     task: "",
     seed: "",
     "dry-run": false,
-    "replay-only": false
+    "replay-only": false,
+    resume: false
   };
   const reports = [];
   for (let i = 0; i < argv.length; i += 1) {
@@ -37,8 +44,9 @@ function parseArgs(argv) {
     else if (key === "--seed") values.seed = inline ?? argv[++i];
     else if (arg === "--dry-run") values["dry-run"] = true;
     else if (arg === "--replay-only") values["replay-only"] = true;
+    else if (arg === "--resume") values.resume = true;
     else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node benchmarks/run-mixed-harness.mjs [--dry-run|--replay-only] [--config <json>] [--out <dir>] [--python <exe>] [--task <id>] [--seed <n>] [report.json...]");
+      console.log("Usage: node benchmarks/run-mixed-harness.mjs [--dry-run|--replay-only] [--config <json>] [--out <dir>] [--python <exe>] [--task <id>] [--seed <n>] [--resume] [report.json...]");
       process.exit(0);
     } else if (!arg.startsWith("-")) reports.push(arg);
   }
@@ -56,6 +64,52 @@ function run(command, args) {
   });
 }
 
+function validateConfig(config) {
+  if (!config || typeof config !== "object") throw new Error("config: expected a JSON object");
+  if (!Array.isArray(config.seeds) || config.seeds.length === 0) throw new Error("config: seeds[] is required");
+  const entries = Object.entries(config.conditions ?? {});
+  if (entries.length === 0) throw new Error("config: conditions{} is required");
+  for (const [conditionId, condition] of entries) {
+    if (!condition || typeof condition !== "object") throw new Error(`config: ${conditionId} is not an object`);
+    if (condition.mixed) {
+      for (const key of ["plannerBackend", "workerBackend"]) {
+        if (!["dsh", "codex"].includes(condition[key])) throw new Error(`config: ${conditionId}.${key} must be dsh or codex`);
+      }
+      if (condition.plannerBackend === condition.workerBackend) {
+        throw new Error(`config: ${conditionId} is marked mixed but uses one backend for every role`);
+      }
+      if ((condition.codexProtocol ?? "app-server") !== "app-server") {
+        throw new Error(`config: ${conditionId}.codexProtocol must be app-server`);
+      }
+      if (!condition.models?.dsh || !condition.models?.codex) {
+        throw new Error(`config: ${conditionId}.models must pin both dsh and codex model ids`);
+      }
+    } else {
+      if (!["dsh", "codex"].includes(condition.backend)) throw new Error(`config: ${conditionId}.backend must be dsh or codex`);
+      if (!condition.models?.[condition.backend]) throw new Error(`config: ${conditionId}.models.${condition.backend} is required`);
+      if (condition.backend === "codex" && !["cli", "app-server"].includes(condition.codexProtocol ?? "cli")) {
+        throw new Error(`config: ${conditionId}.codexProtocol must be cli or app-server`);
+      }
+    }
+  }
+}
+
+function conditionArgs(conditionId, condition, seed) {
+  const args = [`--task=${task}`, "--arm=C", `--seed=${seed}`, `--condition-id=${conditionId}`];
+  args.push(`--reasoning-effort=${config.reasoningEffort}`);
+  args.push(`--timeoutMs=${config.timeoutMs}`);
+  if (values.python) args.push(`--python=${values.python}`);
+  if (condition.mixed) {
+    args.push("--mixed", `--planner-backend=${condition.plannerBackend}`, `--worker-backend=${condition.workerBackend}`, "--codex-protocol=app-server");
+    args.push(`--dsh-model=${condition.models.dsh}`, `--codex-model=${condition.models.codex}`);
+  } else {
+    args.push(`--backend=${condition.backend}`);
+    if (condition.backend === "dsh") args.push(`--model=${condition.models.dsh}`);
+    if (condition.backend === "codex") args.push(`--model=${condition.models.codex}`, `--codex-protocol=${condition.codexProtocol ?? "cli"}`);
+  }
+  return args;
+}
+
 const { values, reports } = parseArgs(process.argv.slice(2));
 const configPath = resolve(repoRoot, values.config);
 const outDir = resolve(repoRoot, values.out);
@@ -69,42 +123,45 @@ if (values["replay-only"]) {
 }
 
 const config = JSON.parse(await readFile(configPath, "utf8"));
+validateConfig(config);
 const seeds = values.seed ? [Number(values.seed)] : config.seeds;
 const task = values.task || config.tasks;
+const conditionEntries = Object.entries(config.conditions);
 
 if (values["dry-run"]) {
   console.log(`[mixed] dry-run: ${configPath}`);
-  await run(process.execPath, [driver, "--mixed", "--dry-run", `--task=${task}`]);
-  console.log("[mixed] configuration is valid; no model calls were made.");
+  for (const [conditionId, condition] of conditionEntries) {
+    const detail = condition.mixed
+      ? `${condition.plannerBackend} -> ${condition.workerBackend}`
+      : `${condition.backend}${condition.backend === "codex" ? `/${condition.codexProtocol ?? "cli"}` : "/acp"}`;
+    console.log(`[mixed]   ${conditionId}: ${detail}`);
+  }
+  // Task oracles and the role planner do not depend on the condition, so one
+  // dry-run validates the frozen suite once; validateConfig above covers all
+  // three condition definitions.
+  const sample = conditionEntries.find(([, condition]) => condition.mixed) ?? conditionEntries[0];
+  await run(process.execPath, [driver, ...conditionArgs(sample[0], sample[1], seeds[0]), "--dry-run"]);
+  console.log("[mixed] configuration is valid for all conditions; no model calls were made.");
   process.exit(0);
 }
 
 const reportFiles = [];
-for (const [conditionId, condition] of Object.entries(config.conditions)) {
+for (const [conditionId, condition] of conditionEntries) {
   for (const seed of seeds) {
     const stem = `${conditionId.toLowerCase()}-s${seed}`;
     const report = join(outDir, `${stem}.json`);
     const artifactDir = join(outDir, "artifacts", conditionId, `s${seed}`);
+    if (values.resume && existsSync(report)) {
+      console.log(`[mixed] ${conditionId} seed=${seed}: reusing existing report ${report}`);
+      reportFiles.push(report);
+      continue;
+    }
     const args = [
       driver,
-      `--task=${task}`,
-      "--arm=C",
-      `--seed=${seed}`,
-      `--reasoning-effort=${config.reasoningEffort}`,
-      `--timeoutMs=${config.timeoutMs}`,
+      ...conditionArgs(conditionId, condition, seed),
       `--out=${report}`,
       `--artifact-dir=${artifactDir}`
     ];
-    if (values.python) args.push(`--python=${values.python}`);
-
-    if (condition.mixed) {
-      args.push("--mixed", `--planner-backend=${condition.plannerBackend}`, `--worker-backend=${condition.workerBackend}`, `--codex-protocol=app-server`);
-      args.push(`--dsh-model=${condition.models.dsh}`, `--codex-model=${condition.models.codex}`);
-    } else {
-      args.push(`--backend=${condition.backend}`);
-      if (condition.backend === "dsh") args.push(`--model=${condition.models.dsh}`);
-      if (condition.backend === "codex") args.push(`--model=${condition.models.codex}`, `--codex-protocol=${condition.codexProtocol ?? "cli"}`);
-    }
 
     console.log(`\n[mixed] ${conditionId} seed=${seed}`);
     console.log(`[mixed] node ${args.map((arg) => (arg.includes(" ") ? JSON.stringify(arg) : arg)).join(" ")}`);

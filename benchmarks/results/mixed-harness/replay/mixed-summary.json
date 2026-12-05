@@ -1,5 +1,23 @@
 {
-  "summary": {
+  "conditions": {
+    "C-Mixed": {
+      "units": 1,
+      "claimed": 1,
+      "falseCompletions": 0,
+      "fcr": 0,
+      "verified": 1,
+      "verifiedRate": 1,
+      "auditComplete": 1,
+      "roles": 2,
+      "attributedRoles": 2,
+      "committedRoles": 2,
+      "protocols": [
+        "acp",
+        "app-server"
+      ]
+    }
+  },
+  "combined": {
     "units": 1,
     "claimed": 1,
     "falseCompletions": 0,
@@ -28,6 +46,9 @@
     }
   ],
   "reports": [
-    "benchmarks\\results\\mixed-harness\\smoke2.json"
+    {
+      "file": "benchmarks/results/mixed-harness/smoke.json",
+      "condition": "C-Mixed"
+    }
   ]
 }

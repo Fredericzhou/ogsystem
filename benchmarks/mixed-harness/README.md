@@ -15,12 +15,14 @@ collaborate inside one workflow under the same delivery contract.
 `C-Mixed` uses the first role in each task as the planner/coordinator and binds the remaining
 roles to the Codex app-server. All conditions use the same frozen tasks and seeds. The experiment
 is descriptive: it validates the delivery controls and protocol adaptation, not which model is
-better.
+better. The full design is 3 conditions x 5 tasks x 2 seeds = 30 units (10 per condition).
 
 ## Prerequisites
 
 - Node.js >= 20 and pnpm.
-- `pytest` available to the Python interpreter used for post-arm hidden tests.
+- `pytest` available to the Python interpreter used for post-arm hidden tests. If it is not on
+  `PATH`, pass `--python <interpreter>`; the driver checks this before any model call and fails
+  early instead of recording empty test results.
 - For full runs: DeepSeek Harness ACP (`dsh`) and Codex app-server (`codex app-server`) available
   and authenticated in the user's environment. Credentials are never written into the repository.
 - No credentials are needed for `--dry-run` or replay.
@@ -28,27 +30,37 @@ better.
 ## Commands
 
 ```bash
-# Validate task selection and mixed configuration; no model calls.
-pnpm run experiment:mixed:dry-run
+# Validate task selection, pytest availability, and all three condition definitions; no model calls.
+pnpm run experiment:mixed:dry-run -- --python <interpreter>
 
-# Full experiment: 3 conditions x 5 tasks x 2 seeds.
-pnpm run experiment:mixed
+# Full experiment: 3 conditions x 5 tasks x 2 seeds = 30 units.
+pnpm run experiment:mixed -- --python <interpreter>
 
-# Recompute the reported table from raw reports; no model calls.
+# Resume after an interruption: reuse reports that already exist, run only missing units.
+pnpm run experiment:mixed -- --python <interpreter> --resume
+
+# Recompute the per-condition table from raw reports; no model calls.
 pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
 ```
 
 The wrapper writes one report per condition/seed and an offline replay summary under
-`benchmarks/results/mixed-harness/`.
+`benchmarks/results/mixed-harness/`. A report carries its `conditionId`, so replay can group the
+three conditions even though every condition runs arm `C`.
 
 ## Reproducibility contract
 
 1. The task suite, seeds, role-to-harness mapping, model IDs, and reasoning level are pinned in
    `config.json`.
-2. Raw per-unit reports are retained; the replay script re-derives completion, false completions,
-   FCR, verified delivery, audit completeness, and protocol attribution without model calls.
-3. Model outputs are stochastic. A fresh run may differ in which units pass, but the configuration,
+2. Raw per-unit reports are retained. The replay script groups results by `conditionId`,
+   re-derives completion, false completions, FCR, verified delivery, audit completeness, and
+   protocol attribution without model calls, and writes a per-condition summary. Replay reads the
+   archived `rawPass` field; it does **not** re-execute hidden tests or re-check model-service
+   behaviour.
+3. FCR is false completions divided by claimed completions: of the runs the system reported
+   complete, how many failed the independent post-snapshot tests.
+4. Model outputs are stochastic. A fresh run may differ in which units pass, but the configuration,
    metrics, and verification procedure are identical.
-4. `C-Mixed` must show roles with both `protocol: "acp"` and `protocol: "app-server"` in their
-   role records. Missing protocol attribution is treated as a failed cross-harness handoff.
-5. Reports are sanitized before export; no user paths or credentials are retained.
+5. `C-Mixed` must show roles with both `protocol: "acp"` and `protocol: "app-server"` in their
+   role records; a single-harness control must show exactly one protocol. Missing or inconsistent
+   protocol attribution is treated as a failed cross-harness handoff.
+6. Reports are sanitized before export; no user paths or credentials are retained.

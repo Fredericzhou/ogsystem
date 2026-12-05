@@ -362,13 +362,13 @@ const pkg = {
   description: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery",
   author: "Feng Zhou",
   license: "Apache-2.0",
-  homepage: "https://github.com/maplezhou13/ogs",
+  homepage: "https://github.com/Fredericzhou/ogsystem",
   repository: {
     type: "git",
-    url: "https://github.com/maplezhou13/ogs.git"
+    url: "https://github.com/Fredericzhou/ogsystem.git"
   },
   bugs: {
-    url: "https://github.com/maplezhou13/ogs/issues"
+    url: "https://github.com/Fredericzhou/ogsystem/issues"
   },
   type: "module",
   packageManager: rootPkg.packageManager,
@@ -625,7 +625,7 @@ message: "If you use this software, please cite it as below."
 title: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery"
 version: 1.0.0
 license: Apache-2.0
-repository-code: "https://github.com/maplezhou13/ogs"
+repository-code: "https://github.com/Fredericzhou/ogsystem"
 authors:
   - family-names: Zhou
     given-names: Feng
@@ -665,7 +665,7 @@ const hiddenRow = includeHiddenTests
 
 await writeFile(join(outDir, "README.md"), `# ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
 
-- **Repository:** https://github.com/maplezhou13/ogs
+- **Repository:** https://github.com/Fredericzhou/ogsystem
 - **License:** Apache-2.0
 - **Version:** 1.0.0
 
@@ -673,7 +673,7 @@ Transactional single-workspace governance runtime for verifiable multi-role AI d
 
 ## Prerequisites
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; without it those checks report \`0/0\` visible tests instead of real counts. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and Codex app-server (\`codex app-server\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and Codex app-server (\`codex app-server\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
 
 ## Quick Start (Windows / macOS / Linux, Zero LLM Calls)
 

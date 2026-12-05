@@ -4,7 +4,7 @@
 **Affiliation:** Independent Researcher, Shanghai, China  
 **ORCID:** [https://orcid.org/0009-0009-6089-971X](https://orcid.org/0009-0009-6089-971X)  
 **Corresponding author:** zhoufeng_nuaa@163.com  
-**Status:** Original Software Publication manuscript; the clean-room `v1.0.0` code and reproducibility artifact are publicly available at https://github.com/maplezhou13/ogs, with a Zenodo DOI to be added after archival.
+**Status:** Extended regular-paper mirror; the current SCICO Original Software Publication submission source is `docs/paper/elsarticle-osp/main.tex`. The clean-room `v1.0.0` code and reproducibility artifact are publicly available at https://github.com/Fredericzhou/ogsystem, with a Zenodo DOI to be added after archival.
 
 ## Abstract
 
@@ -247,8 +247,8 @@ OGSystem is a contract-based runtime for coordinating multi-role changes to a sh
 | Nr. | Code metadata description | Software metadata |
 | --- | --- | --- |
 | C1 | Current code version | 1.0.0 |
-| C2 | Permanent link to code/repository used of this code version | Public repository https://github.com/maplezhou13/ogs (`v1.0.0`); release archive https://github.com/maplezhou13/ogs/releases/tag/v1.0.0 |
-| C3 | Permanent link to Reproducible Capsule | Public `v1.0.0` release (https://github.com/maplezhou13/ogs/releases/tag/v1.0.0) with `MANIFEST.sha256` serves as the reproducible capsule. |
+| C2 | Permanent link to code/repository used of this code version | Public repository https://github.com/Fredericzhou/ogsystem (`v1.0.0`); release archive https://github.com/Fredericzhou/ogsystem/tree/v1.0.0 |
+| C3 | Permanent link to Reproducible Capsule | Public `v1.0.0` release (https://github.com/Fredericzhou/ogsystem/tree/v1.0.0) with `MANIFEST.sha256` serves as the reproducible capsule. |
 | C4 | Legal Code License | Apache License 2.0 |
 | C5 | Code versioning system used | Git (with Git LFS support) |
 | C6 | Software code languages, tools, and services used | TypeScript, Node.js (>= 20), pnpm, Git, Git LFS |
@@ -261,8 +261,8 @@ OGSystem is a contract-based runtime for coordinating multi-role changes to a sh
 * **CRediT authorship contribution statement:** Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing – original draft, Writing – review & editing.
 * **Declaration of competing interest:** The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 * **Funding:** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-* **Data availability:** The frozen five-task benchmark definitions, paired seed JSON reports for the 80 primary units and 20 C0 ablation units, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public `v1.0.0` release (https://github.com/maplezhou13/ogs/releases/tag/v1.0.0) and its `ogs-experiment-artifact.zip` archive; a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the live studies requires DeepSeek Harness ACP (`deepseek-v4-flash`) and Codex CLI (`gpt-6-luna`) access and is subject to model stochasticity.
-* **Code availability:** The clean-room `v1.0.0` runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at https://github.com/maplezhou13/ogs (`v1.0.0`); the release archive includes `ogs-experiment-artifact.zip` and `MANIFEST.sha256`.
+* **Data availability:** The frozen five-task benchmark definitions, paired seed JSON reports for the 80 primary units and 20 C0 ablation units, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public `v1.0.0` release (https://github.com/Fredericzhou/ogsystem/tree/v1.0.0) and its `ogs-experiment-artifact.zip` archive; a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the live studies requires DeepSeek Harness ACP (`deepseek-v4-flash`) and Codex CLI (`gpt-6-luna`) access and is subject to model stochasticity.
+* **Code availability:** The clean-room `v1.0.0` runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at https://github.com/Fredericzhou/ogsystem (`v1.0.0`); the release archive includes `ogs-experiment-artifact.zip` and `MANIFEST.sha256`.
 
 ## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 

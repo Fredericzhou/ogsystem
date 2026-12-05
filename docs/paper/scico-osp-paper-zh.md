@@ -4,7 +4,7 @@
 **单位：** 独立研究者，中国上海（Independent Researcher, Shanghai, China）  
 **ORCID：** [https://orcid.org/0009-0009-6089-971X](https://orcid.org/0009-0009-6089-971X)  
 **通信作者：** zhoufeng_nuaa@163.com  
-**状态：** 原创软件发表论文（Original Software Publication，OSP）投稿稿；纯净版 `v1.0.0` 源码与复现制品已公开于 https://github.com/maplezhou13/ogs，Zenodo DOI 将在归档后补充。
+**状态：** 扩展版常规论文镜像；当前 SCICO Original Software Publication 投稿源文件为 `docs/paper/elsarticle-osp/main.tex`。纯净版 `v1.0.0` 源码与复现制品已公开于 https://github.com/Fredericzhou/ogsystem，Zenodo DOI 将在归档后补充。
 
 ## 摘要
 
@@ -254,8 +254,8 @@ OGSystem 为多角色协作提供一套契约式流程，用于整合共享仓�
 | 编号 | 代码元数据项描述 | 软件元数据 |
 | --- | --- | --- |
 | C1 | 当前代码版本 | 1.0.0 |
-| C2 | 本代码版本对应的永久代码/仓库链接 | 公开仓库 https://github.com/maplezhou13/ogs（`v1.0.0`）；发布归档 https://github.com/maplezhou13/ogs/releases/tag/v1.0.0 |
-| C3 | 可复现计算胶囊永久链接 | 公开 `v1.0.0` 发布（https://github.com/maplezhou13/ogs/releases/tag/v1.0.0）及 `MANIFEST.sha256` 即作为可复现计算胶囊 |
+| C2 | 本代码版本对应的永久代码/仓库链接 | 公开仓库 https://github.com/Fredericzhou/ogsystem（`v1.0.0`）；发布归档 https://github.com/Fredericzhou/ogsystem/tree/v1.0.0 |
+| C3 | 可复现计算胶囊永久链接 | 公开 `v1.0.0` 发布（https://github.com/Fredericzhou/ogsystem/tree/v1.0.0）及 `MANIFEST.sha256` 即作为可复现计算胶囊 |
 | C4 | 法律代码许可证 | Apache License 2.0 |
 | C5 | 使用的代码版本控制系统 | Git（支持 Git LFS） |
 | C6 | 使用的软件代码语言、工具与服务 | TypeScript、Node.js (>= 20)、pnpm、Git、Git LFS |
@@ -268,8 +268,8 @@ OGSystem 为多角色协作提供一套契约式流程，用于整合共享仓�
 * **CRediT 作者贡献声明：** 周峰（Feng Zhou）：概念提出（Conceptualization）、方法论（Methodology）、软件开发（Software）、验证（Validation）、形式化分析（Formal analysis）、初稿撰写（Writing – original draft）、审阅与编辑（Writing – review & editing）。
 * **竞争性利益声明：** 作者声明不存在任何已知可能影响本文所报告工作的竞争性经济利益或个人关系。
 * **资助声明：** 本研究未获得公共部门、商业机构或非营利组织任何资助机构的专项资金支持。
-* **数据可用性：** 五个冻结任务的基准定义、80 个主实验单元和 20 个 C0 消融单元的两种后端配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、协议规约与设计级不变量论证以及离线验算脚本已随公开 `v1.0.0` 发布（https://github.com/maplezhou13/ogs/releases/tag/v1.0.0）及 `ogs-experiment-artifact.zip` 归档提供；Zenodo DOI 将在归档后补充。离线验算无需任何 LLM 调用；重跑真实模型实验需要 DeepSeek Harness ACP（`deepseek-v4-flash`）与 Codex CLI（`gpt-6-luna`）访问，并受模型随机性影响。
-* **代码可用性：** 纯净版 `v1.0.0` 核心运行时、工作区/发布契约、EFSM、Join 与上下文投影模块、可运行示例与复现测试套（Apache License 2.0）已公开于 https://github.com/maplezhou13/ogs（`v1.0.0`）；发布归档包含 `ogs-experiment-artifact.zip` 与 `MANIFEST.sha256`。
+* **数据可用性：** 五个冻结任务的基准定义、80 个主实验单元和 20 个 C0 消融单元的两种后端配对种子 JSON 报告、交付快照、确定性 EFSM 消融测试套、汇总器、协议规约与设计级不变量论证以及离线验算脚本已随公开 `v1.0.0` 发布（https://github.com/Fredericzhou/ogsystem/tree/v1.0.0）及 `ogs-experiment-artifact.zip` 归档提供；Zenodo DOI 将在归档后补充。离线验算无需任何 LLM 调用；重跑真实模型实验需要 DeepSeek Harness ACP（`deepseek-v4-flash`）与 Codex CLI（`gpt-6-luna`）访问，并受模型随机性影响。
+* **代码可用性：** 纯净版 `v1.0.0` 核心运行时、工作区/发布契约、EFSM、Join 与上下文投影模块、可运行示例与复现测试套（Apache License 2.0）已公开于 https://github.com/Fredericzhou/ogsystem（`v1.0.0`）；发布归档包含 `ogs-experiment-artifact.zip` 与 `MANIFEST.sha256`。
 
 ## 稿件准备过程中生成式 AI 及 AI 辅助技术的使用声明
 
