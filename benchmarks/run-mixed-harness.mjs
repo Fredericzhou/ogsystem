@@ -127,16 +127,22 @@ validateConfig(config);
 const seeds = values.seed ? [Number(values.seed)] : config.seeds;
 const task = values.task || config.tasks;
 const conditionEntries = Object.entries(config.conditions);
-const expectedTaskCount = task === "all"
+const expectedTaskIds = task === "all"
   ? (await readdir(resolve(repoRoot, "benchmarks", "live-pilot", "tasks"), { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory()).length
-  : 1;
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+  : [task];
 
-async function reportIsComplete(reportPath) {
+async function reportIsComplete(reportPath, conditionId, seed) {
   if (!existsSync(reportPath)) return false;
   try {
     const report = JSON.parse(await readFile(reportPath, "utf8"));
-    return Array.isArray(report.results) && report.results.length === expectedTaskCount;
+    if (report.conditionId !== conditionId) return false;
+    if (String(report.seed) !== String(seed)) return false;
+    if (!Array.isArray(report.results) || report.results.length !== expectedTaskIds.length) return false;
+    const taskIds = report.results.map((result) => result.taskId).sort();
+    return taskIds.every((taskId, index) => taskId === expectedTaskIds[index]);
   } catch {
     return false;
   }
@@ -165,13 +171,13 @@ for (const [conditionId, condition] of conditionEntries) {
     const stem = `${conditionId.toLowerCase()}-s${seed}`;
     const report = join(outDir, `${stem}.json`);
     const artifactDir = join(outDir, "artifacts", conditionId, `s${seed}`);
-    if (values.resume && await reportIsComplete(report)) {
+    if (values.resume && await reportIsComplete(report, conditionId, seed)) {
       console.log(`[mixed] ${conditionId} seed=${seed}: reusing existing report ${report}`);
       reportFiles.push(report);
       continue;
     }
     if (values.resume && existsSync(report)) {
-      console.log(`[mixed] ${conditionId} seed=${seed}: existing report is incomplete (expected ${expectedTaskCount} units); rerunning`);
+      console.log(`[mixed] ${conditionId} seed=${seed}: existing report does not match the current condition/seed/tasks; rerunning`);
     }
     const args = [
       driver,
