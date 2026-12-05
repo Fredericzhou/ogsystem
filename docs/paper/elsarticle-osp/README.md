@@ -8,7 +8,7 @@ All figures are native vector TikZ sources and all monospace fonts use Latin Mod
 
 ```text
 docs/paper/elsarticle-osp/
-├── main.tex                      # Main elsarticle manuscript (frontmatter, prose, equation, listing, bibliography)
+├── main.tex                      # Main elsarticle manuscript (frontmatter, prose, listing, bibliography)
 ├── figures/
 │   ├── fig1-architecture.tex     # Fig. 1: Four-layer software architecture (native TikZ)
 │   ├── fig2-lifecycle.tex        # Fig. 2: End-to-end workspace transaction lifecycle (native TikZ)
@@ -66,5 +66,5 @@ grep -E "Warning|Overfull|Error" main.log
 
 - **Figures (`figures/fig1-architecture.tex`, `fig2-lifecycle.tex`, `fig3-release.tex`, `fig4-semantics.tex`):** Each file contains a self-contained `\begin{figure}...\end{figure}` environment with native TikZ vector drawing, caption, and `\label`. Edit node text, styles, or captions directly without touching `main.tex`.
 - **Tables (`tables/tab2-evaluation.tex`, `tab3-metadata.tex`):** Each file contains a self-contained `\begin{table}...\end{table}` using `tabularx` and `booktabs`. Table 1 summarizes the live outcomes; Table 2 carries the required software metadata. Update experiment metrics or metadata rows (such as the Zenodo DOI in `C2`) directly in the corresponding file.
-- **Prose and Bibliography (`main.tex`):** Workflow prose, the compact quick-start examples, and the 10-entry bibliography live in `main.tex`, which includes all figures and tables via `\input{figures/...}` and `\input{tables/...}`.
+- **Prose and Bibliography (`main.tex`):** Workflow prose, the compact quick-start examples, and the 10-entry bibliography live in `main.tex`, which includes all figures and tables via `\ospinput{figures}{...}` and `\ospinput{tables}{...}`.
 - **Elsevier Highlights (`highlights.txt`):** Companion plain-text file for direct upload in Elsevier Editorial Manager (5 bullets, each strictly $\le 85$ characters including spaces); kept outside `scico-osp-submission.zip` so the ZIP remains a clean 8-file LaTeX build archive.

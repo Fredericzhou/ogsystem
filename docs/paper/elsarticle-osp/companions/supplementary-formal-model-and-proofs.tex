@@ -32,7 +32,7 @@
 \author[a]{Feng Zhou\corref{cor1}}
 \ead{zhoufeng\_nuaa@163.com}
 \cortext[cor1]{Corresponding author. ORCID: \url{https://orcid.org/0009-0009-6089-971X}}
-\address[a]{Independent Researcher}
+\address[a]{Independent Researcher, Shanghai, China}
 
 \begin{abstract}
 This online supplementary document presents the formal Extended Finite-State Machine (EFSM) protocol specification and design-level invariant arguments supporting the accompanying Original Software Publication (\texttt{ogs} \texttt{v1.0.0}). Every invariant and bounded-termination property is analyzed over the transactional single-workspace protocol model under explicit system assumptions (Section~\ref{sec:assumptions}). These design-level arguments specify projection closure, sticky-failure monotonicity, expected-head compare-and-swap (CAS) consistency, and bounded control-plane termination boundaries backed by executable tests rather than machine-checked formal proofs; they do not claim semantic correctness of LLM outputs, cryptographic tamper-proofing of local disk storage, or immunity to host OS compromises.
@@ -183,7 +183,6 @@ Assume Git's ref-update CAS primitive is atomic with respect to concurrent ref w
 \section{Bounded Control-Loop Termination}
 \label{sec:termination}
 
-\setcounter{property}{3}
 \begin{property}[Bounded-Termination Claim under Loop Budgets and a Configured Transition Cap]
 Let $\mathcal{M}$ be a compiled workflow with finite Role set $|V| < \infty$ where every static cycle strongly connected component (SCC) carries a compile-time iteration cap $B(\ell) \in \mathbb{N}^+$ (\texttt{loop.max.<roleId>}). Assume each individual Role invocation terminates within its configured execution timeout (returning either a declared event $e \in \Sigma$ or a timeout/failure status). Then:
 \begin{enumerate}
@@ -196,7 +195,7 @@ Let $\mathcal{M}$ be a compiled workflow with finite Role set $|V| < \infty$ whe
 In \texttt{src/runtime/config.ts}, \texttt{constraints.maxTransitions} is an optional positive integer; in \texttt{src/runtime/role-executor.ts}, the pre-dispatch guard evaluates \texttt{maxTransitions !== undefined \&\& nextTransitionCount > maxTransitions} before invoking any Role and aborts fail-closed with a \texttt{Transition budget exceeded} failure envelope when reached. Because \texttt{effectiveLaw.maxTransitions} is finite when configured and each individual Role call is bounded by its execution timeout, dispatched Role executions terminate in finitely many steps. When \texttt{effectiveLaw.maxTransitions} is omitted, this \texttt{role-executor} guard is inactive (the fallback \texttt{DEFAULT\_TRANSITION\_BUDGET} in \texttt{src/runtime/graph-runner.ts} only derives LangGraph's internal \texttt{recursionLimit} and does not provide the same \texttt{effectiveLaw.maxTransitions} pre-dispatch guarantee). Independently, compile-time SCC validation requires every directed cycle to declare a finite \texttt{loop.max.<roleId>} cap and exhaustion route so individual rework loops pause at \texttt{waiting\_review} (\texttt{loop\_exhausted}) once their per-cycle budget is consumed.
 \end{designarg}
 
-\noindent\emph{Note on scope:} Property~4 is a bounded-termination (liveness) claim over dispatched Role executions in the \textbf{Framework control plane} (preventing unbounded agent ping-pong loops when \texttt{effectiveLaw.maxTransitions} is configured). It relies on per-invocation timeouts to bound individual LLM/tool calls.
+\noindent\emph{Note on scope:} This property is a bounded-termination (liveness) claim over dispatched Role executions in the \textbf{Framework control plane} (preventing unbounded agent ping-pong loops when \texttt{effectiveLaw.maxTransitions} is configured). It relies on per-invocation timeouts to bound individual LLM/tool calls.
 
 \section{Explicit Formal Assumptions and Evidence Boundary}
 \label{sec:assumptions}

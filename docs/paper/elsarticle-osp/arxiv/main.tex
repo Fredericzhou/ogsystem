@@ -44,7 +44,6 @@
 \sloppy
 \setcounter{secnumdepth}{3}
 
-\journal{Science of Computer Programming}
 \newcommand{\ospinput}[2]{\IfFileExists{#1/#2.tex}{\input{#1/#2}}{\input{#2}}}
 
 \begin{document}
@@ -107,7 +106,7 @@ An artifact reference identifies an authorized handoff by the commit that contai
 \subsection{How a Change Is Released}
 \label{sec:lifecycle}
 
-The release path starts from isolated role worktrees (Fig.~\ref{fig:sequence}). Roles commit independently; the runtime integrates the candidate, checks the resulting files and digests, verifies that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt; Fig.~\ref{fig:release} isolates the gate states and failure transitions.
+The release path starts from isolated role worktrees (Fig.~\ref{fig:sequence}). Roles commit independently; the runtime integrates the candidate, checks the resulting files and digests, verifies that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt; a failure after the reference is updated enters explicit reconciliation rather than silent publication. Fig.~\ref{fig:release} isolates the gate states and failure transitions.
 
 \ospinput{figures}{fig2-lifecycle}
 
@@ -161,7 +160,7 @@ The live study uses five frozen Python tasks, two execution-order seeds, and fou
 
 \ospinput{tables}{tab2-evaluation}
 
-\texttt{A} and \texttt{B1} passed all post-snapshot tests but did not preserve canonical commit attribution. \texttt{B2} produced 13 merge conflicts and, because it treated process exit as completion, marked them complete; 9 failed post-snapshot tests (FCR 9/20; verified delivery 7/20). \texttt{C} reconciled 12 of 13 conflicts and published 19/20 releases; all 19 passed post-snapshot tests (FCR 0/19). \texttt{C0} recorded 18/20 completions; 1 of those 18 failed post-snapshot tests (FCR 1/18). Its verified-delivery count is 0/20 by definition because no gate-verified digest exists. This matched comparison is consistent with the gate improving delivery classification and evidence capture; it is not a replay of identical outputs and does not test semantic correctness.
+\texttt{A} and \texttt{B1} passed all post-snapshot tests but did not preserve canonical commit attribution. \texttt{B2} produced 13 merge conflicts and, because it treated process exit as completion, marked them complete; 9 failed post-snapshot tests (FCR 9/20; verified delivery 7/20). \texttt{C} reconciled 12 of 13 conflicts and published 19/20 releases; all 19 passed post-snapshot tests (FCR 0/19). \texttt{C0} recorded 18/20 completions; 1 of those 18 failed post-snapshot tests (FCR 1/18). Its verified-delivery count is 0/20 by definition because no gate-verified digest exists. Post-hoc re-scoring of \texttt{B2} to block completion on merge conflicts reduces FCR to 0/7 claimed units while verified delivery remains 7/20. This matched comparison is consistent with the gate improving delivery classification and evidence capture; it is not a replay of identical outputs and does not test semantic correctness.
 
 Offline, the suite passes 234/234 unit tests, all six targeted fault traces, the examples, and the Git sandbox checks without LLM calls.
 
@@ -194,8 +193,8 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
   \item \textbf{CRediT authorship contribution statement:} Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing.
   \item \textbf{Declaration of competing interest:} The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
   \item \textbf{Funding:} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-  \item \textbf{Data availability:} The frozen five-task benchmark definitions, paired seed JSON reports for both backend conditions, C0 publication-gate ablation reports, mixed-harness configuration, 30-unit mixed-pilot reports and replay summary, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public \texttt{v1.0.0} tag (\url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}) and in the \texttt{ogs-experiment-artifact.zip} review archive; a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the 80 primary units and 20 C0 units requires DeepSeek Harness ACP (\texttt{deepseek-v4-flash}) and Codex CLI (\texttt{gpt-6-luna}) access and is subject to model stochasticity.
-  \item \textbf{Code availability:} The clean-room \texttt{v1.0.0} runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at \url{https://github.com/Fredericzhou/ogsystem} (\texttt{v1.0.0}); the tag includes \texttt{MANIFEST.sha256} and the review archive contains \texttt{ogs-experiment-artifact.zip}.
+  \item \textbf{Data availability:} The frozen five-task benchmark definitions, paired seed JSON reports for both backend conditions, C0 publication-gate ablation reports, mixed-harness configuration, 30-unit mixed-pilot reports and replay summary, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public \texttt{v1.0.0} tag (\url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}); a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the 80 primary units and 20 C0 units requires DeepSeek Harness ACP (\texttt{deepseek-v4-flash}) and Codex CLI (\texttt{gpt-6-luna}) access, the 30 mixed-pilot units additionally require Codex app-server, and all reruns are subject to model stochasticity.
+  \item \textbf{Code availability:} The clean-room \texttt{v1.0.0} runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at \url{https://github.com/Fredericzhou/ogsystem} (\texttt{v1.0.0}); the tag includes \texttt{MANIFEST.sha256}.
 \end{itemize}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}

@@ -38,9 +38,9 @@
     \draw[arr] (pub)  -- (end1);
 
     % Fail-closed transitions (clean orthogonal routing)
-    \draw[failarr] (prep.south) |- node[lbl, pos=0.25, right=2pt] {invalid candidate} ([yshift=4pt]fail.west);
-    \draw[failarr] (mat.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {digest / CAS fail} ([xshift=-12pt]fail.north);
-    \draw[failarr] (ref.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {reconciliation fails} ([xshift=12pt]fail.north);
+    \draw[failarr] (prep.south) |- node[lbl, pos=0.25, right=2pt] {invalid candidate\\digest fail} ([yshift=4pt]fail.west);
+    \draw[failarr] (mat.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {stale commit\\(CAS fail)} ([xshift=-12pt]fail.north);
+    \draw[failarr] (ref.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {post-update failure\\(reconcile)} ([xshift=12pt]fail.north);
     \draw[arr] (fail) -- (end2);
 
     % Annotations
