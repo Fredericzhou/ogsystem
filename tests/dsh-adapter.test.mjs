@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import test from "node:test";
 
 import {
@@ -6,10 +7,12 @@ import {
   normalizeDshEffectiveTools
 } from "../dist/runtime/dsh-adapter.js";
 
+const workspaceRoot = resolve("work", "task");
+
 const policy = (write = true) => ({
   ogsContractVersion: 2,
   schemaVersion: 1,
-  root: "C:\\work\\task",
+  root: workspaceRoot,
   filesystem: { read: true, write },
   process: false,
   network: false,
@@ -39,7 +42,7 @@ test("DSH ACP maps OGS file tools to one exact profile allowlist", () => {
   const patch = buildDshProfilePatchForInspection({
     entries,
     effectiveTools: ["read", "write", "edit", "apply_patch", "glob", "grep"],
-    root: "C:\\work\\task",
+    root: workspaceRoot,
     environment: policy()
   });
   assert.deepEqual(byId(patch, "tool-fs").config, {
@@ -50,12 +53,12 @@ test("DSH ACP maps OGS file tools to one exact profile allowlist", () => {
   assert.equal(byId(patch, "tool-pwsh").disabled, true);
   assert.equal(byId(patch, "tool-web").disabled, true);
   assert.equal(byId(patch, "mcp-resources").disabled, true);
-  assert.deepEqual(byId(patch, "sandbox-policy").config, { mode: "workspace-write", workspaceRoot: "C:\\work\\task" });
+  assert.deepEqual(byId(patch, "sandbox-policy").config, { mode: "workspace-write", workspaceRoot });
   assert.equal(byId(patch, "permission").config.defaultPreset, "workspace-write");
 });
 
 test("DSH ACP keeps empty file capabilities read-only and every model tool disabled", () => {
-  const patch = buildDshProfilePatchForInspection({ entries, effectiveTools: [], root: "C:\\work\\task", environment: policy(false) });
+  const patch = buildDshProfilePatchForInspection({ entries, effectiveTools: [], root: workspaceRoot, environment: policy(false) });
   assert.equal(byId(patch, "tool-fs").disabled, true);
   assert.deepEqual(byId(patch, "tool-fs").config, {
     read: false, readImage: false, write: false, edit: false, applyPatch: false

@@ -29,12 +29,20 @@ test("active project templates persist complete v2 Harness bindings", async () =
     assert.equal(bindings.ogsContractVersion, 2);
     assert.equal(bindings.schemaVersion, 1);
     const templateId = bindings.defaults.harnessTemplate;
-    assert.equal(bindings.harnessTemplates[templateId].backend, "codex");
-    assert.equal(bindings.harnessTemplates[templateId].model, "gpt-6-luna");
-    assert.deepEqual(bindings.harnessTemplates[templateId].allowedTools, ["apply_patch", "exec_command"]);
-    assert.equal(bindings.harnessTemplates[templateId].environment.filesystem, "staged");
-    assert.equal(bindings.harnessTemplates[templateId].environment.process, "allow");
-    assert.equal(bindings.harnessTemplates[templateId].environment.network, "deny");
+    const template = bindings.harnessTemplates[templateId];
+    assert.ok(template);
+    if (template.backend === "unbound") {
+      // CI hosts without Codex/DSH installed must stay explicitly non-runnable.
+      assert.equal(template.model, "unavailable");
+      assert.deepEqual(template.allowedTools, []);
+    } else {
+      assert.equal(template.backend, "codex");
+      assert.equal(template.model, "gpt-6-luna");
+      assert.deepEqual(template.allowedTools, ["apply_patch", "exec_command"]);
+      assert.equal(template.environment.filesystem, "staged");
+      assert.equal(template.environment.process, "allow");
+      assert.equal(template.environment.network, "deny");
+    }
     assert.ok(bindings.roles["hello-ogsystem"]);
     assert.equal(bindings.roles["hello-ogsystem"].harnessTemplate, templateId);
   } finally {

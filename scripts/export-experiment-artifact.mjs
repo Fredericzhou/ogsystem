@@ -173,7 +173,8 @@ const FIXTURE_EXCLUDE = /visualizer|agent-source|\.pem$/i;
 
 const DOC_FILES = [
   "docs/paper/formal-model-and-proofs.md",
-  "docs/development/v2-workspace-contracts.md"
+  "docs/development/v2-workspace-contracts.md",
+  "docs/assets/architecture.png"
 ];
 // Open demo roles that the runtime tests load (no imported/commercial persona catalogs).
 const ROLE_DIRS = ["og-roles/roles/demo-analyst", "og-roles/roles/demo-intake"];
@@ -663,29 +664,7 @@ const hiddenRow = includeHiddenTests
   ? "| `benchmarks/live-pilot/tasks/*` | Frozen task repos, visible tests, and post-arm hidden evaluation oracles |"
   : "| `benchmarks/live-pilot/tasks/*` | Frozen task repos and visible tests |";
 
-const ARCHITECTURE_MERMAID = [
-  "```mermaid",
-  "flowchart TB",
-  '  subgraph R["Workflow rules"]',
-  '    R1["roles · transitions · joins · handoff fields · rework limits"]',
-  "  end",
-  '  subgraph S["Role execution settings"]',
-  '    S1["harness · model · tools · environment"]',
-  '    S2["adapters: ACP · Codex app-server · CLI"]',
-  "  end",
-  '  subgraph O["Repository operations"]',
-  '    O1["isolated Git Worktrees"]',
-  '    O2["integration workspace"]',
-  '    O3["expected-head CAS"]',
-  '    O4["release gate"]',
-  "  end",
-  '  subgraph E["Evidence records"]',
-  '    E1["commits · SHA-256 digests · events · release decisions"]',
-  "  end",
-  "  R --> S --> O --> E",
-  "  S2 --- S1",
-  "```"
-].join("\n");
+const ARCHITECTURE_IMAGE = "![Four-layer OGSystem architecture](docs/assets/architecture.png)";
 
 const SEMANTICS_MERMAID = [
   "```mermaid",
@@ -795,7 +774,7 @@ To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your
 ogs separates four concerns: workflow rules, per-role execution settings, repository operations, and
 evidence records. The same contract is enforced regardless of which harness executes a role.
 
-${ARCHITECTURE_MERMAID}
+${ARCHITECTURE_IMAGE}
 
 ## 🔁 Workflow semantics: joins and bounded rework
 
@@ -978,7 +957,7 @@ Codex app-server（\`codex app-server\`）凭据；离线验证与 replay 不需
 ogs 将关注点分为四层：工作流规则、角色执行设置、仓库操作与证据记录。无论角色由哪个 harness 执行，
 交付契约保持一致。
 
-${ARCHITECTURE_MERMAID}
+${ARCHITECTURE_IMAGE}
 
 ## 🔁 工作流语义：Join 与有界返工
 
@@ -1100,7 +1079,7 @@ Codex app-server（\`codex app-server\`）憑證；離線驗證與 replay 不需
 ogs 將關注點分為四層：工作流規則、角色執行設定、倉庫操作與證據記錄。無論角色由哪個 harness 執行，
 交付契約保持一致。
 
-${ARCHITECTURE_MERMAID}
+${ARCHITECTURE_IMAGE}
 
 ## 🔁 工作流語意：Join 與有界返工
 
