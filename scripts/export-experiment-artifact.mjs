@@ -663,30 +663,158 @@ const hiddenRow = includeHiddenTests
   ? "| `benchmarks/live-pilot/tasks/*` | Frozen task repos, visible tests, and post-arm hidden evaluation oracles |"
   : "| `benchmarks/live-pilot/tasks/*` | Frozen task repos and visible tests |";
 
-await writeFile(join(outDir, "README.md"), `# ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
+const ARCHITECTURE_MERMAID = [
+  "```mermaid",
+  "flowchart TB",
+  '  subgraph R["Workflow rules"]',
+  '    R1["roles · transitions · joins · handoff fields · rework limits"]',
+  "  end",
+  '  subgraph S["Role execution settings"]',
+  '    S1["harness · model · tools · environment"]',
+  '    S2["adapters: ACP · Codex app-server · CLI"]',
+  "  end",
+  '  subgraph O["Repository operations"]',
+  '    O1["isolated Git Worktrees"]',
+  '    O2["integration workspace"]',
+  '    O3["expected-head CAS"]',
+  '    O4["release gate"]',
+  "  end",
+  '  subgraph E["Evidence records"]',
+  '    E1["commits · SHA-256 digests · events · release decisions"]',
+  "  end",
+  "  R --> S --> O --> E",
+  "  S2 --- S1",
+  "```"
+].join("\n");
+
+const SEMANTICS_MERMAID = [
+  "```mermaid",
+  "flowchart LR",
+  '  C["Coordinator"] -->|split| A["Reviewer A"]',
+  '  C -->|split| B["Reviewer B"]',
+  '  A -->|arrived| J{"all_of / quorum(K)"}',
+  '  B -->|arrived| J',
+  '  J -->|ready| N["Next role"]',
+  "```"
+].join("\n");
+
+const REWORK_MERMAID = [
+  "```mermaid",
+  "flowchart LR",
+  '  C["Coordinator"] -->|roles| J["Judge"]',
+  '  J -->|READY| P["Published"]',
+  '  J -->|NEEDS_REWORK| C',
+  '  J -->|FAILED / max| W["Withheld"]',
+  "```"
+].join("\n");
+
+const RELEASE_MERMAID = [
+  "```mermaid",
+  "stateDiagram-v2",
+  "  [*] --> CandidateReady",
+  "  CandidateReady --> FilesChecked: prepare files + check digests",
+  "  FilesChecked --> ProjectUpdated: expected commit still current",
+  "  ProjectUpdated --> Published: record publication",
+  "  CandidateReady --> Withheld: invalid candidate / digest fail",
+  "  FilesChecked --> Withheld: stale commit (CAS fail)",
+  "  ProjectUpdated --> Withheld: reconciliation fails",
+  "  Withheld --> [*]",
+  "  Published --> [*]",
+  "```"
+].join("\n");
+
+await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-Workspace Governance Runtime
+
+**Contract-based, auditable delivery for multi-role AI workflows.**
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
+
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-green)
+![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **Repository:** https://github.com/Fredericzhou/ogsystem
 - **License:** Apache-2.0
 - **Version:** 1.0.0
 
-Transactional single-workspace governance runtime for verifiable multi-role AI delivery over Git + LFS, with runnable examples, benchmarks, and an offline verification suite.
+> ogs turns “the agent said it is done” into “the repository proves it.”
 
-## Prerequisites
+## 🎯 Why ogs?
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and Codex app-server (\`codex app-server\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
+| Problem in multi-role AI workflows | What ogs does |
+| :--- | :--- |
+| A role says “done” but tests fail | Publishes only after the declared checks pass |
+| A handoff points to an unverified version | Binds handoffs to commits and SHA-256 digests |
+| Parallel edits conflict or disappear | Isolates roles in Git Worktrees; joins explicitly |
+| Evidence is scattered across agent logs | Records commits, events, checks, and release decisions |
+| One platform locks every role in | Binds each role to its own harness under one contract |
 
-## Quick Start (Windows / macOS / Linux, Zero LLM Calls)
+## ⚡ Quick Start (60 seconds, zero LLM calls)
 
 \`\`\`bash
 pnpm install --frozen-lockfile
 pnpm run verify:all
 \`\`\`
 
-\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end: SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`), TypeScript build, 3/3 illustrative workflow static compilation & contract checks, 234/234 runtime unit tests, 6/6 deterministic EFSM ablation traces, 5/5 real-Git sandbox protocol checks, benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}.
+No API key, no network. The command verifies the manifest, builds the runtime, compiles the examples,
+runs 234/234 unit tests, and reproduces the deterministic benchmark checks.
 
-To watch a complete end-to-end run print to the console (scripted planner/implementer/reviewer over real Git worktrees; approve, reject and stale-head scenarios; no API key, no network), run \`pnpm run demo:mock\`. The scripted roles stand in for model output; the transactional contract itself is the real runtime. To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your own model credentials).
+## 🎬 See it run
 
-## Visual Flow Overview
+\`\`\`bash
+pnpm run demo:mock
+\`\`\`
+
+Scripted planner, implementer, and reviewer roles exercise real Git worktrees; approve, reject, and
+stale-head scenarios are printed end to end.
+
+## 🧱 Prerequisites
+
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and Codex app-server (\`codex app-server\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
+
+## ✅ What \`verify:all\` covers
+
+\`pnpm run verify:all\` executes the full offline verification pipeline end-to-end:
+
+- SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`)
+- TypeScript build
+- 3/3 illustrative workflow static compilation and contract checks
+- 234/234 runtime unit tests
+- 6/6 deterministic EFSM ablation traces
+- 5/5 real-Git sandbox protocol checks
+- benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}
+
+The scripted roles stand in for model output; the transactional contract itself is the real runtime.
+To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your own model credentials).
+
+## 🧱 Architecture at a glance
+
+ogs separates four concerns: workflow rules, per-role execution settings, repository operations, and
+evidence records. The same contract is enforced regardless of which harness executes a role.
+
+${ARCHITECTURE_MERMAID}
+
+## 🔁 Workflow semantics: joins and bounded rework
+
+An all-of join waits for every required role; a quorum join proceeds after K distinct roles arrive.
+A required skipped role blocks an all-of join, a failed role is sticky, and a rework loop is bounded
+by its declared budget.
+
+${SEMANTICS_MERMAID}
+
+${REWORK_MERMAID}
+
+## 🚦 Release gate
+
+Publication is a guarded transition, not a side effect of process exit. A failure before the project
+reference is updated leaves the previous head unchanged; a failure after the update enters explicit
+reconciliation rather than silent publication.
+
+${RELEASE_MERMAID}
+
+## 🧭 End-to-end control/data flow
 
 ### Control-Plane Transitions × Git-Transaction Data-Plane
 
@@ -740,7 +868,7 @@ flowchart LR
   chief -->|READY| done([End])
 \`\`\`
 
-## Repository Layout
+## 📦 Repository Layout
 
 | Path | Purpose |
 | :-- | :-- |
@@ -757,7 +885,7 @@ ${hiddenRow}
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
 
-## Verification Summary
+## ✅ Verification Summary
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
@@ -767,7 +895,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
 - **Mixed-harness reproducibility package**: pinned three-condition config, driver, replay validator, sanitized 30-unit ACP/app-server pilot reports (10 units per condition), and the earlier one-unit smoke record; a fresh run requires both harnesses.
 
-## Step-by-Step Commands
+## 🛠 Step-by-Step Commands
 
 \`\`\`bash
 pnpm run verify:manifest               # cross-platform SHA-256 integrity check (MANIFEST.sha256)
@@ -785,9 +913,253 @@ ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5
 
 Re-running the 80 live units additionally needs DeepSeek Harness ACP (\`benchmarks/results/deepseek-dsh-acp/README.md\`) and Codex CLI (\`benchmarks/CORE-EXPERIMENT-REPRO.md\`) configured for the named models (not bundled). Recorded reports are provided so all tables can be re-derived without model access.
 
-## Integrity & Reproducibility
+## 🔐 Integrity & Reproducibility
 
 Recorded benchmark logs normalize machine-specific temporary paths (\`<TMPDIR>/\`) so reports remain portable across operating systems; all content digests hash file contents rather than paths. Verify repository integrity cross-platform with \`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
+`);
+
+await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色 AI 交付的事务性单工作区治理运行时
+
+**以契约为基础、可审计的多角色 AI 工作流交付层。**
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
+
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-green)
+![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
+
+- **仓库：** https://github.com/Fredericzhou/ogsystem
+- **许可证：** Apache-2.0
+- **版本：** 1.0.0
+
+> ogs 把“智能体说完成了”变成“仓库能证明它完成了”。
+
+## 🎯 为什么需要 ogs？
+
+| 多角色 AI 工作流中的问题 | ogs 的处理方式 |
+| :--- | :--- |
+| 角色报告完成，但测试失败 | 只有声明的检查全部通过才发布 |
+| 交接指向未经验证的版本 | 交接绑定 commit 与 SHA-256 摘要 |
+| 并行修改冲突或丢失 | 每个角色使用独立 Git Worktree，显式 Join |
+| 证据散落在智能体日志中 | 记录 commit、事件、检查与发布决策 |
+| 被单一平台锁定 | 每个角色可绑定不同 harness，但共用同一交付契约 |
+
+## ⚡ 60 秒快速开始
+
+\`\`\`bash
+pnpm install --frozen-lockfile
+pnpm run verify:all
+\`\`\`
+
+不需要 API key，不需要网络。该命令会校验 manifest、构建运行时、编译示例、运行 234/234 单元测试，
+并重放确定性基准检查。
+
+## 🎬 看它运行
+
+\`\`\`bash
+pnpm run demo:mock
+\`\`\`
+
+脚本化的 planner、implementer、reviewer 会在真实 Git Worktree 上完成一次端到端流程，
+并打印 approve、reject 与 stale-head 三种场景。
+
+## 🧱 前置条件
+
+Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 仅用于冻结任务的
+live-pilot oracle 检查与 mixed-harness 单元重跑；缺少 pytest 时 dry-run 会提前失败，而不是静默记录 0/0。
+重跑真实模型实验还需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）与
+Codex app-server（\`codex app-server\`）凭据；离线验证与 replay 不需要这些凭据。
+
+## 🧱 架构一览
+
+ogs 将关注点分为四层：工作流规则、角色执行设置、仓库操作与证据记录。无论角色由哪个 harness 执行，
+交付契约保持一致。
+
+${ARCHITECTURE_MERMAID}
+
+## 🔁 工作流语义：Join 与有界返工
+
+all-of Join 等待全部必需角色；quorum Join 在 K 个不同角色到达后继续。必需角色 skipped 会阻塞 all-of；
+failed 状态不可被后续事件覆盖；返工循环受声明的预算限制。
+
+${SEMANTICS_MERMAID}
+
+${REWORK_MERMAID}
+
+## 🚦 发布门禁
+
+发布是受控状态转移，不是进程退出的副作用。项目引用更新前失败，旧 head 保持不变；更新后失败进入显式
+reconciliation，而不是静默发布。
+
+${RELEASE_MERMAID}
+
+## ✅ 验证摘要
+
+- **234/234** 运行时单元测试通过；
+- **3/3** 业务场景示例通过静态编译与契约校验；
+- **6/6** 确定性 EFSM 消融轨迹通过；
+- **5/5** 真实 Git 沙箱协议检查通过；
+- **30/30** mixed-harness 单元完成并 verified，86/86 role runs 具备 backend/protocol 归属。
+
+## 📦 仓库结构
+
+| 路径 | 用途 |
+| :-- | :-- |
+| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
+| \`benchmarks/\` | live pilot、mixed-harness pilot、离线 replay 与消融 |
+| \`examples/\` | 3 个纯文本业务场景 |
+| \`tests/\` | 运行时单元测试（234 项） |
+| \`docs/\` | 协议规约、设计级不变量与工作区契约 |
+
+## 🔐 边界与不声称
+
+> [!WARNING]
+> Git Worktree 隔离的是工作目录，不是操作系统安全沙箱。发布门禁只检查声明的仓库/制品条件，
+> 不判断 AI 修改的语义正确性。30/30 的 mixed pilot 只支持“固定任务集上的协议可行性”，
+> 不用于估计失败率，也不是模型或 harness 优劣比较。
+
+## 🛠 常用命令
+
+\`\`\`bash
+pnpm run verify:all                  # 完整离线验证，零 LLM 调用
+pnpm run demo:mock                   # 脚本化三角色 Git 事务演示
+pnpm run experiment:mixed:dry-run     # 校验 mixed-harness 配置
+pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
+pnpm run experiment:summarize         # 从已记录报告重算汇总
+\`\`\`
+
+## 📚 论文与引用
+
+本仓库是 OGSystem 可复现实验与运行时实现。论文与引用信息见根目录 \`README.md\` 顶部的
+repository 链接，以及 \`docs/\` 下的协议规约与设计级不变量文档。
+
+## 📄 许可证
+
+Apache License 2.0。
+`);
+
+await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色 AI 交付的事務性單工作區治理執行時
+
+**以契約為基礎、可審計的多角色 AI 工作流交付層。**
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
+
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-green)
+![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
+
+- **倉庫：** https://github.com/Fredericzhou/ogsystem
+- **授權：** Apache-2.0
+- **版本：** 1.0.0
+
+> ogs 把「智慧體說完成了」變成「倉庫能證明它完成了」。
+
+## 🎯 為什麼需要 ogs？
+
+| 多角色 AI 工作流中的問題 | ogs 的處理方式 |
+| :--- | :--- |
+| 角色回報完成，但測試失敗 | 只有宣告的檢查全部通過才發布 |
+| 交接指向未經驗證的版本 | 交接綁定 commit 與 SHA-256 摘要 |
+| 並行修改衝突或遺失 | 每個角色使用獨立 Git Worktree，顯式 Join |
+| 證據散落在智慧體日誌中 | 記錄 commit、事件、檢查與發布決策 |
+| 被單一平台鎖定 | 每個角色可綁定不同 harness，但共用同一交付契約 |
+
+## ⚡ 60 秒快速開始
+
+\`\`\`bash
+pnpm install --frozen-lockfile
+pnpm run verify:all
+\`\`\`
+
+不需要 API key，不需要網路。該命令會校驗 manifest、建置執行時、編譯範例、執行 234/234 單元測試，
+並重放確定性基準檢查。
+
+## 🎬 看它執行
+
+\`\`\`bash
+pnpm run demo:mock
+\`\`\`
+
+腳本化的 planner、implementer、reviewer 會在真實 Git Worktree 上完成一次端到端流程，
+並印出 approve、reject 與 stale-head 三種情境。
+
+## 🧱 前置條件
+
+Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 僅用於凍結任務的
+live-pilot oracle 檢查與 mixed-harness 單元重跑；缺少 pytest 時 dry-run 會提前失敗，而不是靜默記錄 0/0。
+重跑真實模型實驗還需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）與
+Codex app-server（\`codex app-server\`）憑證；離線驗證與 replay 不需要這些憑證。
+
+## 🧱 架構一覽
+
+ogs 將關注點分為四層：工作流規則、角色執行設定、倉庫操作與證據記錄。無論角色由哪個 harness 執行，
+交付契約保持一致。
+
+${ARCHITECTURE_MERMAID}
+
+## 🔁 工作流語意：Join 與有界返工
+
+all-of Join 等待全部必需角色；quorum Join 在 K 個不同角色到達後繼續。必需角色 skipped 會阻塞 all-of；
+failed 狀態不可被後續事件覆蓋；返工迴圈受宣告的預算限制。
+
+${SEMANTICS_MERMAID}
+
+${REWORK_MERMAID}
+
+## 🚦 發布門禁
+
+發布是受控狀態轉移，不是行程退出的副作用。專案引用更新前失敗，舊 head 保持不變；更新後失敗進入顯式
+reconciliation，而不是靜默發布。
+
+${RELEASE_MERMAID}
+
+## ✅ 驗證摘要
+
+- **234/234** 執行時單元測試通過；
+- **3/3** 業務場景範例通過靜態編譯與契約校驗；
+- **6/6** 確定性 EFSM 消融軌跡通過；
+- **5/5** 真實 Git 沙箱協議檢查通過；
+- **30/30** mixed-harness 單元完成並 verified，86/86 role runs 具備 backend/protocol 歸屬。
+
+## 📦 倉庫結構
+
+| 路徑 | 用途 |
+| :-- | :-- |
+| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 執行時 |
+| \`benchmarks/\` | live pilot、mixed-harness pilot、離線 replay 與消融 |
+| \`examples/\` | 3 個純文字業務場景 |
+| \`tests/\` | 執行時單元測試（234 項） |
+| \`docs/\` | 協議規約、設計級不變量與工作區契約 |
+
+## 🔐 邊界與不聲稱
+
+> [!WARNING]
+> Git Worktree 隔離的是工作目錄，不是作業系統安全沙箱。發布門禁只檢查宣告的倉庫/製品條件，
+> 不判斷 AI 修改的語意正確性。30/30 的 mixed pilot 只支持「固定任務集上的協議可行性」，
+> 不用於估計失敗率，也不是模型或 harness 優劣比較。
+
+## 🛠 常用命令
+
+\`\`\`bash
+pnpm run verify:all                  # 完整離線驗證，零 LLM 呼叫
+pnpm run demo:mock                   # 腳本化三角色 Git 事務演示
+pnpm run experiment:mixed:dry-run     # 校驗 mixed-harness 配置
+pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
+pnpm run experiment:summarize         # 從已記錄報告重算彙總
+\`\`\`
+
+## 📚 論文與引用
+
+本倉庫是 OGSystem 的可複現實驗與執行時實作。論文與引用資訊見根目錄 \`README.md\` 頂部的
+repository 連結，以及 \`docs/\` 下的協議規約與設計級不變量文件。
+
+## 📄 授權
+
+Apache License 2.0。
 `);
 
 // 6b. Neutralize residual internal UI/tooling comments and identifiers in exported src/**/*.ts.
