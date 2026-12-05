@@ -751,15 +751,16 @@ await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-
 | Evidence is scattered across agent logs | Records commits, events, checks, and release decisions |
 | One platform locks every role in | Binds each role to its own harness under one contract |
 
-## ⚡ Quick Start (60 seconds, zero LLM calls)
+## ⚡ Quick Start (zero LLM calls)
 
 \`\`\`bash
 pnpm install --frozen-lockfile
 pnpm run verify:all
 \`\`\`
 
-No API key, no network. The command verifies the manifest, builds the runtime, compiles the examples,
-runs 234/234 unit tests, and reproduces the deterministic benchmark checks.
+No API key is required. \`pnpm install\` may download packages on first use; once dependencies are
+installed, the verification command runs offline with zero LLM calls. On the recorded environment,
+\`pnpm run verify:all\` takes about 4 minutes (about 230 seconds).
 
 ## 🎬 See it run
 
@@ -946,15 +947,15 @@ await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色
 | 证据散落在智能体日志中 | 记录 commit、事件、检查与发布决策 |
 | 被单一平台锁定 | 每个角色可绑定不同 harness，但共用同一交付契约 |
 
-## ⚡ 60 秒快速开始
+## ⚡ 快速开始（零 LLM 调用）
 
 \`\`\`bash
 pnpm install --frozen-lockfile
 pnpm run verify:all
 \`\`\`
 
-不需要 API key，不需要网络。该命令会校验 manifest、构建运行时、编译示例、运行 234/234 单元测试，
-并重放确定性基准检查。
+不需要 API key。首次 \`pnpm install\` 可能需要访问包仓库；依赖安装完成后，\`pnpm run verify:all\` 可离线运行且不调用任何模型。
+在本次记录环境中，完整验证约需 4 分钟（约 230 秒）。
 
 ## 🎬 看它运行
 
@@ -1068,15 +1069,15 @@ await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色
 | 證據散落在智慧體日誌中 | 記錄 commit、事件、檢查與發布決策 |
 | 被單一平台鎖定 | 每個角色可綁定不同 harness，但共用同一交付契約 |
 
-## ⚡ 60 秒快速開始
+## ⚡ 快速開始（零 LLM 呼叫）
 
 \`\`\`bash
 pnpm install --frozen-lockfile
 pnpm run verify:all
 \`\`\`
 
-不需要 API key，不需要網路。該命令會校驗 manifest、建置執行時、編譯範例、執行 234/234 單元測試，
-並重放確定性基準檢查。
+不需要 API key。首次 \`pnpm install\` 可能需要存取套件倉庫；依賴安裝完成後，\`pnpm run verify:all\` 可離線執行且不呼叫任何模型。
+在本次記錄環境中，完整驗證約需 4 分鐘（約 230 秒）。
 
 ## 🎬 看它執行
 
