@@ -14,6 +14,7 @@
 | **[`scico-osp-paper-en.md`](scico-osp-paper-en.md)** | **SCICO OSP 英文主稿 (Markdown)** | 与 `elsarticle-osp/main.tex` 对齐的英文开源软件短文主稿（四层架构、运行时模块与失败关闭保证、可运行工作流示例、三层验证汇总、10 篇核心文献与 C1–C9 软件元数据）。 |
 | **[`scico-osp-paper-zh.md`](scico-osp-paper-zh.md)** | **SCICO OSP 中文对照稿 (Markdown)** | 与 `scico-osp-paper-en.md` 严格 1:1 对应的中文完整译稿（同步四层架构、表格、Mermaid 图、示例、文献与 C1–C9 元数据）。 |
 | **[`formal-model-and-proofs.md`](formal-model-and-proofs.md)** | **协议规约与设计级不变量论证** | 论文直接引用并随纯净实验复现包（`scripts/export-experiment-artifact.mjs`）导出的协议规约与设计级不变量论证（EFSM 代数、Context Projection Map 封闭性、四值 Join 粘滞失败单调性、Expected-Head CAS 无覆盖一致性与有界循环终止性）。 |
+| **[`references/`](references/README.md)** | **论文引用文献 PDF** | 当前 OSP 论文引用的 8 篇 arXiv 论文本地副本，仅用于离线核对引用；不进入 Elsevier/arXiv 投稿包。 |
 
 ### 关联实验与复现入口 (Benchmarks & Clean-Room Artifact)
 

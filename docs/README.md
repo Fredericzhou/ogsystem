@@ -82,6 +82,7 @@ create a parallel Role, Semantic IR, or Harness model.
 - [SCICO OSP LaTeX Submission Package (`elsarticle-osp`)](paper/elsarticle-osp/README.md): Standalone modular `elsarticle` source, native TikZ figures, tables, highlights, and submission archive.
 - [SCICO OSP Manuscript (English)](paper/scico-osp-paper-en.md) & [中文对照稿](paper/scico-osp-paper-zh.md)
 - [Formal Model and Design-Level Safety Proofs](paper/formal-model-and-proofs.md)
+- [Cited reference PDFs](paper/references/README.md): local copies of the 8 arXiv works cited by the OSP manuscript.
 - [SCICO OSP Submission Guide](paper/elsarticle-osp/SUBMISSION-GUIDE.md)
 - [Runtime replay benchmark](development/benchmarks/runtime-replay.md)
 
