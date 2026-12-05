@@ -17,6 +17,13 @@ roles to the Codex app-server. All conditions use the same frozen tasks and seed
 is descriptive: it validates the delivery controls and protocol adaptation, not which model is
 better. The full design is 3 conditions x 5 tasks x 2 seeds = 30 units (10 per condition).
 
+## Status
+
+A full 30-unit run completed with 10/10 verified deliveries in each condition. Per-unit reports
+are in `benchmarks/results/mixed-harness/` and the offline summary is in
+`benchmarks/results/mixed-harness/replay/`. The earlier one-unit smoke record is retained under
+`benchmarks/results/mixed-harness/smoke/`.
+
 ## Prerequisites
 
 - Node.js >= 20 and pnpm.

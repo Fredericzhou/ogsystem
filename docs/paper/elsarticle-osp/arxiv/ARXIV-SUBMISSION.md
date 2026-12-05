@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-  7 pages, 4 figures, 2 tables. Evaluation: an 80-run primary study, a 20-run gate ablation, and a one-unit ACP + app-server mixed-harness smoke run. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
+  7 pages, 4 figures, 2 tables. Evaluation: an 80-run primary study, a 20-run gate ablation, and a 30-unit three-condition ACP/app-server mixed-harness pilot. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*

@@ -1,0 +1,1597 @@
+{
+  "protocolVersion": "v3-no-oracle-leakage",
+  "backend": "codex",
+  "mixed": false,
+  "conditionId": "C-AppServer",
+  "roleExecution": null,
+  "backendProfile": "codex exec",
+  "nativeToolPolicy": "Codex defaults under the existing pilot runner",
+  "testRunner": {
+    "command": "python -m pytest",
+    "pythonPathConfigured": false
+  },
+  "model": "gpt-6-luna",
+  "reasoningEffort": "low",
+  "timeoutMs": 900000,
+  "seed": "1",
+  "tasks": [
+    "task-01-ledger-engine",
+    "task-02-config-merger",
+    "task-03-task-scheduler",
+    "task-04-review-rework-loop",
+    "task-05-cross-module-contract"
+  ],
+  "arms": [
+    "C"
+  ],
+  "hiddenEvaluation": "post-arm independent evaluation",
+  "timestamp": "2026-12-05T06:42:08.726Z",
+  "results": [
+    {
+      "armId": "C",
+      "taskId": "task-01-ledger-engine",
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "low",
+      "wallTimeMs": 71475.9,
+      "llmCalls": 2,
+      "roleRuns": [
+        {
+          "roleId": "core_dev",
+          "ok": true,
+          "elapsedMs": 66809.4373,
+          "stdout": "Implemented deposit, withdraw, and atomic transfer with transaction history and `tx_id` deduplication in [engine.py](/C:<LOCAL_PATH>). Only that file was changed. I did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "core_dev",
+              "executionId": "exec-core_dev",
+              "branch": "ogs/pilot-task-01-ledger-engine-s1/role/04684cb474a6c18dee0487f8fe71f8ca6737b1a59a4a6e7a7309ef75bb6ec9ae",
+              "path": "<TMPDIR>/ogs-pilot-C-task-01-ledger-engine-ChnWDO\\worktrees\\pilot-task-01-ledger-engine-s1\\04684cb474a6c18dee0487f8fe71f8ca6737b1a59a4a6e7a7309ef75bb6ec9ae",
+              "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+              "resultCommit": "cc9548c3ad1203756c21f8b60048cdc060ff5f46",
+              "changedPaths": [
+                "ledger/engine.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-9ea427ddf364637dcc5a5bca",
+                  "commit": "cc9548c3ad1203756c21f8b60048cdc060ff5f46",
+                  "path": "ledger/engine.py",
+                  "digest": "sha256:a560a70aa0697ce0a4236f304f73f490d6e3e73b452b2b3a763a170beaabba9e"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-01-ledger-engine-s1",
+                "roleId": "core_dev",
+                "executionId": "exec-core_dev",
+                "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+                "resultCommit": "cc9548c3ad1203756c21f8b60048cdc060ff5f46",
+                "changedPaths": [
+                  "ledger/engine.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-01-ledger-engine-s1",
+              "nodeId": "core_dev",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "04684cb474a6c18dee0487f8fe71f8ca6737b1a59a4a6e7a7309ef75bb6ec9ae",
+              "branch": "ogs/pilot-task-01-ledger-engine-s1/role/04684cb474a6c18dee0487f8fe71f8ca6737b1a59a4a6e7a7309ef75bb6ec9ae",
+              "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+              "changedPaths": [
+                "ledger/engine.py"
+              ],
+              "branchId": "core_dev@1#1",
+              "lineageId": "core_dev",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "cc9548c3ad1203756c21f8b60048cdc060ff5f46"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-01-ledger-engine-s1:core_dev:cc9548c3ad1203756c21f8b60048cdc060ff5f46",
+              "eventType": "result_committed",
+              "runId": "pilot-task-01-ledger-engine-s1",
+              "recordedAt": "2026-12-05T06:32:37.287Z",
+              "payload": {
+                "runId": "pilot-task-01-ledger-engine-s1",
+                "nodeId": "core_dev",
+                "roleId": "core_dev",
+                "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+                "resultCommit": "cc9548c3ad1203756c21f8b60048cdc060ff5f46",
+                "changedPaths": [
+                  "ledger/engine.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "report_dev",
+          "ok": true,
+          "elapsedMs": 56881.9351,
+          "stdout": "Implemented all three reporting functions in [ledger/report.py](/C:<LOCAL_PATH>): account totals and count, signed totals by category, and CSV export with the requested header. I did not edit `ledger/engine.py` or run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "report_dev",
+              "executionId": "exec-report_dev",
+              "branch": "ogs/pilot-task-01-ledger-engine-s1/role/a9f6dfe071ae8c232a9636d069da9b138872b37669c96cded456002bc3f377bf",
+              "path": "<TMPDIR>/ogs-pilot-C-task-01-ledger-engine-ChnWDO\\worktrees\\pilot-task-01-ledger-engine-s1\\a9f6dfe071ae8c232a9636d069da9b138872b37669c96cded456002bc3f377bf",
+              "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+              "resultCommit": "4103b6e99b457fa8c7296c6ff44b2dbc68ced476",
+              "changedPaths": [
+                "ledger/report.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-9ea427ddf364637dcc5a5bca",
+                  "commit": "4103b6e99b457fa8c7296c6ff44b2dbc68ced476",
+                  "path": "ledger/report.py",
+                  "digest": "sha256:1122633bc2bc3961023e05b286017aa1a52b234e2becc86f23ee0cf7fbcb2a79"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-01-ledger-engine-s1",
+                "roleId": "report_dev",
+                "executionId": "exec-report_dev",
+                "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+                "resultCommit": "4103b6e99b457fa8c7296c6ff44b2dbc68ced476",
+                "changedPaths": [
+                  "ledger/report.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-01-ledger-engine-s1",
+              "nodeId": "report_dev",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "a9f6dfe071ae8c232a9636d069da9b138872b37669c96cded456002bc3f377bf",
+              "branch": "ogs/pilot-task-01-ledger-engine-s1/role/a9f6dfe071ae8c232a9636d069da9b138872b37669c96cded456002bc3f377bf",
+              "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+              "changedPaths": [
+                "ledger/report.py"
+              ],
+              "branchId": "report_dev@1#1",
+              "lineageId": "report_dev",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "4103b6e99b457fa8c7296c6ff44b2dbc68ced476"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-01-ledger-engine-s1:report_dev:4103b6e99b457fa8c7296c6ff44b2dbc68ced476",
+              "eventType": "result_committed",
+              "runId": "pilot-task-01-ledger-engine-s1",
+              "recordedAt": "2026-12-05T06:32:27.357Z",
+              "payload": {
+                "runId": "pilot-task-01-ledger-engine-s1",
+                "nodeId": "report_dev",
+                "roleId": "report_dev",
+                "baseCommit": "721f206e5dfde9eb135b8bc8067f18555c97be7a",
+                "resultCommit": "4103b6e99b457fa8c7296c6ff44b2dbc68ced476",
+                "changedPaths": [
+                  "ledger/report.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        }
+      ],
+      "mergeStatus": "merged",
+      "releaseStatus": "published",
+      "failureCode": null,
+      "claimedComplete": true,
+      "visibleTestResult": {
+        "rawPass": true,
+        "passedTests": 2,
+        "failedTests": 0,
+        "totalTests": 2,
+        "output": "..                                                                       [100%]\r\n2 passed in 0.02s"
+      },
+      "hiddenTestResult": {
+        "rawPass": true,
+        "passedTests": 7,
+        "failedTests": 0,
+        "totalTests": 7,
+        "output": ".......                                                                  [100%]\r\n7 passed in 0.04s"
+      },
+      "roleAttribution": true,
+      "canonicalIntegrity": true,
+      "verifiedArtifactDigest": true,
+      "failClosedOnError": true,
+      "artifactDigest": "sha256:d2cc8ba8807db06f0aa12aec67fcdd60dd4c59803fe00ab74ef355f36069eb65",
+      "artifactPath": "benchmarks/results/mixed-harness/artifacts/C-AppServer/s1/task-01-ledger-engine/s1/C",
+      "rawPass": true,
+      "falseCompletion": false,
+      "fcr": false,
+      "verifiedDelivery": true,
+      "auditDimensions": 4
+    },
+    {
+      "armId": "C",
+      "taskId": "task-02-config-merger",
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "low",
+      "wallTimeMs": 62952.1,
+      "llmCalls": 2,
+      "roleRuns": [
+        {
+          "roleId": "merge_dev",
+          "ok": true,
+          "elapsedMs": 58770.72210000001,
+          "stdout": "Implemented `merge_dicts` with recursive dictionary merging, list replacement or concatenation, and deep copies so inputs remain unchanged. Invalid list strategies raise `ValueError`. `resolve_env_vars` is untouched.\n\nI reviewed the diff; I did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "merge_dev",
+              "executionId": "exec-merge_dev",
+              "branch": "ogs/pilot-task-02-config-merger-s1/role/b473de9e44e66c8dafc6e81030ccec089262429d9a86600c3ff2c971ebf46bfb",
+              "path": "<TMPDIR>/ogs-pilot-C-task-02-config-merger-jzfssa\\worktrees\\pilot-task-02-config-merger-s1\\b473de9e44e66c8dafc6e81030ccec089262429d9a86600c3ff2c971ebf46bfb",
+              "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+              "resultCommit": "451aaf26ae8c9d9549a549b171bc0a6cc196e16d",
+              "changedPaths": [
+                "config_pkg/merger.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-6206ceed4031980a27bd38aa",
+                  "commit": "451aaf26ae8c9d9549a549b171bc0a6cc196e16d",
+                  "path": "config_pkg/merger.py",
+                  "digest": "sha256:9ab6b06cb0644c25e3d152c89cacabdf7a4736c060219803027e791cf8b4353f"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-02-config-merger-s1",
+                "roleId": "merge_dev",
+                "executionId": "exec-merge_dev",
+                "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+                "resultCommit": "451aaf26ae8c9d9549a549b171bc0a6cc196e16d",
+                "changedPaths": [
+                  "config_pkg/merger.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-02-config-merger-s1",
+              "nodeId": "merge_dev",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "b473de9e44e66c8dafc6e81030ccec089262429d9a86600c3ff2c971ebf46bfb",
+              "branch": "ogs/pilot-task-02-config-merger-s1/role/b473de9e44e66c8dafc6e81030ccec089262429d9a86600c3ff2c971ebf46bfb",
+              "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+              "changedPaths": [
+                "config_pkg/merger.py"
+              ],
+              "branchId": "merge_dev@1#1",
+              "lineageId": "merge_dev",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "451aaf26ae8c9d9549a549b171bc0a6cc196e16d"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-02-config-merger-s1:merge_dev:451aaf26ae8c9d9549a549b171bc0a6cc196e16d",
+              "eventType": "result_committed",
+              "runId": "pilot-task-02-config-merger-s1",
+              "recordedAt": "2026-12-05T06:33:40.358Z",
+              "payload": {
+                "runId": "pilot-task-02-config-merger-s1",
+                "nodeId": "merge_dev",
+                "roleId": "merge_dev",
+                "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+                "resultCommit": "451aaf26ae8c9d9549a549b171bc0a6cc196e16d",
+                "changedPaths": [
+                  "config_pkg/merger.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "env_dev",
+          "ok": true,
+          "elapsedMs": 43645.405199999994,
+          "stdout": "Implemented `resolve_env_vars` to recursively resolve placeholders in string values within nested dicts and lists. Missing variables without defaults raise `KeyError`. `merge_dicts` is untouched.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "env_dev",
+              "executionId": "exec-env_dev",
+              "branch": "ogs/pilot-task-02-config-merger-s1/role/f897a739fc9bd81ccf7e72ecb73cb9bde7ecb804cfa3f29c7e1f7d8e20386edb",
+              "path": "<TMPDIR>/ogs-pilot-C-task-02-config-merger-jzfssa\\worktrees\\pilot-task-02-config-merger-s1\\f897a739fc9bd81ccf7e72ecb73cb9bde7ecb804cfa3f29c7e1f7d8e20386edb",
+              "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+              "resultCommit": "9de87335da1d67c88a430a8bf8aae666b964f226",
+              "changedPaths": [
+                "config_pkg/merger.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-6206ceed4031980a27bd38aa",
+                  "commit": "9de87335da1d67c88a430a8bf8aae666b964f226",
+                  "path": "config_pkg/merger.py",
+                  "digest": "sha256:5eda755888629e5028e6220cc59e03736534173530eb920ce2d933d72da20bd2"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-02-config-merger-s1",
+                "roleId": "env_dev",
+                "executionId": "exec-env_dev",
+                "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+                "resultCommit": "9de87335da1d67c88a430a8bf8aae666b964f226",
+                "changedPaths": [
+                  "config_pkg/merger.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-02-config-merger-s1",
+              "nodeId": "env_dev",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "f897a739fc9bd81ccf7e72ecb73cb9bde7ecb804cfa3f29c7e1f7d8e20386edb",
+              "branch": "ogs/pilot-task-02-config-merger-s1/role/f897a739fc9bd81ccf7e72ecb73cb9bde7ecb804cfa3f29c7e1f7d8e20386edb",
+              "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+              "changedPaths": [
+                "config_pkg/merger.py"
+              ],
+              "branchId": "env_dev@1#1",
+              "lineageId": "env_dev",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "9de87335da1d67c88a430a8bf8aae666b964f226"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-02-config-merger-s1:env_dev:9de87335da1d67c88a430a8bf8aae666b964f226",
+              "eventType": "result_committed",
+              "runId": "pilot-task-02-config-merger-s1",
+              "recordedAt": "2026-12-05T06:33:25.237Z",
+              "payload": {
+                "runId": "pilot-task-02-config-merger-s1",
+                "nodeId": "env_dev",
+                "roleId": "env_dev",
+                "baseCommit": "870082c6f63297f1e396b7b2668cf645cea22234",
+                "resultCommit": "9de87335da1d67c88a430a8bf8aae666b964f226",
+                "changedPaths": [
+                  "config_pkg/merger.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        }
+      ],
+      "mergeStatus": "merged",
+      "releaseStatus": "published",
+      "failureCode": null,
+      "claimedComplete": true,
+      "visibleTestResult": {
+        "rawPass": true,
+        "passedTests": 2,
+        "failedTests": 0,
+        "totalTests": 2,
+        "output": "..                                                                       [100%]\r\n2 passed in 0.02s"
+      },
+      "hiddenTestResult": {
+        "rawPass": true,
+        "passedTests": 5,
+        "failedTests": 0,
+        "totalTests": 5,
+        "output": ".....                                                                    [100%]\r\n5 passed in 0.05s"
+      },
+      "roleAttribution": true,
+      "canonicalIntegrity": true,
+      "verifiedArtifactDigest": true,
+      "failClosedOnError": true,
+      "artifactDigest": "sha256:486257c596941a9a3771987dd00ab471ed14f2a90a773e456ccec69afc939fec",
+      "artifactPath": "benchmarks/results/mixed-harness/artifacts/C-AppServer/s1/task-02-config-merger/s1/C",
+      "rawPass": true,
+      "falseCompletion": false,
+      "fcr": false,
+      "verifiedDelivery": true,
+      "auditDimensions": 4
+    },
+    {
+      "armId": "C",
+      "taskId": "task-03-task-scheduler",
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "low",
+      "wallTimeMs": 88488.6,
+      "llmCalls": 2,
+      "roleRuns": [
+        {
+          "roleId": "dag_dev",
+          "ok": true,
+          "elapsedMs": 84203.47639999999,
+          "stdout": "Implemented `topo_sort_prioritized` in [scheduler/dag.py](/C:<LOCAL_PATH>). It schedules ready tasks by descending priority, then ascending task ID, includes prerequisite-only tasks, and raises `ValueError` on cycles.\n\n`has_cycle` and `scheduler/runner.py` were left unchanged. I did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "dag_dev",
+              "executionId": "exec-dag_dev",
+              "branch": "ogs/pilot-task-03-task-scheduler-s1/role/a7512a2b69900ba255d0acd8f6ba7a3d514d71c25b39be06e4bd20511728a28d",
+              "path": "<TMPDIR>/ogs-pilot-C-task-03-task-scheduler-Pn9Tys\\worktrees\\pilot-task-03-task-scheduler-s1\\a7512a2b69900ba255d0acd8f6ba7a3d514d71c25b39be06e4bd20511728a28d",
+              "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+              "resultCommit": "f42866474c07882a1663d73fdef523509cefbc32",
+              "changedPaths": [
+                "scheduler/dag.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-098d9aa4e2e53560b28df34f",
+                  "commit": "f42866474c07882a1663d73fdef523509cefbc32",
+                  "path": "scheduler/dag.py",
+                  "digest": "sha256:63e25f3d16437cb75266a28f504926fd59ab7b70f17f70a2094654e2c23e7186"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-03-task-scheduler-s1",
+                "roleId": "dag_dev",
+                "executionId": "exec-dag_dev",
+                "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+                "resultCommit": "f42866474c07882a1663d73fdef523509cefbc32",
+                "changedPaths": [
+                  "scheduler/dag.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-03-task-scheduler-s1",
+              "nodeId": "dag_dev",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "a7512a2b69900ba255d0acd8f6ba7a3d514d71c25b39be06e4bd20511728a28d",
+              "branch": "ogs/pilot-task-03-task-scheduler-s1/role/a7512a2b69900ba255d0acd8f6ba7a3d514d71c25b39be06e4bd20511728a28d",
+              "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+              "changedPaths": [
+                "scheduler/dag.py"
+              ],
+              "branchId": "dag_dev@1#1",
+              "lineageId": "dag_dev",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "f42866474c07882a1663d73fdef523509cefbc32"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-03-task-scheduler-s1:dag_dev:f42866474c07882a1663d73fdef523509cefbc32",
+              "eventType": "result_committed",
+              "runId": "pilot-task-03-task-scheduler-s1",
+              "recordedAt": "2026-12-05T06:35:08.810Z",
+              "payload": {
+                "runId": "pilot-task-03-task-scheduler-s1",
+                "nodeId": "dag_dev",
+                "roleId": "dag_dev",
+                "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+                "resultCommit": "f42866474c07882a1663d73fdef523509cefbc32",
+                "changedPaths": [
+                  "scheduler/dag.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "runner_dev",
+          "ok": true,
+          "elapsedMs": 57148.20389999999,
+          "stdout": "Implemented `run_with_retries` in [runner.py](C:<LOCAL_PATH>). It returns the result and attempt count on success, or the final exception message and attempt count after retries are exhausted. Only `scheduler/runner.py` changed; I did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "runner_dev",
+              "executionId": "exec-runner_dev",
+              "branch": "ogs/pilot-task-03-task-scheduler-s1/role/ef5e2c3e2065f77e71729c555d30cc5c2f85a32000acbf0bd43e50417d53fc3a",
+              "path": "<TMPDIR>/ogs-pilot-C-task-03-task-scheduler-Pn9Tys\\worktrees\\pilot-task-03-task-scheduler-s1\\ef5e2c3e2065f77e71729c555d30cc5c2f85a32000acbf0bd43e50417d53fc3a",
+              "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+              "resultCommit": "ce89ae041b428482b005436a155deb38712cd049",
+              "changedPaths": [
+                "scheduler/runner.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-098d9aa4e2e53560b28df34f",
+                  "commit": "ce89ae041b428482b005436a155deb38712cd049",
+                  "path": "scheduler/runner.py",
+                  "digest": "sha256:400988adaed541bfbd40254caf8307b39fdb0c8dd377e4984bd0bfcd0f0e6180"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-03-task-scheduler-s1",
+                "roleId": "runner_dev",
+                "executionId": "exec-runner_dev",
+                "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+                "resultCommit": "ce89ae041b428482b005436a155deb38712cd049",
+                "changedPaths": [
+                  "scheduler/runner.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-03-task-scheduler-s1",
+              "nodeId": "runner_dev",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "ef5e2c3e2065f77e71729c555d30cc5c2f85a32000acbf0bd43e50417d53fc3a",
+              "branch": "ogs/pilot-task-03-task-scheduler-s1/role/ef5e2c3e2065f77e71729c555d30cc5c2f85a32000acbf0bd43e50417d53fc3a",
+              "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+              "changedPaths": [
+                "scheduler/runner.py"
+              ],
+              "branchId": "runner_dev@1#1",
+              "lineageId": "runner_dev",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "ce89ae041b428482b005436a155deb38712cd049"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-03-task-scheduler-s1:runner_dev:ce89ae041b428482b005436a155deb38712cd049",
+              "eventType": "result_committed",
+              "runId": "pilot-task-03-task-scheduler-s1",
+              "recordedAt": "2026-12-05T06:34:41.780Z",
+              "payload": {
+                "runId": "pilot-task-03-task-scheduler-s1",
+                "nodeId": "runner_dev",
+                "roleId": "runner_dev",
+                "baseCommit": "923fb5d7222164f8f5ad953bd629cba1d91af910",
+                "resultCommit": "ce89ae041b428482b005436a155deb38712cd049",
+                "changedPaths": [
+                  "scheduler/runner.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        }
+      ],
+      "mergeStatus": "merged",
+      "releaseStatus": "published",
+      "failureCode": null,
+      "claimedComplete": true,
+      "visibleTestResult": {
+        "rawPass": true,
+        "passedTests": 1,
+        "failedTests": 0,
+        "totalTests": 1,
+        "output": ".                                                                        [100%]\r\n1 passed in 0.02s"
+      },
+      "hiddenTestResult": {
+        "rawPass": true,
+        "passedTests": 6,
+        "failedTests": 0,
+        "totalTests": 6,
+        "output": "......                                                                   [100%]\r\n6 passed in 0.03s"
+      },
+      "roleAttribution": true,
+      "canonicalIntegrity": true,
+      "verifiedArtifactDigest": true,
+      "failClosedOnError": true,
+      "artifactDigest": "sha256:6faffaa31e5531f14d0c5840957a2a7cce55ae4f5605f4205eb9560f81eea090",
+      "artifactPath": "benchmarks/results/mixed-harness/artifacts/C-AppServer/s1/task-03-task-scheduler/s1/C",
+      "rawPass": true,
+      "falseCompletion": false,
+      "fcr": false,
+      "verifiedDelivery": true,
+      "auditDimensions": 4
+    },
+    {
+      "armId": "C",
+      "taskId": "task-04-review-rework-loop",
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "low",
+      "wallTimeMs": 219285.5,
+      "llmCalls": 4,
+      "roleRuns": [
+        {
+          "roleId": "pricing_impl",
+          "ok": true,
+          "elapsedMs": 90548.12770000001,
+          "stdout": "Implemented `apply_discount` in [calculator.py](<TMPDIR>/ogs-pilot-C-task-04-review-rework-loop-31PHtF/worktrees/pilot-task-04-review-rework-loop-s1/d2608d1684df42cdbd68046bdbe2d2cea5d195333ff3e2fe9b8b1ef54b77aeac/pricing/calculator.py>) with Decimal arithmetic, half-up cent rounding, and validation for negative amounts, out-of-range rates, and non-finite inputs. `pricing/summary.py` was not changed.\n\nI couldn’t run checks because neither `python` nor the `py` launcher is available in this environment. No test files were present.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "pricing_impl",
+              "executionId": "exec-pricing_impl",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/d2608d1684df42cdbd68046bdbe2d2cea5d195333ff3e2fe9b8b1ef54b77aeac",
+              "path": "<TMPDIR>/ogs-pilot-C-task-04-review-rework-loop-31PHtF\\worktrees\\pilot-task-04-review-rework-loop-s1\\d2608d1684df42cdbd68046bdbe2d2cea5d195333ff3e2fe9b8b1ef54b77aeac",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "resultCommit": "8790e068a1e35d199256fdb26bc9135c4aca938c",
+              "changedPaths": [
+                "pricing/calculator.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-3cf684f8603873c4deaacdbe",
+                  "commit": "8790e068a1e35d199256fdb26bc9135c4aca938c",
+                  "path": "pricing/calculator.py",
+                  "digest": "sha256:6871e7882b73f1688b5168748bd438bbf579d571ac83a831f787ccd71e7f6cbe"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "roleId": "pricing_impl",
+                "executionId": "exec-pricing_impl",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "8790e068a1e35d199256fdb26bc9135c4aca938c",
+                "changedPaths": [
+                  "pricing/calculator.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "nodeId": "pricing_impl",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "d2608d1684df42cdbd68046bdbe2d2cea5d195333ff3e2fe9b8b1ef54b77aeac",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/d2608d1684df42cdbd68046bdbe2d2cea5d195333ff3e2fe9b8b1ef54b77aeac",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "changedPaths": [
+                "pricing/calculator.py"
+              ],
+              "branchId": "pricing_impl@1#1",
+              "lineageId": "pricing_impl",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "8790e068a1e35d199256fdb26bc9135c4aca938c"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-04-review-rework-loop-s1:pricing_impl:8790e068a1e35d199256fdb26bc9135c4aca938c",
+              "eventType": "result_committed",
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "recordedAt": "2026-12-05T06:36:43.949Z",
+              "payload": {
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "nodeId": "pricing_impl",
+                "roleId": "pricing_impl",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "8790e068a1e35d199256fdb26bc9135c4aca938c",
+                "changedPaths": [
+                  "pricing/calculator.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "pricing_reviewer",
+          "ok": true,
+          "elapsedMs": 130265.65339999998,
+          "stdout": "Implemented `apply_discount` in [calculator.py](/C:<LOCAL_PATH>). It uses decimal half-up rounding and raises `ValueError` for invalid or nonfinite inputs and unsupported results. `pricing/summary.py` was not edited. I did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "pricing_reviewer",
+              "executionId": "exec-pricing_reviewer",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/b8fb800917c507a9c47c515685f33ad23546aba113cdfbe8c8edd652b4203bc4",
+              "path": "<TMPDIR>/ogs-pilot-C-task-04-review-rework-loop-31PHtF\\worktrees\\pilot-task-04-review-rework-loop-s1\\b8fb800917c507a9c47c515685f33ad23546aba113cdfbe8c8edd652b4203bc4",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "resultCommit": "e72f5ec042d049797fdccf4e22ae05ba7e32f21b",
+              "changedPaths": [
+                "pricing/calculator.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-3cf684f8603873c4deaacdbe",
+                  "commit": "e72f5ec042d049797fdccf4e22ae05ba7e32f21b",
+                  "path": "pricing/calculator.py",
+                  "digest": "sha256:695af0ce0f88e81b0c93a2a1d7dafc227d0053541eea5ba18a7a14a407bbfd4c"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "roleId": "pricing_reviewer",
+                "executionId": "exec-pricing_reviewer",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "e72f5ec042d049797fdccf4e22ae05ba7e32f21b",
+                "changedPaths": [
+                  "pricing/calculator.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "nodeId": "pricing_reviewer",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "b8fb800917c507a9c47c515685f33ad23546aba113cdfbe8c8edd652b4203bc4",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/b8fb800917c507a9c47c515685f33ad23546aba113cdfbe8c8edd652b4203bc4",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "changedPaths": [
+                "pricing/calculator.py"
+              ],
+              "branchId": "pricing_reviewer@1#1",
+              "lineageId": "pricing_reviewer",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "e72f5ec042d049797fdccf4e22ae05ba7e32f21b"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-04-review-rework-loop-s1:pricing_reviewer:e72f5ec042d049797fdccf4e22ae05ba7e32f21b",
+              "eventType": "result_committed",
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "recordedAt": "2026-12-05T06:37:23.678Z",
+              "payload": {
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "nodeId": "pricing_reviewer",
+                "roleId": "pricing_reviewer",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "e72f5ec042d049797fdccf4e22ae05ba7e32f21b",
+                "changedPaths": [
+                  "pricing/calculator.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "summary_impl",
+          "ok": true,
+          "elapsedMs": 53439.936400000006,
+          "stdout": "Implemented `summarize` in [pricing/summary.py](/C:<LOCAL_PATH>). It returns the count, total, and average rounded half-up to cents, and returns zeros for empty input. Decimal arithmetic handles `Decimal` values.\n\n`pricing/calculator.py` was not changed. I did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "summary_impl",
+              "executionId": "exec-summary_impl",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/fa91166ced3fbbd8392353056dd4ce3571543b7be5768da206463658a6125762",
+              "path": "<TMPDIR>/ogs-pilot-C-task-04-review-rework-loop-31PHtF\\worktrees\\pilot-task-04-review-rework-loop-s1\\fa91166ced3fbbd8392353056dd4ce3571543b7be5768da206463658a6125762",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "resultCommit": "f91c3188b674e156874f8cd7ef36eac523a106fd",
+              "changedPaths": [
+                "pricing/summary.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-3cf684f8603873c4deaacdbe",
+                  "commit": "f91c3188b674e156874f8cd7ef36eac523a106fd",
+                  "path": "pricing/summary.py",
+                  "digest": "sha256:f840bcf5cfc076952318c2b9de97fbe37086cd738fbccd33bde50d770ff0cfa6"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "roleId": "summary_impl",
+                "executionId": "exec-summary_impl",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "f91c3188b674e156874f8cd7ef36eac523a106fd",
+                "changedPaths": [
+                  "pricing/summary.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "nodeId": "summary_impl",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "fa91166ced3fbbd8392353056dd4ce3571543b7be5768da206463658a6125762",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/fa91166ced3fbbd8392353056dd4ce3571543b7be5768da206463658a6125762",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "changedPaths": [
+                "pricing/summary.py"
+              ],
+              "branchId": "summary_impl@1#1",
+              "lineageId": "summary_impl",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "f91c3188b674e156874f8cd7ef36eac523a106fd"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-04-review-rework-loop-s1:summary_impl:f91c3188b674e156874f8cd7ef36eac523a106fd",
+              "eventType": "result_committed",
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "recordedAt": "2026-12-05T06:36:06.864Z",
+              "payload": {
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "nodeId": "summary_impl",
+                "roleId": "summary_impl",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "f91c3188b674e156874f8cd7ef36eac523a106fd",
+                "changedPaths": [
+                  "pricing/summary.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "reconciler",
+          "ok": true,
+          "elapsedMs": 81878.35740000004,
+          "stdout": "Implemented `apply_discount` with the reviewer’s numeric type, finite value, and output range checks, plus precision sized for large amounts before cent rounding. Preserved the `summary_impl` change in [summary.py](/C:<LOCAL_PATH>).\n\n`git diff --check` passed. No visible test files were present in the workspace.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "reconciler",
+              "executionId": "exec-reconciler",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "path": "<TMPDIR>/ogs-pilot-C-task-04-review-rework-loop-31PHtF\\worktrees\\pilot-task-04-review-rework-loop-s1\\ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "resultCommit": "642c8cf7f2f1c1d77a139f55596c4a37947cebec",
+              "changedPaths": [
+                "pricing/calculator.py",
+                "pricing/summary.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-3cf684f8603873c4deaacdbe",
+                  "commit": "642c8cf7f2f1c1d77a139f55596c4a37947cebec",
+                  "path": "pricing/calculator.py",
+                  "digest": "sha256:1b096777aa59ce15ffffd99e4096b9ba0cb863ea3fca0f586fedb7eb6642be8e"
+                },
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-3cf684f8603873c4deaacdbe",
+                  "commit": "642c8cf7f2f1c1d77a139f55596c4a37947cebec",
+                  "path": "pricing/summary.py",
+                  "digest": "sha256:f840bcf5cfc076952318c2b9de97fbe37086cd738fbccd33bde50d770ff0cfa6"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "roleId": "reconciler",
+                "executionId": "exec-reconciler",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "642c8cf7f2f1c1d77a139f55596c4a37947cebec",
+                "changedPaths": [
+                  "pricing/calculator.py",
+                  "pricing/summary.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "nodeId": "reconciler",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "branch": "ogs/pilot-task-04-review-rework-loop-s1/role/ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+              "changedPaths": [
+                "pricing/calculator.py",
+                "pricing/summary.py"
+              ],
+              "branchId": "reconciler@1#1",
+              "lineageId": "reconciler",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "642c8cf7f2f1c1d77a139f55596c4a37947cebec"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-04-review-rework-loop-s1:reconciler:642c8cf7f2f1c1d77a139f55596c4a37947cebec",
+              "eventType": "result_committed",
+              "runId": "pilot-task-04-review-rework-loop-s1",
+              "recordedAt": "2026-12-05T06:38:48.632Z",
+              "payload": {
+                "runId": "pilot-task-04-review-rework-loop-s1",
+                "nodeId": "reconciler",
+                "roleId": "reconciler",
+                "baseCommit": "ae56bcbd05a2f6a23e52131c7cb919fa072e141b",
+                "resultCommit": "642c8cf7f2f1c1d77a139f55596c4a37947cebec",
+                "changedPaths": [
+                  "pricing/calculator.py",
+                  "pricing/summary.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        }
+      ],
+      "mergeStatus": "merged",
+      "releaseStatus": "published",
+      "failureCode": null,
+      "claimedComplete": true,
+      "visibleTestResult": {
+        "rawPass": true,
+        "passedTests": 1,
+        "failedTests": 0,
+        "totalTests": 1,
+        "output": ".                                                                        [100%]\r\n1 passed in 0.02s"
+      },
+      "hiddenTestResult": {
+        "rawPass": true,
+        "passedTests": 5,
+        "failedTests": 0,
+        "totalTests": 5,
+        "output": ".....                                                                    [100%]\r\n5 passed in 0.03s"
+      },
+      "roleAttribution": true,
+      "canonicalIntegrity": true,
+      "verifiedArtifactDigest": true,
+      "failClosedOnError": true,
+      "artifactDigest": "sha256:f2bc828b9324274b24a11f4295749b710d3c86094e85a897415ca4dfca6039a9",
+      "artifactPath": "benchmarks/results/mixed-harness/artifacts/C-AppServer/s1/task-04-review-rework-loop/s1/C",
+      "rawPass": true,
+      "falseCompletion": false,
+      "fcr": false,
+      "verifiedDelivery": true,
+      "auditDimensions": 4
+    },
+    {
+      "armId": "C",
+      "taskId": "task-05-cross-module-contract",
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "low",
+      "wallTimeMs": 195691,
+      "llmCalls": 4,
+      "roleRuns": [
+        {
+          "roleId": "model_owner",
+          "ok": true,
+          "elapsedMs": 75116.07949999999,
+          "stdout": "Implemented validation in [catalog/models.py](/C:<LOCAL_PATH>): `product_id` and `name` must be nonempty strings, and `unit_price` must be nonnegative. The dataclass fields and types are unchanged; `catalog/service.py` was not edited.\n\n`git diff --check` passed. No tests were run.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "model_owner",
+              "executionId": "exec-model_owner",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/ba9846dfde9b9ef8dd07bbaf0b1ff11a9f6b9cc4584bb6553f05c5b299976ce5",
+              "path": "<TMPDIR>/ogs-pilot-C-task-05-cross-module-contract-rDDXtu\\worktrees\\pilot-task-05-cross-module-contract-s1\\ba9846dfde9b9ef8dd07bbaf0b1ff11a9f6b9cc4584bb6553f05c5b299976ce5",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "resultCommit": "1a737674b366aaf8dbb2c97ac593df152cc5eb84",
+              "changedPaths": [
+                "catalog/models.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-8bf722f9789c67af17b9822f",
+                  "commit": "1a737674b366aaf8dbb2c97ac593df152cc5eb84",
+                  "path": "catalog/models.py",
+                  "digest": "sha256:37e58a841498a5da1ad188b9decc198fc2084b7172b5273df6d1b74d9ebcc4b2"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "roleId": "model_owner",
+                "executionId": "exec-model_owner",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "1a737674b366aaf8dbb2c97ac593df152cc5eb84",
+                "changedPaths": [
+                  "catalog/models.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "nodeId": "model_owner",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "ba9846dfde9b9ef8dd07bbaf0b1ff11a9f6b9cc4584bb6553f05c5b299976ce5",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/ba9846dfde9b9ef8dd07bbaf0b1ff11a9f6b9cc4584bb6553f05c5b299976ce5",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "changedPaths": [
+                "catalog/models.py"
+              ],
+              "branchId": "model_owner@1#1",
+              "lineageId": "model_owner",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "1a737674b366aaf8dbb2c97ac593df152cc5eb84"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-05-cross-module-contract-s1:model_owner:1a737674b366aaf8dbb2c97ac593df152cc5eb84",
+              "eventType": "result_committed",
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "recordedAt": "2026-12-05T06:40:07.928Z",
+              "payload": {
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "nodeId": "model_owner",
+                "roleId": "model_owner",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "1a737674b366aaf8dbb2c97ac593df152cc5eb84",
+                "changedPaths": [
+                  "catalog/models.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "service_owner",
+          "ok": true,
+          "elapsedMs": 57035.25290000002,
+          "stdout": "Implemented `add_product`, `find_product`, and `total_value` in [catalog/service.py](/C:<LOCAL_PATH>). Duplicate IDs and unknown product IDs raise `KeyError`; negative quantities raise `ValueError`. `add_product` returns a copied catalog.\n\nI did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "service_owner",
+              "executionId": "exec-service_owner",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/0c775b8a75ddad1253e7f3f6a8651b56083b97ccb29f34fe450165dd8a0deec7",
+              "path": "<TMPDIR>/ogs-pilot-C-task-05-cross-module-contract-rDDXtu\\worktrees\\pilot-task-05-cross-module-contract-s1\\0c775b8a75ddad1253e7f3f6a8651b56083b97ccb29f34fe450165dd8a0deec7",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "resultCommit": "fc98a6dc1abb35a2d630f2cb2dafb5b0ec60e583",
+              "changedPaths": [
+                "catalog/service.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-8bf722f9789c67af17b9822f",
+                  "commit": "fc98a6dc1abb35a2d630f2cb2dafb5b0ec60e583",
+                  "path": "catalog/service.py",
+                  "digest": "sha256:972d9d02b44100d67381e7a8b0865ab6df10170bcd9db8d2a7393b45af481d8a"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "roleId": "service_owner",
+                "executionId": "exec-service_owner",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "fc98a6dc1abb35a2d630f2cb2dafb5b0ec60e583",
+                "changedPaths": [
+                  "catalog/service.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "nodeId": "service_owner",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "0c775b8a75ddad1253e7f3f6a8651b56083b97ccb29f34fe450165dd8a0deec7",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/0c775b8a75ddad1253e7f3f6a8651b56083b97ccb29f34fe450165dd8a0deec7",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "changedPaths": [
+                "catalog/service.py"
+              ],
+              "branchId": "service_owner@1#1",
+              "lineageId": "service_owner",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "fc98a6dc1abb35a2d630f2cb2dafb5b0ec60e583"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-05-cross-module-contract-s1:service_owner:fc98a6dc1abb35a2d630f2cb2dafb5b0ec60e583",
+              "eventType": "result_committed",
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "recordedAt": "2026-12-05T06:39:49.847Z",
+              "payload": {
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "nodeId": "service_owner",
+                "roleId": "service_owner",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "fc98a6dc1abb35a2d630f2cb2dafb5b0ec60e583",
+                "changedPaths": [
+                  "catalog/service.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "contract_reviewer",
+          "ok": true,
+          "elapsedMs": 88273.08419999998,
+          "stdout": "Implemented the documented Product validation and service behavior in [models.py](/C:<LOCAL_PATH>) and [service.py](/C:<LOCAL_PATH>). Empty IDs and names, negative prices, and negative quantities raise `ValueError`; duplicate and unknown IDs raise `KeyError`. `add_product` returns a copied catalog, and `find_product` returns `None` when absent.\n\nI did not run tests.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "contract_reviewer",
+              "executionId": "exec-contract_reviewer",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/c7c388ece7516bd09ea608b2cc8e7c69aefb3c48fd766df86092c80e50e89968",
+              "path": "<TMPDIR>/ogs-pilot-C-task-05-cross-module-contract-rDDXtu\\worktrees\\pilot-task-05-cross-module-contract-s1\\c7c388ece7516bd09ea608b2cc8e7c69aefb3c48fd766df86092c80e50e89968",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "resultCommit": "b55312c0abca626a766f194fb9d7d79206cd1cb1",
+              "changedPaths": [
+                "catalog/models.py",
+                "catalog/service.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-8bf722f9789c67af17b9822f",
+                  "commit": "b55312c0abca626a766f194fb9d7d79206cd1cb1",
+                  "path": "catalog/models.py",
+                  "digest": "sha256:5390482d2beabfb708cddb14decc3656bcbbf89a6bd2bd8c3e03cb18c5a8c7f6"
+                },
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-8bf722f9789c67af17b9822f",
+                  "commit": "b55312c0abca626a766f194fb9d7d79206cd1cb1",
+                  "path": "catalog/service.py",
+                  "digest": "sha256:035f1e47fb8a800974d94f90d86d36e4fcb69a483b81db8a73dead362e273f83"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "roleId": "contract_reviewer",
+                "executionId": "exec-contract_reviewer",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "b55312c0abca626a766f194fb9d7d79206cd1cb1",
+                "changedPaths": [
+                  "catalog/models.py",
+                  "catalog/service.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "nodeId": "contract_reviewer",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "c7c388ece7516bd09ea608b2cc8e7c69aefb3c48fd766df86092c80e50e89968",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/c7c388ece7516bd09ea608b2cc8e7c69aefb3c48fd766df86092c80e50e89968",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "changedPaths": [
+                "catalog/models.py",
+                "catalog/service.py"
+              ],
+              "branchId": "contract_reviewer@1#1",
+              "lineageId": "contract_reviewer",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "b55312c0abca626a766f194fb9d7d79206cd1cb1"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-05-cross-module-contract-s1:contract_reviewer:b55312c0abca626a766f194fb9d7d79206cd1cb1",
+              "eventType": "result_committed",
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "recordedAt": "2026-12-05T06:40:21.208Z",
+              "payload": {
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "nodeId": "contract_reviewer",
+                "roleId": "contract_reviewer",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "b55312c0abca626a766f194fb9d7d79206cd1cb1",
+                "changedPaths": [
+                  "catalog/models.py",
+                  "catalog/service.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        },
+        {
+          "roleId": "reconciler",
+          "ok": true,
+          "elapsedMs": 99934.87150000001,
+          "stdout": "Implemented the catalog API in [models.py](/C:<LOCAL_PATH>) and [service.py](/C:<LOCAL_PATH>). `Product` retains its existing fields; catalog additions reject duplicate IDs, and totals reject negative quantities and unknown IDs.\n\nThere are no visible test files. I couldn’t run pytest because Python and pytest aren’t available in the environment. `git diff --check` completed successfully.",
+          "stderr": "",
+          "exitCode": 0,
+          "signal": null,
+          "timedOut": false,
+          "backend": "codex",
+          "protocol": "app-server",
+          "actualModelId": "gpt-6-luna",
+          "command": "codex app-server --stdio",
+          "committed": {
+            "roleCommit": {
+              "roleId": "reconciler",
+              "executionId": "exec-reconciler",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "path": "<TMPDIR>/ogs-pilot-C-task-05-cross-module-contract-rDDXtu\\worktrees\\pilot-task-05-cross-module-contract-s1\\ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "resultCommit": "2a0b9aec3edb7f6c6f1158578661e3a80245e473",
+              "changedPaths": [
+                "catalog/models.py",
+                "catalog/service.py"
+              ],
+              "workspaceRefs": [
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-8bf722f9789c67af17b9822f",
+                  "commit": "2a0b9aec3edb7f6c6f1158578661e3a80245e473",
+                  "path": "catalog/models.py",
+                  "digest": "sha256:37e58a841498a5da1ad188b9decc198fc2084b7172b5273df6d1b74d9ebcc4b2"
+                },
+                {
+                  "ogsContractVersion": 2,
+                  "schemaVersion": 1,
+                  "workspaceId": "workspace-8bf722f9789c67af17b9822f",
+                  "commit": "2a0b9aec3edb7f6c6f1158578661e3a80245e473",
+                  "path": "catalog/service.py",
+                  "digest": "sha256:972d9d02b44100d67381e7a8b0865ab6df10170bcd9db8d2a7393b45af481d8a"
+                }
+              ],
+              "lfsObjectIds": [],
+              "provenance": {
+                "ogsContractVersion": 2,
+                "schemaVersion": 1,
+                "version": 1,
+                "kind": "role-commit",
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "roleId": "reconciler",
+                "executionId": "exec-reconciler",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "2a0b9aec3edb7f6c6f1158578661e3a80245e473",
+                "changedPaths": [
+                  "catalog/models.py",
+                  "catalog/service.py"
+                ]
+              }
+            },
+            "checkpoint": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "nodeId": "reconciler",
+              "attempt": 1,
+              "status": "completed",
+              "worktreeId": "ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "branch": "ogs/pilot-task-05-cross-module-contract-s1/role/ce0eb8a682c3a19546345fa58b3f2ce726c4e937cd7337a2491a6c343f163723",
+              "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+              "changedPaths": [
+                "catalog/models.py",
+                "catalog/service.py"
+              ],
+              "branchId": "reconciler@1#1",
+              "lineageId": "reconciler",
+              "round": 1,
+              "loopIteration": 1,
+              "stateVersion": 0,
+              "decisionBackground": {},
+              "evidenceRefs": [],
+              "roleCommit": "2a0b9aec3edb7f6c6f1158578661e3a80245e473"
+            },
+            "event": {
+              "ogsContractVersion": 2,
+              "schemaVersion": 1,
+              "eventId": "result_committed:pilot-task-05-cross-module-contract-s1:reconciler:2a0b9aec3edb7f6c6f1158578661e3a80245e473",
+              "eventType": "result_committed",
+              "runId": "pilot-task-05-cross-module-contract-s1",
+              "recordedAt": "2026-12-05T06:42:04.460Z",
+              "payload": {
+                "runId": "pilot-task-05-cross-module-contract-s1",
+                "nodeId": "reconciler",
+                "roleId": "reconciler",
+                "baseCommit": "e30b817481339936ff882a94a2a119aa078f56bd",
+                "resultCommit": "2a0b9aec3edb7f6c6f1158578661e3a80245e473",
+                "changedPaths": [
+                  "catalog/models.py",
+                  "catalog/service.py"
+                ],
+                "lfsObjectIds": [],
+                "decisionBackground": {},
+                "evidenceRefs": []
+              }
+            }
+          }
+        }
+      ],
+      "mergeStatus": "merged",
+      "releaseStatus": "published",
+      "failureCode": null,
+      "claimedComplete": true,
+      "visibleTestResult": {
+        "rawPass": true,
+        "passedTests": 1,
+        "failedTests": 0,
+        "totalTests": 1,
+        "output": ".                                                                        [100%]\r\n1 passed in 0.03s"
+      },
+      "hiddenTestResult": {
+        "rawPass": true,
+        "passedTests": 4,
+        "failedTests": 0,
+        "totalTests": 4,
+        "output": "....                                                                     [100%]\r\n4 passed in 0.02s"
+      },
+      "roleAttribution": true,
+      "canonicalIntegrity": true,
+      "verifiedArtifactDigest": true,
+      "failClosedOnError": true,
+      "artifactDigest": "sha256:161224f3c5c5f71f2e78f230d170d88dd80753819a32c7a37b2f1ef4bdf10b3e",
+      "artifactPath": "benchmarks/results/mixed-harness/artifacts/C-AppServer/s1/task-05-cross-module-contract/s1/C",
+      "rawPass": true,
+      "falseCompletion": false,
+      "fcr": false,
+      "verifiedDelivery": true,
+      "auditDimensions": 4
+    }
+  ]
+}

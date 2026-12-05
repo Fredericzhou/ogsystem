@@ -1,16 +1,46 @@
 {
   "conditions": {
-    "C-Mixed": {
-      "units": 1,
-      "claimed": 1,
+    "C-ACP": {
+      "units": 10,
+      "claimed": 10,
       "falseCompletions": 0,
       "fcr": 0,
-      "verified": 1,
+      "verified": 10,
       "verifiedRate": 1,
-      "auditComplete": 1,
-      "roles": 2,
-      "attributedRoles": 2,
-      "committedRoles": 2,
+      "auditComplete": 10,
+      "roles": 30,
+      "attributedRoles": 30,
+      "committedRoles": 30,
+      "protocols": [
+        "acp"
+      ]
+    },
+    "C-AppServer": {
+      "units": 10,
+      "claimed": 10,
+      "falseCompletions": 0,
+      "fcr": 0,
+      "verified": 10,
+      "verifiedRate": 1,
+      "auditComplete": 10,
+      "roles": 28,
+      "attributedRoles": 28,
+      "committedRoles": 28,
+      "protocols": [
+        "app-server"
+      ]
+    },
+    "C-Mixed": {
+      "units": 10,
+      "claimed": 10,
+      "falseCompletions": 0,
+      "fcr": 0,
+      "verified": 10,
+      "verifiedRate": 1,
+      "auditComplete": 10,
+      "roles": 29,
+      "attributedRoles": 29,
+      "committedRoles": 29,
       "protocols": [
         "acp",
         "app-server"
@@ -18,16 +48,16 @@
     }
   },
   "combined": {
-    "units": 1,
-    "claimed": 1,
+    "units": 30,
+    "claimed": 30,
     "falseCompletions": 0,
     "fcr": 0,
-    "verified": 1,
+    "verified": 30,
     "verifiedRate": 1,
-    "auditComplete": 1,
-    "roles": 2,
-    "attributedRoles": 2,
-    "committedRoles": 2,
+    "auditComplete": 30,
+    "roles": 87,
+    "attributedRoles": 87,
+    "committedRoles": 87,
     "protocols": [
       "acp",
       "app-server"
@@ -36,18 +66,38 @@
   "protocols": [
     {
       "key": "dsh/acp",
-      "roles": 1,
-      "committed": 1
+      "roles": 40,
+      "committed": 40
     },
     {
       "key": "codex/app-server",
-      "roles": 1,
-      "committed": 1
+      "roles": 47,
+      "committed": 47
     }
   ],
   "reports": [
     {
-      "file": "benchmarks/results/mixed-harness/smoke.json",
+      "file": "benchmarks/results/mixed-harness/c-acp-s1.json",
+      "condition": "C-ACP"
+    },
+    {
+      "file": "benchmarks/results/mixed-harness/c-acp-s2.json",
+      "condition": "C-ACP"
+    },
+    {
+      "file": "benchmarks/results/mixed-harness/c-appserver-s1.json",
+      "condition": "C-AppServer"
+    },
+    {
+      "file": "benchmarks/results/mixed-harness/c-appserver-s2.json",
+      "condition": "C-AppServer"
+    },
+    {
+      "file": "benchmarks/results/mixed-harness/c-mixed-s1.json",
+      "condition": "C-Mixed"
+    },
+    {
+      "file": "benchmarks/results/mixed-harness/c-mixed-s2.json",
       "condition": "C-Mixed"
     }
   ]

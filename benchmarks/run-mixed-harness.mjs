@@ -12,7 +12,7 @@
  * validator to recompute the per-condition summary. Reports are labelled with
  * their condition id so replay can group them even when all conditions use arm C.
  */
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -127,6 +127,20 @@ validateConfig(config);
 const seeds = values.seed ? [Number(values.seed)] : config.seeds;
 const task = values.task || config.tasks;
 const conditionEntries = Object.entries(config.conditions);
+const expectedTaskCount = task === "all"
+  ? (await readdir(resolve(repoRoot, "benchmarks", "live-pilot", "tasks"), { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory()).length
+  : 1;
+
+async function reportIsComplete(reportPath) {
+  if (!existsSync(reportPath)) return false;
+  try {
+    const report = JSON.parse(await readFile(reportPath, "utf8"));
+    return Array.isArray(report.results) && report.results.length === expectedTaskCount;
+  } catch {
+    return false;
+  }
+}
 
 if (values["dry-run"]) {
   console.log(`[mixed] dry-run: ${configPath}`);
@@ -151,10 +165,13 @@ for (const [conditionId, condition] of conditionEntries) {
     const stem = `${conditionId.toLowerCase()}-s${seed}`;
     const report = join(outDir, `${stem}.json`);
     const artifactDir = join(outDir, "artifacts", conditionId, `s${seed}`);
-    if (values.resume && existsSync(report)) {
+    if (values.resume && await reportIsComplete(report)) {
       console.log(`[mixed] ${conditionId} seed=${seed}: reusing existing report ${report}`);
       reportFiles.push(report);
       continue;
+    }
+    if (values.resume && existsSync(report)) {
+      console.log(`[mixed] ${conditionId} seed=${seed}: existing report is incomplete (expected ${expectedTaskCount} units); rerunning`);
     }
     const args = [
       driver,

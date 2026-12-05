@@ -3,7 +3,7 @@
  * Offline replay/validation for the mixed-harness pilot.
  *
  * Usage:
- *   node benchmarks/replay-mixed-harness.mjs benchmarks/results/mixed-harness/smoke.json
+ *   node benchmarks/replay-mixed-harness.mjs benchmarks/results/mixed-harness/smoke/smoke.json
  *   node benchmarks/replay-mixed-harness.mjs benchmarks/results/mixed-harness --out benchmarks/results/mixed-harness/replay
  *
  * This script never calls a model. It validates the recorded reports, groups

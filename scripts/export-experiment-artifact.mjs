@@ -752,7 +752,7 @@ ${hiddenRow}
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
 | \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded benchmark reports into summary tables |
 | \`benchmarks/mixed-harness/\` | Pinned C-ACP / C-AppServer / C-Mixed configuration, driver, and offline replay contract |
-| \`benchmarks/results/\` | Recorded paired seed reports (DeepSeek Harness ACP & Codex CLI), mixed-harness smoke report, delivery snapshots, ablation, and summary |
+| \`benchmarks/results/\` | Recorded paired seed reports (DeepSeek Harness ACP & Codex CLI), 30-unit mixed-harness pilot reports, smoke record, delivery snapshots, ablation, and summary |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
@@ -765,7 +765,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
-- **Mixed-harness reproducibility package**: pinned config, driver, replay validator, and a sanitized one-unit ACP + app-server smoke record; a full run requires both harnesses.
+- **Mixed-harness reproducibility package**: pinned three-condition config, driver, replay validator, sanitized 30-unit ACP/app-server pilot reports (10 units per condition), and the earlier one-unit smoke record; a fresh run requires both harnesses.
 
 ## Step-by-Step Commands
 
