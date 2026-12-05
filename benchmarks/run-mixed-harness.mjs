@@ -140,6 +140,7 @@ async function reportIsComplete(reportPath, conditionId, condition, seed) {
     const report = JSON.parse(await readFile(reportPath, "utf8"));
     if (report.conditionId !== conditionId) return false;
     if (String(report.seed) !== String(seed)) return false;
+    if (report.protocolVersion !== config.suite) return false;
     if (Number(report.timeoutMs) !== Number(config.timeoutMs)) return false;
     if ((report.reasoningEffort || "default") !== (config.reasoningEffort || "default")) return false;
     if (report.mixed !== Boolean(condition.mixed)) return false;
@@ -158,6 +159,11 @@ async function reportIsComplete(reportPath, conditionId, condition, seed) {
       if (execution.worker.backend !== condition.workerBackend) return false;
       if (execution.worker.protocol !== expectedWorkerProtocol) return false;
       if (execution.worker.model !== condition.models[condition.workerBackend]) return false;
+      for (const result of report.results) {
+        for (const role of result.roleRuns ?? []) {
+          if (!role.actualModelId || role.actualModelId !== condition.models[role.backend]) return false;
+        }
+      }
     } else {
       const expectedProtocol = condition.backend === "codex" ? (condition.codexProtocol ?? "cli") : "acp";
       if (report.backend !== condition.backend) return false;
@@ -165,6 +171,7 @@ async function reportIsComplete(reportPath, conditionId, condition, seed) {
       for (const result of report.results) {
         for (const role of result.roleRuns ?? []) {
           if (role.backend !== condition.backend || role.protocol !== expectedProtocol) return false;
+          if (!role.actualModelId || role.actualModelId !== condition.models[condition.backend]) return false;
         }
       }
     }
@@ -203,7 +210,7 @@ for (const [conditionId, condition] of conditionEntries) {
       continue;
     }
     if (values.resume && existsSync(report)) {
-      console.log(`[mixed] ${conditionId} seed=${seed}: existing report does not match the current condition/model/protocol/timeout/reasoning/tasks; rerunning`);
+      console.log(`[mixed] ${conditionId} seed=${seed}: existing report does not match the current protocol version/model/protocol/timeout/reasoning/tasks; rerunning`);
     }
     const args = [
       driver,
