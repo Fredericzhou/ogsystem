@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-  6 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
+  6 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/maplezhou13/ogs (v1.0.0).
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*

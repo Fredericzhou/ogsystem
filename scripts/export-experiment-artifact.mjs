@@ -366,13 +366,13 @@ const pkg = {
   description: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery",
   author: "Feng Zhou",
   license: "Apache-2.0",
-  homepage: "https://github.com/Fredericzhou/ogsystem",
+  homepage: "https://github.com/maplezhou13/ogs",
   repository: {
     type: "git",
-    url: "https://github.com/Fredericzhou/ogsystem.git"
+    url: "https://github.com/maplezhou13/ogs.git"
   },
   bugs: {
-    url: "https://github.com/Fredericzhou/ogsystem/issues"
+    url: "https://github.com/maplezhou13/ogs/issues"
   },
   type: "module",
   packageManager: rootPkg.packageManager,
@@ -631,7 +631,7 @@ message: "If you use this software, please cite it as below."
 title: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery"
 version: 1.0.0
 license: Apache-2.0
-repository-code: "https://github.com/Fredericzhou/ogsystem"
+repository-code: "https://github.com/maplezhou13/ogs"
 authors:
   - family-names: Zhou
     given-names: Feng
@@ -719,7 +719,7 @@ await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-
 ![Tests](https://img.shields.io/badge/tests-234%2F234-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
-- **Repository:** https://github.com/Fredericzhou/ogsystem
+- **Repository:** https://github.com/maplezhou13/ogs
 - **License:** Apache-2.0
 - **Version:** 1.0.0
 
@@ -919,7 +919,7 @@ await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色
 ![Tests](https://img.shields.io/badge/tests-234%2F234-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
-- **仓库：** https://github.com/Fredericzhou/ogsystem
+- **仓库：** https://github.com/maplezhou13/ogs
 - **许可证：** Apache-2.0
 - **版本：** 1.0.0
 
@@ -1043,7 +1043,7 @@ await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色
 ![Tests](https://img.shields.io/badge/tests-234%2F234-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
-- **倉庫：** https://github.com/Fredericzhou/ogsystem
+- **倉庫：** https://github.com/maplezhou13/ogs
 - **授權：** Apache-2.0
 - **版本：** 1.0.0
 
