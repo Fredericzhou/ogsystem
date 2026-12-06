@@ -6,7 +6,7 @@ This folder contains the journal-neutral **arXiv preprint source package** synch
 
 Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) directly at [https://arxiv.org/submit](https://arxiv.org/submit).
 
-- Contains **only** clean LaTeX sources (`main.tex`, figures `fig1`, `fig3`, `fig4`, and `tables/tab2..tab3.tex`) — no `.pdf` or build intermediates, as required by arXiv AutoTeX.
+- Contains **only** clean LaTeX sources (`main.tex`, figures `fig1`, `fig3`, `fig4`, and `tables/tab2..tab4.tex`) — no `.pdf` or build intermediates, as required by arXiv AutoTeX.
 - Removes `\journal{Science of Computer Programming}`, strips the `Preprint submitted to Elsevier` title-page footer, and uses embedded Type 1 vector fonts + native TikZ vector graphics.
 - Local compiled preview for visual inspection: `arxiv-preview.pdf` (**do not** upload this PDF; upload the source archive above).
 
@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-  7 pages, 3 figures, 2 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
+  7 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*

@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+  \centering
+  \caption{Deterministic fault matrix used as software verification (zero LLM calls). Rows come from existing traces in \texttt{efsm-ablation.json} and \texttt{protocol-sandbox.json}; the last column records the observed fail-closed result. The matrix is not a live ablation and does not characterize model behaviour.}
+  \label{tab:faults}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.04}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{Fault injected} & \textbf{Expected} & \textbf{Observed in deterministic trace} \\
+    \midrule
+    Output digest mismatch & Withhold & \texttt{OUTPUT\_DIGEST\_MISMATCH}; repeated publish attempt rejected \\
+    \addlinespace[1pt]
+    Stale expected head & CAS rejects & \texttt{WORKSPACE\_LOCK\_STALE\_HEAD}; canonical head unchanged \\
+    \addlinespace[1pt]
+    Merge conflict on shared path & Withhold & \texttt{conflictFailClosed=true}; canonical head unchanged \\
+    \addlinespace[1pt]
+    Required role fails & Sticky failure & \texttt{stickyFailPreserved=true}; downstream not ready \\
+    \addlinespace[1pt]
+    Rework budget exceeded & Bounded stop & loop terminates after the declared budget; no unbounded retry \\
+    \addlinespace[1pt]
+    Crash during publication & No duplicate & resume records one publication; no duplicate publication \\
+    \addlinespace[1pt]
+    Illegal transition or path escape & Reject & transition/reference rejected; \texttt{WORKSPACE\_PATH\_INVALID} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,3 +1,5 @@
+> **历史扩展稿。** 当前 OSP 投稿版本为 docs/paper/elsarticle-osp/main.tex（10-unit C-only functional smoke test + deterministic fault matrix）。本文件保留早期 80-unit/C0/mixed 分析作为历史记录，不属于投稿包。
+
 # OGSystem：面向多角色 AI 工作流可审计交付的契约式运行时
 
 **作者：** 周峰（Feng Zhou）  

@@ -15,7 +15,8 @@ docs/paper/elsarticle-osp/
 │   └── fig4-semantics.tex        # Fig. 3: EFSM join and bounded-rework structures (native TikZ)
 ├── tables/
 │   ├── tab2-evaluation.tex       # Table 1: Ten-unit C-only functional smoke test
-│   └── tab3-metadata.tex         # Table 2: Required Software Metadata (C1–C9)
+│   ├── tab4-fault-matrix.tex     # Table 2: Deterministic gate-fault matrix
+│   └── tab3-metadata.tex         # Table 3: Required Software Metadata (C1–C9)
 ├── README.md                     # This build and revision guide
 ├── SUBMISSION-GUIDE.md           # Step-by-step Elsevier Editorial Manager upload & policy checklist
 ├── highlights.txt                # Elsevier Editorial Manager companion highlights (5 bullets, <=85 chars)
@@ -64,6 +65,6 @@ grep -E "Warning|Overfull|Error" main.log
 ## Editing Assets During Peer Review
 
 - **Figures (`figures/fig1-architecture.tex`, `fig3-release.tex`, `fig4-semantics.tex`):** Each file contains a self-contained `\begin{figure}...\end{figure}` environment with native TikZ vector drawing, caption, and `\label`. Edit node text, styles, or captions directly without touching `main.tex`. The transaction-lifecycle diagram is intentionally kept in the repository README rather than the OSP manuscript.
-- **Tables (`tables/tab2-evaluation.tex`, `tab3-metadata.tex`):** Each file contains a self-contained `\begin{table}...\end{table}` using `tabularx` and `booktabs`. Table 1 summarizes the ten-unit C-only smoke test; Table 2 carries the required software metadata. Update experiment metrics or metadata rows (such as the Zenodo DOI in `C2`) directly in the corresponding file.
+- **Tables (`tables/tab2-evaluation.tex`, `tab4-fault-matrix.tex`, `tab3-metadata.tex`):** Each file contains a self-contained `\begin{table}...\end{table}` using `tabularx` and `booktabs`. Table 1 summarizes the ten-unit C-only smoke test; Table 2 is the deterministic fault matrix; Table 3 carries the required software metadata. Update experiment metrics or metadata rows (such as the Zenodo DOI in `C2`) directly in the corresponding file.
 - **Prose and Bibliography (`main.tex`):** Workflow prose, the compact quick-start examples, and the bibliography live in `main.tex`, which includes all figures and tables via `\ospinput{figures}{...}` and `\ospinput{tables}{...}`.
-- **Elsevier Highlights (`highlights.txt`):** Companion plain-text file for direct upload in Elsevier Editorial Manager (5 bullets, each strictly $\le 85$ characters including spaces); kept outside `scico-osp-submission.zip` so the ZIP remains a clean 7-file LaTeX build archive.
+- **Elsevier Highlights (`highlights.txt`):** Companion plain-text file for direct upload in Elsevier Editorial Manager (5 bullets, each strictly $\le 85$ characters including spaces); kept outside `scico-osp-submission.zip` so the ZIP remains a clean 8-file LaTeX build archive.

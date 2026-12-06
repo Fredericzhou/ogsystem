@@ -1,3 +1,5 @@
+> **Historical extended draft.** The current OSP submission is docs/paper/elsarticle-osp/main.tex (ten-unit C-only functional smoke test plus deterministic fault matrix). This file retains the earlier 80-unit/C0/mixed analysis for provenance only and is not part of the submission package.
+
 # OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
 
 **Author:** Feng Zhou  

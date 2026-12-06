@@ -11,7 +11,7 @@
       "staleHeadCasRejected": false,
       "stickyFailPreserved": false,
       "auditDimensions": 1,
-      "elapsedMs": 777.5
+      "elapsedMs": 597.3
     },
     {
       "armId": "B2",
@@ -21,7 +21,7 @@
       "staleHeadCasRejected": false,
       "stickyFailPreserved": false,
       "auditDimensions": 2,
-      "elapsedMs": 2378.6
+      "elapsedMs": 2585.3
     },
     {
       "armId": "C",
@@ -31,7 +31,7 @@
       "staleHeadCasRejected": true,
       "stickyFailPreserved": true,
       "auditDimensions": 5,
-      "elapsedMs": 13378.1
+      "elapsedMs": 15487.3
     }
   ]
 }
