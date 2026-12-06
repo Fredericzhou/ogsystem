@@ -177,7 +177,10 @@ test("Codex protocol notifications normalize to bounded agent progress events", 
 
 test("backend capability directory is read-only and fail-closed for incomplete adapters", () => {
   const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry());
-  assert.deepEqual(entries.map((entry) => entry.backendId), ["codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen"]);
+  assert.deepEqual(entries.map((entry) => entry.backendId), ["codebuddy", "codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen"]);
+  const codebuddy = entries.find((entry) => entry.backendId === "codebuddy");
+  assert.equal(codebuddy.readiness, "degraded");
+  assert.equal(codebuddy.nativeTools.status, "unavailable");
   const codex = entries.find((entry) => entry.backendId === "codex");
   assert.equal(codex.readiness, "degraded");
   assert.equal(codex.nativeTools.status, "refresh_required");
