@@ -1,6 +1,4 @@
-\pdfoutput=1
 \documentclass[final,3p,times]{elsarticle}
-
 \usepackage[T1]{fontenc}
 \renewcommand{\ttdefault}{lmtt}
 \usepackage{microtype}
@@ -35,6 +33,7 @@
 }
 
 \setlength{\emergencystretch}{3em}
+\hfuzz=2pt\relax
 \setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{0.9}
@@ -58,7 +57,7 @@
 \address[a]{Independent Researcher, Shanghai, China}
 
 \begin{abstract}
-Multi-role AI workflows let teams of specialized agents work in parallel on the same software project, often on different agent platforms, but coordination alone does not make their changes safe to deliver. Work can be lost, a handoff can point to an unverified version, conflicts can remain unresolved, and a run can be reported complete before anyone has checked the result. OGSystem addresses this delivery gap: it separates role coordination from release, lets each role run on its own agent platform under one delivery contract, records what each role produced and handed over, and publishes a result only after the workflow's declared checks pass. Failed checks block publication and leave the current project state unchanged; parallel work can wait for all required contributions, and rework can be bounded. The resulting record lets teams inspect how a delivery was produced instead of trusting an agent's summary. OGSystem thereby gives multi-role projects a reusable, auditable delivery layer that is independent of any single agent framework and supports both engineering and regulated workflows.
+Multi-role AI workflows let teams of specialized agents work in parallel on the same software project, often on different agent platforms, but coordination alone does not make their changes safe to deliver. Work can be lost, a handoff can point to an unverified version, conflicts can remain unresolved, and a run can be reported complete before anyone has checked the result. OGSystem addresses this delivery gap: it separates role coordination from release, lets each role run on its own agent platform under one delivery contract, records what each role produced and handed over, and publishes a result only after the workflow's declared checks pass. Failed checks block publication and leave the current project state unchanged; parallel work can wait for all required contributions, and rework can be bounded. The resulting record lets teams inspect how a delivery was produced instead of trusting an agent's summary. OGSystem thereby gives multi-role projects a reusable, auditable delivery layer that is independent of any single agent framework.
 \end{abstract}
 
 \begin{keyword}
@@ -76,7 +75,12 @@ An analysis of more than 1,600 annotated traces across seven multi-agent framewo
 
 Related software addresses parts of multi-agent development. ChatDev~\cite{b3}, MetaGPT~\cite{b4}, and AutoGen~\cite{b5} organize communication among specialized agents; LangGraph~\cite{b6} provides explicit workflow control. SWE-bench~\cite{b9} evaluates issue resolution, while SWE-agent~\cite{b10} and OpenHands~\cite{b11} provide agent interfaces and environments; Auditable Agents~\cite{b13} relates agent actions to requirements. OGSystem focuses on a narrower software task: coordinating changes in a shared Git repository and deciding, from explicit checks and recorded evidence, whether a candidate can be published. It complements these systems rather than replacing them.
 
-OGSystem's primary contribution is a contract-based release process for repository changes: parallel work is isolated, handoffs refer to committed content, and publication depends on checks performed by the runtime. A key design choice is harness-neutral role execution: each role is bound to its own execution setting, so one workflow can mix agent harnesses such as DeepSeek Harness ACP and Codex app-server instead of forcing every role through a single harness. Protocol adapters normalize ACP sessions, Codex app-server JSON-RPC, and CLI-based harness interactions into a common execution interface, so contract and release logic remain independent of the harness. Audit records make those decisions inspectable. An extended finite-state machine (EFSM), a standard model for systems whose transitions depend on state and data~\cite{b19}, supplies conditional role transitions, joins, and bounded rework; this is an application of an established formalism, not a new theory. The implementation uses Git Worktrees as a local engineering mechanism, with Git LFS for large files. Its four-layer architecture separates workflow declarations, role execution settings, repository operations, and evidence collection (Fig.~\ref{fig:layers}).
+OGSystem's primary contribution is a contract-based release process for repository changes: parallel work is isolated, handoffs refer to committed content, and publication depends on checks performed by the runtime. A key design choice is harness-neutral role execution: each role is bound to its own execution setting, so one workflow can bind different roles to different ACP harnesses. Protocol adapters normalize ACP sessions and CLI-based harness interactions into a common execution interface, so contract and release logic remain independent of the harness. Audit records make those decisions inspectable. An extended finite-state machine (EFSM), a standard model for systems whose transitions depend on state and data~\cite{b19}, supplies conditional role transitions, joins, and bounded rework; this is an application of an established formalism, not a new theory. The implementation uses Git Worktrees as a local engineering mechanism, with Git LFS for large files. Its four-layer architecture separates workflow declarations, role execution settings, repository operations, and evidence collection (Fig.~\ref{fig:layers}).
+
+\subsection{Terminology and a Running Example}
+\label{sec:terminology}
+
+We use \emph{role} for a stable responsibility seat, \emph{handoff} for a committed artifact reference (commit, repository-relative path, and SHA-256 digest), \emph{candidate} for an integrated change that has not yet been published, and \emph{publication gate} for the runtime check that decides whether a candidate may update the project reference. A typical run binds a planner, an implementer, and a reviewer to possibly different harnesses. Each role commits in an isolated worktree and returns a handoff. The runtime merges the candidate, checks the resulting files and digests, verifies that the project reference still points to the expected commit, and only then publishes; a failed check withholds publication and leaves the reference unchanged.
 
 \section{Software Description}
 \label{sec:software}
@@ -95,7 +99,7 @@ Figure~\ref{fig:layers} shows how OGSystem separates workflow rules, role execut
   \item \textbf{Evidence records} connect role commits, content digests, workflow events, and release decisions. A reader can check these records after a run without asking a model to explain what happened.
 \end{itemize}
 
-The adapter layer is what makes harness-neutral binding practical: ACP sessions, Codex app-server JSON-RPC calls, and CLI-based harness processes are translated into a common execution interface. Role settings therefore select a harness per role without changing contract, handoff, or release logic; for example, a workflow can bind its planner to DeepSeek Harness ACP and its reviewer to Codex app-server. Unsupported protocol or tool combinations are rejected before dispatch.
+The adapter layer is what makes harness-neutral binding practical: ACP sessions and CLI-based harness processes are translated into a common execution interface. Role settings therefore select a harness per role without changing contract, handoff, or release logic; for example, a workflow can bind its planner to DeepSeek Harness ACP and its reviewer to a second ACP harness. Unsupported protocol or tool combinations are rejected before dispatch.
 
 \subsection{The Delivery Contract}
 \label{sec:contracts}
@@ -154,32 +158,32 @@ All three workflow examples, the mock pipeline, the unit tests, the EFSM checks,
 \section{Verification and Descriptive Evaluation}
 \label{sec:evaluation}
 
-The live study uses five frozen Python tasks, two execution-order seeds, and four arms (\texttt{A}, \texttt{B1}, \texttt{B2}, and \texttt{C}), for 80 units, plus 20 matched C0 units that retain C's coordination and reconciliation path but omit the publication gate. Arms are separate model runs, so conditions are matched but outputs vary. Hidden tests run after each delivery snapshot and are outside the gate; the study does not execute the full compiled EFSM stack. Raw reports, task definitions, and backend settings are in the archive. The study is a functional validation of the runtime's delivery controls—contract handoffs, fail-closed release, and audit evidence—not a comparison of models or harnesses. The live study used DeepSeek Harness ACP and the Codex CLI; the Codex app-server adapter is not exercised by the main study, where each run binds all roles to one harness. A separate 30-unit mixed pilot (3 conditions $\times$ 5 tasks $\times$ 2 seeds) used the same frozen tasks and seeds. C-ACP bound every role to ACP, C-AppServer bound every role to Codex app-server, and C-Mixed bound the planner to ACP and the workers to app-server. All 30 units published a release that passed the post-snapshot tests; each condition recorded 10/10 verified deliveries and complete role/protocol attribution (86 roles total), and C-Mixed role records contain both protocols. This establishes protocol-level feasibility and consistency with the single-harness controls; because no unit failed, it does not estimate failure rates and is not a model or harness comparison.
+Offline, the suite passes 234/234 unit tests, all six targeted fault traces, the three examples, and the five Git sandbox checks without LLM calls. These checks exercise the deterministic runtime paths; they are described in the archive and require no model credentials.
 
-\texttt{RawPass} means the post-snapshot tests passed. For arms without a gate, completion is successful role-process exit; for C it requires a published release. FCR is the fraction of runs reported complete that fail the independent tests; verified delivery adds role attribution, canonical repository integrity, a verified artifact digest, and fail-closed handling. Table~\ref{tab:evaluation} summarizes the outcomes.
+For the live study, we report a descriptive functional validation on five frozen Python tasks, two execution-order seeds, and four arms (\texttt{A}, \texttt{B1}, \texttt{B2}, and \texttt{C}), for 80 units: 40 with DeepSeek-V4-Flash and 40 with Hy4 flash. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Arms are separate model runs, so conditions are matched but outputs vary. Hidden tests run after each delivery snapshot and are outside the gate; the study does not execute the full compiled EFSM stack. It is a functional validation of the runtime's delivery controls---contract handoffs, fail-closed release, and audit evidence---not a comparison of models, a failure-rate estimate, or a correctness proof.
+
+\texttt{RawPass} means the post-snapshot tests passed. For arms without a gate, completion is successful role-process exit; for \texttt{C} it requires a published release. FCR is the fraction of runs reported complete that fail the independent tests; verified delivery adds role attribution, canonical repository integrity, a verified artifact digest, and fail-closed handling. Table~\ref{tab:evaluation} summarizes the outcomes.
 
 \ospinput{tables}{tab2-evaluation}
 
-\texttt{A} and \texttt{B1} passed all post-snapshot tests but did not preserve canonical commit attribution. \texttt{B2} produced 13 merge conflicts and, because it treated process exit as completion, marked them complete; 9 failed post-snapshot tests (FCR 9/20; verified delivery 7/20). \texttt{C} reconciled 12 of 13 conflicts and published 19/20 releases; all 19 passed post-snapshot tests (FCR 0/19). \texttt{C0} recorded 18/20 completions; 1 of those 18 failed post-snapshot tests (FCR 1/18). Its verified-delivery count is 0/20 by definition because no gate-verified digest exists. Post-hoc re-scoring of \texttt{B2} to block completion on merge conflicts reduces FCR to 0/7 claimed units while verified delivery remains 7/20. This matched comparison is consistent with the gate improving delivery classification and evidence capture; it is not a replay of identical outputs and does not test semantic correctness.
-
-Offline, the suite passes 234/234 unit tests, all six targeted fault traces, the examples, and the Git sandbox checks without LLM calls.
+\texttt{A} and \texttt{B1} passed all post-snapshot tests but did not preserve canonical commit attribution. \texttt{B2} produced 11 merge conflicts; it treated process exit as completion and produced 7 false completions (FCR 7/20), with 9 verified deliveries. \texttt{C} published all 20 releases, all of which passed the post-snapshot tests (FCR 0/20; verified delivery 20/20). Per model, \texttt{C} verified 10/10 DeepSeek and 10/10 Hy4 units; \texttt{B2} passed 6/10 DeepSeek and 7/10 Hy4 units. This matched comparison is consistent with the gate improving delivery classification and evidence capture; it is not a replay of identical outputs.
 
 \subsection{Threats to Validity and Scope}
 \label{sec:threats}
 
-Two limitations bound the results. First, attribution is not fully isolated: the \texttt{B2} conflict-only result is a post-hoc re-scoring, \texttt{C0} is a separate matched run, and a \texttt{B2}-plus-reconciler control remains future work. Second, the sample is small (five frozen tasks, overlapping files, author-designed faults, no third-party study); the gate checks declared repository and artifact conditions, not semantic correctness, and the independent tests are outside it. The mixed pilot observed no failures, so it supports protocol compatibility rather than failure-rate estimation. The supplementary document gives design-level invariant arguments, not machine-checked proofs.
+Two limitations bound the results. First, the sample is small: five frozen tasks, two seeds, overlapping files, and author-designed faults, with no third-party study or external replication. Second, the gate checks declared repository and artifact conditions, not semantic correctness; the independent tests are outside it, and the evaluation does not isolate every gate transition through a separate ablation. The live models are hosted endpoints rather than locally reproduced checkpoints, so the study does not establish checkpoint-level reproducibility. The supplementary document gives design-level invariant arguments, not machine-checked proofs.
 
 \section{Impact}
 \label{sec:impact}
 
-The software targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners in regulated workflows who must inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
+The software targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners who need to inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the Apache-2.0 artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
 
-Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external ACP, app-server, and CLI backends, so it can sit above platforms such as OpenHands~\cite{b11} without changing models. Because role execution settings are independent, one workflow can mix harnesses instead of committing every role to a single agent stack; this avoids single-platform lock-in while keeping one delivery contract. Because commits and SHA-256 digests are file-agnostic, the contract also applies to technical reports and multi-reviewer documents. No third-party production adoption or external user study is claimed; the \texttt{v1.0.0} tagged source is publicly available under Apache-2.0 at \url{https://github.com/Fredericzhou/ogsystem}.
+Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external ACP and CLI backends, so it can sit above platforms such as OpenHands~\cite{b11} without changing models. Because role execution settings are independent, one workflow can mix harnesses instead of committing every role to a single agent stack; this avoids single-platform lock-in while keeping one delivery contract. Because commits and SHA-256 digests are file-agnostic, the contract also applies to technical reports and multi-reviewer documents. No third-party production adoption or external user study is claimed; the \texttt{v1.0.0} tagged source is publicly available under Apache-2.0 at \url{https://github.com/Fredericzhou/ogsystem}.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
-OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. In the 80-unit study it resolved 12 of 13 conflicts and published 19/20 releases, all of which passed post-snapshot tests; the C0 ablation isolated the gate's classification and evidence role. A separate 30-unit mixed pilot completed all 30 units with 10/10 verified deliveries in each of its ACP, app-server, and mixed conditions. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
+OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. A descriptive 80-unit study across DeepSeek-V4-Flash and Hy4 flash published and verified all 20 \texttt{C} releases, while the naive-worktree arm produced 7 false completions; the result supports a controlled functional-validation claim, not a correctness proof or failure-rate estimate. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
 
 \needspace{12\baselineskip}
 \section*{Required Software Metadata}
@@ -193,7 +197,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
   \item \textbf{CRediT authorship contribution statement:} Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing.
   \item \textbf{Declaration of competing interest:} The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
   \item \textbf{Funding:} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-  \item \textbf{Data availability:} The frozen five-task benchmark definitions, paired seed JSON reports for both backend conditions, C0 publication-gate ablation reports, mixed-harness configuration, 30-unit mixed-pilot reports and replay summary, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public \texttt{v1.0.0} tag (\url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}); a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the 80 primary units and 20 C0 units requires DeepSeek Harness ACP (\texttt{deepseek-v4-flash}) and Codex CLI (\texttt{gpt-6-luna}) access, the 30 mixed-pilot units additionally require Codex app-server, and all reruns are subject to model stochasticity.
+  \item \textbf{Data availability:} The frozen five-task benchmark definitions, paired seed JSON reports for the DeepSeek-V4-Flash and Hy4 flash ACP conditions, delivery snapshots, deterministic EFSM ablation harness, summarizers, protocol specification and design-level invariant arguments, and offline verification script are available in the public \texttt{v1.0.0} tag (\url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}); a Zenodo DOI will be added after archival. Offline verification requires zero LLM calls; rerunning the 80 primary units requires ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}, and all reruns are subject to model stochasticity. Models are used only for non-commercial academic evaluation and no model weights are redistributed. DeepSeek-V4-Flash is released under the MIT license~\cite{b20}; Hy4 flash is released with open weights under the Tencent Hy License~\cite{b21}; the hosted endpoints remain subject to the providers' service terms.
   \item \textbf{Code availability:} The clean-room \texttt{v1.0.0} runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at \url{https://github.com/Fredericzhou/ogsystem} (\texttt{v1.0.0}); the tag includes \texttt{MANIFEST.sha256}.
 \end{itemize}
 
@@ -202,7 +206,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
 During the preparation of this work the author used Google Gemini and OpenAI Codex for language polishing and readability improvement. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 
 \setlength{\bibsep}{0pt plus 0.4pt}
-{\footnotesize
+{\scriptsize
 \begin{thebibliography}{10}
 
 \bibitem{b1}
@@ -234,6 +238,12 @@ Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, 
 
 \bibitem{b19}
 Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Shoichi Sato and Yasushi K. Sato (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
+
+\bibitem{b20}
+DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. \url{https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731} (MIT license).
+
+\bibitem{b21}
+Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. \url{https://huggingface.co/tencent/Hy4-flash} (Tencent Hy License).
 
 \end{thebibliography}
 }

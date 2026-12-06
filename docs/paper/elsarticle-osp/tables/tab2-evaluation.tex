@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Summary of the live study: 80 primary units (four arms, 20 per arm) plus 20 C0 units, across DeepSeek Harness ACP and Codex CLI. RawPass counts runs whose post-snapshot tests passed; Claimed counts runs the system reported complete; FCR is false completions divided by claimed completions; Verified counts units with verified delivery. C0's verified-delivery count is definitional: without a publication gate it produces no gate-verified release digest.}
+  \caption{Descriptive open-model study: 80 primary units (five tasks, two seeds, four arms), 40 with DeepSeek-V4-Flash and 40 with Hy4 flash. RawPass counts runs whose post-snapshot tests passed; Claimed counts runs reported complete (role-process exit for ungated arms, published release for \texttt{C}); FCR is false completions divided by claimed completions; Verified counts units with verified delivery. The study is descriptive and does not estimate failure rates or compare models.}
   \label{tab:evaluation}
   \small
   \setlength{\tabcolsep}{3.5pt}
@@ -13,11 +13,9 @@
     \addlinespace[1pt]
     \texttt{B1} (shared directory) & 20/20 & 20/20 & 0/20 & 0/20 & no canonical hygiene; co-adapted on disk \\
     \addlinespace[1pt]
-    \texttt{B2} (naive worktrees) & 11/20 & 20/20 & 9/20 & 7/20 & 13 merge conflicts; 9 post-snapshot failures \\
+    \texttt{B2} (naive worktrees) & 13/20 & 20/20 & 7/20 & 9/20 & 11 merge conflicts; 7 post-snapshot failures \\
     \addlinespace[1pt]
-    \texttt{C} (contract runtime) & 19/20 & 19/20 & 0/19 & 19/20 & 12/13 conflicts reconciled; one unresolved \texttt{.pyc} conflict withheld \\
-    \addlinespace[1pt]
-    \texttt{C0} (\texttt{C} without gate) & 19/20 & 18/20 & 1/18 & 0/20 & 18/20 marked complete; 1 test failure \\
+    \texttt{C} (contract runtime) & 20/20 & 20/20 & 0/20 & 20/20 & all releases published and post-snapshot verified \\
     \bottomrule
   \end{tabularx}
 \end{table}
