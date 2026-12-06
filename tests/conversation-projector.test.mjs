@@ -188,11 +188,11 @@ test("conversation content is redacted and truncated independently of status pro
     runId: "run-content",
     maxPreviewChars: 12,
     events: [
-      { type: "audit", roleId: "a", status: "ok", content: "token=secret-value /Users/maple/private/workspace/data.txt", at }
+      { type: "audit", roleId: "a", status: "ok", content: "token=secret-value /Users/example/private/workspace/data.txt", at }
     ]
   });
   assert.equal(projection.items[0].status, "ok");
   assert.equal(projection.items[0].content.truncated, true);
   assert.equal(projection.items[0].content.redacted, true);
-  assert.doesNotMatch(projection.items[0].content.text, /secret-value|\/Users\/maple/);
+  assert.doesNotMatch(projection.items[0].content.text, /secret-value|\/Users\/example/);
 });

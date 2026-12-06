@@ -94,7 +94,7 @@ function canonicalPath(candidate: string): string {
     return realpathSync.native(absolute);
   } catch {
     // A write target may not exist yet. Canonicalize its nearest existing
-    // ancestor so Windows short names (for example AIRLIA~1) compare equal to
+    // ancestor so Windows short names (for example SHORTN~1) compare equal to
     // the long workspace root reported by the runtime.
     let parent = dirname(absolute);
     const suffix = [basename(absolute)];
