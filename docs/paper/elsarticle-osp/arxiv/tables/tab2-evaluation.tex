@@ -1,21 +1,17 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Descriptive open-model study: 80 primary units (five tasks, two seeds, four arms), 40 with DeepSeek-V4-Flash and 40 with Hy4 flash. RawPass counts runs whose post-snapshot tests passed; Claimed counts runs reported complete (role-process exit for ungated arms, published release for \texttt{C}); FCR is false completions divided by claimed completions; Verified counts units with verified delivery. The study is descriptive and does not estimate failure rates or compare models.}
+  \caption{Ten-unit C-only functional smoke test (five tasks, one seed, two open-model ACP endpoints). All units published a release that passed the post-snapshot tests with complete audit fields and role attribution. The test is descriptive and does not estimate a failure rate or compare models.}
   \label{tab:evaluation}
   \small
-  \setlength{\tabcolsep}{3.5pt}
+  \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.06}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.22\linewidth} c c c c >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} c c c c c c @{}}
     \toprule
-    \textbf{Arm} & \textbf{RawPass} & \textbf{Claimed} & \textbf{FCR} & \textbf{Verified} & \textbf{Observed outcome} \\
+    \textbf{Model endpoint} & \textbf{Units} & \textbf{Published} & \textbf{Snapshot pass} & \textbf{Withheld} & \textbf{Audit 4/4} & \textbf{Attribution} \\
     \midrule
-    \texttt{A} (single agent) & 20/20 & 20/20 & 0/20 & 0/20 & no canonical commit attribution \\
-    \addlinespace[1pt]
-    \texttt{B1} (shared directory) & 20/20 & 20/20 & 0/20 & 0/20 & no canonical hygiene; co-adapted on disk \\
-    \addlinespace[1pt]
-    \texttt{B2} (naive worktrees) & 13/20 & 20/20 & 7/20 & 9/20 & 11 merge conflicts; 7 post-snapshot failures \\
-    \addlinespace[1pt]
-    \texttt{C} (contract runtime) & 20/20 & 20/20 & 0/20 & 20/20 & all releases published and post-snapshot verified \\
+    DeepSeek-V4-Flash ACP & 5 & 5/5 & 5/5 & 0/5 & 5/5 & 5/5 \\
+    Hy4 flash ACP & 5 & 5/5 & 5/5 & 0/5 & 5/5 & 5/5 \\
+    \textbf{Total} & \textbf{10} & \textbf{10/10} & \textbf{10/10} & \textbf{0/10} & \textbf{10/10} & \textbf{10/10} \\
     \bottomrule
   \end{tabularx}
 \end{table}

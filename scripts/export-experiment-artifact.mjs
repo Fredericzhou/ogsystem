@@ -277,6 +277,8 @@ await copyTree("benchmarks", {
     const norm = rel.replace(/\\/g, "/");
     if (!includeHiddenTests && rel.split(sep).includes("hidden_tests")) return false;
     if (rel.endsWith(".verify.json")) return false;
+    if (norm.startsWith("benchmarks/results/_incomplete-quota")) return false;
+    if (norm.startsWith("benchmarks/results/mixed-open")) return false;
     if (norm.startsWith("benchmarks/results/deepseek-dsh-acp/pilot-")) return false;
     return true;
   },
@@ -354,7 +356,8 @@ const verifyAllSteps = [
   "pnpm test",
   "pnpm experiment:ablation",
   "pnpm experiment:protocol-sandbox",
-  "pnpm experiment:summarize",
+  "pnpm experiment:c-smoke",
+  "pnpm experiment:fault-matrix",
   ...(includeHiddenTests ? ["pnpm experiment:live-dry-run"] : [])
 ];
 const pkg = {
@@ -384,6 +387,8 @@ const pkg = {
     "experiment:ablation": "pnpm build && node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json",
     "experiment:protocol-sandbox": "pnpm build && node benchmarks/run-protocol-eval.mjs --mode=sandbox",
     "experiment:summarize": "node benchmarks/summarize-live-pilot.mjs",
+    "experiment:c-smoke": "node benchmarks/summarize-c-smoke.mjs",
+    "experiment:fault-matrix": "node benchmarks/summarize-gate-fault-matrix.mjs",
     "experiment:live-dry-run": "pnpm build && node benchmarks/run-live-pilot.mjs --dry-run",
     "experiment:mixed:dry-run": "node benchmarks/run-mixed-harness.mjs --dry-run",
     "experiment:mixed": "node benchmarks/run-mixed-harness.mjs",
@@ -752,7 +757,7 @@ stale-head scenarios are printed end to end.
 
 ## 🧱 Prerequisites
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live LLM evaluations additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and Codex app-server (\`codex app-server\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live ACP smoke test additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and CodeBuddy/WorkBuddy ACP (\`codebuddy --acp\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
 
 ## ✅ What \`verify:all\` covers
 
@@ -853,14 +858,16 @@ flowchart LR
 | Path | Purpose |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map runtime |
-| \`benchmarks/run-live-pilot.mjs\` | Live-LLM controlled study (5 tasks x 2 seeds x 4 arms = 40 units per backend; 80 total across DeepSeek Harness ACP and Codex CLI) |
+| \`benchmarks/run-live-pilot.mjs\` | Live ACP driver; the paper selects the C-only ten-unit smoke test (five tasks, two open-model endpoints, seed 1) |
 ${hiddenRow}
 | \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
-| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates recorded benchmark reports into summary tables |
-| \`benchmarks/mixed-harness/\` | Pinned C-ACP / C-AppServer / C-Mixed configuration, driver, and offline replay contract |
-| \`benchmarks/results/\` | Recorded paired seed reports (DeepSeek Harness ACP & Codex CLI), 30-unit mixed-harness pilot reports, smoke record, delivery snapshots, ablation, and summary |
+| \`benchmarks/summarize-c-smoke.mjs\` | Rebuilds the ten-unit C-only open-model smoke summary |
+| \`benchmarks/summarize-gate-fault-matrix.mjs\` | Rebuilds the deterministic seven-case gate-fault matrix |
+| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates historical benchmark reports (not used as primary paper evidence) |
+| \`benchmarks/mixed-harness/\` | Optional mixed-harness configuration, driver, and replay contract; archived pilot records are historical |
+| \`benchmarks/results/\` | C-only smoke summary, gate-fault matrix, EFSM/sandbox evidence, delivery snapshots, and historical Codex/C0/mixed records |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
@@ -873,7 +880,8 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
-- **Mixed-harness reproducibility package**: pinned three-condition config, driver, replay validator, sanitized 30-unit ACP/app-server pilot reports (10 units per condition), and the earlier one-unit smoke record; a fresh run requires both harnesses.
+- **Deterministic gate-fault matrix**: seven existing EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
+- **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; all ten published releases passed post-snapshot tests with complete audit fields and role attribution. This is a functional smoke test, not a failure-rate estimate or model comparison.
 
 ## 🛠 Step-by-Step Commands
 
@@ -886,12 +894,13 @@ pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-
 pnpm test                              # ${keptTests.length} runtime unit test files (234 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
-pnpm experiment:summarize              # regenerate tables from recorded seed reports
-pnpm experiment:mixed:dry-run          # zero LLM calls (validate mixed task/role/harness config)
-pnpm experiment:mixed:replay -- benchmarks/results/mixed-harness  # zero LLM calls (recompute mixed summary)
+pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary
+pnpm experiment:fault-matrix           # rebuild the seven-case deterministic fault matrix
+pnpm experiment:mixed:dry-run          # optional: validate archived mixed-harness configuration
+pnpm experiment:mixed:replay -- benchmarks/results/mixed-harness  # optional: replay archived mixed evidence
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
-Re-running the 80 live units additionally needs DeepSeek Harness ACP (\`benchmarks/results/deepseek-dsh-acp/README.md\`) and Codex CLI (\`benchmarks/CORE-EXPERIMENT-REPRO.md\`) configured for the named models (not bundled). Recorded reports are provided so all tables can be re-derived without model access.
+Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` (not bundled). Recorded reports and summaries are provided so the paper table and fault matrix can be re-derived without model access. Historical Codex, C0, and mixed-harness records are retained for provenance only.
 
 ## 🔐 Integrity & Reproducibility
 
@@ -949,8 +958,8 @@ pnpm run demo:mock
 
 Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 仅用于冻结任务的
 live-pilot oracle 检查与 mixed-harness 单元重跑；缺少 pytest 时 dry-run 会提前失败，而不是静默记录 0/0。
-重跑真实模型实验还需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）与
-Codex app-server（\`codex app-server\`）凭据；离线验证与 replay 不需要这些凭据。
+重跑真实模型 smoke 还需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）与
+CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）凭据；离线验证与 replay 不需要这些凭据。
 
 ## 🧱 架构一览
 
@@ -981,14 +990,15 @@ ${RELEASE_MERMAID}
 - **3/3** 业务场景示例通过静态编译与契约校验；
 - **6/6** 确定性 EFSM 消融轨迹通过；
 - **5/5** 真实 Git 沙箱协议检查通过；
-- **30/30** mixed-harness 单元完成并 verified，86/86 role runs 具备 backend/protocol 归属。
+- **7/7** 确定性门禁故障矩阵通过（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
+- **10/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint，全部发布并通过快照测试，审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
 
 ## 📦 仓库结构
 
 | 路径 | 用途 |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
-| \`benchmarks/\` | live pilot、mixed-harness pilot、离线 replay 与消融 |
+| \`benchmarks/\` | live ACP smoke、确定性 EFSM/沙箱验证、可选 mixed-harness replay、历史实验记录 |
 | \`examples/\` | 3 个纯文本业务场景 |
 | \`tests/\` | 运行时单元测试（234 项） |
 | \`docs/\` | 协议规约、设计级不变量与工作区契约 |
@@ -997,7 +1007,7 @@ ${RELEASE_MERMAID}
 
 > [!WARNING]
 > Git Worktree 隔离的是工作目录，不是操作系统安全沙箱。发布门禁只检查声明的仓库/制品条件，
-> 不判断 AI 修改的语义正确性。30/30 的 mixed pilot 只支持“固定任务集上的协议可行性”，
+> 不判断 AI 修改的语义正确性。10/10 只是固定任务集上的 C-only functional smoke，
 > 不用于估计失败率，也不是模型或 harness 优劣比较。
 
 ## 🛠 常用命令
@@ -1005,9 +1015,10 @@ ${RELEASE_MERMAID}
 \`\`\`bash
 pnpm run verify:all                  # 完整离线验证，零 LLM 调用
 pnpm run demo:mock                   # 脚本化三角色 Git 事务演示
-pnpm run experiment:mixed:dry-run     # 校验 mixed-harness 配置
+pnpm run experiment:mixed:dry-run     # 可选 mixed-harness 配置校验（历史 pilot 不作为主证据）
 pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
-pnpm run experiment:summarize         # 从已记录报告重算汇总
+node benchmarks/summarize-c-smoke.mjs        # 重算 10-unit C smoke
+node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
 \`\`\`
 
 ## 📚 论文与引用
@@ -1072,7 +1083,7 @@ pnpm run demo:mock
 Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 僅用於凍結任務的
 live-pilot oracle 檢查與 mixed-harness 單元重跑；缺少 pytest 時 dry-run 會提前失敗，而不是靜默記錄 0/0。
 重跑真實模型實驗還需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）與
-Codex app-server（\`codex app-server\`）憑證；離線驗證與 replay 不需要這些憑證。
+CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）憑證；離線驗證與 replay 不需要這些憑證。
 
 ## 🧱 架構一覽
 
@@ -1103,14 +1114,15 @@ ${RELEASE_MERMAID}
 - **3/3** 業務場景範例通過靜態編譯與契約校驗；
 - **6/6** 確定性 EFSM 消融軌跡通過；
 - **5/5** 真實 Git 沙箱協議檢查通過；
-- **30/30** mixed-harness 單元完成並 verified，86/86 role runs 具備 backend/protocol 歸屬。
+- **7/7** 確定性門禁故障矩陣通過（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
+- **10/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint，全部發布並通過快照測試，審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
 
 ## 📦 倉庫結構
 
 | 路徑 | 用途 |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 執行時 |
-| \`benchmarks/\` | live pilot、mixed-harness pilot、離線 replay 與消融 |
+| \`benchmarks/\` | live ACP smoke、確定性 EFSM/沙箱驗證、可選 mixed-harness replay、歷史實驗記錄 |
 | \`examples/\` | 3 個純文字業務場景 |
 | \`tests/\` | 執行時單元測試（234 項） |
 | \`docs/\` | 協議規約、設計級不變量與工作區契約 |
@@ -1119,7 +1131,7 @@ ${RELEASE_MERMAID}
 
 > [!WARNING]
 > Git Worktree 隔離的是工作目錄，不是作業系統安全沙箱。發布門禁只檢查宣告的倉庫/製品條件，
-> 不判斷 AI 修改的語意正確性。30/30 的 mixed pilot 只支持「固定任務集上的協議可行性」，
+> 不判斷 AI 修改的語意正確性。10/10 只是固定任務集上的 C-only functional smoke，
 > 不用於估計失敗率，也不是模型或 harness 優劣比較。
 
 ## 🛠 常用命令
@@ -1127,9 +1139,10 @@ ${RELEASE_MERMAID}
 \`\`\`bash
 pnpm run verify:all                  # 完整離線驗證，零 LLM 呼叫
 pnpm run demo:mock                   # 腳本化三角色 Git 事務演示
-pnpm run experiment:mixed:dry-run     # 校驗 mixed-harness 配置
+pnpm run experiment:mixed:dry-run     # 可選 mixed-harness 配置校驗（歷史 pilot 不作為主證據）
 pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
-pnpm run experiment:summarize         # 從已記錄報告重算彙總
+node benchmarks/summarize-c-smoke.mjs        # 重算 10-unit C smoke
+node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
 \`\`\`
 
 ## 📚 論文與引用
@@ -1427,7 +1440,8 @@ ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archi
    - **纯文本示例静态编译与契约校验（\`pnpm run test:examples\`）**：3 个按业务场景命名的示例（\`examples/architecture-debate\`、\`examples/work-handoff-review\`、\`examples/quorum-review-board\`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
    - **EFSM 确定性消融（\`benchmarks/run-efsm-ablation.mjs\`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（\`benchmarks/run-protocol-eval.mjs --mode=sandbox\`）**：实测 Git 提交、状态检查与发布锁协议通过；
-   - **Live-Pilot 报告聚合（\`benchmarks/summarize-live-pilot.mjs\` 及 DeepSeek ACP 记录）**：覆盖双后端 80 组 v3 运行日志（DeepSeek Harness ACP 40 组 + Codex CLI 40 组），与论文 Table 2 数据一致；
+   - **C-only open-model smoke test（\`benchmarks/summarize-c-smoke.mjs\`）**：从已记录的 DeepSeek-V4-Flash 与 Hy4 flash C 单元中提取 5 个任务 × 2 个 endpoint 的 10 个 units，全部发布并通过快照测试；
+   - **确定性门禁故障矩阵（\`benchmarks/summarize-gate-fault-matrix.mjs\`）**：7 个已有 EFSM/真实 Git 沙箱故障 case 全部按预期 fail-closed；两表与论文 Table 2 一致；
 ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.mjs --dry-run\`）**：5 项任务定义与 Hidden Oracles 结构校验通过；\n` : ""}\
    - **离线证据链（\`scripts/reproduce-paper-results.mjs\`）**：4 项权威证据与形式化状态矩阵全部通过（0 API 成本）。
 

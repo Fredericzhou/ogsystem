@@ -13,7 +13,7 @@
  *   4. Four-Valued Join Partial Failure (Sticky `failed` Absorption)
  *
  * Reports both real safety outcomes and real wall-clock execution overhead (ms).
- * Zero LLM API tokens consumed; live-model evaluation uses `--mode=live-llm --model=gpt-6-luna`.
+ * Zero LLM API tokens consumed; this is a deterministic real-Git sandbox.
  *
  * Usage:
  *   node benchmarks/run-protocol-eval.mjs --mode=sandbox [--json] [--latex]
@@ -36,7 +36,7 @@ const { values } = parseArgs({
   args: process.argv.slice(2).filter((a) => a !== "--"),
   options: {
     mode: { type: "string", default: "sandbox" },
-    model: { type: "string", default: "gpt-6-luna" },
+    model: { type: "string", default: "" },
     json: { type: "boolean", default: false },
     latex: { type: "boolean", default: false },
     help: { type: "boolean", short: "h", default: false }
@@ -300,7 +300,7 @@ async function main() {
   if (values.json) {
     console.log(JSON.stringify({
       mode: "real_git_sandbox",
-      liveLlmModelPinned: values.model,
+      liveLlmModelPinned: values.model || null,
       note: "Real temporary Git repository + compiled OGS V2 WorkspaceCoordinator execution. Zero LLM tokens consumed.",
       results
     }, null, 2));

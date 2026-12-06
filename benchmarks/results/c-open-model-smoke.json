@@ -1,0 +1,313 @@
+{
+  "protocol": "c-open-model-smoke-v1",
+  "zeroLlm": false,
+  "selection": {
+    "tasks": [
+      "task-01-ledger-engine",
+      "task-02-config-merger",
+      "task-03-task-scheduler",
+      "task-04-review-rework-loop",
+      "task-05-cross-module-contract"
+    ],
+    "seed": 1,
+    "arm": "C",
+    "endpoints": [
+      "deepseek-v4-flash",
+      "hy4flash-free"
+    ],
+    "rule": "all five frozen tasks for seed 1 and arm C, no exclusions"
+  },
+  "units": 10,
+  "published": 10,
+  "snapshotPass": 10,
+  "withheld": 0,
+  "auditComplete": 10,
+  "roleAttribution": 10,
+  "rows": [
+    {
+      "endpoint": "deepseek-v4-flash",
+      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "taskId": "task-01-ledger-engine",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "core_dev",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "report_dev",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        }
+      ]
+    },
+    {
+      "endpoint": "deepseek-v4-flash",
+      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "taskId": "task-02-config-merger",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "merge_dev",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "env_dev",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "reconciler",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        }
+      ]
+    },
+    {
+      "endpoint": "deepseek-v4-flash",
+      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "taskId": "task-03-task-scheduler",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "dag_dev",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "runner_dev",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        }
+      ]
+    },
+    {
+      "endpoint": "deepseek-v4-flash",
+      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "taskId": "task-04-review-rework-loop",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "pricing_impl",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "pricing_reviewer",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "summary_impl",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "reconciler",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        }
+      ]
+    },
+    {
+      "endpoint": "deepseek-v4-flash",
+      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "taskId": "task-05-cross-module-contract",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "model_owner",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "service_owner",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "contract_reviewer",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        },
+        {
+          "roleId": "reconciler",
+          "backend": "dsh",
+          "actualModelId": "deepseek-v4-flash"
+        }
+      ]
+    },
+    {
+      "endpoint": "hy4flash-free",
+      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "taskId": "task-01-ledger-engine",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "core_dev",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "report_dev",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        }
+      ]
+    },
+    {
+      "endpoint": "hy4flash-free",
+      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "taskId": "task-02-config-merger",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "merge_dev",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "env_dev",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "reconciler",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        }
+      ]
+    },
+    {
+      "endpoint": "hy4flash-free",
+      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "taskId": "task-03-task-scheduler",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "dag_dev",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "runner_dev",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        }
+      ]
+    },
+    {
+      "endpoint": "hy4flash-free",
+      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "taskId": "task-04-review-rework-loop",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "pricing_impl",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "pricing_reviewer",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "summary_impl",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "reconciler",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        }
+      ]
+    },
+    {
+      "endpoint": "hy4flash-free",
+      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "taskId": "task-05-cross-module-contract",
+      "published": true,
+      "snapshotPass": true,
+      "withheld": false,
+      "auditComplete": true,
+      "roleAttribution": true,
+      "roleRuns": [
+        {
+          "roleId": "model_owner",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "service_owner",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "contract_reviewer",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        },
+        {
+          "roleId": "reconciler",
+          "backend": "codebuddy",
+          "protocol": "acp",
+          "actualModelId": "hy4flash-free"
+        }
+      ]
+    }
+  ]
+}
