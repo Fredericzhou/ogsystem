@@ -5,7 +5,7 @@ Email: zhoufeng_nuaa@163.com
 
 To: The Editors-in-Chief and Software Track Editors
 Science of Computer Programming (Elsevier)
-Article Type: Original Software Publication (OSP) â€” Software Track
+Article Type: Original Software Publication (OSP) â€?Software Track
 Manuscript Title: OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
 
 Dear Editors-in-Chief and Software Track Editors,
@@ -16,7 +16,7 @@ Multi-role AI workflows can lose concurrent edits, pass on unverified handoffs, 
 
 In accordance with the SCICO Software Track criteria for originality, documentation, and reproducibility:
 - Public repository and archival readiness: The clean-room v1.0.0 runtime, JSON schemas, three illustrative workflow scenarios, deterministic mock pipeline, benchmark and ablation harnesses, 234 decoupled runtime unit tests (39 files), and developer documentation (OSI-approved Apache License 2.0) are publicly available at https://github.com/Fredericzhou/ogsystem (v1.0.0), together with the ogs-experiment-artifact.zip review archive; a Zenodo DOI will be added after archival. The experimental evidence is a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, complemented by a deterministic seven-case gate-fault matrix. Earlier 80-unit, C0, mixed-harness, and Codex records are retained only for provenance and are not used as primary evidence.
-- Zero-LLM offline verification: Reviewers can verify all compilation checks, illustrative workflows, scripted real-Git multi-role transactions, 234 unit tests, 6 deterministic fault-injection ablation traces, and recorded benchmark aggregations completely offline with zero API keys via `pnpm run verify:all` (with individual walkthroughs via `pnpm run test:examples` and `pnpm run demo:mock`). A supplementary protocol specification and design-level invariant arguments document is also provided.
+- Zero-LLM offline verification: Reviewers can verify all compilation checks, illustrative workflows, scripted real-Git multi-role transactions, 234 unit tests, six deterministic EFSM fault traces plus one protocol-sandbox case, and recorded benchmark aggregations completely offline with zero API keys via `pnpm run verify:all` (with individual walkthroughs via `pnpm run test:examples` and `pnpm run demo:mock`). A supplementary protocol specification and design-level invariant arguments document is also provided.
 
 I confirm that this manuscript and its accompanying software presentation constitute original work, have not been published previously, and are not under consideration for publication elsewhere. As the sole author, I approve the manuscript and agree to its submission to Science of Computer Programming.
 

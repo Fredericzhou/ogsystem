@@ -6,7 +6,7 @@ This folder contains the journal-neutral **arXiv preprint source package** synch
 
 Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) directly at [https://arxiv.org/submit](https://arxiv.org/submit).
 
-- Contains **only** clean LaTeX sources (`main.tex`, figures `fig1`, `fig3`, `fig4`, and `tables/tab2..tab4.tex`) — no `.pdf` or build intermediates, as required by arXiv AutoTeX.
+- Contains **7 source files** (`main.tex`, figures `fig1`, `fig3`, `fig4`, and `tables/tab2..tab4.tex`) — no `README.md`, `.pdf`, or build intermediates, as required by arXiv AutoTeX.
 - Removes `\journal{Science of Computer Programming}`, strips the `Preprint submitted to Elsevier` title-page footer, and uses embedded Type 1 vector fonts + native TikZ vector graphics.
 - Local compiled preview for visual inspection: `arxiv-preview.pdf` (**do not** upload this PDF; upload the source archive above).
 
