@@ -3,10 +3,10 @@
 /**
  * @fileoverview Whitelist-based export of the minimal, experiment-only OGS artifact.
  *
- * Unlike scripts/export-open-source-core.mjs (blacklist-based, whole-product Stage A),
- * this exporter copies ONLY what the paper's experiments need:
+ * Unlike the deprecated whole-product Stage A exporter, this exporter copies ONLY
+ * what the paper's experiments need:
  *   - src/runtime/** (minus the product CLI), src/design/**, two shared leaf modules
- *   - benchmarks/** (tasks, visible tests, optional hidden oracles, runners, summarizer, v3 results)
+ *   - benchmarks/** (tasks, visible tests, optional hidden oracles, runners, summarizers, current C-smoke and mixed-runtime evidence)
  *   - the runtime unit tests that do not touch Studio/Visualizer/NL2MMD/Team Site
  *   - the formal appendix and the redacted evidence records cited by the paper
  * Everything else (Visualizer/Studio, nl2mmd, apps/, Electron, commercial roles, examples,

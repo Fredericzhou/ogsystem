@@ -7,7 +7,9 @@
 > **压缩包大小 / Size:** 117.60 MB (123307677 bytes)
 > **压缩包 SHA-256:** `2ad9a92c7af58db0a7e5fdcb080f17e539e83343bf037f9426cc4119325ec9bc`
 > **包含文件总数 / Total Files:** 803 个文件
-> **清单记录 / Manifest File:** [`stage-a-artifact-manifest.json`](./stage-a-artifact-manifest.json)
+> **清单记录 / Manifest File:** [`stage-a-artifact-manifest-2026-11-23.json`](./stage-a-artifact-manifest-2026-11-23.json)
+>
+> **Historical snapshot (2026-11-23).** This report describes the superseded 803-file Stage A package. Current clean-room evidence is [stage-a-min-cleanroom-report.md](../../evidence/stage-a-min-cleanroom-report.md).
 
 ---
 
