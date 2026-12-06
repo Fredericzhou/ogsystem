@@ -21,7 +21,7 @@ export type AcpPermissionDecision = {
 };
 
 export type AcpAdapterDefinition = {
-  backendId: "qwen" | "kimi" | "dsh";
+  backendId: "qwen" | "kimi" | "dsh" | "codebuddy";
   command: string;
   args: string[];
   env?: NodeJS.ProcessEnv;
