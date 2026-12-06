@@ -1,13 +1,13 @@
 # OGSystem Stage A-Min (Minimal Experiment Artifact) 导出包隔离复现与脱敏审计报告
 
-> **报告时间 / Timestamp:** 2026-12-06T12:47:40.276Z
+> **报告时间 / Timestamp:** 2026-12-06T14:10:41.613Z
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
 > **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
-> **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.68 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
+> **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.62 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.71 MB, SHA-256: `f6f86e10ca46311178bcf3dc2c449e82efcc1171bf69b10a2a6ff1ca8c2b694c`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (0.86 MB, SHA-256: `cb9952086ead8100217710d3e8ef90a114b912ff112141e06b3e50693d851ce0`)
-> **包含文件总数 / Total Exported Files:** 355 个文件
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.69 MB, SHA-256: `2109d8f628221108a75a41cc8dfa070dd67d037f08849b4a4d06ebabd32e5419`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.84 MB, SHA-256: `995c2591825c3ce2a0e79ae48ab3ead4c0f22f1ecfed0eba448cc9df114fd06d`)
+> **包含文件总数 / Total Exported Files:** 347 个文件
 > **清单记录 / Manifest File:** `dist/experiment-artifact-final/MANIFEST.sha256`
 
 ---
@@ -58,12 +58,12 @@
 
 ## 四、 执行耗时
 
-- `shasum -a 256 -c MANIFEST.sha256`: 5.3s
-- `pnpm install --frozen-lockfile`: 11.3s
-- `pnpm run build`: 2.6s
-- `run-node-tests.mjs` (238 项): 349.6s
-- `pnpm run test:examples` (3 个业务示例): 5.0s
-- `benchmarks/run-efsm-ablation.mjs`: 5.8s
-- `benchmarks/run-protocol-eval.mjs`: 27.1s
-- `benchmarks/run-live-pilot.mjs --dry-run`: 17.8s
-- **总端到端验证耗时**: 488.8 秒
+- `shasum -a 256 -c MANIFEST.sha256`: 5.5s
+- `pnpm install --frozen-lockfile`: 11.5s
+- `pnpm run build`: 2.8s
+- `run-node-tests.mjs` (238 项): 649.1s
+- `pnpm run test:examples` (3 个业务示例): 3.2s
+- `benchmarks/run-efsm-ablation.mjs`: 2.4s
+- `benchmarks/run-protocol-eval.mjs`: 16.5s
+- `benchmarks/run-live-pilot.mjs --dry-run`: 6.0s
+- **总端到端验证耗时**: 733.2 秒

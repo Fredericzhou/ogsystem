@@ -174,7 +174,6 @@ const FIXTURE_EXCLUDE = /visualizer|agent-source|\.pem$/i;
 
 const DOC_FILES = [
   "docs/paper/formal-model-and-proofs.md",
-  "docs/development/v2-workspace-contracts.md",
   "docs/assets/architecture.png"
 ];
 // Open demo roles that the runtime tests load (no imported/commercial persona catalogs).
@@ -279,7 +278,6 @@ await copyTree("benchmarks", {
     if (!includeHiddenTests && rel.split(sep).includes("hidden_tests")) return false;
     if (rel.endsWith(".verify.json")) return false;
     if (norm.startsWith("benchmarks/results/deepseek-dsh-acp/pilot-")) return false;
-    if (norm === "benchmarks/summarize-live-pilot.mjs") return false;
     if (norm === "benchmarks/results") return true;
     if (norm.startsWith("benchmarks/results/")) {
       const keep = new Set([
@@ -306,12 +304,6 @@ await copyTree("benchmarks", {
         "; the `pilot-task-01*.json` files are preliminary smoke-run records and are excluded from the aggregates below.",
         "."
       );
-    }
-    if (norm === "benchmarks/CORE-EXPERIMENT-REPRO.md") {
-      return text
-        .replaceAll("OGSystem V2", "ogs")
-        .replaceAll("OGS V2", "ogs")
-        .replaceAll("OGS guards", "ogs guards");
     }
     if (norm === "benchmarks/run-protocol-eval.mjs") {
       return text
@@ -340,12 +332,6 @@ await copyTree("tests/fixtures", { filter: (rel) => !FIXTURE_EXCLUDE.test(rel) }
 await copyTree("schemas");
 const sanitizeDocForExport = (text, destRel) => {
   const norm = destRel.replace(/\\/g, "/");
-  if (norm === "docs/development/v2-workspace-contracts.md") {
-    return text
-      .replaceAll("[`DECISIONS.md`](DECISIONS.md)", "`DECISIONS.md`")
-      .replaceAll("[`role-execution-architecture.md`](role-execution-architecture.md)", "`role-execution-architecture.md`")
-      .replace(/^### Studio Simulation workspace scope\r?\n[\s\S]*?(?=^## )/m, "");
-  }
   if (norm === "docs/paper/formal-model-and-proofs.md") {
     return text
       .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`")
@@ -406,10 +392,7 @@ const pkg = {
 
     "experiment:c-smoke": "node benchmarks/summarize-c-smoke.mjs",
     "experiment:fault-matrix": "node benchmarks/summarize-gate-fault-matrix.mjs",
-    "experiment:live-dry-run": "pnpm build && node benchmarks/run-live-pilot.mjs --dry-run",
-    "experiment:mixed:dry-run": "node benchmarks/run-mixed-harness.mjs --dry-run",
-    "experiment:mixed": "node benchmarks/run-mixed-harness.mjs",
-    "experiment:mixed:replay": "node benchmarks/replay-mixed-harness.mjs"
+    "experiment:live-dry-run": "pnpm build && node benchmarks/run-live-pilot.mjs --dry-run"
   },
   dependencies: pick(rootPkg.dependencies, ["@langchain/core", "@langchain/langgraph", "@opencode-ai/sdk", "ajv", "tslib", "yaml"]),
   devDependencies: pick(rootPkg.devDependencies, ["@types/node", "typescript"])
@@ -789,7 +772,7 @@ Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \
 - benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}
 
 The scripted roles stand in for model output; the transactional contract itself is the real runtime.
-To drive real models, see \`benchmarks/CORE-EXPERIMENT-REPRO.md\` (requires your own model credentials).
+To drive real models, configure ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` in your environment; credentials are not bundled.
 
 ## 🧱 Architecture at a glance
 

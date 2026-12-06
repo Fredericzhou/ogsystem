@@ -155,7 +155,7 @@ The mock supplies role responses, so this example demonstrates repository and re
 
 The same specification language also expresses parallel work and bounded rework; the archived parallel-debate example starts two reviewers, waits for both at an all-of join, and stops after at most two rework iterations. The compiler checks declared roles and transitions, bounded cycles, and explicit join rules. Two further examples cover handoff-field selection and a two-of-three quorum; their full specifications are in the archive.
 
-All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the archive's \texttt{README.md}. The archive also provides mixed-harness configuration validation and replay commands (\texttt{experiment:mixed:dry-run} and \texttt{experiment:mixed:replay}) for users with or without model credentials.
+All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the archive's \texttt{README.md}. The archive includes the one-unit mixed-harness smoke driver (\texttt{benchmarks/run-live-pilot.mjs --mixed}) and its recorded report.
 
 \section{Verification and Descriptive Evaluation}
 \label{sec:evaluation}
@@ -171,8 +171,6 @@ Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten C units publis
 A one-unit mixed-harness smoke (task-01, C arm, seed 1) bound one role to DeepSeek Harness ACP and the other to Hy4 flash via CodeBuddy ACP; it published, passed the post-snapshot tests, recorded 4/4 audit dimensions, and attributed both backends. This is one smoke, not a benchmark.
 
 \ospinput{tables}{tab4-fault-matrix}
-
-The archive also retains A/B1/B2, C0, earlier Codex records, and earlier mixed-harness pilot records for provenance. They are not used as primary evidence in this paper and do not carry the claims of the C smoke test.
 
 \subsection{Threats to Validity and Scope}
 \label{sec:threats}
@@ -197,7 +195,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
   \item \textbf{CRediT authorship contribution statement:} Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing.
   \item \textbf{Declaration of competing interest:} The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
   \item \textbf{Funding:} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-  \item \textbf{Data availability:} The five-task definitions, ten C-unit reports, one mixed-runtime smoke report, deterministic fault traces (\texttt{efsm-ablation.json}, \texttt{protocol-sandbox.json}), delivery snapshots, and offline verification scripts are in the public \texttt{v1.0.0} tag (\url{https://github.com/maplezhou13/ogs/tree/v1.0.0}); a Zenodo DOI will follow. Offline verification needs no LLM. Re-running the ten units needs ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}; models are used only for non-commercial academic evaluation, with no weight redistribution. DeepSeek-V4-Flash is MIT-licensed~\cite{b20}; Hy4 flash is open-weight under the Tencent Hy License~\cite{b21}, and hosted endpoints remain subject to provider terms. A/B1/B2, C0, earlier mixed-harness pilot records, and Codex records are retained only for provenance.
+  \item \textbf{Data availability:} The five-task definitions, ten C-unit reports, one mixed-runtime smoke report, deterministic fault traces (\texttt{efsm-ablation.json}, \texttt{protocol-sandbox.json}), delivery snapshots, and offline verification scripts are in the public \texttt{v1.0.0} tag (\url{https://github.com/maplezhou13/ogs/tree/v1.0.0}); a Zenodo DOI will follow. Offline verification needs no LLM. Re-running the ten units needs ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}; models are used only for non-commercial academic evaluation, with no weight redistribution. DeepSeek-V4-Flash is MIT-licensed~\cite{b20}; Hy4 flash is open-weight under the Tencent Hy License~\cite{b21}, and hosted endpoints remain subject to provider terms.
   \item \textbf{Code availability:} The clean-room \texttt{v1.0.0} runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness (Apache License 2.0) are publicly available at \url{https://github.com/maplezhou13/ogs} (\texttt{v1.0.0}); the tag includes \texttt{MANIFEST.sha256} and the review archive contains \texttt{ogs-experiment-artifact.zip}.
 \end{itemize}
 

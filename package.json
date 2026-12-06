@@ -76,9 +76,8 @@
     "run:nl2mmd": "tsx src/nl2mmd/cli.ts",
     "run:doctor": "tsx src/runtime/doctor.ts",
     "lint:system": "tsx src/runtime/lint.ts",
-    "experiment:mixed:dry-run": "node benchmarks/run-mixed-harness.mjs --dry-run",
-    "experiment:mixed": "node benchmarks/run-mixed-harness.mjs",
-    "experiment:mixed:replay": "node benchmarks/replay-mixed-harness.mjs"
+    "experiment:c-smoke": "node benchmarks/summarize-c-smoke.mjs",
+    "experiment:fault-matrix": "node benchmarks/summarize-gate-fault-matrix.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
