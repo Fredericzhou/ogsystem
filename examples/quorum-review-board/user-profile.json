@@ -1,0 +1,8 @@
+{
+  "userProfileId": "quorum.review.zh.concise",
+  "language": "zh-CN",
+  "style": "clinical",
+  "riskPreference": "high",
+  "outputLength": "short",
+  "domainBackground": ["governance-review"]
+}

@@ -1,0 +1,37 @@
+{
+  "mode": "real_git_sandbox",
+  "liveLlmModelPinned": null,
+  "note": "Real temporary Git repository + compiled OGS V2 WorkspaceCoordinator execution. Zero LLM tokens consumed.",
+  "results": [
+    {
+      "armId": "B1",
+      "label": "Flat-Dir (In-Place Writes)",
+      "provenancePreserved": false,
+      "conflictFailClosed": false,
+      "staleHeadCasRejected": false,
+      "stickyFailPreserved": false,
+      "auditDimensions": 1,
+      "elapsedMs": 777.5
+    },
+    {
+      "armId": "B2",
+      "label": "Naive GitWorktree (Post-Hoc Merge)",
+      "provenancePreserved": true,
+      "conflictFailClosed": false,
+      "staleHeadCasRejected": false,
+      "stickyFailPreserved": false,
+      "auditDimensions": 2,
+      "elapsedMs": 2378.6
+    },
+    {
+      "armId": "C",
+      "label": "OGSystem V2 (Real WorkspaceCoordinator)",
+      "provenancePreserved": true,
+      "conflictFailClosed": true,
+      "staleHeadCasRejected": true,
+      "stickyFailPreserved": true,
+      "auditDimensions": 5,
+      "elapsedMs": 13378.1
+    }
+  ]
+}

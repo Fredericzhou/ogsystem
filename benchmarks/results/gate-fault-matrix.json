@@ -1,0 +1,95 @@
+{
+  "protocol": "deterministic-gate-fault-matrix-v1",
+  "zeroLlm": true,
+  "generatedAt": "2026-12-06T07:50:39.103Z",
+  "sources": [
+    "benchmarks/results/efsm-ablation.json",
+    "benchmarks/results/protocol-sandbox.json"
+  ],
+  "cases": [
+    {
+      "id": "digest-mismatch",
+      "category": "repository artifact",
+      "expected": "withhold; canonical state unchanged",
+      "source": "efsm-ablation.json#digest-failure-repeat-release",
+      "observed": {
+        "firstAttemptFailed": true,
+        "secondAttemptPublished": false,
+        "canonicalPolluted": false,
+        "failureCode": "[OUTPUT_DIGEST_MISMATCH] materialized output size does not match its manifest"
+      },
+      "pass": true
+    },
+    {
+      "id": "stale-expected-head",
+      "category": "repository CAS",
+      "expected": "CAS rejects stale update",
+      "source": "efsm-ablation.json#toctou-stale-head",
+      "observed": {
+        "errorCode": "WORKSPACE_LOCK_STALE_HEAD",
+        "staleHeadOverwrite": false
+      },
+      "pass": true
+    },
+    {
+      "id": "merge-conflict",
+      "category": "workflow join",
+      "expected": "conflict fails closed; canonical head unchanged",
+      "source": "protocol-sandbox.json#C",
+      "observed": {
+        "conflictFailClosed": true
+      },
+      "pass": true
+    },
+    {
+      "id": "failed-required-role",
+      "category": "workflow join",
+      "expected": "failed role stays failed; downstream join blocked",
+      "source": "efsm-ablation.json#sticky-failed-join",
+      "observed": {
+        "finalStatus": "failed",
+        "downstreamReady": false,
+        "failedToSkippedDowngrade": false
+      },
+      "pass": true
+    },
+    {
+      "id": "rework-budget",
+      "category": "workflow loop",
+      "expected": "bounded rework terminates",
+      "source": "efsm-ablation.json#review-loop-budget",
+      "observed": {
+        "terminated": true,
+        "attempts": 2,
+        "unboundedRetry": false
+      },
+      "pass": true
+    },
+    {
+      "id": "crash-resume-duplicate",
+      "category": "publication",
+      "expected": "resume does not duplicate publication",
+      "source": "efsm-ablation.json#crash-resume-replay",
+      "observed": {
+        "publishedRecords": 1,
+        "duplicatePublication": false
+      },
+      "pass": true
+    },
+    {
+      "id": "illegal-transition-and-path",
+      "category": "contract",
+      "expected": "illegal publish transition and path escape rejected",
+      "source": "efsm-ablation.json#illegal-transition-and-reference",
+      "observed": {
+        "acceptedIllegalPublish": false,
+        "acceptedPathEscape": false,
+        "refError": "WORKSPACE_PATH_INVALID"
+      },
+      "pass": true
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "allPass": true
+}

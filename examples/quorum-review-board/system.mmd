@@ -1,0 +1,27 @@
+flowchart TD
+%% system.id=quorum.review.board
+%% system.version=2.0.0
+%% law.global=law.quorum.review.base
+%% handoff.mode=strict
+%% handoff.contracts=contracts/handoff.contracts.json
+%% role.mode.review-dispatch=parallel_split
+%% route.order.review-dispatch=reviewer-alpha,reviewer-beta,reviewer-gamma
+%% join.mode.chief-decision=quorum_of
+%% join.sources.chief-decision=reviewer-alpha,reviewer-beta,reviewer-gamma
+%% join.min.chief-decision=2
+%% context.map.chief-decision.proposal_task=global.task
+%% context.map.chief-decision.alpha_review=source(reviewer-alpha).content?
+%% context.map.chief-decision.beta_review=source(reviewer-beta).content?
+%% context.map.chief-decision.gamma_review=source(reviewer-gamma).content?
+
+start[开始] -->|START| review-dispatch[Role:review-dispatch]
+
+review-dispatch[Role:review-dispatch] -->|READY| reviewer-alpha[Role:reviewer-alpha]
+review-dispatch[Role:review-dispatch] -->|READY| reviewer-beta[Role:reviewer-beta]
+review-dispatch[Role:review-dispatch] -->|READY| reviewer-gamma[Role:reviewer-gamma]
+
+reviewer-alpha[Role:reviewer-alpha] -->|READY| chief-decision[Role:chief-decision]
+reviewer-beta[Role:reviewer-beta] -->|READY| chief-decision[Role:chief-decision]
+reviewer-gamma[Role:reviewer-gamma] -->|READY| chief-decision[Role:chief-decision]
+
+chief-decision[Role:chief-decision] -->|READY| end[结束]

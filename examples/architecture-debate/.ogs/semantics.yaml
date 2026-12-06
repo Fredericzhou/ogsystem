@@ -1,0 +1,104 @@
+version: "1"
+system:
+  systemId: architecture.debate
+  systemVersion: 1.0.0
+
+# Business state is deliberately small. Runtime bookkeeping (branches, joins,
+# checkpoints) remains outside this contract.
+state:
+  schema: contracts/debate-state.schema.json
+  defaults:
+    debate_round: 0
+    positions: {}
+    objections: []
+    consensus_reached: false
+    decision: ""
+    summary: ""
+  reducers:
+    debate_round: max
+    positions: merge
+    objections: append
+    consensus_reached: replace
+    decision: replace
+    summary: replace
+  writable_roles:
+    debate_round: [debate-moderator]
+    positions: [debate-minimalist, debate-alignmentist]
+    objections: [debate-judge]
+    consensus_reached: [debate-judge]
+    decision: [debate-judge]
+    summary: [debate-summary]
+
+roles:
+  debate-moderator:
+    modes:
+      default:
+        events: [READY]
+  debate-minimalist:
+    modes:
+      default:
+        events: [READY]
+  debate-alignmentist:
+    modes:
+      default:
+        events: [READY]
+  debate-judge:
+    modes:
+      default:
+        events: [NEEDS_REWORK, READY]
+  debate-summary:
+    modes:
+      default:
+        events: [READY]
+
+events:
+  READY:
+    kind: handoff
+  NEEDS_REWORK:
+    kind: correction
+
+# Route conditions are evaluated after the judge's state update is reduced.
+routes:
+  - from: debate-judge
+    event: NEEDS_REWORK
+    to: debate-moderator
+    priority: 1
+    when:
+      op: equals
+      args:
+        - kind: path
+          root: state
+          path: [consensus_reached]
+        - kind: literal
+          value: false
+  - from: debate-judge
+    event: READY
+    to: debate-summary
+    priority: 1
+    when:
+      op: equals
+      args:
+        - kind: path
+          root: state
+          path: [consensus_reached]
+        - kind: literal
+          value: true
+
+loops:
+  debate:
+    members: [debate-moderator, debate-minimalist, debate-alignmentist, debate-judge]
+    boundary: debate-moderator
+    counter: debate_round
+    max_rounds: 2
+    on_exhausted: debate-summary
+
+joins:
+  debate-judge:
+    mode: all_of
+    sources: [debate-minimalist, debate-alignmentist]
+    timeoutSeconds: 3600
+    failurePolicy: fail
+    onTimeout: fail
+
+capabilities:
+  max_transitions_per_run: 12

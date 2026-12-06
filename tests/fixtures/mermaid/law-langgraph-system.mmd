@@ -1,0 +1,8 @@
+flowchart TD
+%% system.id=law.enforcer.langgraph
+%% system.version=0.1.0
+%% law.global=law.forbid
+%% exec.bind.test-operator=profile.forbid
+
+start[开始] -->|START| operator[Role:test-operator]
+operator[Role:test-operator] -->|READY| end[结束]

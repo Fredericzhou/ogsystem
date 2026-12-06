@@ -1,0 +1,19 @@
+flowchart TD
+%% system.id=architecture.debate
+%% system.version=1.0.0
+%% law.global=law.debate.base
+%% role.mode.debate-moderator=parallel_split
+%% join.mode.debate-judge=all_of
+%% join.sources.debate-judge=debate-minimalist,debate-alignmentist
+%% loop.max.debate-moderator=2
+
+start[Start] -->|START| debate-moderator[Role:debate-moderator]
+debate-moderator[Role:debate-moderator] -->|READY| debate-minimalist[Role:debate-minimalist]
+debate-moderator[Role:debate-moderator] -->|READY| debate-alignmentist[Role:debate-alignmentist]
+
+debate-minimalist[Role:debate-minimalist] -->|READY| debate-judge[Role:debate-judge]
+debate-alignmentist[Role:debate-alignmentist] -->|READY| debate-judge[Role:debate-judge]
+
+debate-judge[Role:debate-judge] -->|NEEDS_REWORK| debate-moderator[Role:debate-moderator]
+debate-judge[Role:debate-judge] -->|READY| debate-summary[Role:debate-summary]
+debate-summary[Role:debate-summary] -->|READY| end[End]
