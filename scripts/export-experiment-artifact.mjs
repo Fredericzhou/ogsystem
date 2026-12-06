@@ -18,7 +18,7 @@
  * remains clean (~4 MB, matching MANIFEST.sha256 byte-for-byte, with no node_modules/dist).
  *
  * Usage:
- *   node scripts/export-experiment-artifact.mjs --out-dir <path> [--verify] [--archive] [--report] [--without-hidden-tests]
+ *   node scripts/export-experiment-artifact.mjs --out-dir <path> [--verify] [--archive] [--report] [--python <exe>] [--without-hidden-tests]
  */
 
 import { createHash } from "node:crypto";
@@ -36,13 +36,14 @@ const { values } = parseArgs({
     verify: { type: "boolean" },
     archive: { type: "boolean" },
     report: { type: "boolean" },
+    python: { type: "string" },
     "without-hidden-tests": { type: "boolean" },
     help: { type: "boolean", short: "h" }
   },
   strict: false
 });
 if (values.help || !values["out-dir"]) {
-  console.log("Usage: node scripts/export-experiment-artifact.mjs --out-dir <path> [--verify] [--archive] [--report] [--without-hidden-tests]");
+  console.log("Usage: node scripts/export-experiment-artifact.mjs --out-dir <path> [--verify] [--archive] [--report] [--python <exe>] [--without-hidden-tests]");
   process.exit(values.help ? 0 : 1);
 }
 const outDir = resolve(String(values["out-dir"]));
@@ -278,6 +279,7 @@ await copyTree("benchmarks", {
     if (!includeHiddenTests && rel.split(sep).includes("hidden_tests")) return false;
     if (rel.endsWith(".verify.json")) return false;
     if (norm.startsWith("benchmarks/results/deepseek-dsh-acp/pilot-")) return false;
+    if (norm === "benchmarks/summarize-live-pilot.mjs") return false;
     if (norm === "benchmarks/results") return true;
     if (norm.startsWith("benchmarks/results/")) {
       const keep = new Set([
@@ -347,7 +349,7 @@ const sanitizeDocForExport = (text, destRel) => {
   if (norm === "docs/paper/formal-model-and-proofs.md") {
     return text
       .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`")
-      .replaceAll("(488 core tests pass, 596 total baseline)", "(234/234 decoupled runtime unit tests across 39 files pass in this clean-room artifact)");
+      .replaceAll("(488 core tests pass, 596 total baseline)", "(238/238 decoupled runtime unit tests across 40 files pass in this clean-room artifact)");
   }
   return text;
 };
@@ -401,7 +403,7 @@ const pkg = {
     "demo:mock": "pnpm build && node benchmarks/run-mock-pipeline.mjs",
     "experiment:ablation": "pnpm build && node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json",
     "experiment:protocol-sandbox": "pnpm build && node benchmarks/run-protocol-eval.mjs --mode=sandbox",
-    "experiment:summarize": "node benchmarks/summarize-live-pilot.mjs",
+
     "experiment:c-smoke": "node benchmarks/summarize-c-smoke.mjs",
     "experiment:fault-matrix": "node benchmarks/summarize-gate-fault-matrix.mjs",
     "experiment:live-dry-run": "pnpm build && node benchmarks/run-live-pilot.mjs --dry-run",
@@ -731,7 +733,7 @@ await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Tests](https://img.shields.io/badge/tests-238%2F238-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **Repository:** https://github.com/maplezhou13/ogs
@@ -781,7 +783,7 @@ Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \
 - SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`)
 - TypeScript build
 - 3/3 illustrative workflow static compilation and contract checks
-- 234/234 runtime unit tests
+- 238/238 runtime unit tests
 - 6/6 deterministic EFSM ablation traces
 - 5/5 real-Git sandbox protocol checks
 - benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}
@@ -882,14 +884,14 @@ ${hiddenRow}
 | \`benchmarks/summarize-gate-fault-matrix.mjs\` | Rebuilds the deterministic seven-case gate-fault matrix |
 | \`benchmarks/results/\` | C-only smoke summary, mixed-runtime smoke, gate-fault matrix, EFSM/sandbox evidence, and delivery snapshots |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
-| \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
+| \`tests/\` | Runtime unit tests (${keptTests.length} files, 238 cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
 
 ## ✅ Verification Summary
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **${keptTests.length} runtime unit test files (234/234 cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
+- **${keptTests.length} runtime unit test files (238/238 cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
@@ -905,7 +907,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
 pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
-pnpm test                              # ${keptTests.length} runtime unit test files (234 cases)
+pnpm test                              # ${keptTests.length} runtime unit test files (238 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary
@@ -928,7 +930,7 @@ await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Tests](https://img.shields.io/badge/tests-238%2F238-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **仓库：** https://github.com/maplezhou13/ogs
@@ -998,7 +1000,7 @@ ${RELEASE_MERMAID}
 
 ## ✅ 验证摘要
 
-- **234/234** 运行时单元测试通过；
+- **238/238** 运行时单元测试通过；
 - **3/3** 业务场景示例通过静态编译与契约校验；
 - **6/6** 确定性 EFSM 消融轨迹通过；
 - **5/5** 真实 Git 沙箱协议检查通过；
@@ -1013,7 +1015,7 @@ ${RELEASE_MERMAID}
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
 | \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、确定性 EFSM/沙箱验证、fault matrix |
 | \`examples/\` | 3 个纯文本业务场景 |
-| \`tests/\` | 运行时单元测试（234 项） |
+| \`tests/\` | 运行时单元测试（238 项） |
 | \`docs/\` | 协议规约、设计级不变量与工作区契约 |
 
 ## 🔐 边界与不声称
@@ -1051,7 +1053,7 @@ await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Tests](https://img.shields.io/badge/tests-238%2F238-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **倉庫：** https://github.com/maplezhou13/ogs
@@ -1121,7 +1123,7 @@ ${RELEASE_MERMAID}
 
 ## ✅ 驗證摘要
 
-- **234/234** 執行時單元測試通過；
+- **238/238** 執行時單元測試通過；
 - **3/3** 業務場景範例通過靜態編譯與契約校驗；
 - **6/6** 確定性 EFSM 消融軌跡通過；
 - **5/5** 真實 Git 沙箱協議檢查通過；
@@ -1136,7 +1138,7 @@ ${RELEASE_MERMAID}
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 執行時 |
 | \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、確定性 EFSM/沙箱驗證、fault matrix |
 | \`examples/\` | 3 個純文字業務場景 |
-| \`tests/\` | 執行時單元測試（234 項） |
+| \`tests/\` | 執行時單元測試（238 項） |
 | \`docs/\` | 協議規約、設計級不變量與工作區契約 |
 
 ## 🔐 邊界與不聲稱
@@ -1333,9 +1335,8 @@ if (values.verify) {
     run("ablation", process.execPath, ["benchmarks/run-efsm-ablation.mjs", "--out=benchmarks/results/efsm-ablation.verify.json"]);
     run("protocol", process.execPath, ["benchmarks/run-protocol-eval.mjs", "--mode=sandbox"]);
     run("mock-pipeline", process.execPath, ["benchmarks/run-mock-pipeline.mjs"]);
-    run("summarize", process.execPath, ["benchmarks/summarize-live-pilot.mjs"]);
     if (includeHiddenTests) {
-      run("dryRun", process.execPath, ["benchmarks/run-live-pilot.mjs", "--dry-run"]);
+      run("dryRun", process.execPath, ["benchmarks/run-live-pilot.mjs", "--dry-run", ...(values.python ? [`--python=${values.python}`] : [])]);
     }
     totalVerifyDurationSec = ((Date.now() - verifyStart) / 1000).toFixed(1);
     console.log(`\n✓ Clean-Room verification passed (${totalVerifyDurationSec}s). ${outDir} remains clean and ready for archiving or git init.`);
@@ -1443,14 +1444,15 @@ ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archi
 1. **三层测试基线口径对比**：
    - **全仓工程基准（Full Monorepo）**：共 596 项测试（488 项核心通过、1 项 Windows 跳过、107 项 Team Site 企业级应用通过、0 项失败）；
    - **旧版阶段 A 候选包（Stage A Candidate Package）**：共 486 项核心测试（包含 Studio/Visualizer 本地工作台测试，已降级为历史备份）；
-   - **阶段 A-Min 最小实验复现包（Minimal Experiment Artifact）**：**${keptTests.length} 个运行时测试文件，共 234 项核心单元测试（100% 独立于 UI/Visualizer/Team-Site/NL2MMD/CLI）**；
-   - **实测执行结果**：**234 项通过，0 项失败，通过率 100%**。
+   - **阶段 A-Min 最小实验复现包（Minimal Experiment Artifact）**：**${keptTests.length} 个运行时测试文件，共 238 项核心单元测试（100% 独立于 UI/Visualizer/Team-Site/NL2MMD/CLI）**；
+   - **实测执行结果**：**238 项通过，0 项失败，通过率 100%**。
 
 2. **零成本与低成本实验复现全量通过**：
    - **纯文本示例静态编译与契约校验（\`pnpm run test:examples\`）**：3 个按业务场景命名的示例（\`examples/architecture-debate\`、\`examples/work-handoff-review\`、\`examples/quorum-review-board\`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
    - **EFSM 确定性消融（\`benchmarks/run-efsm-ablation.mjs\`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（\`benchmarks/run-protocol-eval.mjs --mode=sandbox\`）**：实测 Git 提交、状态检查与发布锁协议通过；
-   - **C-only open-model smoke test（\`benchmarks/summarize-c-smoke.mjs\`）**：从已记录的 DeepSeek-V4-Flash 与 Hy4 flash C 单元中提取 5 个任务 × 2 个 endpoint 的 10 个 units，全部发布并通过快照测试；
+   - **C-only open-model smoke test（\`benchmarks/summarize-c-smoke.mjs\`）**：从已记录的 DeepSeek-V4-Flash 与 Hy4 flash C 单元中提取 5 个任务 × 2 个 endpoint 的 10 个 units，9 个发布并通过快照测试，1 个因合并冲突在发布前停止；
+- **Mixed-runtime smoke（\`benchmarks/run-live-pilot.mjs --mixed\`）**：task-01 的 1 个 C 单元，一个角色使用 DeepSeek Harness ACP，另一个使用 Hy4 flash CodeBuddy ACP；发布并通过快照测试，审计 4/4，角色归属同时包含两种后端；
    - **确定性门禁故障矩阵（\`benchmarks/summarize-gate-fault-matrix.mjs\`）**：7 个已有 EFSM/真实 Git 沙箱故障 case 全部按预期 fail-closed；两表与论文 Table 2 一致；
 ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.mjs --dry-run\`）**：5 项任务定义与 Hidden Oracles 结构校验通过；\n` : ""}\
    - **离线证据链（\`scripts/reproduce-paper-results.mjs\`）**：4 项权威证据与形式化状态矩阵全部通过（0 API 成本）。
@@ -1486,11 +1488,10 @@ ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.
 - \`shasum -a 256 -c MANIFEST.sha256\`: ${timings.manifest || "< 1s"}
 - \`pnpm install --frozen-lockfile\`: ${timings.install || "~1s"}
 - \`pnpm run build\`: ${timings.build || "~4s"}
-- \`run-node-tests.mjs\` (234 项): ${timings.tests || "~30s"}
+- \`run-node-tests.mjs\` (238 项): ${timings.tests || "~30s"}
 - \`pnpm run test:examples\` (3 个业务示例): ${timings.examples || "< 1s"}
 - \`benchmarks/run-efsm-ablation.mjs\`: ${timings.ablation || "~1s"}
 - \`benchmarks/run-protocol-eval.mjs\`: ${timings.protocol || "~1s"}
-- \`benchmarks/summarize-live-pilot.mjs\`: ${timings.summarize || "< 1s"}
 ${includeHiddenTests ? `- \`benchmarks/run-live-pilot.mjs --dry-run\`: ${timings.dryRun || "< 1s"}\n` : ""}- **总端到端验证耗时**: ${totalVerifyDurationSec} 秒
 `;
 

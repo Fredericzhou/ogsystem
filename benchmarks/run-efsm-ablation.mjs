@@ -208,6 +208,7 @@ async function main() {
       default: return [true, true];
     }
   });
+  const wallTimeMs = Number((performance.now() - started).toFixed(1));
   const metrics = {
     imperativeViolationCount: violationPairs.filter(([imperative]) => imperative).length,
     fullViolationCount: violationPairs.filter(([, full]) => full).length,
@@ -216,14 +217,13 @@ async function main() {
     staleHeadOverwrite: violationPairs[0][0],
     failedToSkippedDowngrade: violationPairs[2][0],
     unboundedRetry: violationPairs[4][0],
-    evidenceComplete: scenarios.filter((s) => Object.keys(s.full).length >= 2).length,
-    wallTimeMs: Number((performance.now() - started).toFixed(1))
+    evidenceComplete: scenarios.filter((s) => Object.keys(s.full).length >= 2).length
   };
   const report = { protocolVersion: "efsm-ablation-v1", zeroLlm: true, scenarios, metrics };
   await mkdir(resolve(values.out, ".."), { recursive: true });
   await writeFile(resolve(values.out), `${JSON.stringify(report, null, 2)}\n`);
   const rows = scenarios.map((s, index) => `| ${s.id} | ${violationPairs[index][0] ? "FAIL" : "PASS"} | ${violationPairs[index][1] ? "FAIL" : "PASS"} |`);
-  console.log(["# EFSM Ablation", "", "| Scenario | Imperative | C-full |", "| :-- | :--: | :--: |", ...rows, "", `Wall time: ${metrics.wallTimeMs} ms`, ""].join("\n"));
+  console.log(["# EFSM Ablation", "", "| Scenario | Imperative | C-full |", "| :-- | :--: | :--: |", ...rows, "", `Wall time: ${wallTimeMs} ms`, ""].join("\n"));
 }
 
 main().catch((error) => { console.error("EFSM ablation failed:", error); process.exit(1); });

@@ -141,7 +141,6 @@ function add(id, category, expected, source, observed, pass) {
 const summary = {
   protocol: "deterministic-gate-fault-matrix-v1",
   zeroLlm: true,
-  generatedAt: new Date().toISOString(),
   sources: ["benchmarks/results/efsm-ablation.json", "benchmarks/results/protocol-sandbox.json"],
   cases: rows,
   passed: rows.filter((row) => row.pass).length,

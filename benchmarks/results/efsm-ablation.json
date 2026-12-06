@@ -88,7 +88,6 @@
     "staleHeadOverwrite": true,
     "failedToSkippedDowngrade": true,
     "unboundedRetry": true,
-    "evidenceComplete": 6,
-    "wallTimeMs": 168.3
+    "evidenceComplete": 6
   }
 }

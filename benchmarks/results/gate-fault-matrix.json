@@ -1,7 +1,6 @@
 {
   "protocol": "deterministic-gate-fault-matrix-v1",
   "zeroLlm": true,
-  "generatedAt": "2026-12-06T07:50:39.103Z",
   "sources": [
     "benchmarks/results/efsm-ablation.json",
     "benchmarks/results/protocol-sandbox.json"

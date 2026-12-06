@@ -207,7 +207,7 @@ In B2, naive merging encountered 6 conflicts among 10 DeepSeek runs and 7 among 
 
 A separate 30-unit mixed-harness pilot (3 conditions x 5 tasks x 2 seeds) bound all roles to ACP, all roles to Codex app-server, and an ACP planner with app-server workers. All 30 units published releases that passed post-snapshot tests; each condition recorded 10/10 verified deliveries and complete role/protocol attribution (86 roles total). Because no unit failed, the pilot supports protocol compatibility rather than failure-rate estimation.
 
-Offline checks included six targeted fault traces. The runtime prevented all six targeted invariant violations, while all six occurred on the unguarded baseline. The clean-room Apache-2.0 suite passed 234 unit tests across 39 files, three runnable examples, a scripted mock pipeline, and five real-Git sandbox checks.
+Offline checks included six targeted fault traces. The runtime prevented all six targeted invariant violations, while all six occurred on the unguarded baseline. The clean-room Apache-2.0 suite passed 238 unit tests across 40 files, three runnable examples, a scripted mock pipeline, and five real-Git sandbox checks.
 
 ### 4.1 Threats to Validity and Scope
 
@@ -224,7 +224,7 @@ Architecturally, the runtime is an enforceable delivery-contract layer rather th
 
 ## 6. Conclusions
 
-OGSystem is a contract-based runtime for coordinating multi-role changes to a shared repository and deciding when a candidate change can be published. It records role commits, file digests, workflow events, and release decisions so delivery can be checked after a run. In the 80-run primary study, it resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs; all 19 passed independent tests run after their delivery snapshots were saved, outside the gate. In a separate 20-run C0 ablation without the runtime publication gate, one run was falsely reported complete and none met the study-defined verified-delivery predicate because the disabled gate produces no verified release digest. Offline checks covered six targeted fault traces and 234 unit tests. Future work includes evaluating live tasks through the compiled EFSM workflow and running a separate conflict-reconciliation baseline.
+OGSystem is a contract-based runtime for coordinating multi-role changes to a shared repository and deciding when a candidate change can be published. It records role commits, file digests, workflow events, and release decisions so delivery can be checked after a run. In the 80-run primary study, it resolved 12 of 13 merge conflicts and published releases for 19 of 20 runs; all 19 passed independent tests run after their delivery snapshots were saved, outside the gate. In a separate 20-run C0 ablation without the runtime publication gate, one run was falsely reported complete and none met the study-defined verified-delivery predicate because the disabled gate produces no verified release digest. Offline checks covered six targeted fault traces and 238 unit tests. Future work includes evaluating live tasks through the compiled EFSM workflow and running a separate conflict-reconciliation baseline.
 
 ## References
 

@@ -37,7 +37,7 @@ pnpm run paper:build-pdf
 （详见 [`elsarticle-osp/README.md`](elsarticle-osp/README.md)，含零 Type 3 字体与零警告校验说明。）
 
 ### 2. 导出并隔离验算纯净实验复现包（推荐用于审稿与开源发布）
-彻底剥离商业/前端层与历史归档，仅保留核心运行时、示例、基准套件、234 项独立运行时单测（39 个测试文件）与 `docs/paper/formal-model-and-proofs.md`：
+彻底剥离商业/前端层与历史归档，仅保留核心运行时、示例、基准套件、238 项独立运行时单测（40 个测试文件）与 `docs/paper/formal-model-and-proofs.md`：
 ```bash
 node scripts/export-experiment-artifact.mjs --out-dir dist/experiment-artifact-final --verify
 # 若对外公开通用代码仓需剥离 5 题冻结 hidden_tests，追加 --without-hidden-tests
