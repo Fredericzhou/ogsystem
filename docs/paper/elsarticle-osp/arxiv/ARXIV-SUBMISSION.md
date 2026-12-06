@@ -24,13 +24,13 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   ```
   *(Link ORCID `0009-0009-6089-971X` in your arXiv account profile.)*
 - **Primary Category:**
-  - `cs.SE` â€”*Software Engineering*
+  - `cs.SE` â€?Software Engineering*
 - **Cross-list Categories (recommended):**
-  - `cs.MA` â€”*Multiagent Systems*
-  - *(Optional)* `cs.AI` â€”*Artificial Intelligence*
+  - `cs.MA` â€?Multiagent Systems*
+  - *(Optional)* `cs.AI` â€?Artificial Intelligence*
 - **Comments:**
   ```text
-  7 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
+  6 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem (v1.0.0).
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*
