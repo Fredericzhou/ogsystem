@@ -170,7 +170,7 @@ Offline, the suite passes 234/234 unit tests, six targeted EFSM fault traces plu
 
 For the live smoke test, we use five frozen Python tasks, one seed, and the C arm only: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten units. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate. This is a functional smoke test, not a comparison of models, a failure-rate estimate, or a correctness proof.
 
-Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten C units published a release that passed the post-snapshot tests; one Hy4 flash unit was withheld after a merge conflict, so its release was not attempted. The nine published units have complete audit fields and all ten units have role attribution. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live ablation.
+Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten C units published a release that passed the post-snapshot tests; one Hy4 flash unit stopped at a merge conflict before release and was not published. The nine published units have complete audit fields and all ten units have role attribution. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live ablation.
 
 \ospinput{tables}{tab2-evaluation}
 
@@ -193,9 +193,8 @@ Architecturally, OGSystem is an enforceable delivery-contract layer rather than 
 \section{Conclusions}
 \label{sec:conclusions}
 
-OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. A ten-unit C-only smoke test across DeepSeek-V4-Flash and Hy4 flash published and verified nine units; one Hy4 flash unit was withheld after a merge conflict, and seven deterministic fault cases exercised the expected fail-closed transitions. The result supports a functional-smoke-test claim, not a correctness proof or failure-rate estimate. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
+OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. A ten-unit C-only smoke test across DeepSeek-V4-Flash and Hy4 flash published and verified nine units. One Hy4 flash unit stopped at a merge conflict before release and was not published, while seven deterministic fault cases exercised the expected fail-closed transitions. The result supports a functional-smoke-test claim, not a correctness proof or failure-rate estimate. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
 
-\needspace{12\baselineskip}
 \section*{Required Software Metadata}
 
 \ospinput{tables}{tab3-metadata}
@@ -250,10 +249,10 @@ Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, 
 Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Shoichi Sato and Yasushi K. Sato (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
 
 \bibitem{b20}
-DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. (MIT license).
+DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. \url{https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731} (MIT license).
 
 \bibitem{b21}
-Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. (Tencent Hy License).
+Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. \url{https://huggingface.co/tencent/Hy4-flash} (Tencent Hy License).
 
 \end{thebibliography}
 }

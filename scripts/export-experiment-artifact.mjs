@@ -881,7 +881,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
 - **Deterministic gate-fault matrix**: seven existing EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
-- **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit was withheld after a merge conflict. This is a functional smoke test, not a failure-rate estimate or model comparison.
+- **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit stopped at a merge conflict before release and was not published. This is a functional smoke test, not a failure-rate estimate or model comparison.
 
 ## 🛠 Step-by-Step Commands
 
@@ -991,7 +991,7 @@ ${RELEASE_MERMAID}
 - **6/6** 确定性 EFSM 消融轨迹通过；
 - **5/5** 真实 Git 沙箱协议检查通过；
 - **7/7** 确定性门禁故障矩阵通过（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
-- **9/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint；9 个发布并通过快照测试，1 个 Hy4 单元因合并冲突被扣留；审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
+- **9/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint；9 个发布并通过快照测试，1 个 Hy4 单元因合并冲突在发布前停止，未发布；审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
 
 ## 📦 仓库结构
 
@@ -1115,7 +1115,7 @@ ${RELEASE_MERMAID}
 - **6/6** 確定性 EFSM 消融軌跡通過；
 - **5/5** 真實 Git 沙箱協議檢查通過；
 - **7/7** 確定性門禁故障矩陣通過（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
-- **9/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint；9 個發布並通過快照測試，1 個 Hy4 單元因合併衝突被扣留；審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
+- **9/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint；9 個發布並通過快照測試，1 個 Hy4 單元因合併衝突在發布前停止，未發布；審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
 
 ## 📦 倉庫結構
 

@@ -5,7 +5,7 @@ Email: zhoufeng_nuaa@163.com
 
 To: The Editors-in-Chief and Software Track Editors
 Science of Computer Programming (Elsevier)
-Article Type: Original Software Publication (OSP) â€?Software Track
+Article Type: Original Software Publication (OSP) â€” Software Track
 Manuscript Title: OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
 
 Dear Editors-in-Chief and Software Track Editors,
