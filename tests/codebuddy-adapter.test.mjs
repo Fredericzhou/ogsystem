@@ -30,9 +30,9 @@ test("WorkBuddy Code ACP defaults to hy4-flash and allows an environment overrid
   const previous = process.env.OGS_CODEBUDDY_MODEL;
   try {
     delete process.env.OGS_CODEBUDDY_MODEL;
-    assert.equal(codebuddyDefaultModel(), "hy4flash");
-    process.env.OGS_CODEBUDDY_MODEL = "hy4flash";
-    assert.equal(codebuddyDefaultModel(), "hy4flash");
+    assert.equal(codebuddyDefaultModel(), "hy4flash-free");
+    process.env.OGS_CODEBUDDY_MODEL = "hy4flash-free";
+    assert.equal(codebuddyDefaultModel(), "hy4flash-free");
   } finally {
     if (previous === undefined) delete process.env.OGS_CODEBUDDY_MODEL;
     else process.env.OGS_CODEBUDDY_MODEL = previous;

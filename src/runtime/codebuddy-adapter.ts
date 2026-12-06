@@ -4,7 +4,7 @@ import { createAcpRunSession } from "./acp-adapter-support.js";
 import type { BackendAdapter, BackendDescriptor } from "./model-backend-registry.js";
 import type { ModelCatalogEntry } from "./types.js";
 
-const DEFAULT_MODEL = "hy4flash";
+const DEFAULT_MODEL = "hy4flash-free";
 
 function configuredModel(): string {
   return process.env.OGS_CODEBUDDY_MODEL?.trim() || DEFAULT_MODEL;
