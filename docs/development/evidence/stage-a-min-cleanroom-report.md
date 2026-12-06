@@ -1,12 +1,12 @@
 # OGSystem Stage A-Min (Minimal Experiment Artifact) 导出包隔离复现与脱敏审计报告
 
-> **报告时间 / Timestamp:** 2026-12-06T09:59:10.822Z
+> **报告时间 / Timestamp:** 2026-12-06T10:10:46.022Z
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
 > **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
 > **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.69 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.72 MB, SHA-256: `4d93472826374cfd5d23e2be971bab6107cf43942e63abf11b7b69e6b1a8fdcb`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (0.86 MB, SHA-256: `bfb1599bcb41c6184cbd7dd869af4bf546994f97198e7711bf1e77178ac49af3`)
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.72 MB, SHA-256: `c664318607d1e1e113ed659c7a71f616fc688d9e270408d10a265b80d1dd37f1`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.86 MB, SHA-256: `4ec7912d11eea5ec100f612df3efdfb7ac30a73d4c77eb87dffff7885a0e52c2`)
 > **包含文件总数 / Total Exported Files:** 356 个文件
 > **清单记录 / Manifest File:** `dist/experiment-artifact-final/MANIFEST.sha256`
 
