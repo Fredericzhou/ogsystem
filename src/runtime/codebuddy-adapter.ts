@@ -4,7 +4,7 @@ import { createAcpRunSession } from "./acp-adapter-support.js";
 import type { BackendAdapter, BackendDescriptor } from "./model-backend-registry.js";
 import type { ModelCatalogEntry } from "./types.js";
 
-const DEFAULT_MODEL = "hy4-flash";
+const DEFAULT_MODEL = "hy4flash";
 
 function configuredModel(): string {
   return process.env.OGS_CODEBUDDY_MODEL?.trim() || DEFAULT_MODEL;
@@ -85,10 +85,10 @@ export const codebuddyBackendDescriptor: BackendDescriptor = {
 };
 
 export const codebuddyBackendAdapter: BackendAdapter = {
-  // ACP is implemented, but tool-boundary verification is required before this
-  // adapter can be treated as a runnable backend in a release experiment.
+  // Verified by an ACP tool-use smoke on 2026-12-06: initialize, session/new,
+  // setModel(hy4flash), Write permission approval, file creation, and turn output.
   backendId: "codebuddy",
-  verifiedRunnable: false,
+  verifiedRunnable: true,
   adapterVersion: "codebuddy-acp-stdio-1",
   async discover({ workdir }) {
     const command = await resolveCodebuddyCommand();

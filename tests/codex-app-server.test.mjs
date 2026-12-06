@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
+import { join } from "node:path";
 import { PassThrough, Writable } from "node:stream";
 
 import { CodexAppServerClient, projectCodexStrictSchema } from "../dist/runtime/codex-app-server.js";
@@ -208,4 +209,20 @@ test("ACP permission decisions require explicit bounded workspace capability", (
   assert.equal(decideAcpPermission({ action: "write", path: "../outside", options: [{ optionId: "allow-once" }] }, { root: "/tmp/ogs-execution", write: true }).allowed, false);
   assert.equal(decideAcpPermission({ action: "write", path: "output/report.txt", options: [{ optionId: "allow-once" }] }, { root: "/tmp/ogs-execution" }).allowed, false);
   assert.equal(decideAcpPermission({ action: "command", command: "npm test", options: [{ optionId: "allow-once" }] }, { root: "/tmp/ogs-execution", command: true }).allowed, true);
+});
+
+test("ACP permission decisions flatten CodeBuddy toolCall metadata", () => {
+  const root = process.cwd();
+  const allowed = decideAcpPermission({
+    sessionId: "s",
+    options: [{ optionId: "allow_always" }, { optionId: "allow" }, { optionId: "reject" }],
+    toolCall: {
+      toolCallId: "call",
+      rawInput: { file_path: join(root, "hello.txt"), content: "hello" },
+      _meta: { "codebuddy.ai/toolName": "Write" }
+    }
+  }, { root, write: true });
+  assert.equal(allowed.allowed, true);
+  assert.equal(allowed.capability, "write");
+  assert.equal(allowed.response.outcome.optionId, "allow");
 });

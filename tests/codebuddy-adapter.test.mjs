@@ -14,7 +14,7 @@ test("WorkBuddy Code ACP backend is registered with an ACP stdio descriptor", ()
   assert.equal(codebuddyBackendDescriptor.transport, "acp-stdio");
   assert.equal(codebuddyBackendDescriptor.sessionKind, "process-session");
   assert.equal(codebuddyBackendAdapter.backendId, "codebuddy");
-  assert.equal(codebuddyBackendAdapter.verifiedRunnable, false);
+  assert.equal(codebuddyBackendAdapter.verifiedRunnable, true);
   assert.ok(defaultBackendRegistry.has("codebuddy"));
 });
 
@@ -30,9 +30,9 @@ test("WorkBuddy Code ACP defaults to hy4-flash and allows an environment overrid
   const previous = process.env.OGS_CODEBUDDY_MODEL;
   try {
     delete process.env.OGS_CODEBUDDY_MODEL;
-    assert.equal(codebuddyDefaultModel(), "hy4-flash");
-    process.env.OGS_CODEBUDDY_MODEL = "hy4-flash";
-    assert.equal(codebuddyDefaultModel(), "hy4-flash");
+    assert.equal(codebuddyDefaultModel(), "hy4flash");
+    process.env.OGS_CODEBUDDY_MODEL = "hy4flash";
+    assert.equal(codebuddyDefaultModel(), "hy4flash");
   } finally {
     if (previous === undefined) delete process.env.OGS_CODEBUDDY_MODEL;
     else process.env.OGS_CODEBUDDY_MODEL = previous;

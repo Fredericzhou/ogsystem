@@ -50,15 +50,24 @@ function permissionRecord(value: unknown): Record<string, unknown> | undefined {
   const record = asRecord(value);
   if (!record) return undefined;
   const nested = asRecord(record.permission) ?? asRecord(record.request);
-  return nested ?? record;
+  const toolCall = asRecord(record.toolCall);
+  const rawInput = asRecord(toolCall?.rawInput);
+  const meta = asRecord(toolCall?._meta);
+  const merged: Record<string, unknown> = { ...record };
+  for (const source of [nested, toolCall, rawInput, meta]) {
+    if (source) Object.assign(merged, source);
+  }
+  return merged;
 }
 
 function permissionText(record: Record<string, unknown>): string {
-  return ["permission", "kind", "type", "action", "operation", "tool", "title", "description"]
+  const values = ["permission", "kind", "type", "action", "operation", "tool", "toolName", "title", "description"]
     .map((key) => record[key])
-    .filter((value): value is string => typeof value === "string")
-    .join(" ")
-    .toLowerCase();
+    .filter((value): value is string => typeof value === "string");
+  for (const [key, value] of Object.entries(record)) {
+    if (typeof value === "string" && /tool(?:name)?$/i.test(key)) values.push(value);
+  }
+  return values.join(" ").toLowerCase();
 }
 
 function permissionCapability(record: Record<string, unknown>): AcpPermissionDecision["capability"] {
