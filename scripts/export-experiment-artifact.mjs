@@ -277,8 +277,6 @@ await copyTree("benchmarks", {
     const norm = rel.replace(/\\/g, "/");
     if (!includeHiddenTests && rel.split(sep).includes("hidden_tests")) return false;
     if (rel.endsWith(".verify.json")) return false;
-    if (norm.startsWith("benchmarks/results/_incomplete-quota")) return false;
-    if (norm.startsWith("benchmarks/results/mixed-open")) return false;
     if (norm.startsWith("benchmarks/results/deepseek-dsh-acp/pilot-")) return false;
     if (norm === "benchmarks/results") return true;
     if (norm.startsWith("benchmarks/results/")) {
