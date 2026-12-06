@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 const root = resolve(".");
 const sources = [
   { endpoint: "deepseek-v4-flash", file: "benchmarks/results/deepseek-dsh-acp/seed-1.json" },
-  { endpoint: "hy4flash-free", file: "benchmarks/results/hy4-codebuddy/seed-1.json" }
+  { endpoint: "hy4flash-free", file: "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json" }
 ];
 const expectedTasks = [
   "task-01-ledger-engine",
@@ -38,10 +38,12 @@ for (const source of sources) {
     rows.push({
       endpoint: source.endpoint,
       source: source.file,
+      permissionMode: result.roleRuns?.find((role) => role.permissionMode)?.permissionMode ?? report.permissionMode ?? null,
       taskId: result.taskId,
       published: result.releaseStatus === "published",
       snapshotPass: Boolean(result.rawPass),
       withheld: result.releaseStatus === "withheld",
+      notPublished: result.releaseStatus !== "published",
       auditComplete: result.auditDimensions === 4,
       roleAttribution: Boolean(result.roleAttribution),
       roleRuns: (result.roleRuns ?? []).map((role) => ({
@@ -63,12 +65,14 @@ const output = {
     seed: 1,
     arm: "C",
     endpoints: sources.map((source) => source.endpoint),
+    permissionModes: Object.fromEntries(rows.map((row) => [row.endpoint, row.permissionMode])),
     rule: "all five frozen tasks for seed 1 and arm C, no exclusions"
   },
   units: rows.length,
   published: count((row) => row.published),
   snapshotPass: count((row) => row.snapshotPass),
   withheld: count((row) => row.withheld),
+  notPublished: count((row) => row.notPublished),
   auditComplete: count((row) => row.auditComplete),
   roleAttribution: count((row) => row.roleAttribution),
   rows
@@ -82,7 +86,7 @@ const lines = [
   "| :-- | :-- | :--: | :--: | :--: | :--: |",
   ...rows.map((row) => `| ${row.endpoint} | ${row.taskId} | ${row.published ? "yes" : "no"} | ${row.snapshotPass ? "yes" : "no"} | ${row.auditComplete ? "yes" : "no"} | ${row.roleAttribution ? "yes" : "no"} |`),
   "",
-  `**Units:** ${output.units}; **published:** ${output.published}/${output.units}; **snapshot pass:** ${output.snapshotPass}/${output.units}; **withheld:** ${output.withheld}; **audit 4/4:** ${output.auditComplete}/${output.units}; **attribution:** ${output.roleAttribution}/${output.units}.`,
+  `**Units:** ${output.units}; **published:** ${output.published}/${output.units}; **snapshot pass:** ${output.snapshotPass}/${output.units}; **not published:** ${output.notPublished}; **audit 4/4:** ${output.auditComplete}/${output.units}; **attribution:** ${output.roleAttribution}/${output.units}.`,
   "",
   "This is a functional smoke test, not a failure-rate estimate or a model comparison."
 ];

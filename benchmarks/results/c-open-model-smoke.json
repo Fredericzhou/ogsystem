@@ -15,22 +15,29 @@
       "deepseek-v4-flash",
       "hy4flash-free"
     ],
+    "permissionModes": {
+      "deepseek-v4-flash": null,
+      "hy4flash-free": "auto"
+    },
     "rule": "all five frozen tasks for seed 1 and arm C, no exclusions"
   },
   "units": 10,
-  "published": 10,
-  "snapshotPass": 10,
+  "published": 9,
+  "snapshotPass": 9,
   "withheld": 0,
-  "auditComplete": 10,
+  "notPublished": 1,
+  "auditComplete": 9,
   "roleAttribution": 10,
   "rows": [
     {
       "endpoint": "deepseek-v4-flash",
       "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "permissionMode": null,
       "taskId": "task-01-ledger-engine",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -49,10 +56,12 @@
     {
       "endpoint": "deepseek-v4-flash",
       "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "permissionMode": null,
       "taskId": "task-02-config-merger",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -76,10 +85,12 @@
     {
       "endpoint": "deepseek-v4-flash",
       "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "permissionMode": null,
       "taskId": "task-03-task-scheduler",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -98,10 +109,12 @@
     {
       "endpoint": "deepseek-v4-flash",
       "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "permissionMode": null,
       "taskId": "task-04-review-rework-loop",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -130,10 +143,12 @@
     {
       "endpoint": "deepseek-v4-flash",
       "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "permissionMode": null,
       "taskId": "task-05-cross-module-contract",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -161,11 +176,13 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "permissionMode": "auto",
       "taskId": "task-01-ledger-engine",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -185,11 +202,13 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "permissionMode": "auto",
       "taskId": "task-02-config-merger",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -204,23 +223,19 @@
           "backend": "codebuddy",
           "protocol": "acp",
           "actualModelId": "hy4flash-free"
-        },
-        {
-          "roleId": "reconciler",
-          "backend": "codebuddy",
-          "protocol": "acp",
-          "actualModelId": "hy4flash-free"
         }
       ]
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "permissionMode": "auto",
       "taskId": "task-03-task-scheduler",
-      "published": true,
-      "snapshotPass": true,
+      "published": false,
+      "snapshotPass": false,
       "withheld": false,
-      "auditComplete": true,
+      "notPublished": true,
+      "auditComplete": false,
       "roleAttribution": true,
       "roleRuns": [
         {
@@ -239,11 +254,13 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "permissionMode": "auto",
       "taskId": "task-04-review-rework-loop",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [
@@ -275,11 +292,13 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/seed-1.json",
+      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "permissionMode": "auto",
       "taskId": "task-05-cross-module-contract",
       "published": true,
       "snapshotPass": true,
       "withheld": false,
+      "notPublished": false,
       "auditComplete": true,
       "roleAttribution": true,
       "roleRuns": [

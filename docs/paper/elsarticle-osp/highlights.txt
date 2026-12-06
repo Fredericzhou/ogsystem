@@ -2,4 +2,4 @@
 - Protocol adapters bind roles to different ACP harnesses under one contract.
 - Execution layer isolates worktree commits, CAS locking, and staged release.
 - Compiled EFSM contracts and bounded concurrent controls constrain AI loops.
-- Ten C units verified across two open-model endpoints; seven faults fail closed.
+- Nine of ten C units verified across two open-model endpoints; seven faults fail closed.

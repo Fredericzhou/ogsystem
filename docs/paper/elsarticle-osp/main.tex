@@ -47,6 +47,8 @@
 \journal{Science of Computer Programming}
 \newcommand{\ospinput}[2]{\IfFileExists{#1/#2.tex}{\input{#1/#2}}{\input{#2}}}
 
+\addtolength{\topmargin}{-1.5cm}
+\addtolength{\textheight}{1.5cm}
 \begin{document}
 
 \begin{frontmatter}
@@ -162,7 +164,7 @@ Offline, the suite passes 234/234 unit tests, six targeted EFSM fault traces plu
 
 For the live smoke test, we use five frozen Python tasks, one seed, and the C arm only: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten units. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate. This is a functional smoke test, not a comparison of models, a failure-rate estimate, or a correctness proof.
 
-Table~\ref{tab:evaluation} reports the live outcomes. All ten C units published a release that passed the post-snapshot tests, with complete audit fields and role attribution; no withheld release was observed in this sample. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live ablation.
+Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten C units published a release that passed the post-snapshot tests; one Hy4 flash unit was withheld after a merge conflict, so its release was not attempted. The nine published units have complete audit fields and all ten units have role attribution. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live ablation.
 
 \ospinput{tables}{tab2-evaluation}
 
@@ -173,7 +175,7 @@ The archive also retains A/B1/B2, C0, mixed-harness, and earlier Codex records f
 \subsection{Threats to Validity and Scope}
 \label{sec:threats}
 
-Three limitations bound the results. First, the live sample is deliberately small: five frozen tasks, one execution-order seed, overlapping files, and author-designed faults, with no third-party study or external replication. Second, the gate checks declared repository and artifact conditions, not semantic correctness; the independent tests are outside it, and the deterministic matrix covers representative failures, not every possible transition. Third, the live models are hosted endpoints rather than locally reproduced checkpoints, so the study does not establish checkpoint-level reproducibility. The supplementary document gives design-level invariant arguments, not machine-checked proofs.
+Three limitations bound the results: the live sample is deliberately small (five tasks, one seed, overlapping files, author-designed faults, no external replication); the gate checks declared repository and artifact conditions, not semantic correctness; and the live models are hosted endpoints, so checkpoint-level reproducibility is not established. The supplementary document gives design-level arguments, not machine-checked proofs.
 
 \section{Impact}
 \label{sec:impact}
@@ -185,7 +187,7 @@ Architecturally, OGSystem is an enforceable delivery-contract layer rather than 
 \section{Conclusions}
 \label{sec:conclusions}
 
-OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. A ten-unit C-only smoke test across DeepSeek-V4-Flash and Hy4 flash published and verified every unit; seven deterministic fault cases exercised the expected fail-closed transitions. The result supports a functional-smoke-test claim, not a correctness proof or failure-rate estimate. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
+OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. A ten-unit C-only smoke test across DeepSeek-V4-Flash and Hy4 flash published and verified nine units; one Hy4 flash unit was withheld after a merge conflict, and seven deterministic fault cases exercised the expected fail-closed transitions. The result supports a functional-smoke-test claim, not a correctness proof or failure-rate estimate. The Apache-2.0 artifact supports offline verification; future work includes compiled-EFSM evaluation and a separate conflict-reconciliation baseline.
 
 \needspace{12\baselineskip}
 \section*{Required Software Metadata}
@@ -205,7 +207,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
-During the preparation of this work the author used Google Gemini and OpenAI Codex for language polishing and readability improvement. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+The author used Google Gemini and OpenAI Codex for language polishing; the author reviewed and edited the content and takes full responsibility for it.
 
 \setlength{\bibsep}{0pt plus 0.4pt}
 {\fontsize{7}{8}\selectfont
@@ -242,10 +244,10 @@ Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, 
 Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Shoichi Sato and Yasushi K. Sato (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
 
 \bibitem{b20}
-DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. \url{https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731} (MIT license).
+DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. (MIT license).
 
 \bibitem{b21}
-Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. \url{https://huggingface.co/tencent/Hy4-flash} (Tencent Hy License).
+Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. (Tencent Hy License).
 
 \end{thebibliography}
 }

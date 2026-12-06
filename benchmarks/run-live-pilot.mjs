@@ -113,6 +113,7 @@ const CONDITION_ID = values["condition-id"];
 const PLANNER_BACKEND = values["planner-backend"];
 const WORKER_BACKEND = values["worker-backend"];
 const CODEX_PROTOCOL = values["codex-protocol"];
+const CODEBUDDY_PERMISSION_MODE = process.env.OGS_CODEBUDDY_PERMISSION_MODE?.trim() || "default";
 
 function modelFor(backend) {
   if (backend === "dsh") return values["dsh-model"] || (BACKEND === "dsh" ? MODEL : "deepseek-v4-flash");
@@ -296,6 +297,7 @@ async function runCodebuddy(cwd, prompt, model = MODEL) {
       timedOut: false,
       backend: "codebuddy",
       protocol: "acp",
+      permissionMode: CODEBUDDY_PERMISSION_MODE,
       actualModelId: result.modelId,
       command: "codebuddy --acp"
     };
@@ -310,6 +312,7 @@ async function runCodebuddy(cwd, prompt, model = MODEL) {
       timedOut: /timed out/i.test(String(error?.message ?? error)),
       backend: "codebuddy",
       protocol: "acp",
+      permissionMode: CODEBUDDY_PERMISSION_MODE,
       actualModelId: model,
       command: "codebuddy --acp"
     };
@@ -787,7 +790,8 @@ async function main() {
       : null,
     backendProfile: MIXED
       ? `${PLANNER_BACKEND} ACP + ${WORKER_BACKEND} ACP`
-      : (BACKEND === "dsh" ? "dsh --profile acp" : BACKEND === "codebuddy" ? "codebuddy --acp" : "codex exec"),
+      : (BACKEND === "dsh" ? "dsh --profile acp" : BACKEND === "codebuddy" ? `codebuddy --acp --permission-mode ${CODEBUDDY_PERMISSION_MODE}` : "codex exec"),
+    permissionMode: BACKEND === "codebuddy" ? CODEBUDDY_PERMISSION_MODE : null,
     nativeToolPolicy: BACKEND === "codebuddy"
       ? ["apply_patch", "edit", "glob", "grep", "read", "write"]
       : BACKEND === "dsh"

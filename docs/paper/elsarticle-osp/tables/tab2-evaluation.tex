@@ -1,17 +1,17 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Ten-unit C-only functional smoke test (five tasks, one seed, two open-model ACP endpoints). All units published a release that passed the post-snapshot tests with complete audit fields and role attribution. The test is descriptive and does not estimate a failure rate or compare models.}
+  \caption{Ten-unit C-only functional smoke test (five tasks, one seed, two open-model ACP endpoints). Nine units published a release that passed the post-snapshot tests; one Hy4 flash unit was withheld after a merge conflict, so its release was not attempted. Audit completeness is the four recorded dimensions (role attribution, canonical integrity, artifact digest, fail-closed handling). This is a feasibility check, not a reliability estimate or model comparison.}
   \label{tab:evaluation}
   \small
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.06}
   \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} c c c c c c @{}}
     \toprule
-    \textbf{Model endpoint} & \textbf{Units} & \textbf{Published} & \textbf{Snapshot pass} & \textbf{Withheld} & \textbf{Audit 4/4} & \textbf{Attribution} \\
+    \textbf{Model endpoint} & \textbf{Units} & \textbf{Published} & \textbf{Snapshot pass} & \textbf{Not published} & \textbf{Audit 4/4} & \textbf{Attribution} \\
     \midrule
     DeepSeek-V4-Flash ACP & 5 & 5/5 & 5/5 & 0/5 & 5/5 & 5/5 \\
-    Hy4 flash ACP & 5 & 5/5 & 5/5 & 0/5 & 5/5 & 5/5 \\
-    \textbf{Total} & \textbf{10} & \textbf{10/10} & \textbf{10/10} & \textbf{0/10} & \textbf{10/10} & \textbf{10/10} \\
+    Hy4 flash ACP & 5 & 4/5 & 4/5 & 1/5 & 4/5 & 5/5 \\
+    \textbf{Total} & \textbf{10} & \textbf{9/10} & \textbf{9/10} & \textbf{1/10} & \textbf{9/10} & \textbf{10/10} \\
     \bottomrule
   \end{tabularx}
 \end{table}

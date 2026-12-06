@@ -881,7 +881,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
 - **Deterministic gate-fault matrix**: seven existing EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
-- **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; all ten published releases passed post-snapshot tests with complete audit fields and role attribution. This is a functional smoke test, not a failure-rate estimate or model comparison.
+- **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit was withheld after a merge conflict. This is a functional smoke test, not a failure-rate estimate or model comparison.
 
 ## 🛠 Step-by-Step Commands
 
@@ -991,7 +991,7 @@ ${RELEASE_MERMAID}
 - **6/6** 确定性 EFSM 消融轨迹通过；
 - **5/5** 真实 Git 沙箱协议检查通过；
 - **7/7** 确定性门禁故障矩阵通过（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
-- **10/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint，全部发布并通过快照测试，审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
+- **9/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint；9 个发布并通过快照测试，1 个 Hy4 单元因合并冲突被扣留；审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
 
 ## 📦 仓库结构
 
@@ -1007,7 +1007,7 @@ ${RELEASE_MERMAID}
 
 > [!WARNING]
 > Git Worktree 隔离的是工作目录，不是操作系统安全沙箱。发布门禁只检查声明的仓库/制品条件，
-> 不判断 AI 修改的语义正确性。10/10 只是固定任务集上的 C-only functional smoke，
+> 不判断 AI 修改的语义正确性。9/10 只是固定任务集上的 C-only functional smoke，
 > 不用于估计失败率，也不是模型或 harness 优劣比较。
 
 ## 🛠 常用命令
@@ -1115,7 +1115,7 @@ ${RELEASE_MERMAID}
 - **6/6** 確定性 EFSM 消融軌跡通過；
 - **5/5** 真實 Git 沙箱協議檢查通過；
 - **7/7** 確定性門禁故障矩陣通過（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
-- **10/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint，全部發布並通過快照測試，審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
+- **9/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint；9 個發布並通過快照測試，1 個 Hy4 單元因合併衝突被扣留；審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
 
 ## 📦 倉庫結構
 
@@ -1131,7 +1131,7 @@ ${RELEASE_MERMAID}
 
 > [!WARNING]
 > Git Worktree 隔離的是工作目錄，不是作業系統安全沙箱。發布門禁只檢查宣告的倉庫/製品條件，
-> 不判斷 AI 修改的語意正確性。10/10 只是固定任務集上的 C-only functional smoke，
+> 不判斷 AI 修改的語意正確性。9/10 只是固定任務集上的 C-only functional smoke，
 > 不用於估計失敗率，也不是模型或 harness 優劣比較。
 
 ## 🛠 常用命令
