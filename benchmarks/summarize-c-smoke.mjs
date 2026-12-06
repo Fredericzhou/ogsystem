@@ -12,8 +12,8 @@ import { resolve } from "node:path";
 
 const root = resolve(".");
 const sources = [
-  { endpoint: "deepseek-v4-flash", file: "benchmarks/results/deepseek-dsh-acp/seed-1.json" },
-  { endpoint: "hy4flash-free", file: "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json" }
+  { endpoint: "deepseek-v4-flash", file: "benchmarks/results/c-smoke/deepseek-c-seed1.json" },
+  { endpoint: "hy4flash-free", file: "benchmarks/results/c-smoke/hy4-c-seed1-auto.json" }
 ];
 const expectedTasks = [
   "task-01-ledger-engine",

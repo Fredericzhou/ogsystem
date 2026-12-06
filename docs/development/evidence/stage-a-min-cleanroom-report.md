@@ -1,13 +1,13 @@
 # OGSystem Stage A-Min (Minimal Experiment Artifact) 导出包隔离复现与脱敏审计报告
 
-> **报告时间 / Timestamp:** 2026-12-06T09:12:46.958Z
+> **报告时间 / Timestamp:** 2026-12-06T09:59:10.822Z
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
 > **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
-> **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (5.92 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
+> **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.69 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (1.12 MB, SHA-256: `e1e6a78cda67432d3c967926a79121dfb289c6adca489c7b90502fe7a9c228ba`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (1.54 MB, SHA-256: `6f425b3e451a1af22e845c552237a81528829d9b777ab8117937e1c3b0d3284a`)
-> **包含文件总数 / Total Exported Files:** 940 个文件
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.72 MB, SHA-256: `4d93472826374cfd5d23e2be971bab6107cf43942e63abf11b7b69e6b1a8fdcb`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.86 MB, SHA-256: `bfb1599bcb41c6184cbd7dd869af4bf546994f97198e7711bf1e77178ac49af3`)
+> **包含文件总数 / Total Exported Files:** 356 个文件
 > **清单记录 / Manifest File:** `dist/experiment-artifact-final/MANIFEST.sha256`
 
 ---
@@ -24,7 +24,7 @@
    - **纯文本示例静态编译与契约校验（`pnpm run test:examples`）**：3 个按业务场景命名的示例（`examples/architecture-debate`、`examples/work-handoff-review`、`examples/quorum-review-board`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
    - **EFSM 确定性消融（`benchmarks/run-efsm-ablation.mjs`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（`benchmarks/run-protocol-eval.mjs --mode=sandbox`）**：实测 Git 提交、状态检查与发布锁协议通过；
-   - **C-only open-model smoke test（`benchmarks/summarize-c-smoke.mjs`）**：从已记录的 DeepSeek-V4-Flash 与 Hy4 flash C 单元中提取 5 个任务 × 2 个 endpoint 的 10 个 units，9 个发布并通过快照测试，1 个因合并冲突在发布前停止；
+   - **C-only open-model smoke test（`benchmarks/summarize-c-smoke.mjs`）**：从已记录的 DeepSeek-V4-Flash 与 Hy4 flash C 单元中提取 5 个任务 × 2 个 endpoint 的 10 个 units，全部发布并通过快照测试；
    - **确定性门禁故障矩阵（`benchmarks/summarize-gate-fault-matrix.mjs`）**：7 个已有 EFSM/真实 Git 沙箱故障 case 全部按预期 fail-closed；两表与论文 Table 2 一致；
    - **Live-Pilot Dry-Run（`benchmarks/run-live-pilot.mjs --dry-run`）**：5 项任务定义与 Hidden Oracles 结构校验通过；
    - **离线证据链（`scripts/reproduce-paper-results.mjs`）**：4 项权威证据与形式化状态矩阵全部通过（0 API 成本）。
@@ -57,13 +57,13 @@
 
 ## 四、 执行耗时
 
-- `shasum -a 256 -c MANIFEST.sha256`: 9.5s
-- `pnpm install --frozen-lockfile`: 7.0s
-- `pnpm run build`: 1.9s
-- `run-node-tests.mjs` (234 项): 237.7s
-- `pnpm run test:examples` (3 个业务示例): 3.1s
-- `benchmarks/run-efsm-ablation.mjs`: 3.6s
-- `benchmarks/run-protocol-eval.mjs`: 17.3s
-- `benchmarks/summarize-live-pilot.mjs`: 0.1s
-- `benchmarks/run-live-pilot.mjs --dry-run`: 13.4s
-- **总端到端验证耗时**: 338.7 秒
+- `shasum -a 256 -c MANIFEST.sha256`: < 1s
+- `pnpm install --frozen-lockfile`: ~1s
+- `pnpm run build`: ~4s
+- `run-node-tests.mjs` (234 项): ~30s
+- `pnpm run test:examples` (3 个业务示例): < 1s
+- `benchmarks/run-efsm-ablation.mjs`: ~1s
+- `benchmarks/run-protocol-eval.mjs`: ~1s
+- `benchmarks/summarize-live-pilot.mjs`: < 1s
+- `benchmarks/run-live-pilot.mjs --dry-run`: < 1s
+- **总端到端验证耗时**: 0.0 秒

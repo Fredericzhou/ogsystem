@@ -280,6 +280,23 @@ await copyTree("benchmarks", {
     if (norm.startsWith("benchmarks/results/_incomplete-quota")) return false;
     if (norm.startsWith("benchmarks/results/mixed-open")) return false;
     if (norm.startsWith("benchmarks/results/deepseek-dsh-acp/pilot-")) return false;
+    if (norm === "benchmarks/results") return true;
+    if (norm.startsWith("benchmarks/results/")) {
+      const keep = new Set([
+        "benchmarks/results/c-open-model-smoke.json",
+        "benchmarks/results/c-open-model-smoke.md",
+        "benchmarks/results/gate-fault-matrix.json",
+        "benchmarks/results/gate-fault-matrix.md",
+        "benchmarks/results/efsm-ablation.json",
+        "benchmarks/results/protocol-sandbox.json",
+        "benchmarks/results/mixed-runtime-smoke.json"
+      ]);
+      return keep.has(norm)
+        || norm === "benchmarks/results/c-smoke"
+        || norm.startsWith("benchmarks/results/c-smoke/")
+        || norm === "benchmarks/results/mixed-runtime-smoke-artifacts"
+        || norm.startsWith("benchmarks/results/mixed-runtime-smoke-artifacts/");
+    }
     return true;
   },
   transform: (text, destRel) => {
@@ -366,13 +383,13 @@ const pkg = {
   description: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery",
   author: "Feng Zhou",
   license: "Apache-2.0",
-  homepage: "https://github.com/maplezhou13/ogs",
+  homepage: "https://github.com/Fredericzhou/ogsystem",
   repository: {
     type: "git",
-    url: "https://github.com/maplezhou13/ogs.git"
+    url: "https://github.com/Fredericzhou/ogsystem.git"
   },
   bugs: {
-    url: "https://github.com/maplezhou13/ogs/issues"
+    url: "https://github.com/Fredericzhou/ogsystem/issues"
   },
   type: "module",
   packageManager: rootPkg.packageManager,
@@ -631,7 +648,7 @@ message: "If you use this software, please cite it as below."
 title: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery"
 version: 1.0.0
 license: Apache-2.0
-repository-code: "https://github.com/maplezhou13/ogs"
+repository-code: "https://github.com/Fredericzhou/ogsystem"
 authors:
   - family-names: Zhou
     given-names: Feng
@@ -719,7 +736,7 @@ await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-
 ![Tests](https://img.shields.io/badge/tests-234%2F234-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
-- **Repository:** https://github.com/maplezhou13/ogs
+- **Repository:** https://github.com/Fredericzhou/ogsystem
 - **License:** Apache-2.0
 - **Version:** 1.0.0
 
@@ -757,7 +774,7 @@ stale-head scenarios are printed end to end.
 
 ## 🧱 Prerequisites
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) and for re-running mixed-harness units; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live ACP smoke test additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and CodeBuddy/WorkBuddy ACP (\`codebuddy --acp\`) credentials (not needed for \`verify:all\`, \`experiment:mixed:dry-run\`, or \`experiment:mixed:replay\`).
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) ; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live ACP smoke test additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and CodeBuddy/WorkBuddy ACP (\`codebuddy --acp\`) credentials (not needed for \`verify:all\`, \`experiment:c-smoke\`, or the deterministic experiment commands).
 
 ## ✅ What \`verify:all\` covers
 
@@ -865,9 +882,7 @@ ${hiddenRow}
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
 | \`benchmarks/summarize-c-smoke.mjs\` | Rebuilds the ten-unit C-only open-model smoke summary |
 | \`benchmarks/summarize-gate-fault-matrix.mjs\` | Rebuilds the deterministic seven-case gate-fault matrix |
-| \`benchmarks/summarize-live-pilot.mjs\` | Aggregates historical benchmark reports (not used as primary paper evidence) |
-| \`benchmarks/mixed-harness/\` | Optional mixed-harness configuration, driver, and replay contract; archived pilot records are historical |
-| \`benchmarks/results/\` | C-only smoke summary, gate-fault matrix, EFSM/sandbox evidence, delivery snapshots, and historical Codex/C0/mixed records |
+| \`benchmarks/results/\` | C-only smoke summary, mixed-runtime smoke, gate-fault matrix, EFSM/sandbox evidence, and delivery snapshots |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, 234 cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
@@ -882,6 +897,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
 - **Deterministic gate-fault matrix**: seven existing EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
 - **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit stopped at a merge conflict before release and was not published. This is a functional smoke test, not a failure-rate estimate or model comparison.
+- **Mixed-runtime smoke**: one C unit bound one role to DeepSeek Harness ACP and the other to Hy4 flash via CodeBuddy ACP; it published, passed the post-snapshot tests, recorded 4/4 audit dimensions, and attributed both backends. This is one smoke, not a benchmark.
 
 ## 🛠 Step-by-Step Commands
 
@@ -896,11 +912,9 @@ pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary
 pnpm experiment:fault-matrix           # rebuild the seven-case deterministic fault matrix
-pnpm experiment:mixed:dry-run          # optional: validate archived mixed-harness configuration
-pnpm experiment:mixed:replay -- benchmarks/results/mixed-harness  # optional: replay archived mixed evidence
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
-Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` (not bundled). Recorded reports and summaries are provided so the paper table and fault matrix can be re-derived without model access. Historical Codex, C0, and mixed-harness records are retained for provenance only.
+Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` (not bundled). Recorded reports and summaries are provided so the paper table and fault matrix can be re-derived without model access. Earlier exploratory studies are not part of this release.
 
 ## 🔐 Integrity & Reproducibility
 
@@ -919,7 +933,7 @@ await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色
 ![Tests](https://img.shields.io/badge/tests-234%2F234-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
-- **仓库：** https://github.com/maplezhou13/ogs
+- **仓库：** https://github.com/Fredericzhou/ogsystem
 - **许可证：** Apache-2.0
 - **版本：** 1.0.0
 
@@ -957,9 +971,9 @@ pnpm run demo:mock
 ## 🧱 前置条件
 
 Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 仅用于冻结任务的
-live-pilot oracle 检查与 mixed-harness 单元重跑；缺少 pytest 时 dry-run 会提前失败，而不是静默记录 0/0。
+live-pilot oracle 检查；缺少 pytest 时 dry-run 会提前失败，而不是静默记录 0/0。
 重跑真实模型 smoke 还需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）与
-CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）凭据；离线验证与 replay 不需要这些凭据。
+CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）凭据；离线验证不需要这些凭据。
 
 ## 🧱 架构一览
 
@@ -992,13 +1006,14 @@ ${RELEASE_MERMAID}
 - **5/5** 真实 Git 沙箱协议检查通过；
 - **7/7** 确定性门禁故障矩阵通过（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
 - **9/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint；9 个发布并通过快照测试，1 个 Hy4 单元因合并冲突在发布前停止，未发布；审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
+- **1 个 mixed-harness smoke**：task-01 中一个角色使用 DeepSeek Harness ACP，另一个使用 Hy4 flash CodeBuddy ACP；发布并通过快照测试，审计 4/4，角色归属同时包含两种后端。该结果只支持单次功能 smoke，不是 benchmark。
 
 ## 📦 仓库结构
 
 | 路径 | 用途 |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
-| \`benchmarks/\` | live ACP smoke、确定性 EFSM/沙箱验证、可选 mixed-harness replay、历史实验记录 |
+| \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、确定性 EFSM/沙箱验证、fault matrix |
 | \`examples/\` | 3 个纯文本业务场景 |
 | \`tests/\` | 运行时单元测试（234 项） |
 | \`docs/\` | 协议规约、设计级不变量与工作区契约 |
@@ -1015,8 +1030,6 @@ ${RELEASE_MERMAID}
 \`\`\`bash
 pnpm run verify:all                  # 完整离线验证，零 LLM 调用
 pnpm run demo:mock                   # 脚本化三角色 Git 事务演示
-pnpm run experiment:mixed:dry-run     # 可选 mixed-harness 配置校验（历史 pilot 不作为主证据）
-pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
 node benchmarks/summarize-c-smoke.mjs        # 重算 10-unit C smoke
 node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
 \`\`\`
@@ -1043,7 +1056,7 @@ await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色
 ![Tests](https://img.shields.io/badge/tests-234%2F234-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
-- **倉庫：** https://github.com/maplezhou13/ogs
+- **倉庫：** https://github.com/Fredericzhou/ogsystem
 - **授權：** Apache-2.0
 - **版本：** 1.0.0
 
@@ -1081,9 +1094,9 @@ pnpm run demo:mock
 ## 🧱 前置條件
 
 Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 僅用於凍結任務的
-live-pilot oracle 檢查與 mixed-harness 單元重跑；缺少 pytest 時 dry-run 會提前失敗，而不是靜默記錄 0/0。
+live-pilot oracle 檢查；缺少 pytest 時 dry-run 會提前失敗，而不是靜默記錄 0/0。
 重跑真實模型實驗還需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）與
-CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）憑證；離線驗證與 replay 不需要這些憑證。
+CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）憑證；離線驗證不需要這些憑證。
 
 ## 🧱 架構一覽
 
@@ -1116,13 +1129,14 @@ ${RELEASE_MERMAID}
 - **5/5** 真實 Git 沙箱協議檢查通過；
 - **7/7** 確定性門禁故障矩陣通過（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
 - **9/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint；9 個發布並通過快照測試，1 個 Hy4 單元因合併衝突在發布前停止，未發布；審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
+- **1 個 mixed-harness smoke**：task-01 中一個角色使用 DeepSeek Harness ACP，另一個使用 Hy4 flash CodeBuddy ACP；發布並通過快照測試，審計 4/4，角色歸屬同時包含兩種後端。此結果只支持單次功能 smoke，不是 benchmark。
 
 ## 📦 倉庫結構
 
 | 路徑 | 用途 |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 執行時 |
-| \`benchmarks/\` | live ACP smoke、確定性 EFSM/沙箱驗證、可選 mixed-harness replay、歷史實驗記錄 |
+| \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、確定性 EFSM/沙箱驗證、fault matrix |
 | \`examples/\` | 3 個純文字業務場景 |
 | \`tests/\` | 執行時單元測試（234 項） |
 | \`docs/\` | 協議規約、設計級不變量與工作區契約 |
@@ -1139,8 +1153,6 @@ ${RELEASE_MERMAID}
 \`\`\`bash
 pnpm run verify:all                  # 完整離線驗證，零 LLM 呼叫
 pnpm run demo:mock                   # 腳本化三角色 Git 事務演示
-pnpm run experiment:mixed:dry-run     # 可選 mixed-harness 配置校驗（歷史 pilot 不作為主證據）
-pnpm run experiment:mixed:replay -- benchmarks/results/mixed-harness
 node benchmarks/summarize-c-smoke.mjs        # 重算 10-unit C smoke
 node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
 \`\`\`

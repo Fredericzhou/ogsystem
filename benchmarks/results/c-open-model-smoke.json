@@ -31,7 +31,7 @@
   "rows": [
     {
       "endpoint": "deepseek-v4-flash",
-      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "source": "benchmarks/results/c-smoke/deepseek-c-seed1.json",
       "permissionMode": null,
       "taskId": "task-01-ledger-engine",
       "published": true,
@@ -55,7 +55,7 @@
     },
     {
       "endpoint": "deepseek-v4-flash",
-      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "source": "benchmarks/results/c-smoke/deepseek-c-seed1.json",
       "permissionMode": null,
       "taskId": "task-02-config-merger",
       "published": true,
@@ -84,7 +84,7 @@
     },
     {
       "endpoint": "deepseek-v4-flash",
-      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "source": "benchmarks/results/c-smoke/deepseek-c-seed1.json",
       "permissionMode": null,
       "taskId": "task-03-task-scheduler",
       "published": true,
@@ -108,7 +108,7 @@
     },
     {
       "endpoint": "deepseek-v4-flash",
-      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "source": "benchmarks/results/c-smoke/deepseek-c-seed1.json",
       "permissionMode": null,
       "taskId": "task-04-review-rework-loop",
       "published": true,
@@ -142,7 +142,7 @@
     },
     {
       "endpoint": "deepseek-v4-flash",
-      "source": "benchmarks/results/deepseek-dsh-acp/seed-1.json",
+      "source": "benchmarks/results/c-smoke/deepseek-c-seed1.json",
       "permissionMode": null,
       "taskId": "task-05-cross-module-contract",
       "published": true,
@@ -176,7 +176,7 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "source": "benchmarks/results/c-smoke/hy4-c-seed1-auto.json",
       "permissionMode": "auto",
       "taskId": "task-01-ledger-engine",
       "published": true,
@@ -202,7 +202,7 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "source": "benchmarks/results/c-smoke/hy4-c-seed1-auto.json",
       "permissionMode": "auto",
       "taskId": "task-02-config-merger",
       "published": true,
@@ -228,7 +228,7 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "source": "benchmarks/results/c-smoke/hy4-c-seed1-auto.json",
       "permissionMode": "auto",
       "taskId": "task-03-task-scheduler",
       "published": false,
@@ -254,7 +254,7 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "source": "benchmarks/results/c-smoke/hy4-c-seed1-auto.json",
       "permissionMode": "auto",
       "taskId": "task-04-review-rework-loop",
       "published": true,
@@ -292,7 +292,7 @@
     },
     {
       "endpoint": "hy4flash-free",
-      "source": "benchmarks/results/hy4-codebuddy/c-seed-1-auto.json",
+      "source": "benchmarks/results/c-smoke/hy4-c-seed1-auto.json",
       "permissionMode": "auto",
       "taskId": "task-05-cross-module-contract",
       "published": true,

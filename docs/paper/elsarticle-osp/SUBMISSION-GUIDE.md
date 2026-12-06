@@ -37,7 +37,7 @@ This guide maps every file in `docs/paper/elsarticle-osp/` and `dist/` to the ex
 
 Current release strategy — the clean-room source is public under the `v1.0.0` tag; finalize the manuscript and archive artifacts before submission:
 
-1. **Stage 1 — Public Clean-Room Release:** The verified clean-room `v1.0.0` tree and tag are public at `https://github.com/maplezhou13/ogs`; `C2`/`C3`/`C8` and Code availability cite the tag and its source archive. A GitHub Release and Zenodo DOI can be added later without changing the manuscript.
+1. **Stage 1 — Public Clean-Room Release:** The verified clean-room `v1.0.0` tree and tag are public at `https://github.com/Fredericzhou/ogsystem`; `C2`/`C3`/`C8` and Code availability cite the tag and its source archive. A GitHub Release and Zenodo DOI can be added later without changing the manuscript.
 2. **Stage 2 — arXiv Preprint (Public Code):** Upload the arXiv source package. `C2`/`C3`/`C8` and `Impact` / Data & Code availability cite the public repository/tag; code remains outside the arXiv LaTeX package.
 3. **Stage 3 — SCICO OSP Submission:** Submit with the public repository/tag in `C2`/`C3`, disclose the arXiv identifier, and keep `ogs-experiment-artifact.zip` as the review backup.
 4. **Stage 4 — Camera-Ready:** Update the journal reference/DOI in arXiv `v2` and any final metadata.
