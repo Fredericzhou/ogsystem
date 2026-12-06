@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ogsystem.dev/schemas/model-catalog.schema.json",
+  "$id": "urn:ogs:schema:model-catalog",
   "title": "OGSystem Model Catalog",
   "type": "object",
   "additionalProperties": false,

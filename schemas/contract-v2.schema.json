@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ogsystem.dev/schemas/contract-v2.schema.json",
+  "$id": "urn:ogs:schema:contract-v2",
   "title": "OGSystem Contract Set v2",
   "anyOf": [
     { "$ref": "#/$defs/roleContract" },

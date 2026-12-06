@@ -1,12 +1,12 @@
 # OGSystem Stage A-Min (Minimal Experiment Artifact) 导出包隔离复现与脱敏审计报告
 
-> **报告时间 / Timestamp:** 2026-12-06T14:42:21.878Z
+> **报告时间 / Timestamp:** 2026-12-06T15:17:41.563Z
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
 > **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
 > **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.62 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.69 MB, SHA-256: `9e3b9c7859e39d002800a03ec8da0112a1f4fcac378f1aa71f139b1865423b70`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (0.84 MB, SHA-256: `0f4d61e8dbe9db0201534faf5f82889095fc924cb2a40e5316a76d853c8ba9c9`)
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.69 MB, SHA-256: `4877bf019156328354f6d521d62e70344ae6a3f673e7e1f3cffa48c39c34ab81`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.84 MB, SHA-256: `f4f4e95e29f8a64bc348854e0885f8a200ac157821475206475bf16142015319`)
 > **包含文件总数 / Total Exported Files:** 347 个文件
 > **清单记录 / Manifest File:** `dist/experiment-artifact-final/MANIFEST.sha256`
 
@@ -58,12 +58,12 @@
 
 ## 四、 执行耗时
 
-- `shasum -a 256 -c MANIFEST.sha256`: 7.0s
-- `pnpm install --frozen-lockfile`: 12.9s
+- `shasum -a 256 -c MANIFEST.sha256`: 6.5s
+- `pnpm install --frozen-lockfile`: 8.9s
 - `pnpm run build`: 2.1s
-- `run-node-tests.mjs` (238 项): 265.3s
-- `pnpm run test:examples` (3 个业务示例): 3.4s
-- `benchmarks/run-efsm-ablation.mjs`: 4.1s
-- `benchmarks/run-protocol-eval.mjs`: 20.6s
-- `benchmarks/run-live-pilot.mjs --dry-run`: 15.0s
-- **总端到端验证耗时**: 380.7 秒
+- `run-node-tests.mjs` (238 项): 276.3s
+- `pnpm run test:examples` (3 个业务示例): 3.3s
+- `benchmarks/run-efsm-ablation.mjs`: 4.0s
+- `benchmarks/run-protocol-eval.mjs`: 20.5s
+- `benchmarks/run-live-pilot.mjs --dry-run`: 12.6s
+- **总端到端验证耗时**: 384.5 秒

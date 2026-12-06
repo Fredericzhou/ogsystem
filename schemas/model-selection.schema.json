@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ogsystem.dev/schemas/model-selection.schema.json",
+  "$id": "urn:ogs:schema:model-selection",
   "title": "OGSystem Model Selection",
   "type": "object",
   "additionalProperties": false,

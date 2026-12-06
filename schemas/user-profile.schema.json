@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ogsystem.dev/schemas/user-profile.schema.json",
+  "$id": "urn:ogs:schema:user-profile",
   "title": "OGSystem User Profile",
   "type": "object",
   "additionalProperties": false,

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ogsystem.dev/schemas/system-design.schema.json",
+  "$id": "urn:ogs:schema:system-design",
   "title": "OGSystem System Design",
   "type": "object",
   "additionalProperties": false,

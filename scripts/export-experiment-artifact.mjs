@@ -713,11 +713,6 @@ await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-![License](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Version](https://img.shields.io/badge/version-1.0.0-green)
-![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-238%2F238-success)
-![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **Repository:** https://github.com/maplezhou13/ogs
 - **License:** Apache-2.0
@@ -910,11 +905,6 @@ await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-![License](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Version](https://img.shields.io/badge/version-1.0.0-green)
-![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-238%2F238-success)
-![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **仓库：** https://github.com/maplezhou13/ogs
 - **许可证：** Apache-2.0
@@ -1033,11 +1023,6 @@ await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
-![License](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Version](https://img.shields.io/badge/version-1.0.0-green)
-![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-238%2F238-success)
-![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **倉庫：** https://github.com/maplezhou13/ogs
 - **授權：** Apache-2.0
