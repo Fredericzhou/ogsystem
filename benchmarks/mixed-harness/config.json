@@ -9,18 +9,16 @@
       "backend": "dsh",
       "models": { "dsh": "deepseek-v4-flash" }
     },
-    "C-AppServer": {
+    "C-Hy4": {
       "mixed": false,
-      "backend": "codex",
-      "codexProtocol": "app-server",
-      "models": { "codex": "gpt-6-luna" }
+      "backend": "codebuddy",
+      "models": { "codebuddy": "hy4flash-free" }
     },
     "C-Mixed": {
       "mixed": true,
       "plannerBackend": "dsh",
-      "workerBackend": "codex",
-      "codexProtocol": "app-server",
-      "models": { "dsh": "deepseek-v4-flash", "codex": "gpt-6-luna" }
+      "workerBackend": "codebuddy",
+      "models": { "dsh": "deepseek-v4-flash", "codebuddy": "hy4flash-free" }
     }
   }
 }

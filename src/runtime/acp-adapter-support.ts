@@ -3,7 +3,8 @@ import { AcpClient, type AcpClientOptions } from "./acp-client.js";
 import { boundedText, modelFromEnv, schemaInstruction } from "./cli-adapter-support.js";
 import { OpencodeExecutionError } from "./opencode-executor.js";
 import type { BackendExecuteRequest, BackendRunSession } from "./model-backend-registry.js";
-import { isAbsolute, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { realpathSync } from "node:fs";
 import type { ReasoningCapability, ReasoningEffort, RunContext } from "./types.js";
 
 export type AcpWorkspaceCapabilityPolicy = {
@@ -87,10 +88,32 @@ function pathCandidates(record: Record<string, unknown>): string[] {
   return paths;
 }
 
+function canonicalPath(candidate: string): string {
+  const absolute = resolve(candidate);
+  try {
+    return realpathSync.native(absolute);
+  } catch {
+    // A write target may not exist yet. Canonicalize its nearest existing
+    // ancestor so Windows short names (for example AIRLIA~1) compare equal to
+    // the long workspace root reported by the runtime.
+    let parent = dirname(absolute);
+    const suffix = [basename(absolute)];
+    while (parent !== dirname(parent)) {
+      try {
+        return join(realpathSync.native(parent), ...suffix);
+      } catch {
+        suffix.unshift(basename(parent));
+        parent = dirname(parent);
+      }
+    }
+    return absolute;
+  }
+}
+
 function isWithinRoot(candidate: string, root: string): boolean {
   if (!candidate || candidate.startsWith("file://")) return false;
-  const absolute = isAbsolute(candidate) ? resolve(candidate) : resolve(root, candidate);
-  const relativePath = relative(resolve(root), absolute);
+  const absolute = isAbsolute(candidate) ? canonicalPath(candidate) : canonicalPath(resolve(root, candidate));
+  const relativePath = relative(canonicalPath(root), absolute);
   return relativePath === "" || (!relativePath.startsWith("..") && !isAbsolute(relativePath));
 }
 

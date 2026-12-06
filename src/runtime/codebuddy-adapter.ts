@@ -10,10 +10,12 @@ function configuredModel(): string {
   return process.env.OGS_CODEBUDDY_MODEL?.trim() || DEFAULT_MODEL;
 }
 
+const permissionMode = process.env.OGS_CODEBUDDY_PERMISSION_MODE?.trim();
+
 const definition = {
   backendId: "codebuddy" as const,
   command: "codebuddy",
-  args: ["--acp"],
+  args: ["--acp", ...(permissionMode ? ["--permission-mode", permissionMode] : [])],
   shell: process.platform === "win32",
   protocolVersion: 1,
   modelEnv: "OGS_CODEBUDDY_MODEL"

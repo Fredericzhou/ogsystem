@@ -17,6 +17,7 @@ import { performance } from "node:perf_hooks";
 import { parseArgs, promisify } from "node:util";
 import { createGitCollaboration, createWorkspaceCoordinator } from "../dist/runtime/adapter.js";
 import { dshBackendAdapter } from "../dist/runtime/dsh-adapter.js";
+import { codebuddyBackendAdapter } from "../dist/runtime/codebuddy-adapter.js";
 import { CodexAppServerClient } from "../dist/runtime/codex-app-server.js";
 
 const execFile = promisify(execFileCallback);
@@ -35,6 +36,7 @@ const { values } = parseArgs({
     "worker-backend": { type: "string", default: "codex" },
     "dsh-model": { type: "string", default: "deepseek-v4-flash" },
     "codex-model": { type: "string", default: "gpt-6-luna" },
+    "codebuddy-model": { type: "string", default: "hy4flash-free" },
     "codex-protocol": { type: "string", default: "cli" },
     "reasoning-effort": { type: "string", default: "" },
     arm: { type: "string", default: "all" },
@@ -61,14 +63,15 @@ Usage:
   node benchmarks/run-live-pilot.mjs --mixed --task=task-01-ledger-engine --arm=C --seed=1 --out=benchmarks/results/mixed/v3-s1.json
 
 Options:
-  --backend=<codex|dsh>     Model execution backend (default: codex)
-  --model=<id>             Model ID (Codex defaults to gpt-6-luna; DSH defaults to deepseek-v4-flash)
+  --backend=<codex|dsh|codebuddy>     Model execution backend (default: codex)
+  --model=<id>             Model ID (DSH: deepseek-v4-flash; CodeBuddy: hy4flash-free; Codex: gpt-6-luna)
   --mixed                  Bind the first role to --planner-backend and the rest to --worker-backend
   --condition-id=<id>     Label the report with a condition identifier for grouped replay
   --planner-backend=<x>   Mixed mode planner backend (default: dsh, ACP)
-  --worker-backend=<x>    Mixed mode worker backend (default: codex, app-server)
+  --worker-backend=<x>    Mixed mode worker backend (default: codebuddy, ACP)
   --dsh-model=<id>        Mixed mode DSH model (default: deepseek-v4-flash)
   --codex-model=<id>      Mixed mode Codex model (default: gpt-6-luna)
+  --codebuddy-model=<id>  Mixed mode CodeBuddy model (default: hy4flash-free)
   --codex-protocol=<x>    Codex protocol for non-mixed runs (default: cli); mixed forces app-server
   --reasoning-effort=<x>  Override reasoning level (default: harness default)
   --arm=<A|B1|B2|C|C0|all>  C0 reuses C coordination/reconciliation but skips the runtime publication gate
@@ -88,7 +91,13 @@ const REASONING_EFFORT = values["reasoning-effort"];
 const TIMEOUT_MS = Number(values.timeoutMs);
 const SEED = String(values.seed);
 const BACKEND = values.backend;
-const MODEL = values.model || (BACKEND === "dsh" ? "deepseek-v4-flash" : "gpt-6-luna");
+const DEFAULT_MODEL_BY_BACKEND = {
+  dsh: "deepseek-v4-flash",
+  codex: "gpt-6-luna",
+  codebuddy: "hy4flash-free"
+};
+const MODEL = values.model || DEFAULT_MODEL_BY_BACKEND[BACKEND];
+if (!MODEL) throw new Error(`Unsupported backend: ${BACKEND}`);
 const artifactRoot = values["artifact-dir"] ? resolve(repoRoot, values["artifact-dir"]) : defaultArtifactRoot;
 const PYTHON_EXECUTABLE = values.python || "";
 const PYTHON_PATH = values["python-path"] || "";
@@ -108,6 +117,7 @@ const CODEX_PROTOCOL = values["codex-protocol"];
 function modelFor(backend) {
   if (backend === "dsh") return values["dsh-model"] || (BACKEND === "dsh" ? MODEL : "deepseek-v4-flash");
   if (backend === "codex") return values["codex-model"] || (BACKEND === "codex" ? MODEL : "gpt-6-luna");
+  if (backend === "codebuddy") return values["codebuddy-model"] || (BACKEND === "codebuddy" ? MODEL : "hy4flash-free");
   throw new Error(`Unsupported backend: ${backend}`);
 }
 
@@ -120,7 +130,7 @@ function roleExecution(index, reconciler = false) {
     };
   }
   const backend = reconciler || index > 0 ? WORKER_BACKEND : PLANNER_BACKEND;
-  if (!["dsh", "codex"].includes(backend)) throw new Error(`Unsupported mixed backend: ${backend}`);
+  if (!["dsh", "codex", "codebuddy"].includes(backend)) throw new Error(`Unsupported mixed backend: ${backend}`);
   return {
     backend,
     protocol: backend === "codex" ? "app-server" : "acp",
@@ -240,6 +250,74 @@ async function runDsh(cwd, prompt, model = MODEL) {
   }
 }
 
+async function runCodebuddy(cwd, prompt, model = MODEL) {
+  const started = performance.now();
+  const root = resolve(cwd);
+  const effectiveTools = ["apply_patch", "edit", "glob", "grep", "read", "write"];
+  const executionPolicy = {
+    ogsContractVersion: 2,
+    schemaVersion: 1,
+    root,
+    filesystem: { read: true, write: true },
+    process: false,
+    network: false,
+    limits: { timeoutMs: TIMEOUT_MS, maxOutputBytes: 64 * 1024, maxStorageBytes: 64 * 1024 * 1024 },
+    policyDigest: `live-pilot-codebuddy:${root}`
+  };
+  const runContext = {
+    runId: `live-pilot-codebuddy-${SEED}-${createHash("sha256").update(root).digest("hex").slice(0, 12)}`
+  };
+  const session = await codebuddyBackendAdapter.startRun({ runContext, targetDir: root });
+  try {
+    const result = await session.execute({
+      roleId: "live-pilot-role",
+      prompt,
+      schema: undefined,
+      modelId: model,
+      workdir: root,
+      directory: root,
+      executionDirectory: root,
+      timeoutMs: TIMEOUT_MS,
+      maxOutputBytes: executionPolicy.limits.maxOutputBytes,
+      workspaceCapabilityPolicy: { root, read: true, write: true, command: false },
+      effectiveTools,
+      effectiveEnvironmentPolicy: executionPolicy,
+      policyDigest: executionPolicy.policyDigest,
+      runId: runContext.runId,
+      executionId: `exec-${createHash("sha256").update(`${root}\0${prompt}`).digest("hex").slice(0, 16)}`
+    });
+    return {
+      ok: result.exitCode === 0,
+      elapsedMs: performance.now() - started,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      exitCode: result.exitCode,
+      signal: null,
+      timedOut: false,
+      backend: "codebuddy",
+      protocol: "acp",
+      actualModelId: result.modelId,
+      command: "codebuddy --acp"
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      elapsedMs: performance.now() - started,
+      stdout: "",
+      stderr: String(error?.message ?? error),
+      exitCode: null,
+      signal: null,
+      timedOut: /timed out/i.test(String(error?.message ?? error)),
+      backend: "codebuddy",
+      protocol: "acp",
+      actualModelId: model,
+      command: "codebuddy --acp"
+    };
+  } finally {
+    await session.close();
+  }
+}
+
 async function runCodexAppServer(cwd, prompt, model) {
   const started = performance.now();
   const root = resolve(cwd);
@@ -295,6 +373,8 @@ async function runRoleModel(cwd, prompt, backend = BACKEND, protocol = CODEX_PRO
     result = await runCodex(cwd, prompt, model);
   } else if (backend === "dsh") {
     result = await runDsh(cwd, prompt, model);
+  } else if (backend === "codebuddy") {
+    result = await runCodebuddy(cwd, prompt, model);
   } else {
     throw new Error(`Unsupported backend: ${backend}`);
   }
@@ -638,13 +718,13 @@ async function main() {
   const selected = await loadTasks();
   if (!selected.length) throw new Error(`No matching tasks found for --task=${values.task}`);
   await assertPytestAvailable();
-  if (!["codex", "dsh"].includes(BACKEND)) throw new Error(`Unsupported backend: ${BACKEND}`);
-  if (!["cli", "app-server"].includes(CODEX_PROTOCOL)) throw new Error(`Unsupported Codex protocol: ${CODEX_PROTOCOL}`);
+  if (!["codex", "dsh", "codebuddy"].includes(BACKEND)) throw new Error(`Unsupported backend: ${BACKEND}`);
+  if (BACKEND === "codex" && !["cli", "app-server"].includes(CODEX_PROTOCOL)) throw new Error(`Unsupported Codex protocol: ${CODEX_PROTOCOL}`);
   if (MIXED) {
-    if (!["codex", "dsh"].includes(PLANNER_BACKEND)) throw new Error(`Unsupported planner backend: ${PLANNER_BACKEND}`);
-    if (!["codex", "dsh"].includes(WORKER_BACKEND)) throw new Error(`Unsupported worker backend: ${WORKER_BACKEND}`);
-    if (PLANNER_BACKEND === "codex" && WORKER_BACKEND === "codex") {
-      throw new Error("--mixed requires at least one ACP and one app-server side");
+    if (!["codex", "dsh", "codebuddy"].includes(PLANNER_BACKEND)) throw new Error(`Unsupported planner backend: ${PLANNER_BACKEND}`);
+    if (!["codex", "dsh", "codebuddy"].includes(WORKER_BACKEND)) throw new Error(`Unsupported worker backend: ${WORKER_BACKEND}`);
+    if (PLANNER_BACKEND === WORKER_BACKEND) {
+      throw new Error("--mixed requires two different backends");
     }
   }
   if (values["dry-run"]) {
@@ -652,6 +732,9 @@ async function main() {
     if (BACKEND === "codex") {
       try { backendVersion = (await execFile("codex", ["--version"])).stdout.trim(); }
       catch { /* Dry-run validates the frozen tasks without requiring Codex CLI. */ }
+    } else if (BACKEND === "codebuddy") {
+      const discovery = await codebuddyBackendAdapter.discover({ workdir: repoRoot });
+      backendVersion = discovery.detail ?? discovery.status;
     } else {
       const discovery = await dshBackendAdapter.discover({ workdir: repoRoot });
       backendVersion = discovery.detail ?? discovery.status;
@@ -703,9 +786,13 @@ async function main() {
         }
       : null,
     backendProfile: MIXED
-      ? `${PLANNER_BACKEND} ACP + ${WORKER_BACKEND} app-server`
-      : (BACKEND === "dsh" ? "dsh --profile acp" : "codex exec"),
-    nativeToolPolicy: BACKEND === "dsh" ? ["apply_patch", "edit", "glob", "grep", "read", "write"] : "Codex defaults under the existing pilot runner",
+      ? `${PLANNER_BACKEND} ACP + ${WORKER_BACKEND} ACP`
+      : (BACKEND === "dsh" ? "dsh --profile acp" : BACKEND === "codebuddy" ? "codebuddy --acp" : "codex exec"),
+    nativeToolPolicy: BACKEND === "codebuddy"
+      ? ["apply_patch", "edit", "glob", "grep", "read", "write"]
+      : BACKEND === "dsh"
+        ? ["apply_patch", "edit", "glob", "grep", "read", "write"]
+        : "Codex defaults under the existing pilot runner",
     testRunner: PYTHON_EXECUTABLE ? { command: "python -m pytest", pythonPathConfigured: Boolean(PYTHON_PATH) } : { command: "pytest", pythonPathConfigured: false },
     model: MODEL, reasoningEffort: REASONING_EFFORT || "default",
     timeoutMs: TIMEOUT_MS, seed: SEED, tasks: selected.map(({ task }) => task.taskId), arms: selectedArms,

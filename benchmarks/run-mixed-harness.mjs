@@ -73,19 +73,23 @@ function validateConfig(config) {
     if (!condition || typeof condition !== "object") throw new Error(`config: ${conditionId} is not an object`);
     if (condition.mixed) {
       for (const key of ["plannerBackend", "workerBackend"]) {
-        if (!["dsh", "codex"].includes(condition[key])) throw new Error(`config: ${conditionId}.${key} must be dsh or codex`);
+        if (!["dsh", "codex", "codebuddy"].includes(condition[key])) throw new Error(`config: ${conditionId}.${key} must be dsh, codex, or codebuddy`);
       }
       if (condition.plannerBackend === condition.workerBackend) {
         throw new Error(`config: ${conditionId} is marked mixed but uses one backend for every role`);
       }
-      if ((condition.codexProtocol ?? "app-server") !== "app-server") {
-        throw new Error(`config: ${conditionId}.codexProtocol must be app-server`);
+      if (condition.plannerBackend === "codex" || condition.workerBackend === "codex") {
+        if ((condition.codexProtocol ?? "app-server") !== "app-server") {
+          throw new Error(`config: ${conditionId}.codexProtocol must be app-server`);
+        }
       }
-      if (!condition.models?.dsh || !condition.models?.codex) {
-        throw new Error(`config: ${conditionId}.models must pin both dsh and codex model ids`);
+      for (const backend of [condition.plannerBackend, condition.workerBackend]) {
+        if (!condition.models?.[backend]) {
+          throw new Error(`config: ${conditionId}.models.${backend} is required`);
+        }
       }
     } else {
-      if (!["dsh", "codex"].includes(condition.backend)) throw new Error(`config: ${conditionId}.backend must be dsh or codex`);
+      if (!["dsh", "codex", "codebuddy"].includes(condition.backend)) throw new Error(`config: ${conditionId}.backend must be dsh, codex, or codebuddy`);
       if (!condition.models?.[condition.backend]) throw new Error(`config: ${conditionId}.models.${condition.backend} is required`);
       if (condition.backend === "codex" && !["cli", "app-server"].includes(condition.codexProtocol ?? "cli")) {
         throw new Error(`config: ${conditionId}.codexProtocol must be cli or app-server`);
@@ -100,12 +104,15 @@ function conditionArgs(conditionId, condition, seed) {
   args.push(`--timeoutMs=${config.timeoutMs}`);
   if (values.python) args.push(`--python=${values.python}`);
   if (condition.mixed) {
-    args.push("--mixed", `--planner-backend=${condition.plannerBackend}`, `--worker-backend=${condition.workerBackend}`, "--codex-protocol=app-server");
-    args.push(`--dsh-model=${condition.models.dsh}`, `--codex-model=${condition.models.codex}`);
+    args.push("--mixed", `--planner-backend=${condition.plannerBackend}`, `--worker-backend=${condition.workerBackend}`);
+    if (condition.codexProtocol) args.push(`--codex-protocol=${condition.codexProtocol}`);
+    for (const backend of [condition.plannerBackend, condition.workerBackend]) {
+      args.push(`--${backend}-model=${condition.models[backend]}`);
+    }
   } else {
     args.push(`--backend=${condition.backend}`);
-    if (condition.backend === "dsh") args.push(`--model=${condition.models.dsh}`);
-    if (condition.backend === "codex") args.push(`--model=${condition.models.codex}`, `--codex-protocol=${condition.codexProtocol ?? "cli"}`);
+    args.push(`--model=${condition.models[condition.backend]}`);
+    if (condition.backend === "codex") args.push(`--codex-protocol=${condition.codexProtocol ?? "cli"}`);
   }
   return args;
 }
@@ -186,7 +193,7 @@ if (values["dry-run"]) {
   for (const [conditionId, condition] of conditionEntries) {
     const detail = condition.mixed
       ? `${condition.plannerBackend} -> ${condition.workerBackend}`
-      : `${condition.backend}${condition.backend === "codex" ? `/${condition.codexProtocol ?? "cli"}` : "/acp"}`;
+      : `${condition.backend}/acp`;
     console.log(`[mixed]   ${conditionId}: ${detail}`);
   }
   // Task oracles and the role planner do not depend on the condition, so one

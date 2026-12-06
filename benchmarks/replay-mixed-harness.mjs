@@ -76,6 +76,7 @@ function validateReport(report, file) {
   if (!Array.isArray(report.results)) throw new Error(`${file}: missing results[]`);
   const condition = conditionOf(report);
   const protocols = [];
+  const backends = [];
   for (const result of report.results) {
     if (!result.taskId || !result.armId) throw new Error(`${file}: result missing taskId/armId`);
     if (!Array.isArray(result.roleRuns)) throw new Error(`${file}: ${result.taskId}/${result.armId} missing roleRuns[]`);
@@ -83,16 +84,18 @@ function validateReport(report, file) {
       if (!role.backend) throw new Error(`${file}: ${result.taskId}/${role.roleId} missing backend`);
       if (!role.protocol) throw new Error(`${file}: ${result.taskId}/${role.roleId} missing protocol`);
       protocols.push(role.protocol);
+      backends.push(role.backend);
     }
   }
   const observed = unique(protocols);
+  const observedBackends = unique(backends);
   const expectsMixed = report.mixed === true || /mixed/i.test(condition);
   if (expectsMixed) {
-    if (!(observed.includes("acp") && observed.includes("app-server"))) {
-      throw new Error(`${file}: mixed condition ${condition} must record both acp and app-server roles (saw ${observed.join(", ") || "none"})`);
+    if (observedBackends.length < 2) {
+      throw new Error(`${file}: mixed condition ${condition} must record at least two backends (saw ${observedBackends.join(", ") || "none"})`);
     }
-  } else if (observed.length !== 1) {
-    throw new Error(`${file}: single-harness condition ${condition} recorded ${observed.length} protocols (${observed.join(", ") || "none"})`);
+  } else if (observed.length !== 1 || observedBackends.length !== 1) {
+    throw new Error(`${file}: single-harness condition ${condition} recorded ${observed.length} protocols / ${observedBackends.length} backends (${observed.join(", ") || "none"})`);
   }
   return condition;
 }
