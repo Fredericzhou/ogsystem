@@ -140,20 +140,20 @@ The implementation keeps workflow checks and repository operations separate from
 
 \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
   \item The runtime uses LangGraph for workflow stepping and provides adapters for model execution. Git operations remain local to the project workspace; a Git Worktree is a way to separate files and commits, not a security boundary.
-  \item The archive includes runnable examples, an offline mock run, a deterministic EFSM check, a Git protocol sandbox, and a unit test suite. These support repeatable inspection without model access. The accompanying protocol specification gives design-level invariant arguments.
+  \item The experiment artifact includes runnable examples, an offline mock run, a deterministic EFSM check, a Git protocol sandbox, and a unit test suite. These support repeatable inspection without model access. The accompanying protocol specification gives design-level invariant arguments.
 \end{itemize}
 
 \section{Quick Start and Example}
 \label{sec:example}
 
-The TypeScript package in the frozen \texttt{v1.0.0} archive can be built and run without model credentials. From the archive root, run:
+The TypeScript package in the frozen \texttt{v1.0.0} source tag can be built and run without model credentials. From the source root, run:
 
 \begin{lstlisting}[language=bash]
 pnpm install --frozen-lockfile
 pnpm run demo:mock
 \end{lstlisting}
 
-The first command installs the pinned dependencies; the second runs scripted planner, implementer, and reviewer roles against real Git Worktrees. A run from the frozen archive reports the following outcomes (commit identifiers are omitted because they vary between runs):
+The first command installs the pinned dependencies; the second runs scripted planner, implementer, and reviewer roles against real Git Worktrees. A run from the frozen source reports the following outcomes (commit identifiers are omitted because they vary between runs):
 
 \begin{lstlisting}
 Scenario A -- approved delivery: Release published
@@ -164,14 +164,14 @@ Mock pipeline: all expectations hold (0 LLM calls, 0 network)
 
 The mock provides scripted role responses, so this example demonstrates repository and release behavior without making an LLM call.
 
-The same specification language also expresses parallel work and bounded rework; the archived parallel-debate example starts two reviewers, waits for both at an all-of join, and stops after at most two rework iterations. The compiler checks declared roles and transitions, bounded cycles, and explicit join rules. Two further examples cover handoff-field selection and a two-of-three quorum; their full specifications are in the archive.
+The same specification language also expresses parallel work and bounded rework; the parallel-debate example starts two reviewers, waits for both at an all-of join, and stops after at most two rework iterations. The compiler checks declared roles and transitions, bounded cycles, and explicit join rules. Two further examples cover handoff-field selection and a two-of-three quorum; their full specifications are in the experiment artifact.
 
-All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the archive's \texttt{README.md}. The archive includes the one-unit mixed-harness smoke driver (\texttt{benchmarks/run-live-pilot.mjs --mixed}) and its recorded report.
+All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the experiment artifact's \texttt{README.md}. The experiment artifact includes the one-unit mixed-harness smoke driver (\texttt{benchmarks/run-live-pilot.mjs --mixed}) and its recorded report.
 
 \section{Verification and Descriptive Evaluation}
 \label{sec:evaluation}
 
-Offline, the suite passes 238/238 unit tests, six targeted EFSM fault traces plus one real-Git protocol-sandbox case, the three examples, and the five Git sandbox checks without LLM calls. These checks exercise the deterministic runtime paths; they are described in the archive and require no model credentials.
+Offline, the suite passes 238/238 unit tests, six targeted EFSM fault traces plus one real-Git protocol-sandbox case, the three examples, and the five Git sandbox checks without LLM calls. These checks exercise the deterministic runtime paths; they are described in the experiment artifact and require no model credentials.
 
 For the live smoke test, we use five frozen Python tasks, one seed, and the C arm only: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten units. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate. This is a functional smoke test, not a comparison of models, a failure-rate estimate, or a correctness proof.
 

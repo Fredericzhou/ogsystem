@@ -10,10 +10,10 @@
 | 门禁 (Release Gate) | 当前执行状态 | 实际差距与整改进展 |
 | :--- | :---: | :--- |
 | **Gate 1: 物理许可证与法律条款** | ✅ 阶段 A/B 已通过 | 根目录标准 `LICENSE` (Apache-2.0) 与 `NOTICE`（含版权声明、第三方依赖致谢与专利免责）已物理落地；根 `package.json` 显式声明 `license: Apache-2.0`，`apps/team-site` 显式标注 `private: true` 与 `UNLICENSED`。 |
-| **Gate 2: Visualizer 细粒度解耦** | ✅ 阶段 A-Min 已彻底排除 / ❌ 阶段 B GA 待解耦 | 正式 GA 门禁要求将 Studio 拖拽编排与状态控制（Studio Authoring）剥离并保留在商业私有层；**新落地的阶段 A-Min 最小实验导出器（`scripts/export-experiment-artifact.mjs`）采用正向白名单，彻底不导出 `src/visualizer/`、NL2MMD 与产品 CLI，直接绕过商业界面暴露风险**；旧版阶段 A 脚本（`export-open-source-core.mjs`）因整包包含 `src/visualizer/` 且遗漏 `benchmarks/`，不再用于论文复现分发。 |
+| **Gate 2: Visualizer 细粒度解耦** | ✅ 阶段 A-Min 已彻底排除 / ❌ 阶段 B GA 待解耦 | 正式 GA 门禁要求将 Studio 拖拽编排与状态控制（Studio Authoring）剥离并保留在商业私有层；**新落地的阶段 A-Min 最小实验导出器（`scripts/export-experiment-artifact.mjs`）采用正向白名单，彻底不导出 `src/visualizer/`、NL2MMD 与产品 CLI，直接绕过商业界面暴露风险**；旧版阶段 A 脚本 `export-open-source-core.mjs` 已删除，不再使用。 |
 | **Gate 3: 隔离复现验证** | ✅ 阶段 A-Min 独立副本复现通过 / ✅ WSL2 Ubuntu 26.04 通过 | `scripts/export-experiment-artifact.mjs --verify` 在独立临时副本中完成 `shasum -c MANIFEST.sha256`、`pnpm install --frozen-lockfile`、`pnpm build`、40 个测试文件（238/238 通过）、`run-efsm-ablation.mjs`、`run-protocol-eval.mjs --mode=sandbox`与 `run-live-pilot.mjs --dry-run`，同时保持导出目录纯净（~4.2 MB，含 `.gitignore`，无 `node_modules/`/`dist/` 污染）。无缓存 Linux 容器 Clean-Room 补验与云端流水线留待发布前/阶段 B。 |
 | **Gate 4: 运行证据与数据脱敏** | ✅ 阶段 A-Min 导出扫描清零 | `export-experiment-artifact.mjs` 对全部导出文本执行本机路径、macOS `<TMPDIR>/`、真实 Session/Message ID、本地开发端口（52195/4173/4174/4177）及商业层段落脱敏，并进行阻断式全量扫描（0 泄露）；历史文档中的本机绝对路径已清理。公开推送必须从干净目录重新 `git init` 生成单提交历史（严禁推送 799 条私有历史）。 |
-| **Gate 5: 论文链接真实化** | ⚠️ 审稿期合规 | 论文作者（`Feng Zhou` / `Independent Researcher` / ORCID `0009-0009-6089-971X`）已补齐并消除虚假占位符；`elsarticle` LaTeX 自动化编译流程与 35 页 PDF 已通过排版审计；`C2` 保持 `TBD` 随附阶段 A-Min 审稿包（或使用 `Restricted + Reserve DOI`），公开仓库与正式 Zenodo DOI 待确认公开范围后创建。 |
+| **Gate 5: 论文链接真实化** | ⚠️ 审稿期合规 | 论文作者（`Feng Zhou` / `Independent Researcher` / ORCID `0009-0009-6089-971X`）已补齐并消除虚假占位符；`elsarticle` LaTeX 自动化编译流程与 6 页 PDF 已通过排版审计；`C2` 指向公开 `v1.0.0` tag，Zenodo DOI 待归档后申请。 |
 | **Gate 6: 评测数据分级与保密** | ⚠️ 阶段 A-Min 已分级可控 | 阶段 A-Min 彻底排除商业 persona（`og-roles/roles/imported.*`）、商业 UAT、内部策略文档及 138 MB 第三方版权 PDF。**Hidden Tests 策略厘清**：论文 5 个冻结任务的 `hidden_tests/` 属于学术复现基准（审稿包/Zenodo 默认包含以复核 `RawPass`/`FCR`；若对外发布通用公开代码仓可启用 `--without-hidden-tests` 剥离）；商业及未来持续演进的内部隐藏测试套件继续严格保留在私有门禁中。 |
 | **Gate 7: 严格单向发布流水线** | ⚠️ 本地白名单脚本就绪 / ❌ 阶段 B 云端待落地 | 本地正向白名单脚本 `scripts/export-experiment-artifact.mjs` 已替代黑名单方式落地并支持隔离副本自检；云端 GitHub Actions 自动发布待 GA 阶段实现。 |
 | **Gate 8: 依赖合规与 SBOM 清单** | ⚠️ 阶段 A-Min 依赖大幅收窄 | 阶段 A-Min 精简 `package.json` 仅保留 6 项运行期直接依赖（`@langchain/core`、`@langchain/langgraph`、`@opencode-ai/sdk`、`ajv`、`tslib`、`yaml`，均为 MIT/Apache-2.0），剔除了 `@antv/x6`、`elkjs`、`electron` 等前端/桌面依赖；完整 SPDX/CycloneDX SBOM 清单待阶段 B 产出。 |
@@ -31,9 +31,9 @@
 - **隐藏测试可控**：默认包含 5 题冻结论文任务的 `hidden_tests/`（面向同行评审与 Zenodo 复现归档）；公开通用代码仓可通过 `--without-hidden-tests` 剥离；
 - **独立副本校验**：`--verify` 在隔离临时副本中完成完整性校验、冻结锁文件安装、构建、229 项单测与全部离线基准验证，导出目录本身保持 ~4.2 MB 纯净状态，可直接打包或执行单提交 `git init`。
 
-### 阶段 A（历史整核方案）：全功能单机匿名复现包（已降级为备选）
+### 阶段 A（历史整核方案）：全功能单机匿名复现包（已移除）
 
-原 `scripts/export-open-source-core.mjs` 采用黑名单模式且携带 `src/visualizer/`、`docs/paper/references/`（138 MB 第三方 PDF）并遗漏 `benchmarks/`，存在商业界面暴露与复现材料缺失风险，**不再作为论文主投稿复现包使用**；仅在未来明确需要向审稿人展示本地单机 Visualizer 且完成补修后再启用。
+历史脚本 `scripts/export-open-source-core.mjs` 已删除，不再使用。该脚本采用黑名单模式，曾携带 `src/visualizer/` 与第三方 PDF 并遗漏 `benchmarks/`，因此未保留。
 
 ### 阶段 B：正式 Open-Core GA
 
