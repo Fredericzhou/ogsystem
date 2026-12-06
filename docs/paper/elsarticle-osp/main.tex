@@ -167,7 +167,7 @@ All three workflow examples, the mock pipeline, the unit tests, the EFSM checks,
 
 Offline, the suite passes 238/238 unit tests, six targeted EFSM fault traces plus one real-Git protocol-sandbox case, the three examples, and the five Git sandbox checks without LLM calls. These checks exercise the deterministic runtime paths; they are described in the archive and require no model credentials.
 
-For the live smoke test, we use five frozen Python tasks, one seed, and the C arm only: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten units. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate. Python and pytest serve only as the task and oracle substrate; the runtime itself is TypeScript and has no Python dependency for core execution. This is a functional smoke test, not a comparison of models, a failure-rate estimate, or a correctness proof.
+For the live smoke test, we use five frozen Python tasks, one seed, and the C arm only: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten units. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate. This is a functional smoke test, not a comparison of models, a failure-rate estimate, or a correctness proof.
 
 Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten C units published a release that passed the post-snapshot tests; one Hy4 flash unit stopped at a merge conflict before release and was not published. The nine published units have complete audit fields and all ten units have role attribution. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live experiment.
 
@@ -212,7 +212,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
-The author used Google Gemini and OpenAI Codex for language polishing; the author reviewed and edited the content and takes full responsibility for it.
+During the preparation of this work, the author used Google Gemini and OpenAI Codex to improve language and readability. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 
 \setlength{\bibsep}{0pt plus 0.4pt}
 {\fontsize{7}{8}\selectfont
