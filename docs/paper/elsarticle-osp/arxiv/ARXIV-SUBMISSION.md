@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-  6 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus a one-unit mixed-harness smoke and a deterministic gate-fault matrix. Code and reproduction materials: https://github.com/maplezhou13/ogs (v1.0.0).
+7 pages, 3 figures, 3 tables. Evaluation: a ten-unit C-only functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints, plus archived reports for 30 mixed-harness units; deterministic replay aggregates those reports without rerunning models or hidden tests. Code and reproduction materials: https://github.com/Fredericzhou/ogsystem/tree/v1.0.0.
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*
@@ -45,4 +45,4 @@ Multi-role AI workflows let teams of specialized agents work in parallel on the 
 
 1. **Before uploading arXiv v1 (public repository + v1.0.0 tag):** Verify that `arxiv/tables/tab3-metadata.tex` (`C2`/`C3`/`C8`), `arxiv/main.tex` (`Impact`, `Data availability`, `Code availability`), and `Comments` above cite the public repository/tag and contain no broken or private URL. Code is not included in the arXiv LaTeX package.
 2. **Endorsement (first-time `cs.SE` submitters):** If your arXiv account does not hold automatic endorsement for `cs.SE`, arXiv will generate an endorsement link/code during Step 1; send it to any researcher with recent `cs.SE` papers on arXiv to unlock submission.
-3. **After acceptance (arXiv v2):** Add the Journal Reference and DOI; the clean-room `v1.0.0` repository and Zenodo archive are already public.
+3. **After acceptance (arXiv v2):** Add the Journal Reference and DOI. Deposit the capsule-specific source archive in a preservation service and add its DOI before final journal publication.

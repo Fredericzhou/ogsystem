@@ -81,7 +81,7 @@ multi-agent systems \sep heterogeneous agent execution \sep workflow governance 
 
 Multi-role AI workflows assign different tasks to specialized large language model (LLM) agents working on the same project. Their changes must be brought together before they can be delivered. A role may finish while tests fail, a parallel edit is missing, or a merge conflict remains unresolved. We define a run as a false completion when it is reported complete but fails the study's independent test suite; the False Completion Rate (FCR) is the fraction of runs reported complete that fail that suite. OGSystem addresses repository handoffs and release decisions: it treats role output as a candidate to be checked, records which committed files are handed off, and releases a result only after its declared checks pass. These checks establish repository and artifact conditions; they do not determine whether an AI-generated change is semantically correct.
 
-An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST)~\cite{b1} reports failures involving specification drift, inter-agent misalignment, and premature verification. This motivates checking repository state directly instead of relying only on role reports. Isolated working directories reduce concurrent in-place edits, but do not by themselves decide whether conflicting changes can be integrated or whether a result is safe to publish. OGSystem therefore connects role workflow control to repository facts such as commit identifiers, content digests, and guarded updates to the project reference.
+An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST)~\cite{b1} classifies failures including violations of task or role specifications, inter-agent misalignment, premature termination, and incomplete verification. This motivates checking repository state directly instead of relying only on role reports. Isolated working directories reduce concurrent in-place edits, but do not by themselves decide whether conflicting changes can be integrated or whether a result is safe to publish. OGSystem therefore connects role workflow control to repository facts such as commit identifiers, content digests, and guarded updates to the project reference.
 
 Related software addresses parts of multi-agent development. ChatDev~\cite{b3}, MetaGPT~\cite{b4}, and AutoGen~\cite{b5} organize communication among specialized agents; LangGraph~\cite{b6} provides explicit workflow control. SWE-bench~\cite{b9} evaluates issue resolution, while SWE-agent~\cite{b10} and OpenHands~\cite{b11} provide agent interfaces and environments; Auditable Agents~\cite{b13} relates agent actions to requirements. OGSystem focuses on a narrower software task: coordinating changes in a shared Git repository and deciding, from explicit checks and recorded evidence, whether a candidate can be published. It complements these systems rather than replacing them.
 
@@ -166,7 +166,7 @@ The mock provides scripted role responses, so this example demonstrates reposito
 
 The same specification language also expresses parallel work and bounded rework; the parallel-debate example starts two reviewers, waits for both at an all-of join, and stops after at most two rework iterations. The compiler checks declared roles and transitions, bounded cycles, and explicit join rules. Two further examples cover handoff-field selection and a two-of-three quorum; their full specifications are in the experiment artifact.
 
-All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the experiment artifact's \texttt{README.md}. The experiment artifact includes the one-unit mixed-harness smoke driver (\texttt{benchmarks/run-live-pilot.mjs --mixed}) and its recorded report.
+All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls. Their commands and platform requirements are documented in the experiment artifact's \texttt{README.md}. The artifact also includes raw reports and a deterministic replay of a 30-unit mixed-harness study across ACP, app-server, and mixed-protocol conditions.
 
 \section{Verification and Descriptive Evaluation}
 \label{sec:evaluation}
@@ -175,30 +175,30 @@ Offline, the suite passes 238/238 unit tests, six targeted EFSM fault traces plu
 
 For the live smoke test, we use five frozen Python tasks, one seed, and the C arm only: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten units. Both are open-weight model families accessed through hosted ACP endpoints~\cite{b20,b21}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate. This is a functional smoke test, not a comparison of models, a failure-rate estimate, or a correctness proof.
 
-Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten C units published a release that passed the post-snapshot tests; one Hy4 flash unit stopped at a merge conflict before release and was not published. The nine published units have complete audit fields and all ten units have role attribution. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live experiment.
+Table~\ref{tab:evaluation} reports the live outcomes. All ten C units published releases that passed the post-snapshot tests; all ten have complete audit fields and role attribution. A separate deterministic matrix covers seven existing fault cases: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior. The matrix is deterministic software verification, not a new live experiment.
 
 \ospinput{tables}{tab2-evaluation}
 
-A one-unit mixed-harness smoke (task-01, C arm, seed 1) bound one role to DeepSeek Harness ACP and the other to Hy4 flash via CodeBuddy ACP; it published, passed the post-snapshot tests, recorded 4/4 audit dimensions, and attributed both backends. This single smoke test is not a benchmark.
+The tagged mixed-harness reports cover 30 units: ten C-ACP, ten C-AppServer, and ten C-Mixed units over five tasks and two seeds. The archived reports record 30/30 claimed completions, hidden-test passes, and complete four-dimension audits; 86/86 role runs were attributed. The deterministic replay aggregates these recorded fields and does not rerun model calls or hidden tests, so it verifies the report aggregation rather than independently replicating live outcomes. In the C-Mixed condition, roles used DSH ACP and Codex app-server. This is a bounded compatibility study over two backends, not evidence of general harness interoperability.
 
 \ospinput{tables}{tab4-fault-matrix}
 
 \subsection{Threats to Validity and Scope}
 \label{sec:threats}
 
-Three limitations bound the results: the live sample is deliberately small (five tasks, one seed, overlapping files, faults designed by the author, no external replication); the gate checks declared repository and artifact conditions, not semantic correctness; and the live models are hosted endpoints, so checkpoint-level reproducibility is not established. The supplementary document gives design-level arguments, not machine-checked proofs.
+Three limitations bound the results: the open-model smoke uses five tasks and one seed, the mixed-harness study covers only two backends and two seeds, and the faults were designed by the author without external replication; the gate checks declared repository and artifact conditions, not semantic correctness; and the live models are hosted endpoints, so checkpoint-level reproducibility is not established. The supplementary document gives design-level arguments, not machine-checked proofs.
 
 \section{Impact}
 \label{sec:impact}
 
 The software targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners who need to inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
 
-Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external ACP and CLI backends, so it can operate above platforms such as OpenHands~\cite{b11} without changing models. Because role execution settings are independent, one workflow can mix harnesses instead of committing every role to a single agent stack; this avoids single-platform lock-in while keeping one delivery contract. Because the contract operates on commits and SHA-256 content digests, it applies to any file type, including technical reports and multi-reviewer documents. We do not claim third-party production adoption or an external user study; the public \texttt{v1.0.0} source is available at the project repository.
+Architecturally, OGSystem is an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b6} beneath the contract boundary and adapts external ACP and CLI backends, so it can operate above platforms such as OpenHands~\cite{b11} without changing models. Because role execution settings are independent, one workflow can mix harnesses instead of committing every role to a single agent stack; this avoids single-platform lock-in while keeping one delivery contract. Because the contract operates on commits and SHA-256 content digests, it applies to any file type, including technical reports and multi-reviewer documents. We do not claim third-party production adoption or an external user study; the public \texttt{v1.0.0} source is available at \url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
-OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. A ten-unit C-only smoke test across DeepSeek-V4-Flash and Hy4 flash published and verified nine units. One Hy4 flash unit stopped at a merge conflict before release and was not published, while seven deterministic fault cases exercised the expected fail-closed transitions. The evidence supports a functional-smoke-test claim, not a correctness proof or failure-rate estimate. Future work will target three application settings: regulated document delivery, where review and approval require an auditable chain of custody; AI-assisted software supply chains, where generated changes need verifiable provenance before publication; and cross-vendor agent platforms, where heterogeneous harnesses should remain substitutable under one delivery contract. The central contribution is an auditable record of who produced which artifact, under which policy, and why delivery was permitted.
+OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. The ten-unit C-only smoke test across DeepSeek-V4-Flash and Hy4 flash published and verified all ten units. Archived mixed-harness reports record 30/30 verified units across ACP, app-server, and mixed-protocol conditions; deterministic replay aggregates those reports without rerunning model calls or hidden tests. Seven deterministic fault cases exercised the expected fail-closed transitions. The evidence supports functional feasibility on the tested paths, not a correctness proof, independent live replication, failure-rate estimate, or general interoperability claim. Future work will target three application settings: regulated document delivery, where review and approval require an auditable chain of custody; AI-assisted software supply chains, where generated changes need verifiable provenance before publication; and cross-vendor agent platforms, where heterogeneous harnesses should remain substitutable under one delivery contract. The central contribution is an auditable record of who produced which artifact, under which policy, and why delivery was permitted.
 
 \section*{Declarations}
 
@@ -206,8 +206,8 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
   \item \textbf{CRediT authorship contribution statement:} Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing.
   \item \textbf{Declaration of competing interest:} The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
   \item \textbf{Funding:} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-  \item \textbf{Data availability:} The five-task definitions, ten C-unit reports, one mixed-runtime smoke report, deterministic fault traces (\texttt{efsm-ablation.json}, \texttt{protocol-sandbox.json}), delivery snapshots, and offline verification scripts are in the public \texttt{v1.0.0} tag (\url{https://github.com/maplezhou13/ogs/tree/v1.0.0}); a Zenodo DOI will follow. Re-running the ten units needs ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}; models are used only for non-commercial academic evaluation, with no weight redistribution. DeepSeek-V4-Flash is MIT-licensed~\cite{b20}; Hy4 flash is open-weight under the Tencent Hy License~\cite{b21}, and hosted endpoints remain subject to provider terms.
-  \item \textbf{Code availability:} The clean-room \texttt{v1.0.0} runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness are publicly available at \url{https://github.com/maplezhou13/ogs} (\texttt{v1.0.0}); the tag includes \texttt{MANIFEST.sha256}.
+  \item \textbf{Data availability:} The five-task definitions, ten C-unit reports, the 30-unit mixed-harness reports and replay summary, deterministic fault traces (\texttt{efsm-ablation.json}, \texttt{protocol-sandbox.json}, and \texttt{gate-fault-matrix.json}), delivery snapshots, and offline verification scripts are in the public \texttt{v1.0.0} source (\url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}). Re-running the C-only units requires ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}; mixed-harness replay is deterministic and uses the recorded reports. Models are used only for non-commercial academic evaluation, with no weight redistribution. DeepSeek-V4-Flash is MIT-licensed~\cite{b20}; Hy4 flash is open-weight under the Tencent Hy License~\cite{b21}, and hosted endpoints remain subject to provider terms.
+  \item \textbf{Code availability:} The \texttt{v1.0.0} runtime, workspace/release contracts, EFSM, Join, and context-projection modules, runnable examples, and replication harness are publicly available at \url{https://github.com/Fredericzhou/ogsystem/tree/v1.0.0}. The accompanying source capsule includes a capsule-specific integrity manifest and offline verification instructions.
 \end{itemize}
 
 \needspace{6\baselineskip}
@@ -222,43 +222,43 @@ During the preparation of this work, the author used Google Gemini and OpenAI Co
 
 \setlength{\bibsep}{0pt plus 0.4pt}
 {\fontsize{7}{8}\selectfont
-\begin{thebibliography}{10}
+\begin{thebibliography}{99}
 
 \bibitem{b1}
-Cemri, M., et al. ``Why Do Multi-Agent LLM Systems Fail?'' \emph{NeurIPS 2025 Datasets and Benchmarks Track (Spotlight)}, 2025.
+Cemri, M., et al. ``Why Do Multi-Agent LLM Systems Fail?'' \emph{NeurIPS 2025 Datasets and Benchmarks Track (Spotlight)}, 2025. \url{https://arxiv.org/abs/2503.13657}.
 
 \bibitem{b3}
-Qian, C., et al. ``ChatDev: Communicative Agents for Software Development.'' \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)}, 2024.
+Qian, C., et al. ``ChatDev: Communicative Agents for Software Development.'' \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)}, 2024. \url{https://aclanthology.org/2024.acl-long.810/}.
 
 \bibitem{b4}
-Hong, S., et al. ``MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework.'' \emph{ICLR 2024}, 2024.
+Hong, S., et al. ``MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework.'' \emph{ICLR 2024}, 2024. \url{https://arxiv.org/abs/2308.00352}.
 
 \bibitem{b5}
-Wu, Q., et al. ``AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation.'' \emph{First Conference on Language Modeling (COLM 2024)}, 2024.
+Wu, Q., et al. ``AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation.'' \emph{First Conference on Language Modeling (COLM 2024)}, 2024. \url{https://arxiv.org/abs/2308.08155}.
 
 \bibitem{b6}
 LangChain. ``LangGraph Documentation.'' \url{https://docs.langchain.com/oss/python/langgraph/overview} (accessed Dec 2026).
 
 \bibitem{b9}
-Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., \& Narasimhan, K. ``SWE-bench: Can Language Models Resolve Real-World GitHub Issues?'' \emph{ICLR 2024}.
+Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., \& Narasimhan, K. ``SWE-bench: Can Language Models Resolve Real-World GitHub Issues?'' \emph{ICLR 2024}. \url{https://arxiv.org/abs/2310.06770}.
 
 \bibitem{b10}
-Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., \& Press, O. ``SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.'' \emph{NeurIPS 2024}.
+Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., \& Press, O. ``SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.'' \emph{NeurIPS 2024}. \url{https://arxiv.org/abs/2405.15793}.
 
 \bibitem{b11}
-Wang, X., et al. ``OpenHands: An Open Platform for AI Software Developers as Generalist Agents.'' \emph{ICLR 2025}.
+Wang, X., et al. ``OpenHands: An Open Platform for AI Software Developers as Generalist Agents.'' \emph{ICLR 2025}. \url{https://arxiv.org/abs/2407.16741}.
 
 \bibitem{b13}
-Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., \& Zhao, Y. ``Auditable Agents.'' In \emph{Proceedings of the ACM AI Leadership Summit (2026)}; arXiv:2604.05485, Apr 2026.
+Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., \& Zhao, Y. ``Auditable Agents.'' In \emph{Proceedings of the ACM AI Leadership Summit (2026)}; arXiv:2604.05485, Apr 2026. \url{https://arxiv.org/abs/2604.05485}.
 
 \bibitem{b19}
 Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Shoichi Sato and Yasushi K. Sato (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
 
 \bibitem{b20}
-DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. (MIT license).
+DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. (MIT license). \url{https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731}.
 
 \bibitem{b21}
-Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. (Tencent Hy License).
+Tencent Hunyuan. ``Hy4-flash Model Card.'' Hugging Face, 2026. (Tencent Hy License). \url{https://huggingface.co/tencent/Hy4-flash}.
 
 \end{thebibliography}
 }
