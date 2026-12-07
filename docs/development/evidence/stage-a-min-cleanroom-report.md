@@ -5,8 +5,8 @@
 > **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
 > **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.50 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.67 MB, SHA-256: `e010302b886f02de6565c08c0e27b719a5378127e20953018c2a0c15f05386a0`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (0.89 MB, SHA-256: `e4e70ee70753d28069398f63535ad8e334fb4ed0c0135d6cd589ea9bfe5b02f1`)
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.67 MB, SHA-256: `46a8bb0f90559c45d2ab5bd650b4c8f5ac8bff1fc8b98e593ad9f3f2d0be8c7f`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.89 MB, SHA-256: `5e0da33a22ed09cc2cc73e13f257bd4da140f942e3064936336efac89d5ac528`)
 > **包含文件总数 / Total Exported Files:** 329 个文件（另含 `MANIFEST.sha256` 共 330 个文件）
 > **清单记录 / Manifest File:** `dist/experiment-artifact-final/MANIFEST.sha256`
 

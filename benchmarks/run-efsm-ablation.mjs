@@ -61,12 +61,12 @@ async function scenarioToctou() {
     let rejected = false;
     let rejectionCode = null;
     try {
-      await acquireCanonicalWorkspaceLock({ workspaceDir: repo, workspaceId: "ws", owner: "run", expectedCanonicalHead: head, currentCanonicalHead: `${head.slice(0, -1)}0` });
+      await acquireCanonicalWorkspaceLock({ workspaceDir: repo, workspaceId: "ws", owner: "run", expectedCanonicalHead: head, currentCanonicalHead: externalHead });
     } catch (error) {
       rejected = true;
       rejectionCode = errorCode(error);
     }
-    return { id: "toctou-stale-head", imperative, full: { accepted: !rejected, staleHeadOverwrite: false, errorCode: rejectionCode } };
+    return { id: "toctou-stale-head", imperative, full: { accepted: !rejected, staleHeadOverwrite: !rejected, errorCode: rejectionCode } };
   } finally { await rm(root, { recursive: true, force: true }); }
 }
 
