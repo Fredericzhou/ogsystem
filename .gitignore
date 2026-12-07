@@ -2,6 +2,12 @@ dist/
 node_modules/
 .env
 *.log
+*.aux
+*.out
+*.spl
+*.fls
+*.fdb_latexmk
+*.synctex.gz
 pnpm-debug.log*
 npm-debug.log*
 *.tgz

@@ -31,6 +31,8 @@ docs/paper/elsarticle-osp/
 
 ## Building the PDF
 
+The reproducibility capsule under `dist/` is a generated upload artifact and is intentionally ignored by Git. Build it from the frozen source tag with the exporter command in `SUBMISSION-GUIDE.md`, verify it, and deposit that exact ZIP in a preservation service before entering its DOI in C3.
+
 ### Option 1: Overleaf / Elsevier Editorial Manager
 Upload `scico-osp-submission.zip` (which contains only `main.tex`, `figures/`, `tables/`, and `README.md`) to Overleaf or Editorial Manager and compile with `pdfLaTeX`.
 

@@ -73,7 +73,7 @@ multi-agent systems \sep heterogeneous agent execution \sep workflow governance 
 \section{Motivation and Significance}
 \label{sec:motivation}
 
-Multi-role AI workflows assign different tasks to specialized large language model (LLM) agents working on the same project. Their changes must be brought together before they can be delivered. A role may finish while tests fail, a parallel edit is missing, or a merge conflict remains unresolved. We define a run as a false completion when it is reported complete but fails the study's independent test suite; the False Completion Rate (FCR) is the fraction of runs reported complete that fail that suite. OGSystem addresses repository handoffs and release decisions: it treats role output as a candidate to be checked, records which committed files are handed off, and releases a result only after its declared checks pass. These checks establish repository and artifact conditions; they do not determine whether an AI-generated change is semantically correct.
+Multi-role AI workflows assign different tasks to specialized large language model (LLM) agents working on the same project. Their changes must be brought together before they can be delivered. A role may finish while tests fail, a parallel edit is missing, or a merge conflict remains unresolved. We define a false completion as a run reported complete even though it fails the study's independent test suite. OGSystem addresses repository handoffs and release decisions: it treats role output as a candidate to be checked, records which committed files are handed off, and releases a result only after its declared checks pass. These checks establish repository and artifact conditions; they do not determine whether an AI-generated change is semantically correct.
 
 An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST)~\cite{b1} classifies failures including violations of task or role specifications, inter-agent misalignment, premature termination, and incomplete verification. This motivates checking repository state directly instead of relying only on role reports. Isolated working directories reduce concurrent in-place edits, but do not by themselves decide whether conflicting changes can be integrated or whether a result is safe to publish. OGSystem therefore connects role workflow control to repository facts such as commit identifiers, content digests, and guarded updates to the project reference.
 
@@ -173,7 +173,7 @@ Table~\ref{tab:evaluation} reports the live outcomes. All ten C units published 
 
 \ospinput{tables}{tab2-evaluation}
 
-The tagged mixed-harness reports cover 30 units: ten C-ACP, ten C-AppServer, and ten C-Mixed units over five tasks and two seeds. The archived reports record 30/30 claimed completions, hidden-test passes, and complete four-dimension audits; 86/86 role runs were attributed. The deterministic replay aggregates these recorded fields and does not rerun model calls or hidden tests, so it verifies the report aggregation rather than independently replicating live outcomes. In the C-Mixed condition, roles used DSH ACP and Codex app-server. This is a bounded compatibility study over two backends, not evidence of general harness interoperability.
+The tagged mixed-harness reports cover 30 units: ten C-ACP, ten C-AppServer, and ten C-Mixed units over five tasks and two seeds. The archived reports record 30/30 claimed completions, hidden-test passes, and complete four-dimension audits; 86/86 role runs were attributed. The deterministic replay aggregates these recorded fields and does not rerun model calls or hidden tests, so it verifies the report aggregation rather than independently replicating live outcomes. In the C-Mixed condition, roles used DSH ACP with 	exttt{deepseek-v4-flash} and Codex app-server with the recorded 	exttt{gpt-6-luna} model identifier; the model-service snapshot is not controlled by this repository. This is a bounded compatibility study over two backends, not evidence of general harness interoperability.
 
 \ospinput{tables}{tab4-fault-matrix}
 
@@ -246,7 +246,7 @@ Wang, X., et al. ``OpenHands: An Open Platform for AI Software Developers as Gen
 Nian, Y., Yuan, A., Zhang, H., Li, J., Li, S., Hu, X., Wei, H., Xiao, X., Xiao, C., \& Zhao, Y. ``Auditable Agents.'' In \emph{Proceedings of the ACM AI Leadership Summit (2026)}; arXiv:2604.05485, Apr 2026. \url{https://arxiv.org/abs/2604.05485}.
 
 \bibitem{b19}
-Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Shoichi Sato and Yasushi K. Sato (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
+Utting, M. ``How to Design Extended Finite State Machine Test Models in Java.'' In: Justyna Zander, Ina Schieferdecker, and Pieter J. Mosterman (eds.), \emph{Model-Based Testing for Embedded Systems}, CRC Press, 2011. \url{https://doi.org/10.1201/b11321-7}.
 
 \bibitem{b20}
 DeepSeek-AI. ``DeepSeek-V4-Flash-0731 Model Card.'' Hugging Face, 2026. (MIT license). \url{https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731}.
