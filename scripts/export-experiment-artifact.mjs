@@ -55,6 +55,9 @@ const SKIP_EXT = [".pyc", ".pyo", ".tmp"];
 
 function transformDotOgsReadme(text) {
   return text
+    .replaceAll("`ogs models discover` or `ogs models sync`", "local CLI discovery")
+    .replaceAll("`ogs models capabilities --refresh`", "the local capability check")
+    .replaceAll("Configure Role-to-Template bindings in Studio or this file.", "Configure Role-to-Template bindings in this file.")
     .replaceAll("from `ogs models discover` or `ogs models sync`", "for local CLI discovery")
     .replaceAll(
       "Run `ogs models sync` to discover installed CLI services and initialize this file. Configure each role's backend and modelId in Studio or here.",
@@ -71,7 +74,7 @@ const EXAMPLE_MAPPINGS = [
     filter: (srcRel) => srcRel.replace(/\\/g, "/") !== "examples/architecture-debate/.gitignore",
     transform: (text, destRel) => {
       const norm = destRel.replace(/\\/g, "/");
-      let out = text;
+      let out = transformDotOgsReadme(text);
       if (norm === "examples/architecture-debate/system.mmd") {
         out = out
           .replaceAll("%% system.id=architecture.debate.current", "%% system.id=architecture.debate")
@@ -1071,7 +1074,7 @@ let measuredTests = null;
 
 /** Parse the Node test runner's TAP summary block. */
 function parseTestSummary(text) {
-  const pick = (key) => Number(new RegExp(`^# ${key} (\\d+)$`, "m").exec(text)?.[1]);
+  const pick = (key) => Number(new RegExp(`^(?:#|ℹ) ${key} (\\d+)$`, "m").exec(text)?.[1]);
   const total = pick("tests");
   const pass = pick("pass");
   const fail = pick("fail");
