@@ -261,6 +261,11 @@ async function copyTreeMapped(srcRelDir, destRelDir, { filter, skipSubdirs, tran
   await walk(from);
 }
 
+// Declared unit-test case count for the generated README. The isolated --verify run re-measures it
+// from the Node test runner summary and aborts the export when the two differ, so this value cannot
+// silently drift if the kept test set changes.
+const DECLARED_TEST_CASES = 238;
+
 // ---- main ---------------------------------------------------------------
 console.log(`[-] Exporting experiment-only artifact to ${outDir} (hidden_tests=${includeHiddenTests ? "included" : "excluded"})`);
 await rm(outDir, { recursive: true, force: true });
@@ -334,8 +339,7 @@ const sanitizeDocForExport = (text, destRel) => {
   const norm = destRel.replace(/\\/g, "/");
   if (norm === "docs/paper/formal-model-and-proofs.md") {
     return text
-      .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`")
-      .replaceAll("(488 core tests pass, 596 total baseline)", "(238/238 decoupled runtime unit tests across 40 files pass in this clean-room artifact)");
+      .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`");
   }
   return text;
 };
@@ -366,7 +370,7 @@ const verifyAllSteps = [
 const pkg = {
   name: "ogs",
   version: "1.0.0",
-  description: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery",
+  description: "ogs: Contract-based runtime for auditable delivery in multi-role AI workflows",
   author: "Feng Zhou",
   license: "Apache-2.0",
   homepage: "https://github.com/maplezhou13/ogs",
@@ -611,7 +615,7 @@ for (const spec of EXAMPLES) {
 }
 console.log(\`\\n✓ Verified \${passed}/\${EXAMPLES.length} illustrative examples statically (0 LLM calls, 0 UI dependencies).\`);
 `);
-await writeFile(join(outDir, "NOTICE"), `ogs — Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery
+await writeFile(join(outDir, "NOTICE"), `ogs — A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
 Copyright 2026 Feng Zhou
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -628,7 +632,7 @@ await writeFile(join(outDir, ".gitattributes"), `* text=auto eol=lf
 `);
 await writeFile(join(outDir, "CITATION.cff"), `cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "ogs: Transactional Single-Workspace Governance Runtime for Multi-Role AI Delivery"
+title: "ogs: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows"
 version: 1.0.0
 license: Apache-2.0
 repository-code: "https://github.com/maplezhou13/ogs"
@@ -707,7 +711,7 @@ const RELEASE_MERMAID = [
   "```"
 ].join("\n");
 
-await writeFile(join(outDir, "README.md"), `# 🧩 ogs — Transactional Single-Workspace Governance Runtime
+await writeFile(join(outDir, "README.md"), `# 🧩 ogs — A Contract-Based Runtime for Auditable Delivery
 
 **Contract-based, auditable delivery for multi-role AI workflows.**
 
@@ -761,9 +765,9 @@ Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \
 - SHA-256 manifest audit (\`scripts/verify-manifest.mjs\`)
 - TypeScript build
 - 3/3 illustrative workflow static compilation and contract checks
-- 238/238 runtime unit tests
+- ${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES} runtime unit tests
 - 6/6 deterministic EFSM ablation traces
-- 5/5 real-Git sandbox protocol checks
+- 3-arm real-Git protocol sandbox (full-contract arm satisfies 5/5 protocol properties)
 - benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}
 
 The scripted roles stand in for model output; the transactional contract itself is the real runtime.
@@ -862,17 +866,17 @@ ${hiddenRow}
 | \`benchmarks/summarize-gate-fault-matrix.mjs\` | Rebuilds the deterministic seven-case gate-fault matrix |
 | \`benchmarks/results/\` | C-only smoke summary, mixed-runtime smoke, gate-fault matrix, EFSM/sandbox evidence, and delivery snapshots |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
-| \`tests/\` | Runtime unit tests (${keptTests.length} files, 238 cases) |
+| \`tests/\` | Runtime unit tests (${keptTests.length} files, ${DECLARED_TEST_CASES} cases) |
 | \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
 
 ## ✅ Verification Summary
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **${keptTests.length} runtime unit test files (238/238 cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
+- **${keptTests.length} runtime unit test files (${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES} cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
-- **5/5 real-Git sandbox protocol overhead checks** via \`pnpm experiment:protocol-sandbox\`.
+- **Real-Git protocol sandbox (3 arms)**: \`flat-dir\`, \`naive worktree\`, and \`full contract\`, driven by the real WorkspaceCoordinator; only the full-contract arm satisfies all 5 protocol properties (provenance, conflict fail-closed, stale-head CAS rejection, sticky failure, audit completeness). Run via \`pnpm experiment:protocol-sandbox\`.
 - **Deterministic gate-fault matrix**: seven existing EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
 - **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit stopped at a merge conflict before release and was not published. This is a functional smoke test, not a failure-rate estimate or model comparison.
 - **Mixed-runtime smoke**: one C unit bound one role to DeepSeek Harness ACP and the other to Hy4 flash via CodeBuddy ACP; it published, passed the post-snapshot tests, recorded 4/4 audit dimensions, and attributed both backends. This is one smoke, not a benchmark.
@@ -885,7 +889,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
 pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
-pnpm test                              # ${keptTests.length} runtime unit test files (238 cases)
+pnpm test                              # ${keptTests.length} runtime unit test files (${DECLARED_TEST_CASES} cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary
@@ -899,7 +903,7 @@ Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v
 Recorded benchmark logs normalize machine-specific temporary paths (\`<TMPDIR>/\`) so reports remain portable across operating systems; all content digests hash file contents rather than paths. Verify repository integrity cross-platform with \`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
 `);
 
-await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色 AI 交付的事务性单工作区治理运行时
+await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色 AI 工作流、支持可审计交付的契约化运行时
 
 **以契约为基础、可审计的多角色 AI 工作流交付层。**
 
@@ -973,10 +977,10 @@ ${RELEASE_MERMAID}
 
 ## ✅ 验证摘要
 
-- **238/238** 运行时单元测试通过；
+- **${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES}** 运行时单元测试通过；
 - **3/3** 业务场景示例通过静态编译与契约校验；
 - **6/6** 确定性 EFSM 消融轨迹通过；
-- **5/5** 真实 Git 沙箱协议检查通过；
+- **3 臂真实 Git 协议沙箱**通过（flat-dir、naive worktree、full contract；仅完整契约臂满足 5/5 协议属性）；
 - **7/7** 确定性门禁故障矩阵通过（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
 - **9/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint；9 个发布并通过快照测试，1 个 Hy4 单元因合并冲突在发布前停止，未发布；审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
 - **1 个 mixed-harness smoke**：task-01 中一个角色使用 DeepSeek Harness ACP，另一个使用 Hy4 flash CodeBuddy ACP；发布并通过快照测试，审计 4/4，角色归属同时包含两种后端。该结果只支持单次功能 smoke，不是 benchmark。
@@ -988,7 +992,7 @@ ${RELEASE_MERMAID}
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
 | \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、确定性 EFSM/沙箱验证、fault matrix |
 | \`examples/\` | 3 个纯文本业务场景 |
-| \`tests/\` | 运行时单元测试（238 项） |
+| \`tests/\` | 运行时单元测试（${DECLARED_TEST_CASES} 项） |
 | \`docs/\` | 协议规约、设计级不变量与工作区契约 |
 
 ## 🔐 边界与不声称
@@ -1017,7 +1021,7 @@ repository 链接，以及 \`docs/\` 下的协议规约与设计级不变量文�
 Apache License 2.0。
 `);
 
-await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色 AI 交付的事務性單工作區治理執行時
+await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色 AI 工作流、支援可審計交付的契約化執行時
 
 **以契約為基礎、可審計的多角色 AI 工作流交付層。**
 
@@ -1091,10 +1095,10 @@ ${RELEASE_MERMAID}
 
 ## ✅ 驗證摘要
 
-- **238/238** 執行時單元測試通過；
+- **${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES}** 執行時單元測試通過；
 - **3/3** 業務場景範例通過靜態編譯與契約校驗；
 - **6/6** 確定性 EFSM 消融軌跡通過；
-- **5/5** 真實 Git 沙箱協議檢查通過；
+- **3 臂真實 Git 協議沙箱**通過（flat-dir、naive worktree、full contract；僅完整契約臂滿足 5/5 協議屬性）；
 - **7/7** 確定性門禁故障矩陣通過（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
 - **9/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint；9 個發布並通過快照測試，1 個 Hy4 單元因合併衝突在發布前停止，未發布；審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
 - **1 個 mixed-harness smoke**：task-01 中一個角色使用 DeepSeek Harness ACP，另一個使用 Hy4 flash CodeBuddy ACP；發布並通過快照測試，審計 4/4，角色歸屬同時包含兩種後端。此結果只支持單次功能 smoke，不是 benchmark。
@@ -1106,7 +1110,7 @@ ${RELEASE_MERMAID}
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 執行時 |
 | \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、確定性 EFSM/沙箱驗證、fault matrix |
 | \`examples/\` | 3 個純文字業務場景 |
-| \`tests/\` | 執行時單元測試（238 項） |
+| \`tests/\` | 執行時單元測試（${DECLARED_TEST_CASES} 項） |
 | \`docs/\` | 協議規約、設計級不變量與工作區契約 |
 
 ## 🔐 邊界與不聲稱
@@ -1264,6 +1268,17 @@ console.log("✓ Scan clean: 0 local paths, 0 identity markers, 0 operational ID
 
 const timings = {};
 let totalVerifyDurationSec = "0.0";
+let measuredTests = null;
+
+/** Parse the Node test runner's TAP summary block. */
+function parseTestSummary(text) {
+  const pick = (key) => Number(new RegExp(`^# ${key} (\\d+)$`, "m").exec(text)?.[1]);
+  const total = pick("tests");
+  const pass = pick("pass");
+  const fail = pick("fail");
+  if (![total, pass, fail].every(Number.isInteger)) return null;
+  return { total, pass, fail, skipped: Number.isInteger(pick("skipped")) ? pick("skipped") : 0 };
+}
 
 if (values.verify) {
   const verifyStart = Date.now();
@@ -1272,12 +1287,21 @@ if (values.verify) {
   console.log(`\n[-] Running isolated Clean-Room verification in ${verifyDir} (leaving ${outDir} clean)...`);
   try {
     await cp(outDir, verifyDir, { recursive: true });
-    const run = (label, cmd, args) => {
+    const run = (label, cmd, args, { capture = false } = {}) => {
       console.log(`\n$ ${cmd} ${args.join(" ")}`);
       const stepStart = Date.now();
-      const r = spawnCmd(cmd, args, { cwd: verifyDir, stdio: "inherit" });
-      if (r.status !== 0) { console.error(`✗ failed: ${cmd} ${args.join(" ")}`); process.exit(3); }
+      const r = capture
+        ? spawnCmd(cmd, args, { cwd: verifyDir, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" })
+        : spawnCmd(cmd, args, { cwd: verifyDir, stdio: "inherit" });
+      if (r.status !== 0) {
+        if (capture) process.stdout.write(`${r.stdout ?? ""}${r.stderr ?? ""}`);
+        console.error(`✗ failed: ${cmd} ${args.join(" ")}`);
+        process.exit(3);
+      }
       timings[label] = `${((Date.now() - stepStart) / 1000).toFixed(1)}s`;
+      if (!capture) return "";
+      process.stdout.write(r.stdout ?? "");
+      return `${r.stdout ?? ""}${r.stderr ?? ""}`;
     };
     {
       console.log("\n$ verify MANIFEST.sha256 (SHA-256 integrity check)");
@@ -1298,7 +1322,17 @@ if (values.verify) {
     }
     run("install", "pnpm", ["install", "--frozen-lockfile"]);
     run("build", "pnpm", ["build"]);
-    run("tests", process.execPath, ["scripts/run-node-tests.mjs"]);
+    measuredTests = parseTestSummary(run("tests", process.execPath, ["scripts/run-node-tests.mjs"], { capture: true }));
+    if (!measuredTests) {
+      console.error("✗ could not parse the '# tests / # pass / # fail' summary from the Node test runner");
+      process.exit(3);
+    }
+    if (measuredTests.fail !== 0 || measuredTests.pass !== DECLARED_TEST_CASES) {
+      console.error(`✗ generated README declares ${DECLARED_TEST_CASES} cases but the clean-room run measured ${measuredTests.pass} passed / ${measuredTests.fail} failed`);
+      console.error("  update DECLARED_TEST_CASES (and the manuscript, cover letter, and appendix) to the measured value");
+      process.exit(3);
+    }
+    console.log(`✓ Measured unit-test count matches the declared ${DECLARED_TEST_CASES} (${measuredTests.pass} pass, ${measuredTests.fail} fail, ${measuredTests.skipped} skipped).`);
     run("examples", "pnpm", ["run", "test:examples"]);
     run("ablation", process.execPath, ["benchmarks/run-efsm-ablation.mjs", "--out=benchmarks/results/efsm-ablation.verify.json"]);
     run("protocol", process.execPath, ["benchmarks/run-protocol-eval.mjs", "--mode=sandbox"]);
@@ -1412,8 +1446,8 @@ ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archi
 1. **三层测试基线口径对比**：
    - **全仓工程基准（Full Monorepo）**：共 596 项测试（488 项核心通过、1 项 Windows 跳过、107 项 Team Site 企业级应用通过、0 项失败）；
    - **旧版阶段 A 候选包（Stage A Candidate Package）**：共 486 项核心测试（包含 Studio/Visualizer 本地工作台测试，已降级为历史备份）；
-   - **阶段 A-Min 最小实验复现包（Minimal Experiment Artifact）**：**${keptTests.length} 个运行时测试文件，共 238 项核心单元测试（100% 独立于 UI/Visualizer/Team-Site/NL2MMD/CLI）**；
-   - **实测执行结果**：**238 项通过，0 项失败，通过率 100%**。
+   - **阶段 A-Min 最小实验复现包（Minimal Experiment Artifact）**：**${keptTests.length} 个运行时测试文件，共 ${measuredTests?.total ?? DECLARED_TEST_CASES} 项核心单元测试（100% 独立于 UI/Visualizer/Team-Site/NL2MMD/CLI）**；
+   - **实测执行结果**：**${measuredTests?.pass ?? DECLARED_TEST_CASES} 项通过，${measuredTests?.fail ?? "未测"} 项失败，通过率 ${measuredTests ? (measuredTests.fail === 0 ? "100%" : "见上") : "未执行 --verify"}**。
 
 2. **零成本与低成本实验复现全量通过**：
    - **纯文本示例静态编译与契约校验（\`pnpm run test:examples\`）**：3 个按业务场景命名的示例（\`examples/architecture-debate\`、\`examples/work-handoff-review\`、\`examples/quorum-review-board\`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
@@ -1456,7 +1490,7 @@ ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.
 - \`shasum -a 256 -c MANIFEST.sha256\`: ${timings.manifest || "< 1s"}
 - \`pnpm install --frozen-lockfile\`: ${timings.install || "~1s"}
 - \`pnpm run build\`: ${timings.build || "~4s"}
-- \`run-node-tests.mjs\` (238 项): ${timings.tests || "~30s"}
+- \`run-node-tests.mjs\` (${measuredTests?.pass ?? DECLARED_TEST_CASES} 项): ${timings.tests || "~30s"}
 - \`pnpm run test:examples\` (3 个业务示例): ${timings.examples || "< 1s"}
 - \`benchmarks/run-efsm-ablation.mjs\`: ${timings.ablation || "~1s"}
 - \`benchmarks/run-protocol-eval.mjs\`: ${timings.protocol || "~1s"}

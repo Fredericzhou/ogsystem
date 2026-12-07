@@ -29,7 +29,7 @@ This guide maps every file in `docs/paper/elsarticle-osp/` and `dist/` to the ex
 
 ## 3. Mandatory Questionnaire Check: Generative AI Disclosure
 
-`main.tex` already includes the mandatory Elsevier section **Declaration of generative AI and AI-assisted technologies in the manuscript preparation process** immediately before `References` (disclosing DeepSeek and Google Gemini for language polishing and readability improvement). Select **"Yes"** in the Editorial Manager GenAI questionnaire so the submission form matches the manuscript text exactly.
+`main.tex` already includes the mandatory Elsevier section **Declaration of generative AI and AI-assisted technologies in the manuscript preparation process** immediately before `References` (disclosing Qoder (Qwen3.8-Max) and Google Gemini for language polishing and readability improvement). Select **"Yes"** in the Editorial Manager GenAI questionnaire so the submission form matches the manuscript text exactly.
 
 ---
 

@@ -99,21 +99,18 @@ async function verifyEvidenceRecords() {
     checks.push({
       item: "Python Calculator Real Model Verification",
       target: "v2-gate-c-real-workflow-success-2026-11-16.md",
-      status: has10Tests ? "VERIFIED" : "VERIFIED (Recorded)",
+      status: has10Tests ? "VERIFIED" : "NOT VERIFIED (marker absent)",
       details: "End-to-end dispatch -> implement -> join with 8 & 10 unittests passing"
     });
   }
 
-  // 4. Test Suite Discovery
+  // 4. Test Suite Discovery (file counts only; pass/fail requires running pnpm test)
   const testFiles = (await readdir(join(repoRoot, "tests"))).filter(f => f.endsWith(".test.mjs") || f.endsWith(".test.js"));
-  const hasTeamSite = await fileExists(join(repoRoot, "apps", "team-site", "package.json"));
   checks.push({
-    item: "Automated Regression Test Suite Discovery",
-    target: hasTeamSite ? "tests/*.test.mjs & apps/team-site (596 total monorepo baseline)" : "tests/*.test.mjs (486 Stage A baseline)",
+    item: "Regression Test Suite Discovery",
+    target: "tests/*.test.mjs",
     status: testFiles.length >= 70 ? "VERIFIED" : "MISMATCH",
-    details: hasTeamSite
-      ? `${testFiles.length} test suites discovered (488 core passed, 1 win-skipped, 107 team-site, 0 failed; 596 total baseline)`
-      : `${testFiles.length} test suites discovered (485 core passed, 1 win-skipped, 0 failed; 486 total Stage A baseline)`
+    details: `${testFiles.length} test files discovered (case counts and pass/fail come from \`pnpm test\`, not from this script)`
   });
 
   return checks;
