@@ -572,10 +572,8 @@ export function chooseDefaultModelFromCatalog(catalog: ModelCatalog): ModelCatal
   );
   return candidates.sort((left, right) => {
     const preference = (model: ModelCatalogEntry): number => {
-      if (model.backend === "codex" && model.modelId === "gpt-6-luna") return 0;
-      if (model.modelId === "gpt-6-luna" || model.modelId.endsWith("/gpt-6-luna")) return 1;
-      if (model.backend === "codex") return 2;
-      return 3;
+      if (model.backend === "codex") return 0;
+      return 1;
     };
     return preference(left) - preference(right) || `${left.backend}/${left.modelId}`.localeCompare(`${right.backend}/${right.modelId}`);
   })[0];

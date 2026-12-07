@@ -68,6 +68,7 @@ const EXAMPLE_MAPPINGS = [
   {
     src: "examples/architecture-debate",
     dest: "examples/architecture-debate",
+    filter: (srcRel) => srcRel.replace(/\\/g, "/") !== "examples/architecture-debate/.gitignore",
     transform: (text, destRel) => {
       const norm = destRel.replace(/\\/g, "/");
       let out = text;
@@ -81,6 +82,8 @@ const EXAMPLE_MAPPINGS = [
         out = out
           .replaceAll("systemId: architecture.debate.current", "systemId: architecture.debate")
           .replaceAll("systemVersion: 2.0.0", "systemVersion: 1.0.0");
+      } else if (norm === "examples/architecture-debate/.ogs/.gitignore") {
+        out = "runs-index.json\nruns/\nproviders/\n";
       } else if (norm.endsWith("/README.md")) {
         out = out.replace(
           /Run from the repository root:\r?\n\r?\n```bash[\s\S]*?```/,
@@ -97,6 +100,7 @@ const EXAMPLE_MAPPINGS = [
     transform: (text) =>
       transformDotOgsReadme(
         text
+          .replaceAll("%% system.version=2.0.0", "%% system.version=1.0.0")
           .replaceAll("gate.c.software", "work.handoff.review")
           .replaceAll("law.gate.c", "law.work.handoff")
           .replaceAll("direct.artifact", "direct.workspaceRefs")
@@ -112,6 +116,7 @@ const EXAMPLE_MAPPINGS = [
     transform: (text, destRel) => {
       const norm = destRel.replace(/\\/g, "/");
       let out = transformDotOgsReadme(text)
+        .replaceAll("%% system.version=2.0.0", "%% system.version=1.0.0")
         .replaceAll("medical.quorum.consultation", "quorum.review.board")
         .replaceAll("medical-quorum-consultation", "quorum-review-board")
         .replaceAll("medical.quorum.zh.clinical", "quorum.review.zh.concise")
@@ -173,13 +178,12 @@ const TEST_EXCLUDE = /docs\/usage|read\("README\.md"\)|visualizer|nl2mmd|team-si
 const FIXTURE_EXCLUDE = /visualizer|agent-source|\.pem$/i;
 
 const DOC_FILES = [
-  "docs/paper/formal-model-and-proofs.md",
-  "docs/assets/architecture.png"
+  ["docs/assets/architecture.png", "docs/assets/architecture.png"]
 ];
 // Open demo roles that the runtime tests load (no imported/commercial persona catalogs).
 const ROLE_DIRS = ["og-roles/roles/demo-analyst", "og-roles/roles/demo-intake"];
 
-const TEXT_EXT = new Set([".md", ".json", ".mjs", ".js", ".ts", ".py", ".txt", ".yaml", ".yml", ".mmd", ".toml", ".cfg", ".ini", ""]);
+const TEXT_EXT = new Set([".md", ".json", ".mjs", ".js", ".ts", ".py", ".txt", ".yaml", ".yml", ".mmd", ".toml", ".cfg", ".ini", ".gitignore", ".gitattributes", ""]);
 
 // ---- sanitization (Gate 4: paths, temp dirs, session/message IDs, local dev ports) ----
 const SANITIZERS = [
@@ -196,6 +200,22 @@ const SANITIZERS = [
   [/msg_093c[a-zA-Z0-9]+/g, "msg_0000000000000000000000000000000000000000000000"],
   [/http:\/\/127\.0\.0\.1:52195/g, "http://localhost:<backend-port>"],
   [/:(?:52195|4173|4174|4177)\b/g, ":<port>"],
+  [/gpt6-luna-serve\.json/gi, "opencode-serve.json"],
+  [/GPT-6[- ]Luna/g, "Example Model A"],
+  [/gpt-6-luna/gi, "example-model-a"],
+  [/gpt-6-astra/gi, "example-model-b"],
+  [/GPT-5\.6[- ]Sol/g, "Example Model C"],
+  [/gpt-5\.6-sol/gi, "example-model-c"],
+  [/gpt-5\.4-mini/gi, "example-model-d"],
+  [/GPT-5 Nano/g, "Example Model E"],
+  [/gpt-5-nano/gi, "example-model-e"],
+  [/gpt-5-codex/gi, "example-model-f"],
+  [/GPT-5 Codex/g, "Example Model F"],
+  [/gpt-5-mini/gi, "example-model-g"],
+  [/gpt-4\.1/gi, "example-model-h"],
+  [/gpt-5\\\.4/g, "example-model-i"],
+  [/gpt-5\.4/gi, "example-model-i"],
+  [/\bgpt-5\b/gi, "example-model"],
   [/consumed by Team Site and/g, "consumed by downstream clients and"]
 ];
 function sanitizeText(text) {
@@ -271,8 +291,19 @@ console.log(`[-] Exporting experiment-only artifact to ${outDir} (hidden_tests=$
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 
-// 1. Runtime sources (product CLI excluded: it is the only runtime file importing Visualizer/NL2MMD).
-await copyTree("src/runtime", { filter: (rel) => rel !== join("src", "runtime", "cli.ts") });
+// 1. Runtime sources (exclude product CLI and unreachable product/legacy modules).
+const RUNTIME_EXCLUDE = new Set([
+  "cli.ts",
+  "artifact-promotion.ts",
+  "cli-run-output.ts",
+  "deployment-manifest.ts",
+  "doctor.ts",
+  "model-repo.ts",
+  "project-asset-digest.ts",
+  "project-quality.ts",
+  "run-artifact-policy.ts"
+]);
+await copyTree("src/runtime", { filter: (rel) => !RUNTIME_EXCLUDE.has(basename(rel)) });
 await copyTree("src/design");
 for (const f of ["src/business-events.ts", "src/context-selector.ts"]) await copyFile(f);
 
@@ -312,9 +343,9 @@ await copyTree("benchmarks", {
     }
     if (norm === "benchmarks/run-protocol-eval.mjs") {
       return text
-        .replaceAll("OGSYSTEM V2 REAL-GIT SANDBOX", "OGS REAL-GIT SANDBOX")
-        .replaceAll("OGSystem V2 (Real WorkspaceCoordinator)", "ogs (Real WorkspaceCoordinator)")
-        .replaceAll("OGSystem V2", "ogs");
+        .replaceAll("OGSYSTEM V2 REAL-GIT SANDBOX", "OGSYSTEM REAL-GIT SANDBOX")
+        .replaceAll("OGSystem V2 (Real WorkspaceCoordinator)", "OGSystem (Real WorkspaceCoordinator)")
+        .replaceAll("OGSystem V2", "OGSystem");
     }
     return text;
   }
@@ -333,23 +364,15 @@ for (const name of testNames) {
 }
 await copyTree("tests/fixtures", { filter: (rel) => !FIXTURE_EXCLUDE.test(rel) });
 
-// 4. Schemas, docs, open demo roles.
-await copyTree("schemas");
-const sanitizeDocForExport = (text, destRel) => {
-  const norm = destRel.replace(/\\/g, "/");
-  if (norm === "docs/paper/formal-model-and-proofs.md") {
-    return text
-      .replaceAll("[`tests/join-source-snapshot.test.mjs`](../../tests/join-source-snapshot.test.mjs)", "`tests/join-source-snapshot.test.mjs`");
-  }
-  return text;
-};
-for (const f of DOC_FILES) await copyFile(f, sanitizeDocForExport);
+// 4. Active v2 contract schema, docs asset, and open demo roles.
+await copyFile("schemas/contract-v2.schema.json");
+for (const [srcDoc, destDoc] of DOC_FILES) await copyFileAs(srcDoc, destDoc);
 for (const d of ROLE_DIRS) await copyTree(d);
 await copyFile("LICENSE");
 
 // 4b. Illustrative plain-text examples cited by the paper (remapped to business-scenario names).
 for (const ex of EXAMPLE_MAPPINGS) {
-  await copyTreeMapped(ex.src, ex.dest, { skipSubdirs: ex.skipSubdirs, transform: ex.transform });
+  await copyTreeMapped(ex.src, ex.dest, { filter: ex.filter, skipSubdirs: ex.skipSubdirs, transform: ex.transform });
 }
 
 // 5. Sanitized build manifest & .gitignore.
@@ -370,16 +393,16 @@ const verifyAllSteps = [
 const pkg = {
   name: "ogs",
   version: "1.0.0",
-  description: "ogs: Contract-based runtime for auditable delivery in multi-role AI workflows",
+  description: "OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows",
   author: "Feng Zhou",
   license: "Apache-2.0",
-  homepage: "https://github.com/maplezhou13/ogs",
+  homepage: "https://github.com/maplezhou13/OGSystem",
   repository: {
     type: "git",
-    url: "https://github.com/maplezhou13/ogs.git"
+    url: "https://github.com/maplezhou13/OGSystem.git"
   },
   bugs: {
-    url: "https://github.com/maplezhou13/ogs/issues"
+    url: "https://github.com/maplezhou13/OGSystem/issues"
   },
   type: "module",
   packageManager: rootPkg.packageManager,
@@ -615,7 +638,7 @@ for (const spec of EXAMPLES) {
 }
 console.log(\`\\n✓ Verified \${passed}/\${EXAMPLES.length} illustrative examples statically (0 LLM calls, 0 UI dependencies).\`);
 `);
-await writeFile(join(outDir, "NOTICE"), `ogs — A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
+await writeFile(join(outDir, "NOTICE"), `OGSystem — A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
 Copyright 2026 Feng Zhou
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -632,10 +655,10 @@ await writeFile(join(outDir, ".gitattributes"), `* text=auto eol=lf
 `);
 await writeFile(join(outDir, "CITATION.cff"), `cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "ogs: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows"
+title: "OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows"
 version: 1.0.0
 license: Apache-2.0
-repository-code: "https://github.com/maplezhou13/ogs"
+repository-code: "https://github.com/maplezhou13/OGSystem"
 authors:
   - family-names: Zhou
     given-names: Feng
@@ -657,6 +680,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check pytest
       - run: pnpm install --frozen-lockfile
       - run: pnpm run verify:all
 `);
@@ -711,23 +738,21 @@ const RELEASE_MERMAID = [
   "```"
 ].join("\n");
 
-await writeFile(join(outDir, "README.md"), `# 🧩 ogs — A Contract-Based Runtime for Auditable Delivery
+await writeFile(join(outDir, "README.md"), `# 🧩 OGSystem — A Contract-Based Runtime for Auditable Delivery
 
 **Contract-based, auditable delivery for multi-role AI workflows.**
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
-
-
-- **Repository:** https://github.com/maplezhou13/ogs
+- **Repository:** https://github.com/maplezhou13/OGSystem
+- **Package:** \`ogs\` (\`1.0.0\`)
 - **License:** Apache-2.0
-- **Version:** 1.0.0
 
-> ogs turns “the agent said it is done” into “the repository proves it.”
+> OGSystem turns “the agent said it is done” into “the repository proves it.”
 
-## 🎯 Why ogs?
+## 🎯 Why OGSystem?
 
-| Problem in multi-role AI workflows | What ogs does |
+| Problem in multi-role AI workflows | What OGSystem does |
 | :--- | :--- |
+| Workflow defects waste model calls | Compiles and validates roles, joins, projections, and loop budgets before execution |
 | A role says “done” but tests fail | Publishes only after the declared checks pass |
 | A handoff points to an unverified version | Binds handoffs to commits and SHA-256 digests |
 | Parallel edits conflict or disappear | Isolates roles in Git Worktrees; joins explicitly |
@@ -756,7 +781,7 @@ stale-head scenarios are printed end to end.
 
 ## 🧱 Prerequisites
 
-Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** for the frozen five-task live-pilot oracle checks (\`benchmarks/run-live-pilot.mjs --dry-run\`) ; the dry-run fails early with an actionable message rather than recording empty test results when pytest is unavailable. Re-running the live ACP smoke test additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and CodeBuddy/WorkBuddy ACP (\`codebuddy --acp\`) credentials (not needed for \`verify:all\`, \`experiment:c-smoke\`, or the deterministic experiment commands).
+Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \`pytest\` is additionally required **only** to execute the frozen five-task Python oracles (\`benchmarks/run-live-pilot.mjs --dry-run\`); when \`pytest\` is not on \`PATH\`, \`--dry-run\` validates task manifests and oracle files statically, while live runs fail early rather than recording empty test results. Re-running the live ACP smoke test additionally requires your own DeepSeek Harness ACP (\`dsh --profile acp\`) and CodeBuddy/WorkBuddy ACP (\`codebuddy --acp\`) credentials (not needed for \`verify:all\`, \`experiment:c-smoke\`, or the deterministic experiment commands).
 
 ## ✅ What \`verify:all\` covers
 
@@ -775,8 +800,8 @@ To drive real models, configure ACP endpoints for \`deepseek-v4-flash\` and \`hy
 
 ## 🧱 Architecture at a glance
 
-ogs separates four concerns: workflow rules, per-role execution settings, repository operations, and
-evidence records. The same contract is enforced regardless of which harness executes a role.
+OGSystem separates four concerns: workflow rules, per-role execution settings, repository operations, and
+audit records. The same contract is enforced regardless of which harness executes a role.
 
 ${ARCHITECTURE_IMAGE}
 
@@ -857,7 +882,7 @@ flowchart LR
 | Path | Purpose |
 | :-- | :-- |
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map runtime |
-| \`benchmarks/run-live-pilot.mjs\` | Live ACP driver; the paper selects the C-only ten-unit smoke test (five tasks, two open-model endpoints, seed 1) |
+| \`benchmarks/run-live-pilot.mjs\` | Live ACP driver for the C-only ten-unit smoke test (five tasks, two open-model endpoints, seed 1) |
 ${hiddenRow}
 | \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
@@ -867,7 +892,7 @@ ${hiddenRow}
 | \`benchmarks/results/\` | C-only smoke summary, mixed-runtime smoke, gate-fault matrix, EFSM/sandbox evidence, and delivery snapshots |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, ${DECLARED_TEST_CASES} cases) |
-| \`docs/\` | Protocol specification and design-level invariant arguments, workspace contract |
+| \`schemas/\` | JSON Schema definitions for runtime contracts and configuration |
 
 ## ✅ Verification Summary
 
@@ -877,7 +902,7 @@ All deterministic verification suites and benchmark summaries are directly repro
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
 - **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **Real-Git protocol sandbox (3 arms)**: \`flat-dir\`, \`naive worktree\`, and \`full contract\`, driven by the real WorkspaceCoordinator; only the full-contract arm satisfies all 5 protocol properties (provenance, conflict fail-closed, stale-head CAS rejection, sticky failure, audit completeness). Run via \`pnpm experiment:protocol-sandbox\`.
-- **Deterministic gate-fault matrix**: seven existing EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
+- **Deterministic gate-fault matrix**: seven deterministic EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
 - **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit stopped at a merge conflict before release and was not published. This is a functional smoke test, not a failure-rate estimate or model comparison.
 - **Mixed-runtime smoke**: one C unit bound one role to DeepSeek Harness ACP and the other to Hy4 flash via CodeBuddy ACP; it published, passed the post-snapshot tests, recorded 4/4 audit dimensions, and attributed both backends. This is one smoke, not a benchmark.
 
@@ -896,247 +921,11 @@ pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summa
 pnpm experiment:fault-matrix           # rebuild the seven-case deterministic fault matrix
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
-Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` (not bundled). Recorded reports and summaries are provided so the paper table and fault matrix can be re-derived without model access. Earlier exploratory studies are not part of this release.
+Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` (not bundled). Recorded reports and summaries are provided so the smoke summary and fault matrix can be re-derived without model access. Earlier exploratory studies are not part of this release.
 
 ## 🔐 Integrity & Reproducibility
 
 Recorded benchmark logs normalize machine-specific temporary paths (\`<TMPDIR>/\`) so reports remain portable across operating systems; all content digests hash file contents rather than paths. Verify repository integrity cross-platform with \`pnpm run verify:manifest\` (or \`shasum -a 256 -c MANIFEST.sha256\` on POSIX).
-`);
-
-await writeFile(join(outDir, "README.zh-CN.md"), `# 🧩 ogs — 面向多角色 AI 工作流、支持可审计交付的契约化运行时
-
-**以契约为基础、可审计的多角色 AI 工作流交付层。**
-
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
-
-
-- **仓库：** https://github.com/maplezhou13/ogs
-- **许可证：** Apache-2.0
-- **版本：** 1.0.0
-
-> ogs 把“智能体说完成了”变成“仓库能证明它完成了”。
-
-## 🎯 为什么需要 ogs？
-
-| 多角色 AI 工作流中的问题 | ogs 的处理方式 |
-| :--- | :--- |
-| 角色报告完成，但测试失败 | 只有声明的检查全部通过才发布 |
-| 交接指向未经验证的版本 | 交接绑定 commit 与 SHA-256 摘要 |
-| 并行修改冲突或丢失 | 每个角色使用独立 Git Worktree，显式 Join |
-| 证据散落在智能体日志中 | 记录 commit、事件、检查与发布决策 |
-| 被单一平台锁定 | 每个角色可绑定不同 harness，但共用同一交付契约 |
-
-## ⚡ 快速开始（零 LLM 调用）
-
-\`\`\`bash
-pnpm install --frozen-lockfile
-pnpm run verify:all
-\`\`\`
-
-不需要 API key。首次 \`pnpm install\` 可能需要访问包仓库；依赖安装完成后，\`pnpm run verify:all\` 可离线运行且不调用任何模型。
-在本次记录环境中，完整验证约需 4 分钟（约 230 秒）。
-
-## 🎬 看它运行
-
-\`\`\`bash
-pnpm run demo:mock
-\`\`\`
-
-脚本化的 planner、implementer、reviewer 会在真实 Git Worktree 上完成一次端到端流程，
-并打印 approve、reject 与 stale-head 三种场景。
-
-## 🧱 前置条件
-
-Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 仅用于冻结任务的
-live-pilot oracle 检查；缺少 pytest 时 dry-run 会提前失败，而不是静默记录 0/0。
-重跑真实模型 smoke 还需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）与
-CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）凭据；离线验证不需要这些凭据。
-
-## 🧱 架构一览
-
-ogs 将关注点分为四层：工作流规则、角色执行设置、仓库操作与证据记录。无论角色由哪个 harness 执行，
-交付契约保持一致。
-
-${ARCHITECTURE_IMAGE}
-
-## 🔁 工作流语义：Join 与有界返工
-
-all-of Join 等待全部必需角色；quorum Join 在 K 个不同角色到达后继续。必需角色 skipped 会阻塞 all-of；
-failed 状态不可被后续事件覆盖；返工循环受声明的预算限制。
-
-${SEMANTICS_MERMAID}
-
-${REWORK_MERMAID}
-
-## 🚦 发布门禁
-
-发布是受控状态转移，不是进程退出的副作用。项目引用更新前失败，旧 head 保持不变；更新后失败进入显式
-reconciliation，而不是静默发布。
-
-${RELEASE_MERMAID}
-
-## ✅ 验证摘要
-
-- **${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES}** 运行时单元测试通过；
-- **3/3** 业务场景示例通过静态编译与契约校验；
-- **6/6** 确定性 EFSM 消融轨迹通过；
-- **3 臂真实 Git 协议沙箱**通过（flat-dir、naive worktree、full contract；仅完整契约臂满足 5/5 协议属性）；
-- **7/7** 确定性门禁故障矩阵通过（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
-- **9/10** C-only functional smoke test 通过：5 个任务 × DeepSeek-V4-Flash 与 Hy4 flash 两个 ACP endpoint；9 个发布并通过快照测试，1 个 Hy4 单元因合并冲突在发布前停止，未发布；审计字段与角色归属完整。该结果只支持功能 smoke，不用于估计失败率或比较模型。
-- **1 个 mixed-harness smoke**：task-01 中一个角色使用 DeepSeek Harness ACP，另一个使用 Hy4 flash CodeBuddy ACP；发布并通过快照测试，审计 4/4，角色归属同时包含两种后端。该结果只支持单次功能 smoke，不是 benchmark。
-
-## 📦 仓库结构
-
-| 路径 | 用途 |
-| :-- | :-- |
-| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
-| \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、确定性 EFSM/沙箱验证、fault matrix |
-| \`examples/\` | 3 个纯文本业务场景 |
-| \`tests/\` | 运行时单元测试（${DECLARED_TEST_CASES} 项） |
-| \`docs/\` | 协议规约、设计级不变量与工作区契约 |
-
-## 🔐 边界与不声称
-
-> [!WARNING]
-> Git Worktree 隔离的是工作目录，不是操作系统安全沙箱。发布门禁只检查声明的仓库/制品条件，
-> 不判断 AI 修改的语义正确性。9/10 只是固定任务集上的 C-only functional smoke，
-> 不用于估计失败率，也不是模型或 harness 优劣比较。
-
-## 🛠 常用命令
-
-\`\`\`bash
-pnpm run verify:all                  # 完整离线验证，零 LLM 调用
-pnpm run demo:mock                   # 脚本化三角色 Git 事务演示
-node benchmarks/summarize-c-smoke.mjs        # 重算 10-unit C smoke
-node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
-\`\`\`
-
-## 📚 论文与引用
-
-本仓库是 OGSystem 可复现实验与运行时实现。论文与引用信息见根目录 \`README.md\` 顶部的
-repository 链接，以及 \`docs/\` 下的协议规约与设计级不变量文档。
-
-## 📄 许可证
-
-Apache License 2.0。
-`);
-
-await writeFile(join(outDir, "README.zh-TW.md"), `# 🧩 ogs — 面向多角色 AI 工作流、支援可審計交付的契約化執行時
-
-**以契約為基礎、可審計的多角色 AI 工作流交付層。**
-
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
-
-
-- **倉庫：** https://github.com/maplezhou13/ogs
-- **授權：** Apache-2.0
-- **版本：** 1.0.0
-
-> ogs 把「智慧體說完成了」變成「倉庫能證明它完成了」。
-
-## 🎯 為什麼需要 ogs？
-
-| 多角色 AI 工作流中的問題 | ogs 的處理方式 |
-| :--- | :--- |
-| 角色回報完成，但測試失敗 | 只有宣告的檢查全部通過才發布 |
-| 交接指向未經驗證的版本 | 交接綁定 commit 與 SHA-256 摘要 |
-| 並行修改衝突或遺失 | 每個角色使用獨立 Git Worktree，顯式 Join |
-| 證據散落在智慧體日誌中 | 記錄 commit、事件、檢查與發布決策 |
-| 被單一平台鎖定 | 每個角色可綁定不同 harness，但共用同一交付契約 |
-
-## ⚡ 快速開始（零 LLM 呼叫）
-
-\`\`\`bash
-pnpm install --frozen-lockfile
-pnpm run verify:all
-\`\`\`
-
-不需要 API key。首次 \`pnpm install\` 可能需要存取套件倉庫；依賴安裝完成後，\`pnpm run verify:all\` 可離線執行且不呼叫任何模型。
-在本次記錄環境中，完整驗證約需 4 分鐘（約 230 秒）。
-
-## 🎬 看它執行
-
-\`\`\`bash
-pnpm run demo:mock
-\`\`\`
-
-腳本化的 planner、implementer、reviewer 會在真實 Git Worktree 上完成一次端到端流程，
-並印出 approve、reject 與 stale-head 三種情境。
-
-## 🧱 前置條件
-
-Node.js >= 20、pnpm 10、Git（含 Git LFS）。Python 3 + \`pytest\` 僅用於凍結任務的
-live-pilot oracle 檢查；缺少 pytest 時 dry-run 會提前失敗，而不是靜默記錄 0/0。
-重跑真實模型實驗還需要你自己的 DeepSeek Harness ACP（\`dsh --profile acp\`）與
-CodeBuddy/WorkBuddy ACP（\`codebuddy --acp\`）憑證；離線驗證不需要這些憑證。
-
-## 🧱 架構一覽
-
-ogs 將關注點分為四層：工作流規則、角色執行設定、倉庫操作與證據記錄。無論角色由哪個 harness 執行，
-交付契約保持一致。
-
-${ARCHITECTURE_IMAGE}
-
-## 🔁 工作流語意：Join 與有界返工
-
-all-of Join 等待全部必需角色；quorum Join 在 K 個不同角色到達後繼續。必需角色 skipped 會阻塞 all-of；
-failed 狀態不可被後續事件覆蓋；返工迴圈受宣告的預算限制。
-
-${SEMANTICS_MERMAID}
-
-${REWORK_MERMAID}
-
-## 🚦 發布門禁
-
-發布是受控狀態轉移，不是行程退出的副作用。專案引用更新前失敗，舊 head 保持不變；更新後失敗進入顯式
-reconciliation，而不是靜默發布。
-
-${RELEASE_MERMAID}
-
-## ✅ 驗證摘要
-
-- **${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES}** 執行時單元測試通過；
-- **3/3** 業務場景範例通過靜態編譯與契約校驗；
-- **6/6** 確定性 EFSM 消融軌跡通過；
-- **3 臂真實 Git 協議沙箱**通過（flat-dir、naive worktree、full contract；僅完整契約臂滿足 5/5 協議屬性）；
-- **7/7** 確定性門禁故障矩陣通過（digest、stale head、merge conflict、failed role、rework budget、crash/resume、illegal transition/path）；
-- **9/10** C-only functional smoke test 通過：5 個任務 × DeepSeek-V4-Flash 與 Hy4 flash 兩個 ACP endpoint；9 個發布並通過快照測試，1 個 Hy4 單元因合併衝突在發布前停止，未發布；審計欄位與角色歸屬完整。此結果只支持功能 smoke，不用於估計失敗率或比較模型。
-- **1 個 mixed-harness smoke**：task-01 中一個角色使用 DeepSeek Harness ACP，另一個使用 Hy4 flash CodeBuddy ACP；發布並通過快照測試，審計 4/4，角色歸屬同時包含兩種後端。此結果只支持單次功能 smoke，不是 benchmark。
-
-## 📦 倉庫結構
-
-| 路徑 | 用途 |
-| :-- | :-- |
-| \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map 執行時 |
-| \`benchmarks/\` | live ACP smoke、mixed-runtime smoke、確定性 EFSM/沙箱驗證、fault matrix |
-| \`examples/\` | 3 個純文字業務場景 |
-| \`tests/\` | 執行時單元測試（${DECLARED_TEST_CASES} 項） |
-| \`docs/\` | 協議規約、設計級不變量與工作區契約 |
-
-## 🔐 邊界與不聲稱
-
-> [!WARNING]
-> Git Worktree 隔離的是工作目錄，不是作業系統安全沙箱。發布門禁只檢查宣告的倉庫/製品條件，
-> 不判斷 AI 修改的語意正確性。9/10 只是固定任務集上的 C-only functional smoke，
-> 不用於估計失敗率，也不是模型或 harness 優劣比較。
-
-## 🛠 常用命令
-
-\`\`\`bash
-pnpm run verify:all                  # 完整離線驗證，零 LLM 呼叫
-pnpm run demo:mock                   # 腳本化三角色 Git 事務演示
-node benchmarks/summarize-c-smoke.mjs        # 重算 10-unit C smoke
-node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
-\`\`\`
-
-## 📚 論文與引用
-
-本倉庫是 OGSystem 的可複現實驗與執行時實作。論文與引用資訊見根目錄 \`README.md\` 頂部的
-repository 連結，以及 \`docs/\` 下的協議規約與設計級不變量文件。
-
-## 📄 授權
-
-Apache License 2.0。
 `);
 
 // 6b. Neutralize residual internal UI/tooling comments and identifiers in exported src/**/*.ts.
@@ -1153,8 +942,15 @@ const SRC_NEUTRALIZE_RULES = [
   ["STUDIO_SIMULATION_MODE_INVALID: Studio Simulation supports", "SIMULATION_MODE_INVALID: Simulation supports"],
   ['"studio_simulation"', '"simulation"'],
   ["VISUALIZER_BASIC_AUTH_", "BASIC_AUTH_"],
-  ["recorded via visualizer", "recorded via ui"],
-  ["Configure Role-to-Template bindings in Studio or this file.", "Configure Role-to-Template bindings in this file."]
+  ["recorded via visualizer", "recorded via review"],
+  ["Configure Role-to-Template bindings in Studio or this file.", "Configure Role-to-Template bindings in this file."],
+  ["Read-only conversation projection for Operate views.", "Read-only conversation projection for run inspection."],
+  ["Projects audit trail entries into UI-friendly stage snapshots.", "Projects audit trail entries into read-only stage snapshots."],
+  ["callers can still emit them for audit/UI.", "callers can still emit them for audit logs."],
+  ["the Harness UI must not offer a misleading", "the configuration surface must not offer a misleading"],
+  ["Flatten V2 persisted review payloads for legacy UI/state projections.", "Flatten V2 persisted review payloads for state projections."],
+  ["Reference to a project or TeamVersion-owned Harness Template.", "Reference to a project-owned Harness Template."],
+  ["Immutable TeamVersion asset directory", "Immutable versioned asset directory"]
 ];
 async function neutralizeExportedSrc(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -1180,11 +976,13 @@ const FORBIDDEN = [
   [/\/(?:Users|home)\/(?!maple\/private\/workspace\/data\.txt|operator(?:[\/\s"'`<>]|$))\S+/, "local home path"],
   [/[A-Za-z]:\\{1,2}Users\\{1,2}(?!operator(?:[\\\/\s"'`<>]|$))\S+/i, "Windows local home path"],
   [/\/(?:private\/)?var\/folders\//, "macOS temp path"],
-  [/(?<!github\.com\/)(?:maplezhou|Fredericzhou|orca\/workspaces)|github\.com\/maplezhou(?!13\/ogs\b)/i, "local identity handle"],
+  [/(?<!github\.com\/)(?:maplezhou|Fredericzhou|orca\/workspaces)|github\.com\/maplezhou(?!13\/OGSystem\b)/i, "local identity handle"],
   [/zhoufeng_nuaa|163\.com|0009-0009-6089-971X|orcid\.org/i, "personal email or ORCID identifier"],
-  [/\b(?:Studio|Visualizer|NL2MMD|Not included|commercial|proprietary|open-core)\b|team-site|tailnet|ogsystem-private|studio-authoring|imported\.agency|apps\/team|Team Site/i, "commercial or internal-layer marker"],
+  [/\b(?:Studio|Visualizer|NL2MMD|Not included|commercial|proprietary|open-core)\b|OGS_VIS_|Operate views|UI-friendly|team-site|tailnet|ogsystem-private|studio-authoring|imported\.agency|apps\/team|Team Site/i, "commercial or internal-layer marker"],
   [/ses_e1af[a-zA-Z0-9]+|01a1e50e-[a-zA-Z0-9-]+|msg_093c[a-zA-Z0-9]+/, "unredacted session/message ID"],
   [/127\.0\.0\.1:(?:52195|4173|4174|4177)|:(?:52195|4173|4174|4177)\b/, "local development port"],
+  [/gpt-?6-?(?:luna|astra)|gpt-5\.6[- ]sol/i, "internal dev model alias"],
+  [/\bgpt-[45]\d*(?:[.-](?:\d+|[a-z]+))?\b/i, "unreported commercial model identifier"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}/, "credential-like string"]
 ];
 const NON_AUTHOR_IDENTITY = /zhoufeng|nuaa|Feng Zhou/i;
@@ -1204,7 +1002,8 @@ async function scan(dir) {
     const ext = rel.includes(".") ? "." + rel.split(".").pop() : "";
     if (!TEXT_EXT.has(ext)) continue;
     const text = await readFile(p, "utf8");
-    for (const [re, label] of FORBIDDEN) {
+    for (const [re, label, skipPrefixes] of FORBIDDEN) {
+      if (skipPrefixes?.some((prefix) => rel.startsWith(prefix))) continue;
       const m = re.exec(text);
       if (m) leaks.push(`${rel}: ${label}: ${m[0].slice(0, 80)}`);
     }
@@ -1358,9 +1157,15 @@ if (values.archive) {
   await rm(zipPath, { force: true });
 
   console.log(`\n[-] Generating compressed archives in ${distDir}...`);
-  const tarRes = spawnSync("tar", ["-czf", tarPath, "-C", dirname(outDir), basename(outDir)], { stdio: "inherit" });
+  // MSYS/Git-Bash tar treats an absolute Windows path as host:path, so pack with paths relative to the parent directory.
+  const packDir = dirname(outDir);
+  const relOr = (abs) => {
+    const rel = relative(packDir, abs).split(sep).join("/");
+    return rel && !rel.startsWith("..") && !/^[a-zA-Z]:/.test(rel) ? rel : abs;
+  };
+  const tarRes = spawnSync("tar", ["-czf", relOr(tarPath), "-C", ".", basename(outDir)], { cwd: packDir, stdio: "inherit" });
   if (tarRes.status !== 0) { console.error("✗ tar failed"); process.exit(4); }
-  let zipRes = spawnSync("zip", ["-r", "-q", zipPath, basename(outDir)], { cwd: dirname(outDir), stdio: "inherit" });
+  let zipRes = spawnSync("zip", ["-r", "-q", relOr(zipPath), basename(outDir)], { cwd: packDir, stdio: "inherit" });
   if ((zipRes.error?.code === "ENOENT" || zipRes.status !== 0) && process.platform === "win32") {
     const psZip = [
       "Add-Type -AssemblyName System.IO.Compression",

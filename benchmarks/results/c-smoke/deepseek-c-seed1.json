@@ -27,9 +27,6 @@
     "task-05-cross-module-contract"
   ],
   "arms": [
-    "A",
-    "B1",
-    "B2",
     "C"
   ],
   "hiddenEvaluation": "post-arm independent evaluation",

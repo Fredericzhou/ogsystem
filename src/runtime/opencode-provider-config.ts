@@ -11,7 +11,6 @@ export type OpenCodeProviderConfig = Record<string, unknown> & {
 export function loadUserProvider(providerId: string, env: NodeJS.ProcessEnv = process.env): OpenCodeProviderConfig | undefined {
   const candidates = [
     env.OGS_OPENCODE_CONFIG,
-    resolve(homedir(), ".config", "opencode", "gpt6-luna-serve.json"),
     resolve(homedir(), ".config", "opencode", "opencode.json")
   ].filter((path): path is string => Boolean(path));
   for (const path of candidates) {

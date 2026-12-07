@@ -42,7 +42,7 @@ Run three passes so cross-references, citations, and PDF bookmarks settle cleanl
 ```powershell
 # Windows (MiKTeX)
 cd docs/paper/elsarticle-osp
-$pdflatex = "C:\Users\Airlia Loh\AppData\Local\Programs\MiKTeX\miktex\bin\x64\pdflatex.exe"
+$pdflatex = "pdflatex"  # resolved from PATH (MiKTeX or TeX Live)
 & $pdflatex -interaction=nonstopmode -halt-on-error main.tex
 & $pdflatex -interaction=nonstopmode -halt-on-error main.tex
 & $pdflatex -interaction=nonstopmode -halt-on-error main.tex

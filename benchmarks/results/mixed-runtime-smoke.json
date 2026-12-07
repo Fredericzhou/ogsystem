@@ -1,6 +1,6 @@
 {
   "protocolVersion": "v3-no-oracle-leakage",
-  "backend": "codex",
+  "backend": "dsh+codebuddy",
   "mixed": true,
   "conditionId": "C-Mixed-smoke",
   "roleExecution": {
@@ -17,12 +17,19 @@
   },
   "backendProfile": "dsh ACP + codebuddy ACP",
   "permissionMode": null,
-  "nativeToolPolicy": "Codex defaults under the existing pilot runner",
+  "nativeToolPolicy": [
+    "apply_patch",
+    "edit",
+    "glob",
+    "grep",
+    "read",
+    "write"
+  ],
   "testRunner": {
     "command": "python -m pytest",
     "pythonPathConfigured": false
   },
-  "model": "gpt-6-luna",
+  "model": "deepseek-v4-flash+hy4flash-free",
   "reasoningEffort": "default",
   "timeoutMs": 900000,
   "seed": "1",
@@ -38,8 +45,8 @@
     {
       "armId": "C",
       "taskId": "task-01-ledger-engine",
-      "backend": "codex",
-      "model": "gpt-6-luna",
+      "backend": "dsh+codebuddy",
+      "model": "deepseek-v4-flash+hy4flash-free",
       "reasoningEffort": "default",
       "wallTimeMs": 115381.7,
       "llmCalls": 2,

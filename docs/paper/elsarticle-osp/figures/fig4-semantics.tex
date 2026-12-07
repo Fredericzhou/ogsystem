@@ -20,8 +20,8 @@
       \draw[arr] (c) -- node[lbl, below left] {split} (b);
       \draw[arr] (a) -- node[lbl, above] {arrived} (j);
       \draw[arr] (b) -- node[lbl, below] {arrived} (j);
-      \draw[arr] (j) -- node[lbl, above] {all-of / quorum($K$)} (n);
-      \node[draw=black!35, rounded corners=2pt, fill=gray!4, align=left, font=\tiny\sffamily, inner sep=2pt, anchor=north west] at (-0.7,-2.35) {pending / arrived / skipped / failed; required skipped blocks all-of; failed sticky};
+      \draw[arr] (j) -- node[lbl, above] {\texttt{all\_of} / \texttt{quorum\_of}} (n);
+      \node[draw=black!35, rounded corners=2pt, fill=gray!4, align=left, font=\tiny\sffamily, inner sep=2pt, anchor=north west] at (-0.7,-2.35) {pending / arrived / skipped / failed; required skipped blocks all\_of; failed sticky};
     \end{tikzpicture}%
     }
   \end{minipage}\hfill
@@ -49,6 +49,6 @@
     \end{tikzpicture}%
     }
   \end{minipage}
-  \caption{Workflow semantics layered on the EFSM: (a) a parallel split with an all-of or quorum($K$) join; (b) a bounded rework loop. A required skipped role blocks an all-of join, a failed role is sticky, and the loop stops at \texttt{max}.}
+  \caption{Workflow semantics layered on the EFSM: (a) a parallel split with an \texttt{all\_of} or \texttt{quorum\_of} join; (b) a bounded rework loop. A required skipped branch blocks an \texttt{all\_of} join, a failed branch is sticky, and the loop stops at \texttt{max}.}
   \label{fig:semantics}
 \end{figure}

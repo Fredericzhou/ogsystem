@@ -1,13 +1,13 @@
 # OGSystem Stage A-Min (Minimal Experiment Artifact) 导出包隔离复现与脱敏审计报告
 
-> **报告时间 / Timestamp:** 2026-12-06T15:17:41.563Z
+> **报告时间 / Timestamp:** 2026-12-07T15:08:28.000Z
 > **验证类型 / Verification Type:** 导出包独立临时副本隔离复现 (Isolated Scratch Directory Clean-Room Verification)
 > **验证环境 / Environment:** Windows (Node.js v22.22.0, pnpm 10.33.2)
-> **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.62 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
+> **导出目录 / Clean Export Directory:** `dist\experiment-artifact-final` (2.50 MB, 保持纯净且与 MANIFEST.sha256 逐字节一致)
 > **产物压缩包 / Archives:**
->   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.69 MB, SHA-256: `4877bf019156328354f6d521d62e70344ae6a3f673e7e1f3cffa48c39c34ab81`)
->   - Zip: `dist/ogs-experiment-artifact.zip` (0.84 MB, SHA-256: `f4f4e95e29f8a64bc348854e0885f8a200ac157821475206475bf16142015319`)
-> **包含文件总数 / Total Exported Files:** 347 个文件
+>   - Tarball: `dist/ogs-experiment-artifact.tar.gz` (0.67 MB, SHA-256: `e010302b886f02de6565c08c0e27b719a5378127e20953018c2a0c15f05386a0`)
+>   - Zip: `dist/ogs-experiment-artifact.zip` (0.89 MB, SHA-256: `e4e70ee70753d28069398f63535ad8e334fb4ed0c0135d6cd589ea9bfe5b02f1`)
+> **包含文件总数 / Total Exported Files:** 329 个文件（另含 `MANIFEST.sha256` 共 330 个文件）
 > **清单记录 / Manifest File:** `dist/experiment-artifact-final/MANIFEST.sha256`
 
 ---
@@ -58,12 +58,12 @@
 
 ## 四、 执行耗时
 
-- `shasum -a 256 -c MANIFEST.sha256`: 6.5s
-- `pnpm install --frozen-lockfile`: 8.9s
-- `pnpm run build`: 2.1s
-- `run-node-tests.mjs` (238 项): 276.3s
-- `pnpm run test:examples` (3 个业务示例): 3.3s
-- `benchmarks/run-efsm-ablation.mjs`: 4.0s
-- `benchmarks/run-protocol-eval.mjs`: 20.5s
-- `benchmarks/run-live-pilot.mjs --dry-run`: 12.6s
-- **总端到端验证耗时**: 384.5 秒
+- `shasum -a 256 -c MANIFEST.sha256`: 6.4s
+- `pnpm install --frozen-lockfile`: 11.1s
+- `pnpm run build`: 3.0s
+- `run-node-tests.mjs` (238 项): 213.6s
+- `pnpm run test:examples` (3 个业务示例): 3.6s
+- `benchmarks/run-efsm-ablation.mjs`: 3.1s
+- `benchmarks/run-protocol-eval.mjs`: 14.5s
+- `benchmarks/run-live-pilot.mjs --dry-run`: 1.7s
+- **总端到端验证耗时**: 291.0 秒

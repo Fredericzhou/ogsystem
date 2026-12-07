@@ -28,14 +28,14 @@ const defaultArtifactRoot = resolve(repoRoot, "benchmarks", "results", "artifact
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((arg) => arg !== "--"),
   options: {
-    backend: { type: "string", default: "codex" },
+    backend: { type: "string", default: "dsh" },
     model: { type: "string" },
     mixed: { type: "boolean", default: false },
     "condition-id": { type: "string", default: "" },
     "planner-backend": { type: "string", default: "dsh" },
-    "worker-backend": { type: "string", default: "codex" },
+    "worker-backend": { type: "string", default: "codebuddy" },
     "dsh-model": { type: "string", default: "deepseek-v4-flash" },
-    "codex-model": { type: "string", default: "gpt-6-luna" },
+    "codex-model": { type: "string", default: process.env.OGS_CODEX_MODEL || "unconfigured" },
     "codebuddy-model": { type: "string", default: "hy4flash-free" },
     "codex-protocol": { type: "string", default: "cli" },
     "reasoning-effort": { type: "string", default: "" },
@@ -63,14 +63,14 @@ Usage:
   node benchmarks/run-live-pilot.mjs --mixed --task=task-01-ledger-engine --arm=C --seed=1 --out=benchmarks/results/mixed/v3-s1.json
 
 Options:
-  --backend=<codex|dsh|codebuddy>     Model execution backend (default: codex)
-  --model=<id>             Model ID (DSH: deepseek-v4-flash; CodeBuddy: hy4flash-free; Codex: gpt-6-luna)
+  --backend=<dsh|codebuddy|codex>     Model execution backend (default: dsh)
+  --model=<id>             Model ID (DSH: deepseek-v4-flash; CodeBuddy: hy4flash-free; Codex: from --codex-model)
   --mixed                  Bind the first role to --planner-backend and the rest to --worker-backend
   --condition-id=<id>     Label the report with a condition identifier for grouped replay
   --planner-backend=<x>   Mixed mode planner backend (default: dsh, ACP)
   --worker-backend=<x>    Mixed mode worker backend (default: codebuddy, ACP)
   --dsh-model=<id>        Mixed mode DSH model (default: deepseek-v4-flash)
-  --codex-model=<id>      Mixed mode Codex model (default: gpt-6-luna)
+  --codex-model=<id>      Codex model ID (no default; set it yourself or via OGS_CODEX_MODEL)
   --codebuddy-model=<id>  Mixed mode CodeBuddy model (default: hy4flash-free)
   --codex-protocol=<x>    Codex protocol for non-mixed runs (default: cli); mixed forces app-server
   --reasoning-effort=<x>  Override reasoning level (default: harness default)
@@ -93,11 +93,14 @@ const SEED = String(values.seed);
 const BACKEND = values.backend;
 const DEFAULT_MODEL_BY_BACKEND = {
   dsh: "deepseek-v4-flash",
-  codex: "gpt-6-luna",
+  codex: process.env.OGS_CODEX_MODEL || "unconfigured",
   codebuddy: "hy4flash-free"
 };
 const MODEL = values.model || DEFAULT_MODEL_BY_BACKEND[BACKEND];
 if (!MODEL) throw new Error(`Unsupported backend: ${BACKEND}`);
+if (BACKEND === "codex" && MODEL === "unconfigured") {
+  throw new Error("The Codex backend needs an explicit model via --codex-model or OGS_CODEX_MODEL; the reported runs use the ACP backends.");
+}
 const artifactRoot = values["artifact-dir"] ? resolve(repoRoot, values["artifact-dir"]) : defaultArtifactRoot;
 const PYTHON_EXECUTABLE = values.python || "";
 const PYTHON_PATH = values["python-path"] || "";
@@ -117,10 +120,19 @@ const CODEBUDDY_PERMISSION_MODE = process.env.OGS_CODEBUDDY_PERMISSION_MODE?.tri
 
 function modelFor(backend) {
   if (backend === "dsh") return values["dsh-model"] || (BACKEND === "dsh" ? MODEL : "deepseek-v4-flash");
-  if (backend === "codex") return values["codex-model"] || (BACKEND === "codex" ? MODEL : "gpt-6-luna");
+  if (backend === "codex") return values["codex-model"] || (BACKEND === "codex" ? MODEL : DEFAULT_MODEL_BY_BACKEND.codex);
   if (backend === "codebuddy") return values["codebuddy-model"] || (BACKEND === "codebuddy" ? MODEL : "hy4flash-free");
   throw new Error(`Unsupported backend: ${backend}`);
 }
+
+const ACP_TOOL_POLICY = ["apply_patch", "edit", "glob", "grep", "read", "write"];
+function toolPolicyFor(backend) {
+  return backend === "dsh" || backend === "codebuddy"
+    ? ACP_TOOL_POLICY
+    : "Codex defaults under the pilot runner";
+}
+const REPORT_BACKEND = MIXED ? `${PLANNER_BACKEND}+${WORKER_BACKEND}` : BACKEND;
+const REPORT_MODEL = MIXED ? `${modelFor(PLANNER_BACKEND)}+${modelFor(WORKER_BACKEND)}` : MODEL;
 
 function roleExecution(index, reconciler = false) {
   if (!MIXED) {
@@ -416,6 +428,17 @@ async function runPytest(deliveredDir, testPath) {
   }
 }
 
+async function isPytestAvailable() {
+  const command = PYTHON_COMMAND || "pytest";
+  const args = PYTHON_COMMAND ? ["-m", "pytest", "--version"] : ["--version"];
+  try {
+    await execFile(command, args, { timeout: 30_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function assertPytestAvailable() {
   const command = PYTHON_COMMAND || "pytest";
   const args = PYTHON_COMMAND ? ["-m", "pytest", "--version"] : ["--version"];
@@ -468,7 +491,7 @@ async function persistSnapshot(sourceDir, targetDir) {
 
 function armBase(armId, task, wallTimeMs) {
   return {
-    armId, taskId: task.taskId, backend: BACKEND, model: MODEL, reasoningEffort: REASONING_EFFORT || "default",
+    armId, taskId: task.taskId, backend: REPORT_BACKEND, model: REPORT_MODEL, reasoningEffort: REASONING_EFFORT || "default",
     wallTimeMs: Number(wallTimeMs.toFixed(1)), llmCalls: 0, roleRuns: [],
     mergeStatus: "not_applicable", releaseStatus: "not_applicable", failureCode: null,
     claimedComplete: false, visibleTestResult: null, hiddenTestResult: null,
@@ -720,7 +743,6 @@ async function evaluateHidden(results, taskMap) {
 async function main() {
   const selected = await loadTasks();
   if (!selected.length) throw new Error(`No matching tasks found for --task=${values.task}`);
-  await assertPytestAvailable();
   if (!["codex", "dsh", "codebuddy"].includes(BACKEND)) throw new Error(`Unsupported backend: ${BACKEND}`);
   if (BACKEND === "codex" && !["cli", "app-server"].includes(CODEX_PROTOCOL)) throw new Error(`Unsupported Codex protocol: ${CODEX_PROTOCOL}`);
   if (MIXED) {
@@ -729,8 +751,22 @@ async function main() {
     if (PLANNER_BACKEND === WORKER_BACKEND) {
       throw new Error("--mixed requires two different backends");
     }
+    for (const backend of [PLANNER_BACKEND, WORKER_BACKEND]) {
+      if (modelFor(backend) === "unconfigured") {
+        throw new Error("A Codex role in --mixed needs an explicit model via --codex-model or OGS_CODEX_MODEL; the reported runs use the ACP backends.");
+      }
+    }
   }
   if (values["dry-run"]) {
+    if (!PYTHON_COMMAND && !(await isPytestAvailable())) {
+      for (const { task, taskDir } of selected) {
+        await readFile(join(taskDir, task.visibleTestFile), "utf8");
+        await readFile(join(taskDir, task.hiddenTestFile), "utf8");
+      }
+      console.log(`[DRY-RUN] pytest not found on PATH; validated ${selected.length}/${selected.length} frozen task manifests and oracle files statically (install pytest or pass --python to execute Python tests).`);
+      return;
+    }
+    await assertPytestAvailable();
     let backendVersion = "unavailable (skipped in --dry-run)";
     if (BACKEND === "codex") {
       try { backendVersion = (await execFile("codex", ["--version"])).stdout.trim(); }
@@ -779,7 +815,7 @@ async function main() {
     artifactPath: result.artifactPath ? relative(repoRoot, result.artifactPath).split(sep).join("/") : null
   }));
   const report = {
-    protocolVersion: "v3-no-oracle-leakage", backend: BACKEND,
+    protocolVersion: "v3-no-oracle-leakage", backend: REPORT_BACKEND,
     mixed: MIXED,
     conditionId: CONDITION_ID || null,
     roleExecution: MIXED
@@ -791,14 +827,14 @@ async function main() {
     backendProfile: MIXED
       ? `${PLANNER_BACKEND} ACP + ${WORKER_BACKEND} ACP`
       : (BACKEND === "dsh" ? "dsh --profile acp" : BACKEND === "codebuddy" ? `codebuddy --acp --permission-mode ${CODEBUDDY_PERMISSION_MODE}` : "codex exec"),
-    permissionMode: BACKEND === "codebuddy" ? CODEBUDDY_PERMISSION_MODE : null,
-    nativeToolPolicy: BACKEND === "codebuddy"
-      ? ["apply_patch", "edit", "glob", "grep", "read", "write"]
-      : BACKEND === "dsh"
-        ? ["apply_patch", "edit", "glob", "grep", "read", "write"]
-        : "Codex defaults under the existing pilot runner",
+    permissionMode: MIXED ? null : (BACKEND === "codebuddy" ? CODEBUDDY_PERMISSION_MODE : null),
+    nativeToolPolicy: MIXED
+      ? (JSON.stringify(toolPolicyFor(PLANNER_BACKEND)) === JSON.stringify(toolPolicyFor(WORKER_BACKEND))
+          ? toolPolicyFor(PLANNER_BACKEND)
+          : { [PLANNER_BACKEND]: toolPolicyFor(PLANNER_BACKEND), [WORKER_BACKEND]: toolPolicyFor(WORKER_BACKEND) })
+      : toolPolicyFor(BACKEND),
     testRunner: PYTHON_EXECUTABLE ? { command: "python -m pytest", pythonPathConfigured: Boolean(PYTHON_PATH) } : { command: "pytest", pythonPathConfigured: false },
-    model: MODEL, reasoningEffort: REASONING_EFFORT || "default",
+    model: REPORT_MODEL, reasoningEffort: REASONING_EFFORT || "default",
     timeoutMs: TIMEOUT_MS, seed: SEED, tasks: selected.map(({ task }) => task.taskId), arms: selectedArms,
     hiddenEvaluation: "post-arm independent evaluation", timestamp: new Date().toISOString(), results: serializedResults
   };

@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Deterministic fault matrix used as software verification (zero LLM calls). Rows come from existing traces in \texttt{efsm-ablation.json} and \texttt{protocol-sandbox.json}. The last column records the observed fail-closed result. The matrix is not a live ablation and does not characterize model behaviour.}
+  \caption{Deterministic fault matrix used as software verification (zero LLM calls). Rows are reproduced offline from \texttt{gate-fault-matrix.json}, with the underlying traces in \texttt{efsm-ablation.json} and \texttt{protocol-sandbox.json}. The matrix is not a live ablation and does not characterize model behaviour.}
   \label{tab:faults}
   \small
   \setlength{\tabcolsep}{3.5pt}
@@ -15,9 +15,9 @@
     \addlinespace[1pt]
     Merge conflict on shared path & Withhold & \texttt{conflictFailClosed=true}; canonical head unchanged \\
     \addlinespace[1pt]
-    Required role fails & Sticky failure & \texttt{stickyFailPreserved=true}; downstream not ready \\
+    Required role fails & Sticky failure & \texttt{stickyFailPreserved=true} (protocol sandbox); downstream not ready \\
     \addlinespace[1pt]
-    Rework budget exceeded & Bounded stop & loop terminates after the declared budget; no unbounded retry \\
+    Rework budget exceeded & Bounded stop & terminates after the declared budget (2 attempts; ungated arm retried 100 without terminating) \\
     \addlinespace[1pt]
     Crash during publication & No duplicate & resume records one publication; no duplicate publication \\
     \addlinespace[1pt]

@@ -49,21 +49,16 @@ if (values.help) {
 OGSystem V2 Real-Sandbox Protocol & Overhead Benchmark Harness
 Usage:
   node benchmarks/run-protocol-eval.mjs --mode=sandbox [--json] [--latex]
-  node benchmarks/run-protocol-eval.mjs --mode=live-llm --model=gpt-6-luna
 
 Modes:
   sandbox   Execute real temporary Git repos & compiled OGS V2 WorkspaceCoordinator
             primitives across B1 (Flat-Dir), B2 (Naive Worktree), and C (OGS V2).
-  live-llm  Reserved live-model Pilot runner pinned to gpt-6-luna (Codex backend).
 `);
   process.exit(0);
 }
 
 if (values.mode !== "sandbox" && values.mode !== "deterministic") {
-  console.error(
-    `[EVAL] Live-LLM mode (model=${values.model}) requires a frozen paper-eval Git tag and active Codex/OpenCode session.\n` +
-    `       Run with --mode=sandbox to execute the zero-cost real-Git protocol & overhead benchmark.`
-  );
+  console.error(`[EVAL] Unsupported mode "${values.mode}". Run with --mode=sandbox to execute the zero-LLM real-Git protocol benchmark.`);
   process.exit(2);
 }
 
@@ -329,7 +324,7 @@ async function main() {
   console.log("\n===============================================================================================");
   console.log("  OGSYSTEM V2 REAL-GIT SANDBOX PROTOCOL & OVERHEAD BENCHMARK");
   console.log("  Execution: Real Temp Git Repos + Compiled WorkspaceCoordinator (Zero LLM API Cost)");
-  console.log(`  Pinned Live-LLM Target Model: ${values.model} (Codex Backend)`);
+  console.log("  Mode: Deterministic Zero-LLM Git Sandbox (3 Arms × 4 Stress Scenarios)");
   console.log("===============================================================================================\n");
 
   console.log("| Arm | Configuration | Provenance & Release | Conflict Fail-Closed | Stale-Head CAS Reject | Sticky-Fail Join | Audit Dims (/5) | Wall Time (ms) |");

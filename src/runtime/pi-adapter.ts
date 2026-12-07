@@ -257,7 +257,7 @@ export async function discoverConfiguredPiModels(reasoning?: ReasoningCapability
 
 /**
  * Pi resolves bare model names across every configured provider. A Harness
- * model may stay backend-local (for example `gpt-6-luna`), but the adapter
+ * model may stay backend-local (for example `deepseek-v4-flash`), but the adapter
  * must pass the provider-qualified ID required by Pi when one is configured.
  */
 export async function resolvePiModelId(modelId?: string): Promise<string | undefined> {
