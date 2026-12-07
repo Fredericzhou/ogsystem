@@ -149,7 +149,7 @@ The merge operator $\sqcup$ satisfies:
 Direct exhaustive check over the 16 entries of Table~\ref{tab:join-lattice} (mirrored in \texttt{buildJoinSourceStatus} precedence $\texttt{failed} > \texttt{skipped} > \texttt{arrived} > \texttt{pending}$). Because \texttt{previous === "failed" || next === "failed"} is evaluated first, failure absorption holds unconditionally. For $\texttt{previous} \in \{\texttt{arrived}, \texttt{skipped}\}$ and $\texttt{next} \neq \texttt{failed}$, \texttt{mergeJoinSourceStatus} returns \texttt{previous}, preserving monotonic resolution.
 \end{designarg}
 
-\noindent\emph{Implementation reference:} \texttt{mergeJoinSourceStatus} and \texttt{buildJoinSourceStatus} in \texttt{src/runtime/graph-mode-registry.ts}; verified exhaustively in \texttt{tests/join-source-snapshot.test.mjs}.
+\noindent\emph{Implementation reference:} \texttt{mergeJoinSourceStatus} and \texttt{buildJoinSourceStatus} in \texttt{src/runtime/graph-mode-registry.ts}; exercised in the deterministic \texttt{sticky-failed-join} trace (\texttt{benchmarks/run-efsm-ablation.mjs}) and the development test \texttt{tests/join-source-snapshot.test.mjs}.
 
 \section{Workspace Isolation and Expected-Head CAS Consistency}
 \label{sec:cas}
