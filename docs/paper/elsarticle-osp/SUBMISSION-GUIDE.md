@@ -15,7 +15,7 @@ Rules below were verified against the official Elsevier OSP article template (`s
 
 | Verified rule | Manuscript state |
 | :--- | :--- |
-| Sections 1–5 body text: max 6 pages **excluding metadata, tables, figures, references**; 4,000-word limit, with the word limit prioritized over page count | Word-limit compliant. Measured Sections 1–5 text plus headings totals ~2,665 words against the 4,000-word limit. The built PDF has 8 pages: Sections 1–5 conclude near the top of page 7, Declarations and references begin on page 7, and the remaining references finish on page 8. The 3 figures, 4 tables, software metadata, and references included in that physical page count are excluded by the template's page-limit rule |
+| Sections 1–5 body text: max 6 pages **excluding metadata, tables, figures, references**; 4,000-word limit, with the word limit prioritized over page count | Word-limit compliant. Measured Sections 1–5 text plus headings totals ~2,705 words against the 4,000-word limit. The built PDF has 8 pages: Sections 1–5 conclude near the top of page 7, Declarations and references begin on page 7, and the remaining references finish on page 8. The 3 figures, 4 tables, software metadata, and references included in that physical page count are excluded by the template's page-limit rule |
 | Five mandatory templated sections: `Motivation and significance`, `Software description` (with `Software architecture`, `Software functionalities`, optional `Sample code snippets analysis`), `Illustrative examples`, `Impact`, `Conclusions` | `main.tex` uses these names; §2 has exactly the two named subsections and §4 holds evaluation, reuse impact, and threats |
 | Required Software Metadata block placed after Keywords, before Section 1 | Placed immediately after `\end{frontmatter}` as Table 1 |
 | GitHub repositories only in the Metadata Table | `C2` points to the public `v1.0.0` tree on GitHub; no other repository host is cited |
@@ -23,7 +23,7 @@ Rules below were verified against the official Elsevier OSP article template (`s
 | Abstract ca. 100 words | **185 words** — the one measurable deviation; compress before submission only if the author accepts losing the fail-closed/join wording |
 | Keywords: maximum of six | Exactly six |
 | Figures: maximum of six | Three, each cited from the prose |
-| Numbered reference style | Manual `thebibliography`, numbered and cited in strict first-appearance order [1]–[13] |
+| Numbered reference style | Manual `thebibliography`, numbered and cited in strict first-appearance order [1]–[14] |
 
 ---
 
