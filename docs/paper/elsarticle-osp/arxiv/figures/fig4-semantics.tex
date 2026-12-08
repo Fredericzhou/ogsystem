@@ -1,54 +1,66 @@
 \begin{figure}[!htbp]
   \centering
-  \begin{minipage}[t]{0.48\linewidth}
+  \begin{minipage}[t]{0.52\linewidth}
     \centering
     {\scriptsize\sffamily\textbf{(a) Parallel split and join}}\\[2pt]
-    \resizebox{0.92\linewidth}{!}{%
+    \resizebox{0.96\linewidth}{!}{%
     \begin{tikzpicture}[
       >=Stealth,
       font=\scriptsize\sffamily,
-      state/.style={draw=black!70, rounded corners=3pt, fill=blue!5, minimum width=2.1cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      role/.style={draw=black!75, rounded corners=3pt, fill=blue!6, minimum width=2.0cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      gate/.style={diamond, aspect=1.75, draw=orange!60!black, fill=orange!10, inner sep=2pt, align=center, line width=0.65pt},
       arr/.style={->, thick, black!80},
       lbl/.style={font=\tiny\sffamily, align=center, fill=white, inner sep=1pt}
     ]
-      \node[state] (c) at (0,0) {Coordinator};
-      \node[state] (a) at (2.7,1.25) {Reviewer A};
-      \node[state] (b) at (2.7,-1.25) {Reviewer B};
-      \node[state] (j) at (5.4,0) {Join};
-      \node[state] (n) at (8.1,0) {Next role};
-      \draw[arr] (c) -- node[lbl, above left] {split} (a);
-      \draw[arr] (c) -- node[lbl, below left] {split} (b);
-      \draw[arr] (a) -- node[lbl, above] {arrived} (j);
-      \draw[arr] (b) -- node[lbl, below] {arrived} (j);
-      \draw[arr] (j) -- node[lbl, above] {\texttt{all\_of} / \texttt{quorum\_of}} (n);
-      \node[draw=black!35, rounded corners=2pt, fill=gray!4, align=left, font=\tiny\sffamily, inner sep=2pt, anchor=north west] at (-0.7,-2.35) {pending / arrived / skipped / failed; required skipped blocks all\_of; failed sticky};
+      \node[role] (c) at (0,0) {Coordinator};
+      \node[role] (a) at (2.8,1.25) {Reviewer A};
+      \node[role] (b) at (2.8,-1.25) {Reviewer B};
+      \node[gate] (j) at (5.6,0) {Join gate};
+      \node[role] (n) at (9.3,0) {Next role};
+      \draw[arr] (c) -- node[lbl, above left] {\texttt{READY} (split)} (a);
+      \draw[arr] (c) -- node[lbl, below left] {\texttt{READY} (split)} (b);
+      \draw[arr] (a) -- node[lbl, above right] {\texttt{READY}} (j);
+      \draw[arr] (b) -- node[lbl, below right] {\texttt{READY}} (j);
+      \draw[arr] (j) -- node[lbl, above=2pt] {[\texttt{all\_of} /\\\texttt{quorum\_of}]} (n);
     \end{tikzpicture}%
     }
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.48\linewidth}
+  \begin{minipage}[t]{0.45\linewidth}
     \centering
     {\scriptsize\sffamily\textbf{(b) Bounded rework loop}}\\[2pt]
-    \resizebox{0.92\linewidth}{!}{%
+    \resizebox{0.94\linewidth}{!}{%
     \begin{tikzpicture}[
       >=Stealth,
       font=\scriptsize\sffamily,
-      state/.style={draw=black!70, rounded corners=3pt, fill=blue!5, minimum width=2.1cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      role/.style={draw=black!75, rounded corners=3pt, fill=blue!6, minimum width=2.0cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      pub/.style={draw=green!45!black, rounded corners=3pt, fill=green!10, double, double distance=1.1pt, minimum width=2.0cm, minimum height=0.68cm, align=center, line width=0.6pt},
+      fail/.style={draw=red!55!black, rounded corners=3pt, fill=red!8, double, double distance=1.1pt, minimum width=2.0cm, minimum height=0.68cm, align=center, line width=0.6pt},
       arr/.style={->, thick, black!80},
       loop/.style={->, thick, dashed, red!60!black},
       lbl/.style={font=\tiny\sffamily, align=center, fill=white, inner sep=1pt}
     ]
-      \node[state] (c) at (0,0) {Coordinator};
-      \node[state] (j) at (3.8,0) {Judge};
-      \node[state] (p) at (7.4,1.6) {Published};
-      \node[state] (f) at (7.4,-1.6) {Withheld};
-      \draw[arr] (c) -- node[lbl, above] {roles} (j);
-      \draw[arr] (j) -- node[lbl, above] {READY} (p);
-      \draw[arr] (j) -- node[lbl, below] {FAILED / max} (f);
-      \draw[loop] (j.north) .. controls (3.0,1.4) and (0.8,1.4) .. (c.north);
-      \node[lbl] at (1.9,1.55) {rework if $i<\mathit{max}$};
+      \node[role] (c) at (0,0) {Coordinator};
+      \node[role] (j) at (3.7,0) {Judge};
+      \node[pub]  (p) at (7.5,1.45) {Published};
+      \node[fail] (f) at (7.5,-1.45) {Withheld};
+      \draw[arr] (c) -- node[lbl, above] {\texttt{READY}} (j);
+      \draw[arr] (j) -- node[lbl, above left] {\texttt{READY}} (p);
+      \draw[arr] (j) -- node[lbl, below left] {\texttt{FAILED} / [$i \ge \mathit{max}$]} (f);
+      \draw[loop] (j.north) .. controls (2.9,1.35) and (0.8,1.35) .. (c.north);
+      \node[lbl] at (1.85,1.52) {\texttt{NEEDS\_REWORK} [$i<\mathit{max}$] / $i{\mathrel{+}{=}}1$};
     \end{tikzpicture}%
     }
-  \end{minipage}
-  \caption{Workflow semantics layered on the EFSM: (a) a parallel split with an \texttt{all\_of} or \texttt{quorum\_of} join; (b) a bounded rework loop. A required skipped branch blocks an \texttt{all\_of} join, a failed branch is sticky, and the loop stops at \texttt{max}.}
+  \end{minipage}\\[3pt]
+  \fcolorbox{black!30}{gray!4}{%
+    \begin{minipage}{0.96\linewidth}
+      \scriptsize\sffamily
+      \textbf{Explicit EFSM $(S,\Sigma,V,\delta)$:}
+      $S$: compiled role nodes (\texttt{ExecutionPlan}/\texttt{SemanticIR});\quad
+      $\Sigma$: closed events (\texttt{START}, \texttt{READY}, \texttt{NEEDS\_REWORK}, \texttt{FAILED});\\
+      $V$: \texttt{GraphState} branch table (\texttt{pending}/\texttt{arrived}/\texttt{skipped}/\texttt{failed}; required skipped blocks \texttt{all\_of}; \texttt{failed} sticky) \& loop counters ($i$);\quad
+      $\delta$: guarded transitions (\texttt{all\_of}/\texttt{quorum\_of} joins, \texttt{wouldExceedLoopBudget}).
+    \end{minipage}%
+  }
+  \caption{Workflow semantics layered on the explicit EFSM (using standard \texttt{event [guard] / action} notation aligned with Listing~\ref{lst:contract}): (a) a parallel split with an \texttt{all\_of} or \texttt{quorum\_of} join guard; (b) a bounded rework loop. Blue boxes denote roles, the diamond denotes the join gate, and double-bordered nodes denote terminal release outcomes (matching Fig.~\ref{fig:release}).}
   \label{fig:semantics}
 \end{figure}
