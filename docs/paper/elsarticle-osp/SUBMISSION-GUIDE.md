@@ -15,7 +15,7 @@ Rules below were verified against the official Elsevier OSP article template (`s
 
 | Verified rule | Manuscript state |
 | :--- | :--- |
-| Sections 1–5 body text: max 6 pages **excluding metadata, tables, figures, references**; 4,000-word limit, with the word limit prioritized over page count | Word-limit compliant. Measured Sections 1–5 text plus headings totals ~2,340 words against the 4,000-word limit. The built PDF has 8 pages: Sections 1–5 conclude near the top of page 7, Declarations and references begin on page 7, and the remaining references finish on page 8. The 3 figures, 4 tables, software metadata, and references included in that physical page count are excluded by the template's page-limit rule |
+| Sections 1–5 body text: max 6 pages **excluding metadata, tables, figures, references**; 4,000-word limit, with the word limit prioritized over page count | Word-limit compliant. Measured Sections 1–5 text plus headings totals ~2,480 words (2,476) against the 4,000-word limit. The built PDF has 8 pages: Sections 1–5 conclude near the top of page 7, Declarations and references begin on page 7, and the remaining references finish on page 8. The 3 figures, 4 tables, software metadata, and references included in that physical page count are excluded by the template's page-limit rule |
 | Five mandatory templated sections: `Motivation and significance`, `Software description` (with `Software architecture`, `Software functionalities`, optional `Sample code snippets analysis`), `Illustrative examples`, `Impact`, `Conclusions` | `main.tex` uses these names; §2 has exactly the two named subsections and §4 holds evaluation, reuse impact, and threats |
 | Required Software Metadata block placed after Keywords, before Section 1 | Placed immediately after `\end{frontmatter}` as Table 1 |
 | GitHub repositories only in the Metadata Table | `C2` points to the public `v1.0.0` tree on GitHub; no other repository host is cited |
@@ -50,10 +50,10 @@ Rules below were verified against the official Elsevier OSP article template (`s
 
 ## 4. Planned Staged Release & Submission Workflow (Current Plan)
 
-Current status — the refreshed clean-room source, reported experiment records, and integrity manifest are prepared locally; public release and preservation are pending:
+Current status — the refreshed clean-room `v1.0.0` tag (`299d673b`) is pushed and verified on `maplezhou13/OGSystem`; public visibility and Zenodo preservation DOI remain pending:
 
-1. **Stage 1 — Freeze the evaluated software (local export done):** The `v1.0.0` capsule carries the 9/10 full-contract smoke reports, the mixed-harness report, seven deterministic EFSM scenarios, and the eight-case aggregated fault matrix. The final clean-room commit is pinned in C2.
-2. **Stage 2 — Public release and preservation (pending author acceptance):** Push the clean-room commit and the explicitly authorized replacement `v1.0.0` tag, confirm GitHub Actions passes on `ubuntu-latest` and `windows-latest`, make the repository public, and publish the `v1.0.0` Release. Deposit that identical tag archive in Zenodo, enter its Version DOI in C3, and treat the public tag as immutable thereafter.
+1. **Stage 1 — Freeze and push the evaluated software (done):** The `v1.0.0` tag (`commit 299d673bdd54dc881cb2334af0a439abda1da044`, pinned in C2) carries the 9/10 full-contract smoke reports, the mixed-harness report, seven deterministic EFSM scenarios, the eight-case aggregated fault matrix, and `MANIFEST.sha256` (329/329 verified on fresh clone).
+2. **Stage 2 — Public release and preservation (next):** Confirm GitHub Actions passes on `ubuntu-latest` and `windows-latest`, switch the repository to public, and publish the `v1.0.0` Release. Deposit that identical tag archive in Zenodo, enter its Version DOI in C3, and treat the public tag as immutable thereafter.
 3. **Stage 3 — arXiv Preprint (Public Code):** Upload the arXiv source package only after the public tag and C2/C3 links resolve; code remains outside the arXiv LaTeX package.
 4. **Stage 4 — SCICO OSP Submission:** Submit against the public repository; disclose the arXiv identifier once assigned, and keep the verified tag archive as the review backup.
 5. **Stage 5 — Camera-Ready:** Update the journal reference/DOI in arXiv `v2` and any final metadata.

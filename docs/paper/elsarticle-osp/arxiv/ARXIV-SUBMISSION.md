@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-8 pages, 3 figures, 4 tables. Evaluation: a ten-unit full-contract functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 blocked on a parallel merge conflict), plus a one-unit mixed-harness ACP smoke (DeepSeek Harness ACP + CodeBuddy ACP) and an eight-case deterministic gate-fault matrix. The public v1.0.0 tag is both the software release and reproducibility capsule, including the live reports and deterministic traces.
+8 pages, 3 figures, 4 tables, 2 listings. Evaluation: a ten-unit full-contract functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 blocked on a parallel merge conflict), plus a one-unit mixed-harness ACP smoke (DeepSeek Harness ACP + CodeBuddy ACP) and an eight-case deterministic gate-fault matrix. The public v1.0.0 tag is both the software release and reproducibility capsule, including the live reports and deterministic traces.
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*
