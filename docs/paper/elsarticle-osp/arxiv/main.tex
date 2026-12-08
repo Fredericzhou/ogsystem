@@ -104,14 +104,14 @@ This paper uses \emph{role} for a stable responsibility seat, \emph{handoff} for
 
 Figure~\ref{fig:layers} shows the four layers; the separation assigns every change to the authoritative repository to one execution layer, and the runtime checks below enforce the contract.
 
-\ospinput{figures}{fig1-architecture}
-
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \item \textbf{Workflow rules} define the collaboration contract: roles, allowed transitions, explicit join policies, authorized handoff fields, and rework limits (\texttt{schemas/contract-v2.schema.json}, \texttt{src/runtime/compiler.ts}, and \texttt{semantic-ir.ts}).
   \item \textbf{Role execution settings} bind each role independently to a harness, model, and execution environment, allowing one workflow to mix agent platforms under a single delivery contract (\texttt{policy-contract-loader.ts}, \texttt{execution-plan.ts}, and \texttt{model-backend-registry.ts}).
   \item \textbf{Repository operations} own all repository mutations: isolating per-role workspaces, integrating candidate changes, and serving as the sole authority permitted to update the project reference or publish a release (\texttt{git-collaboration.ts}, \texttt{workspace-coordinator.ts}, \texttt{workspace-lock.ts}, and \texttt{workspace-release.ts}).
   \item \textbf{Audit records} link role commits, content digests, workflow events, and release decisions for post-run inspection without model-generated explanations (\texttt{audit-recorder.ts}, \texttt{run-artifacts.ts}, and \texttt{workspace-event-types.ts}).
 \end{itemize}
+
+\ospinput{figures}{fig1-architecture}
 
 The implementation keeps workflow checks and repository operations separate from model adapters; version, license, platform, and package metadata appear in Table~\ref{tab:metadata}. The runtime uses LangGraph for workflow stepping and provides adapters for model execution. Git operations remain local to the project workspace. All four layers---workflow rules, role execution settings, repository operations, and audit records---are contained in the public \texttt{v1.0.0} source under the Apache-2.0 license (Table~\ref{tab:metadata}, C2/C4), together with the live-run reports, deterministic fault traces, and offline verification scripts used in Section~\ref{sec:evaluation}; \texttt{MANIFEST.sha256} covers that tagged tree file for file (see Declarations). The tagged suite comprises 40 runtime unit-test files and 238 test cases.
 
@@ -186,7 +186,7 @@ debate-judge -->|READY| debate-summary
 
 Role execution remains separate from the graph. Listing~\ref{lst:bindings} shows the two recorded role bindings in the mixed-backend smoke report; Section~\ref{sec:evaluation} gives its outcome and scope.
 
-\begin{lstlisting}[caption={Executed heterogeneous role bindings, condensed from the \texttt{roleRuns} records in \texttt{mixed-runtime-smoke.json}; this is an audit-record excerpt, not a static binding file.},captionpos=b,label={lst:bindings}]
+\begin{lstlisting}[float=!htbp,caption={Executed heterogeneous role bindings, condensed from the \texttt{roleRuns} records in \texttt{mixed-runtime-smoke.json}; this is an audit-record excerpt, not a static binding file.},captionpos=b,label={lst:bindings}]
 "roleRuns": [
   { "roleId": "core_dev",
     "backend": "dsh", "protocol": "acp",
@@ -252,6 +252,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
 
 During the preparation of this work, the author used Google Gemini and Qoder to improve language and readability. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 
+\clearpage
 \setlength{\bibsep}{2pt plus 0.8pt}
 {\small
 \begin{thebibliography}{99}
