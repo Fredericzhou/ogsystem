@@ -23,7 +23,7 @@
     \addlinespace[1pt]
     Crash after \texttt{ref\_updated} & Publishes without re-checking changed output & Intact result publishes once; changed digest remains \texttt{failed} on replay \\
     \addlinespace[1pt]
-    Illegal transition or path escape & Accepts illegal publication and path escape & Both rejected; \texttt{WORKSPACE\_PATH\_INVALID} \\
+    Illegal transition or path escape & Accepts illegal publication and path escape & Illegal transition rejected; path escape rejected (\texttt{WORKSPACE\_PATH\_INVALID}) \\
     \bottomrule
   \end{tabularx}
 \end{table}

@@ -5,15 +5,15 @@
   \footnotesize
   \setlength{\tabcolsep}{3pt}
   \renewcommand{\arraystretch}{1.06}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}p{0.19\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}X @{}}
     \toprule
     \textbf{System} & \textbf{License} & \textbf{What it governs} & \textbf{Publication gate} \\
     \midrule
-    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Apache-2.0, MIT & Communication among agent personas & Conversation or pipeline outcome \\
+    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Apache-2.0 (ChatDev); MIT (MetaGPT); MIT code, CC-BY-4.0 docs (AutoGen) & Communication among agent personas & Conversation or pipeline outcome \\
     \addlinespace[1pt]
     Workflow library: LangGraph~\cite{b5} & MIT & Graph stepping and state routing & Calling application code \\
     \addlinespace[1pt]
-    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & MIT & Agent plus sandboxed repository runtime & Self-reported task completion \\
+    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & MIT & Agent plus sandboxed repository runtime & Agent-declared completion; tests only in external harnesses \\
     \addlinespace[1pt]
     CI merge queue & --- & Branch state after required checks & Status checks on a branch \\
     \addlinespace[1pt]

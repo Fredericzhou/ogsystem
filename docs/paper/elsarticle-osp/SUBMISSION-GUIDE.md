@@ -23,7 +23,7 @@ Rules below were verified against the official Elsevier OSP article template (`s
 | Abstract ca. 100 words | **185 words** — the one measurable deviation; compress before submission only if the author accepts losing the fail-closed/join wording |
 | Keywords: maximum of six | Exactly six |
 | Figures: maximum of six | Three, each cited from the prose |
-| Numbered reference style | Manual `thebibliography`, numbered and cited in strict first-appearance order [1]–[12] |
+| Numbered reference style | Manual `thebibliography`, numbered and cited in strict first-appearance order [1]–[13] |
 
 ---
 
