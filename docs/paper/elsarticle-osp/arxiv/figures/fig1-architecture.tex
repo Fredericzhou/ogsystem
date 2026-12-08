@@ -1,6 +1,6 @@
 \begin{figure}[!htbp]
   \centering
-  \resizebox{0.72\linewidth}{!}{%
+  \resizebox{0.88\linewidth}{!}{%
   \begin{tikzpicture}[
     >=Stealth,
     font=\sffamily\footnotesize,
@@ -28,8 +28,8 @@
     \fill[orange!7, rounded corners=4pt, draw=orange!50!black!45, line width=0.7pt] (0, 2.35) rectangle (17.8, 3.95);
     \node[badge, text=orange!55!black] at (0.28, 3.15) {3. Repository\\Operations};
     \node[comp, text width=4.05cm] (x1) at (5.15, 3.15) {\textbf{Run workflow}\\{\scriptsize LangGraph execution engine}};
-    \node[comp, text width=4.35cm] (x2) at (10.15, 3.15) {\textbf{Isolated workspaces}\\{\scriptsize Git Worktrees and concurrency check}};
-    \node[comp, text width=4.35cm] (x3) at (15.30, 3.15) {\textbf{Integrate and release}\\{\scriptsize File checks, recovery, publication}};
+    \node[comp, text width=4.35cm] (x2) at (10.15, 3.15) {\textbf{Isolated workspaces}\\{\scriptsize Git worktrees and concurrency check}};
+    \node[comp, text width=4.35cm] (x3) at (15.30, 3.15) {\textbf{Integration and release}\\{\scriptsize File checks, recovery, publication}};
     \draw[arr] (x1.east) -- (x2.west);
     \draw[arr] (x2.east) -- (x3.west);
 
@@ -54,5 +54,5 @@
   \end{tikzpicture}%
   }
   \caption{Four responsibility areas separate workflow rules, role execution settings, repository operations, and audit records. Protocol adapters allow roles to bind to different harnesses.}
-  \label{fig:layers}
+  \label{fig:architecture}
 \end{figure}

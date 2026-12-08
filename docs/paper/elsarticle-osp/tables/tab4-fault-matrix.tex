@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Deterministic mechanism-level comparison (zero LLM calls). The imperative column is an executable model in \texttt{efsm-ablation.json} or an ungated B1/B2 arm in \texttt{protocol-sandbox.json}, not a live baseline. OGSystem outcomes are reproduced offline in \texttt{gate-fault-matrix.json}; the comparison does not characterize model behaviour.}
+  \caption{All eight injected faults fail closed under OGSystem, whereas imperative or ungated models publish corrupted, stale, or illegal states. Deterministic mechanism-level comparison (zero LLM calls): the imperative column is an executable model in \texttt{efsm-ablation.json} or an ungated B1/B2 arm in \texttt{protocol-sandbox.json}, not a live baseline. OGSystem outcomes are reproduced offline in \texttt{gate-fault-matrix.json}; the comparison does not characterize model behavior.}
   \label{tab:faults}
   \small
   \setlength{\tabcolsep}{3.5pt}
@@ -9,11 +9,11 @@
     \toprule
     \textbf{Fault injected} & \textbf{Imperative / ungated model} & \textbf{OGSystem result} \\
     \midrule
-    Output digest mismatch & Publishes changed output; canonical state polluted & \texttt{OUTPUT\_DIGEST\_MISMATCH}; publication withheld, canonical state unchanged \\
+    Output digest mismatch & Publishes changed output; project state polluted & \texttt{OUTPUT\_DIGEST\_MISMATCH}; publication withheld, project state unchanged \\
     \addlinespace[1pt]
-    Stale expected head & Overwrites an externally advanced head & \texttt{WORKSPACE\_LOCK\_STALE\_HEAD}; CAS rejects, canonical head unchanged \\
+    Stale expected head & Overwrites an externally advanced head & \texttt{WORKSPACE\_LOCK\_STALE\_HEAD}; the compare-and-swap check rejects and the project reference is unchanged \\
     \addlinespace[1pt]
-    Merge conflict on shared path & \texttt{conflictFailClosed=false} (B1/B2) & \texttt{conflictFailClosed=true} (C); canonical head unchanged \\
+    Merge conflict on shared path & \texttt{conflictFailClosed=false} (B1/B2) & \texttt{conflictFailClosed=true} (C); project reference unchanged \\
     \addlinespace[1pt]
     Required role fails & Failure becomes skipped; downstream join ready & Failure stays failed; downstream join blocked \\
     \addlinespace[1pt]

@@ -396,7 +396,7 @@ const verifyAllSteps = [
 const pkg = {
   name: "ogs",
   version: "1.0.0",
-  description: "OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows",
+  description: "OGSystem: A Contract-Based Runtime for Gated Delivery in Multi-Role AI Workflows",
   author: "Feng Zhou",
   license: "Apache-2.0",
   homepage: "https://github.com/maplezhou13/OGSystem",
@@ -641,7 +641,7 @@ for (const spec of EXAMPLES) {
 }
 console.log(\`\\n✓ Verified \${passed}/\${EXAMPLES.length} illustrative examples statically (0 LLM calls, 0 UI dependencies).\`);
 `);
-await writeFile(join(outDir, "NOTICE"), `OGSystem — A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows
+await writeFile(join(outDir, "NOTICE"), `OGSystem — A Contract-Based Runtime for Gated Delivery in Multi-Role AI Workflows
 Copyright 2026 Feng Zhou
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -658,7 +658,7 @@ await writeFile(join(outDir, ".gitattributes"), `* text=auto eol=lf
 `);
 await writeFile(join(outDir, "CITATION.cff"), `cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "OGSystem: A Contract-Based Runtime for Auditable Delivery in Multi-Role AI Workflows"
+title: "OGSystem: A Contract-Based Runtime for Gated Delivery in Multi-Role AI Workflows"
 version: 1.0.0
 license: Apache-2.0
 repository-code: "https://github.com/maplezhou13/OGSystem"
@@ -741,9 +741,9 @@ const RELEASE_MERMAID = [
   "```"
 ].join("\n");
 
-await writeFile(join(outDir, "README.md"), `# 🧩 OGSystem — A Contract-Based Runtime for Auditable Delivery
+await writeFile(join(outDir, "README.md"), `# 🧩 OGSystem — A Contract-Based Runtime for Gated Delivery
 
-**Contract-based, auditable delivery for multi-role AI workflows.**
+**Contract-based, gated delivery for multi-role AI workflows.**
 
 - **Repository:** https://github.com/maplezhou13/OGSystem
 - **Package:** \`ogs\` (\`1.0.0\`)

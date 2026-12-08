@@ -15,7 +15,7 @@
       \node[role] (c) at (0,0) {Coordinator};
       \node[role] (a) at (2.8,1.25) {Reviewer A};
       \node[role] (b) at (2.8,-1.25) {Reviewer B};
-      \node[gate] (j) at (5.6,0) {Join gate};
+      \node[gate] (j) at (5.6,0) {Join};
       \node[role] (n) at (9.3,0) {Next role};
       \draw[arr] (c) -- node[lbl, above left] {\texttt{READY} (split)} (a);
       \draw[arr] (c) -- node[lbl, below left] {\texttt{READY} (split)} (b);
@@ -61,6 +61,6 @@
       $\delta$: guarded transitions (\texttt{all\_of}/\texttt{quorum\_of} joins, \texttt{wouldExceedLoopBudget}).
     \end{minipage}%
   }
-  \caption{Workflow semantics layered on the explicit EFSM (using standard \texttt{event [guard] / action} notation aligned with Listing~\ref{lst:contract}): (a) a parallel split with an \texttt{all\_of} or \texttt{quorum\_of} join guard; (b) a bounded rework loop. Blue boxes denote roles, the diamond denotes the join gate, and double-bordered nodes denote terminal release outcomes (matching Fig.~\ref{fig:release}).}
+  \caption{Parallel branches must satisfy the declared join guard before execution continues, a failed required branch stays failed, and rework stops once the declared loop budget is reached. Workflow semantics are layered on an explicit EFSM using standard \texttt{event [guard] / action} notation aligned with Listing~\ref{lst:contract}: (a) a parallel split with an \texttt{all\_of} or \texttt{quorum\_of} join guard; (b) a bounded rework loop. Blue boxes denote roles, the diamond denotes the join guard, and double-bordered nodes denote terminal release outcomes (matching Fig.~\ref{fig:release}).}
   \label{fig:semantics}
 \end{figure}

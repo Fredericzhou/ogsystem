@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+  \centering
+  \caption{OGSystem's core runtime terms. Here \emph{publication} means advancing the project reference, not issuing a document.}
+  \label{tab:terms}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.06}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.51\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{Term} & \textbf{Plain meaning} & \textbf{When checked} \\
+    \midrule
+    Role & A stable responsibility seat (e.g., planner, implementer, reviewer) bound to one harness. & At compile time (graph mapping) and per run \\
+    \addlinespace[1pt]
+    Handoff & A committed reference to a role's output (commit, repository-relative path, and SHA-256 content digest---the fingerprint that reveals a changed file). & At role boundaries via an explicit allowlist \\
+    \addlinespace[1pt]
+    Candidate & An integrated change built from committed role outputs that has not yet been published. & Before publication (file and digest checks) \\
+    \addlinespace[1pt]
+    Release & One publication transaction and its recorded outcome (noun); the verb is always \emph{publish}. & Across staged states and crash reconciliation \\
+    \addlinespace[1pt]
+    Publication gate & The runtime check deciding whether a candidate may advance the project reference (\texttt{refs/heads/\textit{branch}}). & At publication (digests and compare-and-swap expected-head check) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

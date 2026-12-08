@@ -1,0 +1,49 @@
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\footnotesize,
+    box/.style={draw=black!75, rounded corners=4pt, fill=white, minimum width=2.9cm, minimum height=0.92cm, align=center, inner sep=4pt, line width=0.65pt},
+    gate/.style={box, fill=orange!10, draw=orange!60!black, minimum width=3.3cm},
+    pub/.style={box, fill=green!10, draw=green!45!black, minimum width=2.85cm},
+    fail/.style={box, fill=red!8, draw=red!55!black, minimum width=2.85cm},
+    arr/.style={->, thick, black!80},
+    looparr/.style={->, thick, blue!55!black},
+    failarr/.style={->, thick, dashed, red!65!black},
+    lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1.5pt}
+  ]
+    % Left zone: Role Coordination
+    \fill[blue!5, rounded corners=5pt, draw=blue!40!black!45, line width=0.7pt] (-0.35, -1.65) rectangle (8.35, 2.05);
+    \node[font=\sffamily\bfseries\footnotesize, text=blue!55!black, anchor=west] at (-0.1, 1.72) {Role Coordination};
+
+    % Right zone: Transactional Release
+    \fill[orange!5, rounded corners=5pt, draw=orange!50!black!45, line width=0.7pt] (9.15, -1.65) rectangle (22.35, 2.05);
+    \node[font=\sffamily\bfseries\footnotesize, text=orange!60!black, anchor=west] at (9.4, 1.72) {Transactional Release};
+
+    % Boundary divider
+    \draw[dashed, thick, black!55] (8.75, -1.85) -- (8.75, 2.25);
+    \node[lbl, font=\sffamily\scriptsize\bfseries, text=black!70] at (8.75, 2.38) {Coordination / Release Boundary};
+
+    % Nodes in Role Coordination
+    \node[box] (work) at (1.55, 0.55) {\textbf{Role output}\\{\scriptsize isolated worktree}};
+    \node[box] (commit) at (6.45, 0.55) {\textbf{Committed role output}\\{\scriptsize commit, path, SHA-256}};
+
+    % Nodes in Transactional Release
+    \node[box] (cand) at (11.15, 0.55) {\textbf{Integrated candidate}\\{\scriptsize merged role commits}};
+    \node[gate] (gate) at (15.85, 0.55) {\textbf{Publication gate}\\{\scriptsize digests + compare-and-swap}\\{\scriptsize (details in Fig.~\ref{fig:release})}};
+    \node[pub] (pub) at (20.45, 0.55) {\textbf{The published result}\\{\scriptsize project reference advanced}};
+    \node[fail] (fail) at (15.85, -1.02) {\textbf{Withheld}\\{\scriptsize project reference unchanged}};
+
+    % Arrows
+    \draw[arr] (work) -- node[lbl, above=2pt] {runtime\\commit} (commit);
+    \draw[looparr] (commit.south) -- ++(0, -0.78) -| node[lbl, pos=0.25, below=1pt] {authorized handoff (allowlisted ref to next role)} (work.south);
+    \draw[arr] (commit) -- node[lbl, above=2pt] {integrate} (cand);
+    \draw[arr] (cand) -- (gate);
+    \draw[arr] (gate) -- node[lbl, above=2pt] {pass} (pub);
+    \draw[failarr] (gate) -- node[lbl, right=2pt] {fail-closed} (fail);
+  \end{tikzpicture}%
+  }
+  \caption{A role's output stays inside isolated coordination until the runtime integrates a candidate and the publication gate approves advancing the project reference. Left: roles work in separate Git worktrees and pass outputs only through committed, allowlisted handoffs. Right: the release path checks digests and the expected head (details in Fig.~\ref{fig:release}) before publishing or withholding the result.}
+  \label{fig:lifecycle}
+\end{figure}

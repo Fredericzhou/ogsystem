@@ -11,6 +11,10 @@
     failarr/.style={->, thick, dashed, red!65!black},
     lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=1.5pt}
   ]
+    % Publication gate grouping box around the two gate checks
+    \draw[dashed, orange!60!black, rounded corners=5pt, line width=0.7pt] (4.05, 1.48) rectangle (15.05, 3.62);
+    \node[font=\sffamily\scriptsize\bfseries, text=orange!60!black] at (9.55, 3.42) {Publication gate};
+
     % Start dot
     \node[circle, fill=black!85, inner sep=2.5pt] (start) at (0, 2.2) {};
 
@@ -33,21 +37,21 @@
     % Happy path transitions
     \draw[arr] (start) -- (prep);
     \draw[arr] (prep) -- node[lbl, above=3pt] {prepare files and\\check content digests} (mat);
-    \draw[arr] (mat)  -- node[lbl, above=3pt] {expected commit\\still current} (ref);
+    \draw[arr] (mat)  -- node[lbl, above=3pt] {expected head\\still current} (ref);
     \draw[arr] (ref)  -- node[lbl, above=3pt] {record\\publication} (pub);
     \draw[arr] (pub)  -- (end1);
 
     % Fail-closed transitions (clean orthogonal routing)
     \draw[failarr] (prep.south) |- node[lbl, pos=0.25, right=2pt] {invalid candidate\\digest fail} ([yshift=4pt]fail.west);
-    \draw[failarr] (mat.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {stale commit\\(CAS fail)} ([xshift=-12pt]fail.north);
+    \draw[failarr] (mat.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {stale expected head\\(CAS fail)} ([xshift=-12pt]fail.north);
     \draw[failarr] (ref.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {reconciliation\\fails} ([xshift=12pt]fail.north);
     \draw[arr] (fail) -- (end2);
 
     % Annotations
-    \node[font=\sffamily\scriptsize, text=green!45!black, align=center] at (18.5, 1.32) {returned as\\published delivery};
+    \node[font=\sffamily\scriptsize, text=green!45!black, align=center] at (18.5, 1.32) {returned as\\the published result};
     \node[font=\sffamily\scriptsize, text=red!55!black, align=center] at (10.8, -1.18) {the release record explains why publication was withheld};
   \end{tikzpicture}%
   }
-  \caption{A release progresses through file checks and a guarded project update. Any failed check withholds publication.}
+  \caption{A release advances through file checks and a guarded project-reference update; any failed check withholds publication.}
   \label{fig:release}
 \end{figure}
