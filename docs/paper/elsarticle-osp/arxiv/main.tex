@@ -131,7 +131,7 @@ The release path (\texttt{workspace-coordinator.ts} and \texttt{workspace-releas
 
 \textbf{Joins and bounded rework.}
 \label{sec:semantics}
-Join and budget state are implemented in \texttt{graph-mode-registry.ts} and \texttt{graph-runtime-state.ts}. The delivery contract is enforced over an extended finite-state machine (EFSM) with two workflow-level control extensions: explicit quorum joins and budget-bounded rework. Workflow graphs are authored in Mermaid and statically compiled before any harness runs: the compiler rejects unmapped roles, unauthorized handoff selectors, invalid quorum bounds, or cycles without a positive loop budget before model calls occur, while undeclared fan-in defaults to \texttt{all\_of} at execution. For parallel work, each branch is tracked as pending, arrived, skipped, or failed (Fig.~\ref{fig:semantics}). A \texttt{quorum\_of} join activates once $K$ distinct branches arrive even if another failed; \texttt{all\_of} (the case $K=N$) requires every branch to arrive and fails outright on a skipped one. A failed branch is sticky rather than erased by later updates, and a branch arriving after activation is logged as a late arrival and never re-fires the join.
+Join and budget state are implemented in \texttt{graph-mode-registry.ts} and \texttt{graph-runtime-state.ts}. Unlike implicit control flow embedded in agent conversations or ad hoc scripts, OGSystem executes an explicit extended finite-state machine (EFSM) with two workflow-level control extensions: explicit quorum joins and budget-bounded rework. Workflow graphs are authored in Mermaid and statically compiled before any harness runs: the compiler rejects unmapped roles, unauthorized handoff selectors, invalid quorum bounds, or cycles without a positive loop budget before model calls occur, while undeclared fan-in defaults to \texttt{all\_of} at execution. For parallel work, each branch is tracked as pending, arrived, skipped, or failed (Fig.~\ref{fig:semantics}). A \texttt{quorum\_of} join activates once $K$ distinct branches arrive even if another failed; \texttt{all\_of} (the case $K=N$) requires every branch to arrive and fails outright on a skipped one. A failed branch is sticky rather than erased by later updates, and a branch arriving after activation is logged as a late arrival and never re-fires the join.
 
 \ospinput{figures}{fig4-semantics}
 
@@ -250,7 +250,7 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
-During the preparation of this work, the author used Qoder (Qwen3.8-Flash) and Google Gemini to improve language and readability. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+During the preparation of this work, the author used Google Gemini and Qoder to improve language and readability. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 
 \setlength{\bibsep}{2pt plus 0.8pt}
 {\small
