@@ -1,6 +1,6 @@
 # arXiv (`cs.SE`) Submission Guide & Metadata Sheet
 
-This folder contains the journal-neutral **arXiv preprint source package** synchronized with the finalized manuscript (`v1.0.0`), kept separate from the Elsevier SCICO submission archive (`../scico-osp-submission.zip`).
+This folder contains the journal-neutral **arXiv preprint source package**, kept separate from the Elsevier SCICO submission archive (`../scico-osp-submission.zip`). The manuscript and metadata remain a draft: the latest 9/10 and mixed-harness reports are not in the public `v1.0.0` tag, and the current review capsule differs from that tag. Freeze the evaluated source and archive the matching capsule before submitting either version.
 
 ## 1. File to Upload on arXiv
 
@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-6 pages, 3 figures, 3 tables. Evaluation: a ten-unit full-contract functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 blocked on a parallel merge conflict), plus a one-unit mixed-harness ACP smoke (DeepSeek Harness ACP + CodeBuddy ACP) and a seven-case deterministic gate-fault matrix. Code and reproduction materials: https://github.com/maplezhou13/OGSystem/tree/v1.0.0.
+6 pages, 3 figures, 3 tables. Evaluation: a ten-unit full-contract functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 blocked on a parallel merge conflict), plus a one-unit mixed-harness ACP smoke (DeepSeek Harness ACP + CodeBuddy ACP) and a seven-case deterministic gate-fault matrix. The public v1.0.0 tag is the software baseline; these latest reports are in a separate review capsule whose source version must be frozen and archived before submission.
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*
