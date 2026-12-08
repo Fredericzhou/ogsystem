@@ -1,27 +1,29 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Deterministic fault matrix used as software verification (zero LLM calls). Rows are reproduced offline from \texttt{gate-fault-matrix.json}, with the underlying traces in \texttt{efsm-ablation.json} and \texttt{protocol-sandbox.json}. The matrix is not a live ablation and does not characterize model behaviour.}
+  \caption{Deterministic mechanism-level comparison (zero LLM calls). The imperative column is an executable model in \texttt{efsm-ablation.json} or an ungated B1/B2 arm in \texttt{protocol-sandbox.json}, not a live baseline. OGSystem outcomes are reproduced offline in \texttt{gate-fault-matrix.json}; the comparison does not characterize model behaviour.}
   \label{tab:faults}
   \small
   \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{1.04}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}X @{}}
     \toprule
-    \textbf{Fault injected} & \textbf{Expected} & \textbf{Observed in deterministic trace} \\
+    \textbf{Fault injected} & \textbf{Imperative / ungated model} & \textbf{OGSystem result} \\
     \midrule
-    Output digest mismatch & Withhold & \texttt{OUTPUT\_DIGEST\_MISMATCH}; repeated publish attempt rejected \\
+    Output digest mismatch & Publishes changed output; canonical state polluted & \texttt{OUTPUT\_DIGEST\_MISMATCH}; publication withheld, canonical state unchanged \\
     \addlinespace[1pt]
-    Stale expected head & CAS rejects & \texttt{WORKSPACE\_LOCK\_STALE\_HEAD}; canonical head unchanged \\
+    Stale expected head & Overwrites an externally advanced head & \texttt{WORKSPACE\_LOCK\_STALE\_HEAD}; CAS rejects, canonical head unchanged \\
     \addlinespace[1pt]
-    Merge conflict on shared path & Withhold & \texttt{conflictFailClosed=true}; canonical head unchanged \\
+    Merge conflict on shared path & \texttt{conflictFailClosed=false} (B1/B2) & \texttt{conflictFailClosed=true} (C); canonical head unchanged \\
     \addlinespace[1pt]
-    Required role fails & Sticky failure & \texttt{stickyFailPreserved=true} (protocol sandbox); downstream not ready \\
+    Required role fails & Failure becomes skipped; downstream join ready & Failure stays failed; downstream join blocked \\
     \addlinespace[1pt]
-    Rework budget exceeded & Bounded stop & terminates after the declared budget (2 attempts; ungated arm retried 100 without terminating) \\
+    Rework budget exceeded & 100 attempts without termination & Stops after the declared budget of two attempts \\
     \addlinespace[1pt]
-    Crash during publication & No duplicate & resume records one publication; no duplicate publication \\
+    Crash during publication & Two publication records after replay & One publication record; replay is idempotent \\
     \addlinespace[1pt]
-    Illegal transition or path escape & Reject & transition/reference rejected; \texttt{WORKSPACE\_PATH\_INVALID} \\
+    Crash after \texttt{ref\_updated} & Publishes without re-checking changed output & Intact result publishes once; changed digest remains \texttt{failed} on replay \\
+    \addlinespace[1pt]
+    Illegal transition or path escape & Accepts illegal publication and path escape & Both rejected; \texttt{WORKSPACE\_PATH\_INVALID} \\
     \bottomrule
   \end{tabularx}
 \end{table}

@@ -123,6 +123,32 @@ function add(id, category, expected, source, observed, pass) {
 }
 
 {
+  const s = scenario("ref-updated-reconcile");
+  add(
+    "ref-updated-reconcile",
+    "publication recovery",
+    "valid resume publishes once; digest failure stays failed",
+    "efsm-ablation.json#ref-updated-reconcile",
+    {
+      successStatus: s.full.successStatus,
+      successReplayStatus: s.full.successReplayStatus,
+      failureStatus: s.full.failureStatus,
+      failureCode: s.full.failureCode,
+      failureReplayStatus: s.full.failureReplayStatus,
+      tamperedArtifactPublished: s.full.tamperedArtifactPublished,
+      reconcilePassed: s.full.reconcilePassed
+    },
+    s.full.successStatus === "published" &&
+      s.full.successReplayStatus === "published" &&
+      s.full.failureStatus === "failed" &&
+      s.full.failureCode === "OUTPUT_DIGEST_MISMATCH" &&
+      s.full.failureReplayStatus === "failed" &&
+      s.full.tamperedArtifactPublished === false &&
+      s.full.reconcilePassed === true
+  );
+}
+
+{
   const s = scenario("illegal-transition-and-reference");
   add(
     "illegal-transition-and-path",

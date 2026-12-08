@@ -10,6 +10,7 @@ Zero-LLM evidence from existing reproducible generators. This is not a new live 
 | `failed-required-role` | workflow join | failed role stays failed; downstream join blocked | {"finalStatus":"failed","downstreamReady":false,"failedToSkippedDowngrade":false} | PASS |
 | `rework-budget` | workflow loop | bounded rework terminates | {"terminated":true,"attempts":2,"unboundedRetry":false} | PASS |
 | `crash-resume-duplicate` | publication | resume does not duplicate publication | {"publishedRecords":1,"duplicatePublication":false} | PASS |
+| `ref-updated-reconcile` | publication recovery | valid resume publishes once; digest failure stays failed | {"successStatus":"published","successReplayStatus":"published","failureStatus":"failed","failureCode":"OUTPUT_DIGEST_MISMATCH","failureReplayStatus":"failed","tamperedArtifactPublished":false,"reconcilePassed":true} | PASS |
 | `illegal-transition-and-path` | contract | illegal publish transition and path escape rejected | {"acceptedIllegalPublish":false,"acceptedPathEscape":false,"refError":"WORKSPACE_PATH_INVALID"} | PASS |
 
-**7/7 pass.**
+**8/8 pass.**

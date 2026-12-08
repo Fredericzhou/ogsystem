@@ -2,4 +2,4 @@
 - Protocol adapters bind roles to different ACP harnesses under one contract.
 - Execution layer isolates worktree commits, CAS locking, and staged release.
 - Compiled EFSM contracts enforce explicit joins and bounded rework loops.
-- Nine of ten live runs published; one conflict blocked; seven faults failed closed.
+- Nine of ten live runs published; one conflict blocked; eight faults failed closed.

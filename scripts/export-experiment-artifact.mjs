@@ -794,7 +794,7 @@ Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with \
 - TypeScript build
 - 3/3 illustrative workflow static compilation and contract checks
 - ${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES} runtime unit tests
-- 6/6 deterministic EFSM ablation traces
+- 7/7 deterministic EFSM ablation traces
 - 3-arm real-Git protocol sandbox (full-contract arm satisfies 5/5 protocol properties)
 - benchmark summary aggregation${includeHiddenTests ? ", and 5/5 frozen task dry-run oracle checks" : ""}
 
@@ -887,11 +887,11 @@ flowchart LR
 | \`src/runtime\`, \`src/design\` | Workspace / Release / EFSM / Join / Context Projection Map runtime |
 | \`benchmarks/run-live-pilot.mjs\` | Live ACP driver for the C-only ten-unit smoke test (five tasks, two open-model endpoints, seed 1) |
 ${hiddenRow}
-| \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (6 failure traces) |
+| \`benchmarks/run-efsm-ablation.mjs\` | Zero-LLM deterministic ablation (7 failure traces) |
 | \`benchmarks/run-protocol-eval.mjs\` | Zero-LLM real-Git sandbox protocol benchmark |
 | \`benchmarks/run-mock-pipeline.mjs\` | Zero-LLM end-to-end demo: scripted planner/implementer/reviewer over real Git (approve, reject, stale-head scenarios) |
 | \`benchmarks/summarize-c-smoke.mjs\` | Rebuilds the ten-unit C-only open-model smoke summary |
-| \`benchmarks/summarize-gate-fault-matrix.mjs\` | Rebuilds the deterministic seven-case gate-fault matrix |
+| \`benchmarks/summarize-gate-fault-matrix.mjs\` | Rebuilds the deterministic eight-case gate-fault matrix |
 | \`benchmarks/results/\` | C-only smoke summary, mixed-runtime smoke, gate-fault matrix, EFSM/sandbox evidence, and delivery snapshots |
 | \`examples/\` | 3 plain-text illustrative scenarios (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) |
 | \`tests/\` | Runtime unit tests (${keptTests.length} files, ${DECLARED_TEST_CASES} cases) |
@@ -903,9 +903,9 @@ All deterministic verification suites and benchmark summaries are directly repro
 
 - **${keptTests.length} runtime unit test files (${DECLARED_TEST_CASES}/${DECLARED_TEST_CASES} cases passing, 0 failed)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (\`architecture-debate\`, \`work-handoff-review\`, \`quorum-review-board\`) statically compiled and contract-validated via \`pnpm run test:examples\`.
-- **6/6 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
+- **7/7 deterministic EFSM ablation traces** via \`pnpm experiment:ablation\`.
 - **Real-Git protocol sandbox (3 arms)**: \`flat-dir\`, \`naive worktree\`, and \`full contract\`, driven by the real WorkspaceCoordinator; only the full-contract arm satisfies all 5 protocol properties (provenance, conflict fail-closed, stale-head CAS rejection, sticky failure, audit completeness). Run via \`pnpm experiment:protocol-sandbox\`.
-- **Deterministic gate-fault matrix**: seven deterministic EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, and illegal transition/path escape; all pass.
+- **Deterministic gate-fault matrix**: eight deterministic EFSM/protocol cases covering digest mismatch, stale head, merge conflict, failed required role, rework budget, crash/resume duplication, \`ref_updated\` reconciliation, and illegal transition/path escape; all pass.
 - **Ten-unit C-only open-model smoke test**: five tasks with DeepSeek-V4-Flash ACP and five with Hy4 flash ACP; nine of ten units published a release that passed post-snapshot tests with complete audit fields and role attribution. One Hy4 unit stopped at a merge conflict before release and was not published. This is a functional smoke test, not a failure-rate estimate or model comparison.
 - **Mixed-runtime smoke**: one C unit bound one role to DeepSeek Harness ACP and the other to Hy4 flash via CodeBuddy ACP; it published, passed the post-snapshot tests, recorded 4/4 audit dimensions, and attributed both backends. This is one smoke, not a benchmark.
 
@@ -918,10 +918,10 @@ pnpm build
 pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
 pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
 pnpm test                              # ${keptTests.length} runtime unit test files (${DECLARED_TEST_CASES} cases)
-pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
+pnpm experiment:ablation               # zero LLM calls (7 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary
-pnpm experiment:fault-matrix           # rebuild the seven-case deterministic fault matrix
+pnpm experiment:fault-matrix           # rebuild the eight-case deterministic fault matrix
 ${includeHiddenTests ? "pnpm experiment:live-dry-run           # validates all 5 frozen tasks + starter hidden oracles\n" : ""}\`\`\`
 
 Re-running the ten smoke units additionally needs ACP endpoints for \`deepseek-v4-flash\` and \`hy4flash-free\` (not bundled). Recorded reports and summaries are provided so the smoke summary and fault matrix can be re-derived without model access. Earlier exploratory studies are not part of this release.
@@ -1259,11 +1259,11 @@ ${archiveInfo ? `>   - Tarball: \`dist/ogs-experiment-artifact.tar.gz\` (${archi
 
 2. **零成本与低成本实验复现全量通过**：
    - **纯文本示例静态编译与契约校验（\`pnpm run test:examples\`）**：3 个按业务场景命名的示例（\`examples/architecture-debate\`、\`examples/work-handoff-review\`、\`examples/quorum-review-board\`）全部通过 Mermaid 解析、执行计划、Laws/Runtime/Execution-Bindings v2、Semantic IR / Flow Contract / Role Package 校验（0 LLM 调用、0 UI 依赖）；
-   - **EFSM 确定性消融（\`benchmarks/run-efsm-ablation.mjs\`）**：6 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
+   - **EFSM 确定性消融（\`benchmarks/run-efsm-ablation.mjs\`）**：7 项消融配置全部触发预期确定性失败轨迹（验证 EFSM 契约拦截有效性）；
    - **真实 Git 沙盒协议评估（\`benchmarks/run-protocol-eval.mjs --mode=sandbox\`）**：实测 Git 提交、状态检查与发布锁协议通过；
    - **C-only open-model smoke test（\`benchmarks/summarize-c-smoke.mjs\`）**：从已记录的 DeepSeek-V4-Flash 与 Hy4 flash C 单元中提取 5 个任务 × 2 个 endpoint 的 10 个 units，9 个发布并通过快照测试，1 个因合并冲突在发布前停止；
 - **Mixed-runtime smoke（\`benchmarks/run-live-pilot.mjs --mixed\`）**：task-01 的 1 个 C 单元，一个角色使用 DeepSeek Harness ACP，另一个使用 Hy4 flash CodeBuddy ACP；发布并通过快照测试，审计 4/4，角色归属同时包含两种后端；
-   - **确定性门禁故障矩阵（\`benchmarks/summarize-gate-fault-matrix.mjs\`）**：7 个已有 EFSM/真实 Git 沙箱故障 case 全部按预期 fail-closed；两表与论文 Table 2 一致；
+   - **确定性门禁故障矩阵（\`benchmarks/summarize-gate-fault-matrix.mjs\`）**：8 个已有 EFSM/真实 Git 沙箱故障 case 全部按预期 fail-closed；两表与论文 Table 4 一致；
 ${includeHiddenTests ? `   - **Live-Pilot Dry-Run（\`benchmarks/run-live-pilot.mjs --dry-run\`）**：5 项任务定义与 Hidden Oracles 结构校验通过；\n` : ""}\
    - **离线证据链（\`scripts/reproduce-paper-results.mjs\`）**：4 项权威证据与形式化状态矩阵全部通过（0 API 成本）。
 

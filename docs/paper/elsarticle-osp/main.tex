@@ -3,7 +3,6 @@
 \usepackage[T1]{fontenc}
 \renewcommand{\ttdefault}{lmtt}
 \usepackage{microtype}
-\usepackage{needspace}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -72,21 +71,28 @@ multi-agent systems \sep heterogeneous agent execution \sep workflow governance 
 
 \end{frontmatter}
 
+\section*{Required Software Metadata}
+
+\ospinput{tables}{tab3-metadata}
+\FloatBarrier
+
 \section{Motivation and Significance}
 \label{sec:motivation}
 
-Multi-role AI workflows assign different tasks to specialized large language model (LLM) agents working on the same repository, where a role may finish while tests fail, a parallel edit is missing, or a merge conflict remains unresolved. An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST)~\cite{b1} classifies failures including specification violations, inter-agent misalignment, premature termination, and incomplete verification. Isolated working directories reduce concurrent in-place edits, but do not decide whether conflicting changes can be integrated or safely published. OGSystem addresses this delivery gap by binding workflow control to repository facts---commit identifiers, SHA-256 content digests, and guarded reference updates---so role outputs are treated as candidates released only after declared checks pass. These checks establish repository and artifact conditions; they do not determine whether an AI-generated change is semantically correct.
+Multi-role AI workflows assign different tasks to specialized large language model (LLM) agents working on the same repository, where a role may finish while tests fail, a parallel edit is missing, or a merge conflict remains unresolved. An analysis of more than 1,600 annotated traces across seven multi-agent frameworks (MAST)~\cite{b1} classifies failures including specification violations, inter-agent misalignment, premature termination, and incomplete verification. Isolated working directories reduce concurrent in-place edits, but do not decide whether conflicting changes can be integrated or safely published. OGSystem addresses this delivery gap by binding workflow control to repository facts---commit identifiers, SHA-256 content digests, and guarded reference updates---so role outputs are treated as candidates released only after declared checks pass.
 
-Related software addresses parts of multi-agent development. ChatDev~\cite{b2}, MetaGPT~\cite{b3}, and AutoGen~\cite{b4} organize communication among specialized agents; LangGraph~\cite{b5} provides explicit workflow control; SWE-bench~\cite{b6}, SWE-agent~\cite{b7}, and OpenHands~\cite{b8} provide benchmarks and agent environments; and Auditable Agents~\cite{b9} relates agent actions to requirements. Unlike CI merge queues and required checks, which validate repository branch state without governing multi-agent execution, OGSystem enforces runtime delivery contracts across heterogeneous harnesses---mediating isolated role worktrees, allowlisted handoffs, and role-attributed repository checks before publication. It complements these systems rather than replacing them.
+Related software addresses parts of multi-agent development. ChatDev~\cite{b2}, MetaGPT~\cite{b3}, and AutoGen~\cite{b4} organize communication among specialized agents; LangGraph~\cite{b5} provides explicit workflow control; SWE-bench~\cite{b6}, SWE-agent~\cite{b7}, and OpenHands~\cite{b8} provide benchmarks and agent environments; and Auditable Agents~\cite{b9} relates agent actions to requirements. Table~\ref{tab:positioning} positions these entries against OGSystem by license, governed scope, and publication gate. Unlike CI merge queues and required checks, which validate repository branch state without governing multi-agent execution, none of these systems binds multi-role execution to a release gate computed from committed repository state. OGSystem occupies that gap: it enforces runtime delivery contracts across heterogeneous harnesses---mediating isolated role worktrees, allowlisted handoffs, and role-attributed repository checks before publication. It complements these systems rather than replacing them.
 
-OGSystem's primary contribution is a contract-based, harness-neutral delivery runtime for shared Git repositories. Each role binds independently to an Agent Client Protocol (ACP) or CLI harness through protocol adapters while remaining under one delivery contract and audit trail. An extended finite-state machine (EFSM)~\cite{b10} supplies data-dependent role transitions, extended at the workflow layer with explicit quorum joins and bounded rework (an application of an established formalism, not a new theory). Implemented over Git Worktrees and Git LFS (pointers re-hashed against their referenced digest) as local engineering mechanisms, its four-layer architecture separates workflow rules, role execution settings, repository operations, and audit records (Fig.~\ref{fig:layers}).
+\ospinput{tables}{tab5-positioning}
 
-This paper uses \emph{role} for a stable responsibility seat, \emph{handoff} for a committed artifact reference (commit, repository-relative path, and SHA-256 digest), \emph{candidate} for an integrated change that has not yet been published, and \emph{publication gate} for the runtime check that decides whether a candidate may advance the project reference, the tip of the published branch (\texttt{refs/heads/\textit{branch}}). A typical run binds a planner, an implementer, and a reviewer to possibly different harnesses: the runtime commits each role's isolated worktree with \texttt{Run-Id}, \texttt{Node-Id}, \texttt{Checkpoint-Id}, and \texttt{Base-Commit} trailers, then merges the candidate, checks files and digests, verifies the expected commit, and publishes only if all checks pass. Backend identity is recorded in audit events rather than in the commit message.
+OGSystem's primary contribution is a contract-based, harness-neutral delivery runtime for shared Git repositories. Each role binds independently to an Agent Client Protocol (ACP) or CLI harness through protocol adapters while remaining under one delivery contract and audit trail. An extended finite-state machine (EFSM)~\cite{b10} supplies data-dependent role transitions, extended at the workflow layer with explicit quorum joins and bounded rework (an application of an established formalism, not a new theory). Implemented over Git Worktrees and Git LFS (pointers re-hashed against their referenced digest) as local engineering mechanisms, it separates workflow rules, role execution settings, repository operations, and audit records into four layers detailed in Section~\ref{sec:architecture}.
+
+This paper uses \emph{role} for a stable responsibility seat, \emph{handoff} for a committed artifact reference (commit, repository-relative path, and SHA-256 digest), \emph{candidate} for an integrated change that has not yet been published, and \emph{publication gate} for the runtime check that decides whether a candidate may advance the project reference, the tip of the published branch (\texttt{refs/heads/\textit{branch}}). A typical run binds a planner, an implementer, and a reviewer to possibly different harnesses: the runtime commits each role's isolated worktree with \texttt{Run-Id}, \texttt{Node-Id}, \texttt{Checkpoint-Id}, and \texttt{Base-Commit} trailers, then integrates the candidate and publishes only after the declared checks pass. Backend identity is recorded in audit events rather than in the commit message.
 
 \section{Software Description}
 \label{sec:software}
 
-\subsection{Workflow and Architecture Overview}
+\subsection{Software Architecture}
 \label{sec:architecture}
 
 Figure~\ref{fig:layers} shows the four layers; the separation assigns every change to the authoritative repository to one execution layer, and the runtime checks below enforce the contract.
@@ -94,44 +100,38 @@ Figure~\ref{fig:layers} shows the four layers; the separation assigns every chan
 \ospinput{figures}{fig1-architecture}
 
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Workflow rules} define the collaboration contract: roles, allowed transitions, explicit join policies, authorized handoff fields, and rework limits.
-  \item \textbf{Role execution settings} bind each role independently to a harness, model, and execution environment, allowing one workflow to mix agent platforms under a single delivery contract (for example, binding a planner to DeepSeek Harness ACP and a reviewer to CodeBuddy ACP).
-  \item \textbf{Repository operations} own all repository mutations: isolating per-role workspaces, integrating candidate changes, and serving as the sole authority permitted to update the project reference or publish a release.
-  \item \textbf{Audit records} link role commits, content digests, workflow events, and release decisions for post-run inspection without model-generated explanations.
+  \item \textbf{Workflow rules} define the collaboration contract: roles, allowed transitions, explicit join policies, authorized handoff fields, and rework limits (\texttt{schemas/contract-v2.schema.json}, \texttt{src/runtime/compiler.ts}, and \texttt{semantic-ir.ts}).
+  \item \textbf{Role execution settings} bind each role independently to a harness, model, and execution environment, allowing one workflow to mix agent platforms under a single delivery contract (\texttt{policy-contract-loader.ts}, \texttt{execution-plan.ts}, and \texttt{model-backend-registry.ts}).
+  \item \textbf{Repository operations} own all repository mutations: isolating per-role workspaces, integrating candidate changes, and serving as the sole authority permitted to update the project reference or publish a release (\texttt{git-collaboration.ts}, \texttt{workspace-coordinator.ts}, \texttt{workspace-lock.ts}, and \texttt{workspace-release.ts}).
+  \item \textbf{Audit records} link role commits, content digests, workflow events, and release decisions for post-run inspection without model-generated explanations (\texttt{audit-recorder.ts}, \texttt{run-artifacts.ts}, and \texttt{workspace-event-types.ts}).
 \end{itemize}
 
-\subsection{The Delivery Contract}
+The implementation keeps workflow checks and repository operations separate from model adapters; version, license, platform, and package metadata appear in Table~\ref{tab:metadata}. The runtime uses LangGraph for workflow stepping and provides adapters for model execution. Git operations remain local to the project workspace. All four layers---workflow rules, role execution settings, repository operations, and audit records---are contained in the public \texttt{v1.0.0} source under the Apache-2.0 license (Table~\ref{tab:metadata}, C2/C4), together with the live-run reports, deterministic fault traces, and offline verification scripts used in Section~\ref{sec:evaluation}; \texttt{MANIFEST.sha256} covers that tagged tree file for file (see Declarations). The tagged suite comprises 40 runtime unit-test files and 238 test cases.
+
+\subsection{Software Functionalities}
+\label{sec:functionalities}
+
+\textbf{Static contract validation and handoff channels.}
 \label{sec:contracts}
+Static validation starts in \texttt{policy-contract-loader.ts} and \texttt{compiler.ts}. Harnesses never share sessions or communicate directly; cross-harness handoffs pass through the runtime over two channels. On the control plane, adapters normalize outputs into closed events and structured fields projected via an explicit allowlist; on the data plane, files cross role boundaries only as explicitly authorized committed references (commit, path, and SHA-256 digest), withheld by default. Neither channel can advance the project reference directly.
 
-Harnesses never share sessions or communicate directly; cross-harness handoffs pass through the runtime over two channels. On the control plane, adapters normalize outputs into closed events and structured fields projected via an explicit allowlist; on the data plane, files cross role boundaries only as explicitly authorized committed references (commit, path, and SHA-256 digest), withheld by default. Neither channel can advance the project reference directly.
 
-
-\subsection{How a Change Is Released}
+\textbf{Transactional release.}
 \label{sec:lifecycle}
-
-The release path starts from isolated role worktrees. The runtime is the sole committer: it commits each role's worktree, integrates the candidate, checks the resulting files and digests, verifies via compare-and-swap (CAS) that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt; a failure after the reference update (\texttt{ref\_updated}, ``Project updated'' in Fig.~\ref{fig:release}) enters explicit reconciliation, which re-checks the staged files and digests and then either publishes or records a withheld (\texttt{failed}) release. This reconciliation path is supported by the design-level argument in the supplementary document rather than by a deterministic fault case. Figure~\ref{fig:release} isolates the gate states and failure transitions.
+The release path (\texttt{workspace-coordinator.ts} and \texttt{workspace-release.ts}) starts from isolated role worktrees. The runtime is the sole committer: it commits each role's worktree, integrates the candidate, checks the resulting files and digests, verifies via compare-and-swap (CAS) that the project reference still points to the expected commit, and records publication. A failed integration, digest check, or expected-commit check withholds publication and leaves the project reference unchanged by that release attempt; a failure after the reference update (\texttt{ref\_updated}, ``Project updated'' in Fig.~\ref{fig:release}) enters explicit reconciliation, which re-checks the staged files and digests and then either publishes or records a withheld (\texttt{failed}) release. The deterministic \texttt{ref-updated-reconcile} case restarts from this state and verifies both idempotent publication of an intact result and sticky failure for a changed digest (Section~\ref{sec:evaluation}). Figure~\ref{fig:release} isolates the gate states and failure transitions.
 
 \ospinput{figures}{fig3-release}
 
-\subsection{EFSM-Based Semantics: Joins and Bounded Rework}
+\textbf{Joins and bounded rework.}
 \label{sec:semantics}
-
-The delivery contract is enforced over an extended finite-state machine (EFSM) with two workflow-level control extensions: explicit quorum joins and budget-bounded rework. Workflow graphs are authored in Mermaid and statically compiled before any harness runs: the compiler rejects unmapped roles, unauthorized handoff selectors, invalid quorum bounds, or cycles without a positive loop budget before model calls occur, while undeclared fan-in defaults to \texttt{all\_of} at execution. For parallel work, each branch is tracked as pending, arrived, skipped, or failed (Fig.~\ref{fig:semantics}). A \texttt{quorum\_of} join activates once $K$ distinct branches arrive even if another failed; \texttt{all\_of} (the case $K=N$) requires every branch to arrive and fails outright on a skipped one. A failed branch is sticky rather than erased by later updates, and a branch arriving after activation is logged as a late arrival and never re-fires the join.
+Join and budget state are implemented in \texttt{graph-mode-registry.ts} and \texttt{graph-runtime-state.ts}. The delivery contract is enforced over an extended finite-state machine (EFSM) with two workflow-level control extensions: explicit quorum joins and budget-bounded rework. Workflow graphs are authored in Mermaid and statically compiled before any harness runs: the compiler rejects unmapped roles, unauthorized handoff selectors, invalid quorum bounds, or cycles without a positive loop budget before model calls occur, while undeclared fan-in defaults to \texttt{all\_of} at execution. For parallel work, each branch is tracked as pending, arrived, skipped, or failed (Fig.~\ref{fig:semantics}). A \texttt{quorum\_of} join activates once $K$ distinct branches arrive even if another failed; \texttt{all\_of} (the case $K=N$) requires every branch to arrive and fails outright on a skipped one. A failed branch is sticky rather than erased by later updates, and a branch arriving after activation is logged as a late arrival and never re-fires the join.
 
 \ospinput{figures}{fig4-semantics}
 
-\subsection{Implementation and Verification Resources}
-\label{sec:implementation}
-
-The implementation keeps workflow checks and repository operations separate from model adapters; version, license, platform, and package metadata appear in Table~\ref{tab:metadata}.
-
-\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-  \item The runtime uses LangGraph for workflow stepping and provides adapters for model execution. Git operations remain local to the project workspace; a Git Worktree is a way to separate files and commits, not a security boundary.
-  \item The experiment artifact includes runnable examples, an offline mock run, a deterministic EFSM check, a Git protocol sandbox, and a unit test suite. These support repeatable inspection without model access. The accompanying protocol specification gives design-level invariant arguments.
-\end{itemize}
-
-\section{Quick Start and Example}
+\section{Illustrative Examples}
 \label{sec:example}
+
+This section is a zero-dependency deterministic walkthrough: every command below runs offline against scripted roles and reproduces end to end from the public source. It is distinct from Section~\ref{sec:evaluation}, which reports the live open-model smoke test and the deterministic fault matrix.
 
 The TypeScript package in the frozen \texttt{v1.0.0} source tag can be built and run without model credentials. From the source root, run:
 
@@ -157,16 +157,50 @@ The mock provides scripted role responses, so this example demonstrates reposito
  "verifiedArtifactDigest":true,"failClosedOnError":true,"auditDimensions":4}
 \end{lstlisting}
 
-By contrast, for the conflicted \texttt{task-03-task-scheduler} run in \texttt{hy4-c-seed1-auto.json}, the run report records \texttt{mergeStatus: "conflict"}, \texttt{releaseStatus: "not\_attempted"}, and the report-level \texttt{failureCode: "MERGE\_CONFLICT"}, leaving the project reference unchanged.
+By contrast, for the conflicted \texttt{task-03-task-scheduler} run in \texttt{hy4-c-seed1-auto.json}, the run report records \texttt{mergeStatus: "conflict"}, \texttt{releaseStatus: "not\_attempted"}, and the per-run \texttt{failureCode: "MERGE\_CONFLICT"}, leaving the project reference unchanged.
 
-Beyond that linear three-role pipeline, workflow specifications also express parallel work and bounded rework; the parallel-debate example starts two reviewers, waits for both at an \texttt{all\_of} join, and stops after at most two rework iterations. Before a run starts, static compilation rejects defective specifications---such as a cycle without a loop budget (\texttt{MERMAID\_CYCLE\_REQUIRES\_LOOP\_MAX}) or an unauthorized context selector---without invoking a model. Two further examples cover handoff-field projection and a two-of-three quorum; their full specifications are in the experiment artifact.
+Beyond that linear three-role pipeline, workflow specifications also express parallel work and bounded rework; the parallel-debate example in Listing~\ref{lst:contract} starts two reviewers, waits for both at an \texttt{all\_of} join, and stops after at most two rework iterations.
 
-All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls (validated on Windows and Linux/WSL2). Their commands and platform requirements are in the artifact \texttt{README.md}. The artifact also includes recorded reports from a ten-unit full-contract open-model smoke test and a one-unit mixed-harness smoke combining DeepSeek Harness ACP and CodeBuddy ACP.
+\begin{lstlisting}[float=!htbp,caption={Declarative workflow contract, condensed from \texttt{examples/architecture-debate/system.mmd}. The \texttt{\%\%} directives carry the machine-checked join policy, join sources, applicable law, and rework budget.},captionpos=b,label={lst:contract}]
+flowchart TD
+%% system.id=architecture.debate
+%% law.global=law.debate.base
+%% role.mode.debate-moderator=parallel_split
+%% join.mode.debate-judge=all_of
+%% join.sources.debate-judge=debate-minimalist,debate-alignmentist
+%% loop.max.debate-moderator=2
+debate-moderator   -->|READY| debate-minimalist
+debate-moderator   -->|READY| debate-alignmentist
+debate-minimalist  -->|READY| debate-judge
+debate-alignmentist-->|READY| debate-judge
+debate-judge -->|NEEDS_REWORK| debate-moderator
+debate-judge -->|READY| debate-summary
+\end{lstlisting}
 
-\section{Verification and Descriptive Evaluation}
+Role execution remains separate from the graph. Listing~\ref{lst:bindings} shows the two recorded role bindings in the mixed-backend smoke report; Section~\ref{sec:evaluation} gives its outcome and scope.
+
+\begin{lstlisting}[caption={Executed heterogeneous role bindings, condensed from the \texttt{roleRuns} records in \texttt{mixed-runtime-smoke.json}; this is an audit-record excerpt, not a static binding file.},captionpos=b,label={lst:bindings}]
+"roleRuns": [
+  { "roleId": "core_dev",
+    "backend": "dsh", "protocol": "acp",
+    "actualModelId": "deepseek-v4-flash" },
+  { "roleId": "report_dev",
+    "backend": "codebuddy", "protocol": "acp",
+    "actualModelId": "hy4flash-free" }
+]
+\end{lstlisting}
+
+Static compilation rejects defective specifications---such as a cycle without a loop budget (\texttt{MERMAID\_CYCLE\_REQUIRES\_LOOP\_MAX}) or an unauthorized context selector---before a model is invoked. Two further examples cover handoff-field projection and a two-of-three quorum; their full specifications are in the experiment artifact.
+
+All three workflow examples, the mock pipeline, the unit tests, the EFSM checks, and the Git protocol sandbox run offline without model calls on Windows and Linux/WSL2. From the capsule root, \texttt{pnpm run verify:manifest} audits every file listed in \texttt{MANIFEST.sha256}, and \texttt{pnpm run verify:all} runs the manifest audit, build, examples, mock pipeline, unit tests, deterministic generators, aggregations, and dry-run checks through one entry point. The tag's GitHub Actions workflow runs that same command on \texttt{ubuntu-latest} and \texttt{windows-latest}. Full commands and platform requirements are in the artifact \texttt{README.md}.
+
+\section{Impact}
+\label{sec:impact}
+
+\subsection{Verification and Evaluation}
 \label{sec:evaluation}
 
-Offline, the suite passes 238/238 unit tests, the three workflow examples, the mock pipeline, six targeted EFSM fault traces (covering six of the seven conditions of the deterministic fault matrix), and the three-arm real-Git protocol sandbox checks without LLM calls.
+Offline, the suite passes 238/238 unit tests, the three workflow examples, the mock pipeline, seven targeted EFSM fault traces (covering seven of the eight conditions of the deterministic fault matrix), and the three-arm real-Git protocol sandbox checks without LLM calls.
 
 The live smoke test runs five frozen Python tasks with one seed under the full delivery contract: five tasks with DeepSeek-V4-Flash and five with Hy4 flash, for ten task--endpoint runs (units). Both are open-weight model families accessed through hosted ACP endpoints~\cite{b11,b12}. Each unit follows the full contract path: isolated role worktrees, committed handoffs, integration, digest and expected-head checks, and publication or withholding. Hidden tests run after each delivery snapshot and are outside the gate, which executes no project test command; a review or verification step enters the workflow as a declared role, and the gate consumes its recorded outcome. This is a functional smoke test, not a model comparison, reliability estimate, or correctness proof. No live ungated control was run; the offline ablation supplies the mechanism-level control (100 attempts without termination versus 2 under the contract).
 
@@ -176,26 +210,26 @@ Table~\ref{tab:evaluation} reports the live outcomes. Nine of ten live units pub
 
 An additional one-unit mixed-harness functional smoke (\texttt{task-01-ledger-engine}, seed~1) bound the \texttt{core\_dev} role to DeepSeek Harness ACP (\texttt{deepseek-v4-flash}) and the \texttt{report\_dev} role to CodeBuddy ACP (\texttt{hy4flash-free}) under one delivery contract. The mixed run merged cleanly, published, passed the post-snapshot hidden tests, recorded all four audit dimensions, and attributed both backends. It shows heterogeneous role binding across two ACP harnesses but is not a mixed-harness benchmark or evidence of general interoperability.
 
-A separate deterministic matrix (Table~\ref{tab:faults}) covers seven fault cases constructed for this study: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, and illegal transition or path escape. All seven exhibit the expected fail-closed behavior; the matrix is deterministic software verification, not a live experiment.
+A separate deterministic matrix (Table~\ref{tab:faults}) covers eight fault cases constructed for this study: digest mismatch, stale expected head, merge conflict, failed required role, rework-budget exhaustion, crash/resume duplication, reconciliation after \texttt{ref\_updated}, and illegal transition or path escape. The seven EFSM scenarios record a violation in each imperative model and none under the full controls; the merge-conflict row comes from the real-Git protocol sandbox arms. All eight exhibit the expected fail-closed behavior; the matrix is deterministic software verification, not a live experiment.
 
 \ospinput{tables}{tab4-fault-matrix}
+
+\subsection{Reuse and Engineering Impact}
+\label{sec:reuse}
+
+OGSystem targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners who need to inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
+
+Architecturally, it serves as an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b5} beneath the contract boundary and adapts external ACP and CLI backends. The extension point is the backend adapter and registry: a new ACP or CLI adapter normalizes execution results into the same closed events and allowlisted fields. Worktree isolation, digest verification, CAS locking, and release reconciliation remain backend-independent and require no adapter-specific changes. Agent frameworks such as OpenHands~\cite{b8} could in principle be bound as harnesses but were not tested. Because it operates on commits and SHA-256 digests, the contract is file-type agnostic; Git LFS pointer handling is exercised by offline unit tests, not by the live evaluation.
 
 \subsection{Threats to Validity and Scope}
 \label{sec:threats}
 
-Three limitations bound the results. The open-model smoke uses five tasks and one seed, the mixed-harness smoke covers a single task across two ACP backends, and the tasks, hidden tests, and faults were designed for this study without external replication. The gate checks declared repository and artifact conditions, not semantic correctness, and the live models are hosted endpoints, so checkpoint-level reproducibility is not established. The runtime assumes a trusted host and faithful local Git execution; role attribution and audit records are written by the runtime but are neither signed nor tamper-evident, and a harness writing directly into the shared Git directory would bypass the contract. It guards against unverified handoffs and stale-head updates, not against a compromised host. The supplementary document gives design-level arguments, not machine-checked proofs.
-
-\section{Impact}
-\label{sec:impact}
-
-OGSystem targets engineering teams integrating multi-role LLM agents into shared Git repositories, practitioners who need to inspect how files and releases were produced, and researchers studying multi-agent delivery reliability. For researchers, the artifact provides a deterministic testbed without model calls, supporting studies of concurrent updates, changed digests, recovery after interruption, parallel failure handling, and bounded rework.
-
-Architecturally, it serves as an enforceable delivery-contract layer rather than a replacement for agent frameworks or foundation models: it wraps LangGraph~\cite{b5} beneath the contract boundary and adapts external ACP and CLI backends. Agent frameworks such as OpenHands~\cite{b8} could in principle be bound as harnesses but were not tested. Because it operates on commits and SHA-256 digests, the contract is file-type agnostic; Git LFS pointer handling is exercised by offline unit tests, not by the live evaluation. No third-party production adoption or external user study is claimed; the public \texttt{v1.0.0} source is available at \url{https://github.com/maplezhou13/OGSystem/tree/v1.0.0}.
+Three limitations bound the results. The open-model smoke uses five tasks and one seed, the mixed-harness smoke covers a single task across two ACP backends, and the tasks, hidden tests, and faults were designed for this study without external replication. The gate checks declared repository and artifact conditions, not semantic correctness, and the live models are hosted endpoints, so checkpoint-level reproducibility is not established. The runtime assumes a trusted host and faithful local Git execution; role attribution and audit records are written by the runtime but are neither signed nor tamper-evident, and a harness writing directly into the shared Git directory would bypass the contract. It guards against unverified handoffs and stale-head updates, not against a compromised host. No third-party production adoption or external user study is claimed.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
-OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. In the ten-unit full-contract smoke test across DeepSeek-V4-Flash and Hy4 flash, nine units published and passed post-snapshot verification, while one unit with a parallel merge conflict did not attempt publication; a one-unit mixed-harness smoke across DeepSeek Harness ACP and CodeBuddy ACP also published and passed verification with full role attribution. Seven deterministic fault cases exercised the expected fail-closed transitions. These results establish functional feasibility on the tested paths under the scope limits in Section~\ref{sec:threats}. Future work will expand cross-vendor harness validation so heterogeneous agent platforms remain substitutable under one delivery contract. The central contribution is a delivery contract that gates publication on recorded commits and digests, yielding an inspectable record of who produced which artifact, under which policy, and why delivery was permitted.
+OGSystem is a contract-based runtime for auditable repository delivery. It records commits, digests, workflow events, and release decisions, and it publishes only after its declared checks pass. In the ten-unit full-contract smoke test across DeepSeek-V4-Flash and Hy4 flash, nine units published and passed post-snapshot verification, while one unit with a parallel merge conflict did not attempt publication; a one-unit mixed-harness smoke across DeepSeek Harness ACP and CodeBuddy ACP also published and passed verification with full role attribution. Eight deterministic fault cases exercised the expected fail-closed transitions. These results establish functional feasibility on the tested paths under the scope limits in Section~\ref{sec:threats}. Future work will expand cross-vendor harness validation so heterogeneous agent platforms remain substitutable under one delivery contract. The central contribution is a delivery contract that gates publication on recorded commits and digests, yielding an inspectable record of who produced which artifact, under which policy, and why delivery was permitted.
 
 \section*{Declarations}
 
@@ -203,22 +237,16 @@ OGSystem is a contract-based runtime for auditable repository delivery. It recor
   \item \textbf{CRediT authorship contribution statement:} Feng Zhou: Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing.
   \item \textbf{Declaration of competing interest:} The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
   \item \textbf{Funding:} This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-  \item \textbf{Data availability:} The five-task definitions, ten live-unit reports (\texttt{c-open-model-smoke.json} and the two endpoint reports), the one-unit mixed-harness report (\texttt{mixed-runtime-smoke.json}), deterministic fault traces, delivery snapshots, and offline verification scripts are included in the current review capsule from the \texttt{paper/experiments-v2} branch. They are not present in the public \texttt{v1.0.0} tag, whose smoke summary is 10/10. The current capsule also contains later runtime, test, schema, and benchmark files than that tag; the live-run records do not identify an exact source commit. Thus \texttt{v1.0.0} is a public software baseline, not a source-identical archive of the reported live runs. Before permanent archiving and submission, the experiment must be rerun against that tag or a new frozen software version must be selected to match the evaluated runtime. Models are not redistributed; live reruns require the reader's own ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}, subject to provider terms. Model cards~\cite{b11,b12} state their respective licenses.
-  \item \textbf{Code availability:} The public \texttt{v1.0.0} software baseline is available at \url{https://github.com/maplezhou13/OGSystem/tree/v1.0.0}. A source-identical capsule linking the latest live reports to the evaluated runtime remains to be frozen and archived; no capsule DOI is claimed here.
+  \item \textbf{Data availability:} The five frozen task definitions (\texttt{benchmarks/live-pilot/tasks/}), the ten live-unit reports (\texttt{benchmarks/results/c-open-model-smoke.json} plus the two endpoint reports under \texttt{benchmarks/results/c-smoke/}), the one-unit mixed-harness report (\texttt{mixed-runtime-smoke.json}), the deterministic fault traces (\texttt{gate-fault-matrix.json}, \texttt{efsm-ablation.json}, \texttt{protocol-sandbox.json}), the delivery snapshots, and the offline verification scripts are all included in the public \texttt{v1.0.0} tag, whose \texttt{MANIFEST.sha256} verifies file for file against the tagged tree. The outcomes reported in Section~\ref{sec:evaluation} are the records frozen at that tag. Offline reproduction requires no model calls; live reruns require the reader's own ACP endpoints for \texttt{deepseek-v4-flash} and \texttt{hy4flash-free}, subject to provider terms. Models are not redistributed; model cards~\cite{b11,b12} state their respective licenses.
+  \item \textbf{Code availability:} The public \texttt{v1.0.0} release is available at \url{https://github.com/maplezhou13/OGSystem/tree/v1.0.0}, with the tag archive at \url{https://github.com/maplezhou13/OGSystem/archive/refs/tags/v1.0.0.tar.gz}. That tagged archive is the reproducibility capsule referenced in C3; a preservation DOI for it is pending.
 \end{itemize}
-
-\needspace{6\baselineskip}
-\section*{Required Software Metadata}
-
-\ospinput{tables}{tab3-metadata}
-\FloatBarrier
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 
 During the preparation of this work, the author used Qoder (Qwen3.8-Flash) and Google Gemini to improve language and readability. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
 
-\setlength{\bibsep}{0pt plus 0.4pt}
-{\fontsize{6.8}{7.6}\selectfont
+\setlength{\bibsep}{2pt plus 0.8pt}
+{\small
 \begin{thebibliography}{99}
 
 \bibitem{b1}

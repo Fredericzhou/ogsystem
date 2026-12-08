@@ -1,12 +1,12 @@
 # arXiv (`cs.SE`) Submission Guide & Metadata Sheet
 
-This folder contains the journal-neutral **arXiv preprint source package**, kept separate from the Elsevier SCICO submission archive (`../scico-osp-submission.zip`). The manuscript and metadata remain a draft: the latest 9/10 and mixed-harness reports are not in the public `v1.0.0` tag, and the current review capsule differs from that tag. Freeze the evaluated source and archive the matching capsule before submitting either version.
+This folder contains the journal-neutral **arXiv preprint source package**, kept separate from the Elsevier SCICO submission archive (`../scico-osp-submission.zip`). The `v1.0.0` tag is both the source release and the reproducibility capsule: it contains the 9/10 full-contract smoke reports, the mixed-harness report, the deterministic traces, and a `MANIFEST.sha256` that verifies every listed entry against the tagged tree. Only the public release and preservation DOI (C3) remain pending.
 
 ## 1. File to Upload on arXiv
 
 Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) directly at [https://arxiv.org/submit](https://arxiv.org/submit).
 
-- Contains **7 source files** (`main.tex`, figures `fig1`, `fig3`, `fig4`, and `tables/tab2..tab4.tex`) — no `README.md`, `.pdf`, or build intermediates, as required by arXiv AutoTeX.
+- Contains **8 source files** (`main.tex`, figures `fig1`, `fig3`, `fig4`, and `tables/tab2..tab5.tex`) — no `README.md`, `.pdf`, or build intermediates, as required by arXiv AutoTeX.
 - Removes `\journal{Science of Computer Programming}`, strips the `Preprint submitted to Elsevier` title-page footer, and uses embedded Type 1 vector fonts + native TikZ vector graphics.
 - Local compiled preview for visual inspection: `arxiv-preview.pdf` (**do not** upload this PDF; upload the source archive above).
 
@@ -30,7 +30,7 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
   - *(Optional)* `cs.AI` — *Artificial Intelligence*
 - **Comments:**
   ```text
-6 pages, 3 figures, 3 tables. Evaluation: a ten-unit full-contract functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 blocked on a parallel merge conflict), plus a one-unit mixed-harness ACP smoke (DeepSeek Harness ACP + CodeBuddy ACP) and a seven-case deterministic gate-fault matrix. The public v1.0.0 tag is the software baseline; these latest reports are in a separate review capsule whose source version must be frozen and archived before submission.
+8 pages, 3 figures, 4 tables. Evaluation: a ten-unit full-contract functional smoke test across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 blocked on a parallel merge conflict), plus a one-unit mixed-harness ACP smoke (DeepSeek Harness ACP + CodeBuddy ACP) and an eight-case deterministic gate-fault matrix. The public v1.0.0 tag is both the software release and reproducibility capsule, including the live reports and deterministic traces.
   ```
 - **License (recommended when also submitting to Elsevier SCICO):**
   - **`arXiv.org perpetual, non-exclusive license`** *(default arXiv license; check the current arXiv and Elsevier terms before submission; it avoids granting third-party commercial reuse rights prior to journal acceptance).*

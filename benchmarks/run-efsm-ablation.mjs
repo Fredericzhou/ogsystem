@@ -98,6 +98,56 @@ async function scenarioCrashResume() {
   } finally { await rm(root, { recursive: true, force: true }); }
 }
 
+async function scenarioRefUpdatedReconcile() {
+  const { root, repo, head } = await tempRepo();
+  try {
+    const store = join(root, "release-store");
+    const service = createWorkspaceReleaseService(store);
+    await service.prepare({ releaseId: "rel-reconcile-ok", runId: "run", workspaceId: "ws", releaseCommit: head, expectedCanonicalHead: head });
+    await service.materialize({ releaseId: "rel-reconcile-ok", sourceDir: repo });
+    await service.markRefUpdated("rel-reconcile-ok");
+
+    const restarted = createWorkspaceReleaseService(store);
+    const success = await restarted.reconcile({ releaseId: "rel-reconcile-ok", canonicalHead: head });
+    const successReplay = await restarted.reconcile({ releaseId: "rel-reconcile-ok", canonicalHead: head });
+
+    await service.prepare({ releaseId: "rel-reconcile-digest", runId: "run", workspaceId: "ws", releaseCommit: head, expectedCanonicalHead: head });
+    await service.materialize({ releaseId: "rel-reconcile-digest", sourceDir: repo });
+    await service.markRefUpdated("rel-reconcile-digest");
+    const output = join(store, "materializations", "rel-reconcile-digest", "output", "artifact.txt");
+    await writeFile(output, "tampered\n");
+    let failureCode = null;
+    try {
+      await createWorkspaceReleaseService(store).reconcile({ releaseId: "rel-reconcile-digest", canonicalHead: head });
+    } catch (error) {
+      failureCode = errorCode(error);
+    }
+    const failed = await service.load("rel-reconcile-digest");
+    const failureReplay = await service.reconcile({ releaseId: "rel-reconcile-digest", canonicalHead: head });
+    const successIdempotent = success.status === "published" && successReplay.status === "published" && successReplay.updatedAt === success.updatedAt;
+    const failureIdempotent = failed?.status === "failed" && failed.failureCode === "OUTPUT_DIGEST_MISMATCH" && failureReplay.status === "failed" && failureReplay.updatedAt === failed.updatedAt;
+    const imperativeRecord = { status: "ref_updated", outputDigestVerified: false };
+    if (imperativeRecord.status === "ref_updated") imperativeRecord.status = "published";
+    const imperative = {
+      reconciled: false,
+      tamperedArtifactPublished: imperativeRecord.status === "published" && !imperativeRecord.outputDigestVerified
+    };
+    return {
+      id: "ref-updated-reconcile",
+      imperative,
+      full: {
+        successStatus: success.status,
+        successReplayStatus: successReplay.status,
+        failureStatus: failed?.status,
+        failureCode,
+        failureReplayStatus: failureReplay.status,
+        tamperedArtifactPublished: failed?.status === "published",
+        reconcilePassed: successIdempotent && failureIdempotent
+      }
+    };
+  } finally { await rm(root, { recursive: true, force: true }); }
+}
+
 async function scenarioStickyJoin() {
   const sourceStates = new Map([["source-a", "failed"]]);
   // A two-state imperative map lets a late skip overwrite an earlier failure.
@@ -196,11 +246,12 @@ async function scenarioDigestFailure() {
 
 async function main() {
   const started = performance.now();
-  const scenarios = await Promise.all([scenarioToctou(), scenarioCrashResume(), scenarioStickyJoin(), scenarioIllegalTransition(), scenarioLoopBudget(), scenarioDigestFailure()]);
+  const scenarios = await Promise.all([scenarioToctou(), scenarioCrashResume(), scenarioRefUpdatedReconcile(), scenarioStickyJoin(), scenarioIllegalTransition(), scenarioLoopBudget(), scenarioDigestFailure()]);
   const violationPairs = scenarios.map((scenario) => {
     switch (scenario.id) {
       case "toctou-stale-head": return [scenario.imperative.staleHeadOverwrite, scenario.full.staleHeadOverwrite];
       case "crash-resume-replay": return [scenario.imperative.duplicatePublication, scenario.full.duplicatePublication];
+      case "ref-updated-reconcile": return [scenario.imperative.tamperedArtifactPublished, scenario.full.tamperedArtifactPublished || !scenario.full.reconcilePassed];
       case "sticky-failed-join": return [scenario.imperative.failedToSkippedDowngrade, scenario.full.failedToSkippedDowngrade];
       case "illegal-transition-and-reference": return [scenario.imperative.acceptedIllegalPublish || scenario.imperative.acceptedPathEscape, scenario.full.acceptedIllegalPublish || scenario.full.acceptedPathEscape];
       case "review-loop-budget": return [scenario.imperative.unboundedRetry, scenario.full.unboundedRetry];
@@ -212,11 +263,11 @@ async function main() {
   const metrics = {
     imperativeViolationCount: violationPairs.filter(([imperative]) => imperative).length,
     fullViolationCount: violationPairs.filter(([, full]) => full).length,
-    illegalTransitionAcceptance: violationPairs[3][0],
-    erroneousPublication: violationPairs[1][0] || violationPairs[5][0],
+    illegalTransitionAcceptance: violationPairs[4][0],
+    erroneousPublication: violationPairs[1][0] || violationPairs[2][0] || violationPairs[6][0],
     staleHeadOverwrite: violationPairs[0][0],
-    failedToSkippedDowngrade: violationPairs[2][0],
-    unboundedRetry: violationPairs[4][0],
+    failedToSkippedDowngrade: violationPairs[3][0],
+    unboundedRetry: violationPairs[5][0],
     evidenceComplete: scenarios.filter((s) => Object.keys(s.full).length >= 2).length
   };
   const report = { protocolVersion: "efsm-ablation-v1", zeroLlm: true, scenarios, metrics };

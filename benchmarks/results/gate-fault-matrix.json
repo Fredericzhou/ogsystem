@@ -76,6 +76,22 @@
       "pass": true
     },
     {
+      "id": "ref-updated-reconcile",
+      "category": "publication recovery",
+      "expected": "valid resume publishes once; digest failure stays failed",
+      "source": "efsm-ablation.json#ref-updated-reconcile",
+      "observed": {
+        "successStatus": "published",
+        "successReplayStatus": "published",
+        "failureStatus": "failed",
+        "failureCode": "OUTPUT_DIGEST_MISMATCH",
+        "failureReplayStatus": "failed",
+        "tamperedArtifactPublished": false,
+        "reconcilePassed": true
+      },
+      "pass": true
+    },
+    {
       "id": "illegal-transition-and-path",
       "category": "contract",
       "expected": "illegal publish transition and path escape rejected",
@@ -88,7 +104,7 @@
       "pass": true
     }
   ],
-  "passed": 7,
-  "total": 7,
+  "passed": 8,
+  "total": 8,
   "allPass": true
 }

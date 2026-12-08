@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+  \centering
+  \caption{Qualitative positioning of OGSystem against the software named in Section~\ref{sec:motivation}. Licenses are the current top-level code licenses of the public repositories; scope and gate characterizations follow the cited system papers and are not measured here. The last column is the distinguishing axis.}
+  \label{tab:positioning}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.06}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{System} & \textbf{License} & \textbf{What it governs} & \textbf{Publication gate} \\
+    \midrule
+    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Apache-2.0, MIT & Communication among agent personas & Conversation or pipeline outcome \\
+    \addlinespace[1pt]
+    Workflow library: LangGraph~\cite{b5} & MIT & Graph stepping and state routing & Calling application code \\
+    \addlinespace[1pt]
+    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & MIT & Agent plus sandboxed repository runtime & Self-reported task completion \\
+    \addlinespace[1pt]
+    CI merge queue & --- & Branch state after required checks & Status checks on a branch \\
+    \addlinespace[1pt]
+    \textbf{OGSystem (this work)} & Apache-2.0 & Role execution \emph{and} release under one contract & Committed head, artifact digests, guarded reference update \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

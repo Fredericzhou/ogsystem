@@ -27,6 +27,22 @@
       }
     },
     {
+      "id": "ref-updated-reconcile",
+      "imperative": {
+        "reconciled": false,
+        "tamperedArtifactPublished": true
+      },
+      "full": {
+        "successStatus": "published",
+        "successReplayStatus": "published",
+        "failureStatus": "failed",
+        "failureCode": "OUTPUT_DIGEST_MISMATCH",
+        "failureReplayStatus": "failed",
+        "tamperedArtifactPublished": false,
+        "reconcilePassed": true
+      }
+    },
+    {
       "id": "sticky-failed-join",
       "imperative": {
         "finalStatus": "skipped",
@@ -81,13 +97,13 @@
     }
   ],
   "metrics": {
-    "imperativeViolationCount": 6,
+    "imperativeViolationCount": 7,
     "fullViolationCount": 0,
     "illegalTransitionAcceptance": true,
     "erroneousPublication": true,
     "staleHeadOverwrite": true,
     "failedToSkippedDowngrade": true,
     "unboundedRetry": true,
-    "evidenceComplete": 6
+    "evidenceComplete": 7
   }
 }
