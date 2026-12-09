@@ -29,9 +29,9 @@
     \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end1) at (20.4, 2.2) {};
     \node[circle, fill=black!85, inner sep=1.8pt] at (end1) {};
 
-    % Failed terminal state cleanly below
-    \node[fail] (fail) at (10.8, -0.35) {Withheld};
-    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end2) at (12.8, -0.35) {};
+    % Failed terminal state cleanly below (extra vertical clearance for fail labels)
+    \node[fail] (fail) at (10.8, -1.05) {Withheld};
+    \node[circle, draw=black!85, line width=0.7pt, minimum size=8pt, inner sep=0pt] (end2) at (12.8, -1.05) {};
     \node[circle, fill=black!85, inner sep=1.8pt] at (end2) {};
 
     % Happy path transitions
@@ -41,15 +41,21 @@
     \draw[arr] (ref)  -- node[lbl, above=3pt] {record\\publication} (pub);
     \draw[arr] (pub)  -- (end1);
 
-    % Fail-closed transitions (clean orthogonal routing)
-    \draw[failarr] (prep.south) |- node[lbl, pos=0.25, right=2pt] {invalid candidate\\digest fail} ([yshift=4pt]fail.west);
-    \draw[failarr] (mat.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {stale expected head\\(CAS fail)} ([xshift=-12pt]fail.north);
-    \draw[failarr] (ref.south)  -- ++(0,-0.85) -| node[lbl, pos=0.25, above=1pt] {reconciliation\\fails} ([xshift=12pt]fail.north);
+    % Fail-closed transitions (clean orthogonal routing; labels placed clear of all dashed lines)
+    \draw[failarr] (prep.south) |- ([yshift=2pt]fail.west);
+    \node[lbl, anchor=west] at (2.50, -0.30) {invalid candidate\\digest fail};
+
+    \draw[failarr] (mat.south)  -- (8.5, 0.15) -| ([xshift=-14pt]fail.north);
+    \node[lbl, anchor=east] at (8.30, 0.72) {stale expected head\\(CAS fail)};
+
+    \draw[failarr] (ref.south)  -- (13.5, 0.15) -| ([xshift=14pt]fail.north);
+    \node[lbl, anchor=west] at (13.70, 0.72) {reconciliation\\fails};
+
     \draw[arr] (fail) -- (end2);
 
     % Annotations
     \node[font=\sffamily\scriptsize, text=green!45!black, align=center] at (18.5, 1.32) {returned as\\the published result};
-    \node[font=\sffamily\scriptsize, text=red!55!black, align=center] at (10.8, -1.18) {the release record explains why publication was withheld};
+    \node[font=\sffamily\scriptsize, text=red!55!black, align=center] at (10.8, -1.88) {the release record explains why publication was withheld};
   \end{tikzpicture}%
   }
   \caption{A release advances through file checks and a guarded project-reference update; any failed check withholds publication.}
