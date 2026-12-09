@@ -20,7 +20,7 @@ Rules below were verified against the official Elsevier OSP article template (`s
 | Required Software Metadata block placed after Keywords, before Section 1 | Placed immediately after `\end{frontmatter}` as Table 1 |
 | GitHub repositories only in the Metadata Table | `C2` cites the `v1.0.0` tree on GitHub and pins commit `e7a739ed`; the remote tag peels to exactly that commit (verified 2026-12-09, after the repository was rebuilt and re-exported with the final title), and no other repository host is cited. **Not yet verifiable by readers:** the repository is private, so all four C1/C2/C8 URLs and the availability statements return 404 anonymously — see Section 4, Stage 2 |
 | Repository needs a documented `README.md` and a license file (template wording: `Licence.txt`), or the paper is returned | Both present at the capsule commit's root (`README.md` and GitHub-standard `LICENSE`, Apache-2.0; copied into the export capsule). Note: the filename is `LICENSE` rather than literal `Licence.txt`, which satisfies GitHub and standard Elsevier OSP license checks without re-tagging `v1.0.0` |
-| Abstract ca. 100 words | **164 words** — the one measurable deviation (well within SCICO's 250-word limit); compress further only if the author accepts losing the EFSM/gate wording |
+| Abstract ca. 100 words | **165 words** — the one measurable deviation (well within SCICO's 250-word limit); compress further only if the author accepts losing the EFSM/gate wording |
 | Keywords: maximum of six | Exactly six |
 | Figures: maximum of six | Four, each cited from the prose |
 | Numbered reference style | Manual `thebibliography`, numbered and cited in strict first-appearance order [1]–[15] |
