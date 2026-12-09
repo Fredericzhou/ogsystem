@@ -1,23 +1,23 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Qualitative positioning of OGSystem against the related systems compared above. Licenses are the current top-level code licenses of the public repositories; scope and gate characterizations follow the cited system papers and are not measured here. The last column is the distinguishing axis.}
+  \caption{Qualitative positioning of OGSystem against the related systems compared above along both runtime pillars: coordination and handoff control, and the publication gate. Characterizations follow the cited system papers and documentation and are not measured here.}
   \label{tab:positioning}
   \footnotesize
-  \setlength{\tabcolsep}{3pt}
+  \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{1.06}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}p{0.19\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.41\linewidth} >{\raggedright\arraybackslash}X @{}}
     \toprule
-    \textbf{System} & \textbf{License} & \textbf{What it governs} & \textbf{Publication gate} \\
+    \textbf{System} & \textbf{Coordination \& handoff model} & \textbf{Publication gate} \\
     \midrule
-    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Apache-2.0 (ChatDev); MIT (MetaGPT); MIT code, CC-BY-4.0 docs (AutoGen) & Communication among agent personas & Conversation or pipeline outcome \\
+    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Conversational swarms or static pipelines; prompt-level handoffs & Conversation or pipeline outcome \\
     \addlinespace[1pt]
-    Workflow library: LangGraph~\cite{b5} & MIT & Graph stepping and state routing & Calling application code \\
+    Workflow library: LangGraph~\cite{b5} & Static DAGs or programmatic state graphs; application-defined transitions & Calling application code \\
     \addlinespace[1pt]
-    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & MIT & Agent plus sandboxed repository runtime & Agent-declared completion; no repository publication gate \\
+    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & Sandboxed repository runtime for agent execution loops & Agent-declared completion; no repository publication gate \\
     \addlinespace[1pt]
-    CI merge queue & --- & Branch state after required checks & Status checks on a branch \\
+    CI merge queue & None (governs branch integration outside agent execution) & Status checks on a branch \\
     \addlinespace[1pt]
-    \textbf{OGSystem (this work)} & Apache-2.0 & Role coordination \emph{and} release under one delivery contract & Committed head, artifact digests, guarded reference update \\
+    \textbf{OGSystem (this work)} & Compiled EFSM (closed events, explicit joins, bounded rework) and allowlisted committed handoffs across heterogeneous harnesses & Committed head, SHA-256 digests, and compare-and-swap guarded reference update \\
     \bottomrule
   \end{tabularx}
 \end{table}
