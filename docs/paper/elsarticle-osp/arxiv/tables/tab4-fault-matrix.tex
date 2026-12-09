@@ -15,13 +15,13 @@
     \addlinespace[1pt]
     Merge conflict on shared path & \texttt{conflictFailClosed=false} (flat-dir / naive worktree) & \texttt{conflictFailClosed=true} (full contract); project reference unchanged \\
     \addlinespace[1pt]
-    Required role fails & Failure becomes skipped; downstream join ready & Failure stays failed; downstream join blocked \\
-    \addlinespace[1pt]
-    Rework budget exceeded & 100 attempts without termination & Stops after the declared budget of two attempts \\
-    \addlinespace[1pt]
     Crash during publication & Two publication records after replay & One publication record; replay is idempotent \\
     \addlinespace[1pt]
     Crash after \texttt{ref\_updated} & Publishes without re-checking changed output & Intact result publishes once; changed digest remains \texttt{failed} on replay \\
+    \addlinespace[1pt]
+    Required role fails & Failure becomes skipped; downstream join ready & Failure stays failed; downstream join blocked \\
+    \addlinespace[1pt]
+    Rework budget exceeded & 100 attempts without termination & Stops after the declared budget of two attempts \\
     \addlinespace[1pt]
     Illegal transition or path escape & Accepts illegal publication and path escape & Illegal transition rejected; path escape rejected (\texttt{WORKSPACE\_PATH\_INVALID}) \\
     \bottomrule

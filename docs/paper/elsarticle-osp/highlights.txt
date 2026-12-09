@@ -1,5 +1,5 @@
-- State-machine-governed runtime gates multi-role AI delivery on repo facts.
-- Protocol adapters bind roles to ACP harnesses under one delivery contract.
+- State-machine-governed runtime gates multi-role AI delivery on repository facts.
+- Protocol adapters bind roles to ACP or CLI harnesses under one delivery contract.
 - Worktree commits, compare-and-swap locking, and staged release are isolated.
 - Compiled EFSM contracts enforce explicit joins and bounded rework loops.
 - Nine of ten live runs published; one conflict blocked; eight faults failed closed.
