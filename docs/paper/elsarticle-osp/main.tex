@@ -90,11 +90,11 @@ Related software addresses parts of multi-agent software development. ChatDev~\c
 
 Technically, OGSystem builds these boundaries on an extended finite-state machine (EFSM)~\cite{b11} extended at the workflow layer with explicit quorum joins and bounded rework (an application of an established formalism, not a new theory), coupled with Git worktrees and Git Large File Storage (LFS, whose pointers are re-hashed against their referenced digest). The implementation separates workflow rules, role execution settings, repository operations, and audit records into four layers detailed in Section~\ref{sec:architecture}.
 
-To constrain multi-role agent collaboration from coordination through release, OGSystem contributes three elements:
+To structure multi-role collaboration from coordination through release, OGSystem contributes three elements:
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \textbf{Mechanism.} One delivery contract combines static EFSM workflow rules (closed events, allowlisted handoffs, explicit joins, and bounded rework) with a publication gate that checks committed repository facts rather than an agent's self-report.
-  \item \textbf{Architecture.} Four decoupled layers let each role bind independently to an Agent Client Protocol (ACP) or CLI harness under that single contract, without locking workflows to one agent platform.
-  \item \textbf{Auditability and offline verification.} Every run records role commits, content digests, workflow events, and release decisions for post-run inspection, while contract, fault, and Git protocol checks run deterministically offline without model calls (evaluated in Section~\ref{sec:evaluation}).
+  \item \textbf{Compiled EFSM coordination.} Static workflow contracts govern role structure with closed events, allowlisted committed handoffs, explicit parallel joins, and bounded rework budgets before any model runs.
+  \item \textbf{Fail-closed publication gate.} A transactional release gate evaluates integration, content digests, and compare-and-swap expected-head checks against committed repository state rather than an agent's self-report.
+  \item \textbf{Cross-harness architecture and offline verification.} Four decoupled layers bind each role independently to an Agent Client Protocol (ACP) or CLI-based harness under that single contract, record role commits, digests, workflow events, and release decisions for post-run inspection, and verify contract, fault, and Git protocol checks deterministically offline without model calls (Section~\ref{sec:evaluation}).
 \end{itemize}
 
 \section{Software Description}
