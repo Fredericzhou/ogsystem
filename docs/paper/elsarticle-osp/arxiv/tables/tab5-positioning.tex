@@ -1,23 +1,23 @@
 \begin{table}[!htbp]
   \centering
-  \caption{Qualitative positioning of OGSystem against the related systems compared above by cross-harness binding, coordination model, and publication gate. Characterizations follow the cited system papers and documentation and are not measured here.}
+  \caption{Qualitative positioning of OGSystem against the related systems compared above along both runtime pillars: coordination model and publication gate. Characterizations follow the cited system papers and documentation and are not measured here.}
   \label{tab:positioning}
   \footnotesize
-  \setlength{\tabcolsep}{3pt}
+  \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{1.06}
-  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.32\linewidth} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.41\linewidth} >{\raggedright\arraybackslash}X @{}}
     \toprule
-    \textbf{System} & \textbf{Cross-harness binding} & \textbf{Coordination model} & \textbf{Publication gate} \\
+    \textbf{System} & \textbf{Coordination model} & \textbf{Publication gate} \\
     \midrule
-    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Single framework (multi-LLM APIs) & Decentralized swarms or layered pipelines; prompt handoffs & Conversation or pipeline outcome \\
+    Agent frameworks: ChatDev~\cite{b2}, MetaGPT~\cite{b3}, AutoGen~\cite{b4} & Decentralized swarms or layered pipelines; prompt-level handoffs & Conversation or pipeline outcome \\
     \addlinespace[1pt]
-    Workflow library: LangGraph~\cite{b5} & Via custom wrappers & Static DAGs or programmatic graphs; custom routing & Calling application code \\
+    Workflow library: LangGraph~\cite{b5} & Static DAGs or programmatic graphs; application-defined routing & Calling application code \\
     \addlinespace[1pt]
-    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & Single runtime (multi-LLM APIs) & Sandboxed repository agent loops & Agent-declared completion; no publication gate \\
+    Agent environments: SWE-agent~\cite{b7}, OpenHands~\cite{b8} & Sandboxed repository agent loops & Agent-declared completion; no repository publication gate \\
     \addlinespace[1pt]
-    CI merge queue & N/A (branch-only) & None (external to agent execution) & Status checks on a branch \\
+    CI merge queue & None (external to agent execution) & Status checks on a branch \\
     \addlinespace[1pt]
-    \textbf{OGSystem (this work)} & Yes (per-role ACP/CLI adapters) & Compiled EFSM (closed events, explicit joins, bounded rework) + allowlisted handoffs & Committed head, SHA-256 digests, compare-and-swap update \\
+    \textbf{OGSystem (this work)} & Compiled EFSM (closed events, explicit joins, bounded rework) and allowlisted committed handoffs & Committed head, SHA-256 digests, and compare-and-swap guarded reference update \\
     \bottomrule
   \end{tabularx}
 \end{table}
