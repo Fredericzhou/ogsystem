@@ -7,15 +7,20 @@ for offline checking.
 | Cite | Work | Identifier |
 | --- | --- | --- |
 | [1] | MAST: Why Do Multi-Agent LLM Systems Fail? | arXiv:2503.13657 |
-| [2] | ChatDev | arXiv:2307.07924 |
-| [3] | MetaGPT | arXiv:2308.00352 |
-| [4] | AutoGen | arXiv:2308.08155 |
-| [5] | LangGraph documentation | <https://docs.langchain.com/oss/python/langgraph/overview> |
-| [6] | SWE-bench | arXiv:2310.06770 |
-| [7] | SWE-agent | arXiv:2405.15793 |
-| [8] | OpenHands | arXiv:2407.16741 |
-| [9] | Auditable Agents | arXiv:2604.05485 |
-| [10] | Utting, Extended Finite State Machine test models | <https://doi.org/10.1201/b11321-7> |
+| [2] | Guo et al., Large Language Model based Multi-Agents: A Survey (IJCAI 2024) | <https://doi.org/10.24963/ijcai.2024/890> |
+| [3] | ChatDev (ACL 2024) | <https://aclanthology.org/2024.acl-long.810/> |
+| [4] | MetaGPT (ICLR 2024) | arXiv:2308.00352 |
+| [5] | AutoGen (COLM 2024) | arXiv:2308.08155 |
+| [6] | LangGraph documentation | <https://docs.langchain.com/oss/javascript/langgraph/overview> |
+| [7] | SWE-bench (ICLR 2024) | arXiv:2310.06770 |
+| [8] | SWE-agent (NeurIPS 2024) | arXiv:2405.15793 |
+| [9] | OpenHands (ICLR 2025) | arXiv:2407.16741 |
+| [10] | Auditable Agents | arXiv:2604.05485 |
+| [11] | Phoenix: Security Is Relative (multi-agent behavioral contract synthesis) | arXiv:2604.19012 |
+| [12] | Utting, Extended Finite State Machine test models | <https://doi.org/10.1201/b11321-7> |
+| [13] | Agent Client Protocol specification | <https://agentclientprotocol.com> |
+| [14] | DeepSeek-V4-Flash-0731 model card (MIT) | <https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731> |
+| [15] | Hy4 flash model card (Tencent Hy License) | <https://huggingface.co/tencent/Hy4-flash> |
 
 PDF copies are intentionally excluded to keep the source repository minimal
 and to avoid redistributing third-party copyrighted material.

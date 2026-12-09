@@ -24,5 +24,7 @@ Desktop.ini
 .ogs/providers/
 ogsystem-history/
 .claude/
+.qoder/
+.workbuddy/
 test-results/
 playwright-report/

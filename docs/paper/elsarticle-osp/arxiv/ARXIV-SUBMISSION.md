@@ -26,8 +26,8 @@ Upload **`arxiv-cs-se-submission.zip`** (or `arxiv-cs-se-submission.tar.gz`) dir
 - **Primary Category:**
   - `cs.SE` — *Software Engineering*
 - **Cross-list Categories (recommended):**
-  - `cs.MA` — *Multiagent Systems*
-  - *(Optional)* `cs.AI` — *Artificial Intelligence*
+  - `cs.AI` — *Artificial Intelligence*
+  - *(Optional)* `cs.MA` — *Multiagent Systems*
 - **Comments:**
   ```text
 9 pages, 4 figures, 5 tables, 2 numbered listings. Evaluation: a ten-run functional check under the full delivery contract across DeepSeek-V4-Flash and Hy4 flash ACP endpoints (9/10 published and passed post-snapshot tests; 1/10 attempted no publication after a parallel merge conflict), plus a one-run mixed-harness check (DeepSeek Harness ACP + CodeBuddy ACP) and an eight-case deterministic gate-fault matrix. The public v1.0.0 tag is both the software release and the reproduction package, including the live reports and deterministic traces.
