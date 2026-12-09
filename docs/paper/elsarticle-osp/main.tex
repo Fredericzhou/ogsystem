@@ -173,7 +173,7 @@ By contrast, for the conflicted \texttt{task-03-task-scheduler} run in \texttt{h
 
 While \texttt{demo:mock} exercises the publication gate on a three-role flow, defining a disciplined multi-role organization on the coordination side requires only a declarative workflow specification: the parallel-debate example in Listing~\ref{lst:contract} fans out to two reviewers, enforces an \texttt{all\_of} join, and bounds rework to at most two iterations.
 
-\begin{lstlisting}[float=!htbp,caption={Declarative workflow contract, condensed from \texttt{examples/architecture-debate/system.mmd}. The \texttt{\%\%} directives carry the machine-checked join policy, join sources, applicable law, and rework budget.},captionpos=b,label={lst:contract}]
+\begin{lstlisting}[float=!htbp,caption={Declarative workflow contract, condensed from \texttt{examples/architecture-debate/system.mmd}. The \texttt{\%\%} directives carry the machine-checked join policy, join sources, global policy rule set (\texttt{law.global}), and rework budget.},captionpos=b,label={lst:contract}]
 flowchart TD
 %% system.id=architecture.debate
 %% law.global=law.debate.base
