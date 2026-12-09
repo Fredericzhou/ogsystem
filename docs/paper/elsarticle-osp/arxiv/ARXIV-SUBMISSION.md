@@ -1,6 +1,6 @@
 # arXiv (`cs.SE`) Submission Guide & Metadata Sheet
 
-This folder contains the journal-neutral **arXiv preprint source package**, kept separate from the Elsevier SCICO submission archive (`../scico-osp-submission.zip`). The `v1.0.0` tag is both the source release and the reproduction package: it contains the 9/10 full-delivery-contract functional-check reports, the mixed-harness report, the deterministic traces, and a `MANIFEST.sha256` that verifies every listed entry against the tagged tree. Only the public release and preservation DOI (C3) remain pending.
+This folder contains the journal-neutral **arXiv preprint source package**, kept separate from the Elsevier SCICO submission archive (`../scico-osp-submission.zip`). The `v1.0.0` tag is public and permanently preserved on Zenodo (`https://doi.org/10.5281/zenodo.25009671`), serving as both the source release and the reproduction package: it contains the 9/10 full-delivery-contract functional-check reports, the mixed-harness report, the deterministic traces, and a `MANIFEST.sha256` that verifies every listed entry against the tagged tree.
 
 ## 1. File to Upload on arXiv
 
@@ -43,6 +43,6 @@ Multi-role AI agents often collaborate in a shared project workspace as decentra
 
 ## 3. Pre-Upload Checklist (Staged Release Plan)
 
-1. **Before uploading arXiv v1 (public repository + v1.0.0 tag):** Verify that `arxiv/tables/tab3-metadata.tex` (`C2`/`C3`/`C8`), `arxiv/main.tex` (`Impact`, `Data availability`, `Code availability`), and `Comments` above cite the public repository/tag and contain no broken or private URL. Code is not included in the arXiv LaTeX package.
+1. **Before uploading arXiv v1 (verified ready):** `arxiv/tables/tab3-metadata.tex` (`C2`/`C3`/`C8`), `arxiv/main.tex` (`Impact`, `Data availability`, `Code availability`), and `Comments` above cite the public `v1.0.0` repository/tag and Zenodo DOI (`10.5281/zenodo.25009671`), all anonymously verified HTTP 200. Code is not included in the arXiv LaTeX package.
 2. **Endorsement (first-time `cs.SE` submitters):** If your arXiv account does not hold automatic endorsement for `cs.SE`, arXiv will generate an endorsement link/code during Step 1; send it to any researcher with recent `cs.SE` papers on arXiv to unlock submission.
-3. **After acceptance (arXiv v2):** Add the Journal Reference and DOI. Deposit the capsule-specific source archive in a preservation service and add its DOI before final journal publication.
+3. **After acceptance (arXiv v2):** Add the Journal Reference and published article DOI.

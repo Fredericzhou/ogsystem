@@ -39,7 +39,7 @@ docs/paper/elsarticle-osp/
 
 ## Building the PDF
 
-The `v1.0.0` tag is both the source release and the reproduction package cited in C2/C3 (the template labels that field "Permanent link to Reproducible Capsule"): it carries the runtime, tests, schemas, task definitions, live-run reports, deterministic traces, and `MANIFEST.sha256`, which verifies every listed entry against the tagged tree. The export under `dist/` is a locally regenerated copy of that tree and is intentionally ignored by Git. Once published, the `v1.0.0` tag is immutable: it is neither moved nor recreated. Depositing the identical tag archive in a preservation service and adding its DOI to C3 remains pending.
+The `v1.0.0` tag is both the source release and the reproduction package cited in C2/C3 (the template labels that field "Permanent link to Reproducible Capsule"): it carries the runtime, tests, schemas, task definitions, live-run reports, deterministic traces, and `MANIFEST.sha256`, which verifies every listed entry against the tagged tree. The export under `dist/` is a locally regenerated copy of that tree and is intentionally ignored by Git. Once published, the `v1.0.0` tag is immutable: it is neither moved nor recreated. The identical tag archive is permanently preserved on Zenodo at `https://doi.org/10.5281/zenodo.25009671` (cited in C3).
 
 ### Option 1: Overleaf / Elsevier Editorial Manager
 Upload `scico-osp-submission.zip` (which contains only `main.tex`, `figures/`, `tables/`, and `README.md`) to Overleaf or Editorial Manager and compile with `pdfLaTeX`.
