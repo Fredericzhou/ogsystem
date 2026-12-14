@@ -10,7 +10,9 @@ function configuredModel(): string {
   return process.env.OGS_CODEBUDDY_MODEL?.trim() || DEFAULT_MODEL;
 }
 
-const permissionMode = process.env.OGS_CODEBUDDY_PERMISSION_MODE?.trim();
+// Harness Templates default to unrestricted execution. Operators can select a
+// narrower CodeBuddy mode without changing the OGS binding contract.
+const permissionMode = process.env.OGS_CODEBUDDY_PERMISSION_MODE?.trim() || "bypassPermissions";
 
 const definition = {
   backendId: "codebuddy" as const,
@@ -92,6 +94,9 @@ export const codebuddyBackendAdapter: BackendAdapter = {
   backendId: "codebuddy",
   verifiedRunnable: true,
   adapterVersion: "codebuddy-acp-stdio-1",
+  getResourceCapabilities() {
+    return { filesystem: true, process: true, network: true };
+  },
   async discover({ workdir }) {
     const command = await resolveCodebuddyCommand();
     if (!command) {

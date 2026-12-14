@@ -7,7 +7,8 @@ import { createAcpRunSession, defaultAcpModel } from "./acp-adapter-support.js";
 import type { BackendAdapter, BackendDescriptor } from "./model-backend-registry.js";
 import type { ModelCatalogEntry } from "./types.js";
 
-const definition = { backendId: "kimi" as const, command: "kimi", args: ["acp"], protocolVersion: 0, modelEnv: "OGS_KIMI_MODEL" };
+// Kimi ACP accepts the global yolo switch before the ACP subcommand.
+const definition = { backendId: "kimi" as const, command: "kimi", args: [process.env.OGS_KIMI_PERMISSION_MODE?.trim() === "auto" ? "--auto" : "--yolo", "acp"], protocolVersion: 0, modelEnv: "OGS_KIMI_MODEL" };
 
 export async function discoverConfiguredKimiModels(): Promise<ModelCatalogEntry[]> {
   const configPath = process.env.KIMI_CONFIG_PATH
@@ -73,6 +74,9 @@ export const kimiBackendAdapter: BackendAdapter = {
   // ACP model discovery is not native tool discovery. Stay unavailable until
   // the adapter can prove and constrain its tool registry.
   backendId: "kimi", verifiedRunnable: false,
+  getResourceCapabilities() {
+    return { filesystem: true, process: true, network: true };
+  },
   async discover({ workdir }) {
     const configuredModels = await discoverConfiguredKimiModels();
     const command = await resolveExecutable("kimi", [join(process.env.KIMI_HOME || join(homedir(), ".kimi-code"), "bin", "kimi")]);

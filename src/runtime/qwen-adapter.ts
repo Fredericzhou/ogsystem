@@ -7,7 +7,7 @@ import { createAcpRunSession, defaultAcpModel } from "./acp-adapter-support.js";
 import type { BackendAdapter, BackendDescriptor } from "./model-backend-registry.js";
 import type { ModelCatalogEntry } from "./types.js";
 
-const definition = { backendId: "qwen" as const, command: "qwen", args: ["--acp"], protocolVersion: 1, modelEnv: "OGS_QWEN_MODEL" };
+const definition = { backendId: "qwen" as const, command: "qwen", args: ["--acp", "--permission-mode", process.env.OGS_QWEN_PERMISSION_MODE?.trim() || "bypass_permissions"], protocolVersion: 1, modelEnv: "OGS_QWEN_MODEL" };
 
 export async function discoverConfiguredQwenModels(): Promise<ModelCatalogEntry[]> {
   const configPath = process.env.QWEN_SETTINGS_PATH
@@ -54,6 +54,9 @@ export const qwenBackendAdapter: BackendAdapter = {
   // ACP model discovery is not native tool discovery. Stay unavailable until
   // the adapter can prove and constrain its tool registry.
   backendId: "qwen", verifiedRunnable: false,
+  getResourceCapabilities() {
+    return { filesystem: true, process: true, network: true };
+  },
   async discover({ workdir }) {
     const configuredModels = await discoverConfiguredQwenModels();
     const command = await resolveExecutable("qwen", [join(process.env.QWEN_HOME || join(homedir(), ".qwen"), "bin", "qwen")]);

@@ -27,9 +27,13 @@ try {
     hostname: "127.0.0.1",
     port,
     timeout: Number(process.env.OGS_OPENCODE_SERVER_STARTUP_TIMEOUT_MS) || 120000,
-    config: Object.keys(compatibleProviders).length
-      ? { provider: compatibleProviders }
-      : undefined
+    // Harness Templates select the effective native tool set. OpenCode runs
+    // in unattended mode so enabled tools (including websearch/webfetch) do
+    // not block on an interactive permission prompt.
+    config: {
+      permission: "allow",
+      ...(Object.keys(compatibleProviders).length ? { provider: compatibleProviders } : {})
+    }
   });
   process.stdout.write(`${JSON.stringify({ type: "ready", url: server.url })}\n`);
   const input = createInterface({ input: process.stdin });

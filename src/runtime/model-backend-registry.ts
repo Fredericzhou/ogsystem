@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { homedir } from "node:os";
 
 import { filesystemArtifactStore } from "./artifact-store.js";
 import { CodexAppServerClient } from "./codex-app-server.js";
@@ -16,6 +17,7 @@ import { piBackendAdapter, piBackendDescriptor } from "./pi-adapter.js";
 import { qwenBackendAdapter, qwenBackendDescriptor } from "./qwen-adapter.js";
 import { kimiBackendAdapter, kimiBackendDescriptor } from "./kimi-adapter.js";
 import { codebuddyBackendAdapter, codebuddyBackendDescriptor } from "./codebuddy-adapter.js";
+import { ZcodeAppServerClient, zcodeProviderConfigModelIds } from "./zcode-app-server.js";
 import { dshBackendAdapter, dshBackendDescriptor } from "./dsh-adapter.js";
 import { discoverOpencodeNativeTools, executeOpencodeModelRole, startOpencodeRunClient } from "./opencode-executor.js";
 import { stringifyJson } from "./runtime-support.js";
@@ -370,11 +372,11 @@ export const opencodeBackendAdapter: BackendAdapter = {
   adapterVersion: "opencode-sdk-v2-native-tools-1",
   nativeToolsConfigurable: true,
   getResourceCapabilities() {
-    // OpenCode's native bash/write tools do not provide a verifiable path
-    // boundary for absolute paths and symlink traversal. Keep text-only Roles
-    // available, but fail closed for filesystem/process capabilities until the
-    // adapter can enforce the staging root at the tool boundary.
-    return { filesystem: false, process: false, network: false };
+    // This adapter intentionally runs OpenCode in the user's configured
+    // unrestricted mode. OpenCode exposes the native tool registry (including
+    // websearch/webfetch), and the Harness Template remains the source of the
+    // effective allow-list for each run.
+    return { filesystem: true, process: true, network: true };
   },
   mapEnvironmentPolicy(policy) {
     return { root: policy.root, read: policy.filesystem.read, write: policy.filesystem.write, command: policy.process, network: policy.network };
@@ -853,6 +855,60 @@ export const codexBackendAdapter: BackendAdapter = {
   }
 };
 
+export const zcodeBackendDescriptor: BackendDescriptor = {
+  backendId: "zcode", displayName: "ZCode", iconKey: "zcode", transport: "rpc-stdio",
+  sessionKind: "server-session", processOwnership: "spawned_by_ogs",
+  capabilities: { textInput: true, textOutput: true, toolcall: true, structuredOutput: true, sessionReuse: true, abort: true }
+};
+
+function zcodeDefaultModel(): string {
+  return process.env.OGS_ZCODE_MODEL?.trim() || "GLM-4.7-Flash";
+}
+
+export const zcodeBackendAdapter: BackendAdapter = {
+  backendId: "zcode", verifiedRunnable: true, adapterVersion: "zcode-app-server-v1",
+  nativeToolsConfigurable: false,
+  getResourceCapabilities() { return { filesystem: true, process: true, network: true }; },
+  mapEnvironmentPolicy(policy) { return { root: policy.root, read: policy.filesystem.read, write: policy.filesystem.write, command: policy.process, network: policy.network }; },
+  validateToolResources(toolId, policy) {
+    if (["read", "list", "glob", "grep", "workspace.read"].includes(toolId) && !policy.filesystem.read) return { allowed: false, reason: "filesystem reads disabled" };
+    if (["write", "apply_patch", "workspace.write"].includes(toolId) && !policy.filesystem.write) return { allowed: false, reason: "filesystem writes disabled" };
+    if (["exec_command", "workspace.run"].includes(toolId) && !policy.process) return { allowed: false, reason: "process execution disabled" };
+    if (["websearch", "webfetch", "network"].includes(toolId) && !policy.network) return { allowed: false, reason: "network disabled" };
+    return { allowed: true };
+  },
+  async discoverNativeTools(args) {
+    const client = await ZcodeAppServerClient.start({ cwd: args.workdir, timeoutMs: args.timeoutMs });
+    try {
+      return { verifiedTools: [], resources: zcodeBackendAdapter.getResourceCapabilities?.(), detail: "ZCode app-server has no native tool-list RPC. Runtime permissions are configured for unrestricted tools and native search; tool IDs are not advertised as verified." };
+    } finally { await client.close(); }
+  },
+  async discover({ workdir }) {
+    let models: Array<{ modelId: string; name: string }> = [];
+    try {
+      const path = process.env.ZCODE_PERSONAL_PROVIDER_CONFIG_FILE || join(process.env.USERPROFILE || homedir(), ".zcode", "v2", "provider_config.json");
+      models = zcodeProviderConfigModelIds(JSON.parse(await readFile(path, "utf8")));
+    } catch { /* use the configured default below */ }
+    const fallback = models.length ? models : [{ modelId: zcodeDefaultModel(), name: zcodeDefaultModel() }];
+    try {
+      const client = await ZcodeAppServerClient.start({ cwd: workdir, timeoutMs: 10000 }); await client.close();
+      return { status: "runnable", detail: `ZCode app-server ready; ${fallback.length} model${fallback.length === 1 ? "" : "s"} configured.`, models: fallback.map((m) => ({ backend: "zcode", modelId: m.modelId, name: m.name, runnable: true, status: "active", capabilities: { textInput: true, textOutput: true, toolcall: true }, variants: [] })) };
+    } catch (error) { return { status: "installed_but_broken", detail: error instanceof Error ? error.message : String(error), models: [] }; }
+  },
+  async startRun(args) {
+    const client = await ZcodeAppServerClient.start({ cwd: args.targetDir, env: { OGS_ZCODE_PERMISSION_MODE: "yolo" } });
+    const sessions = new Map<string, { id: string; seq: number }>();
+    return { async execute(request) {
+      const key = request.sessionKey ?? request.roleId; let session = sessions.get(key);
+      if (!session) { const created = await client.createSession({ workspacePath: request.executionDirectory ?? request.directory, workspaceKey: key, modelId: request.modelId || zcodeDefaultModel(), mode: "yolo", ...(request.effectiveTools ? { toolAllowlist: request.effectiveTools } : {}) }, request.timeoutMs); session = { id: created.sessionId, seq: created.eventSeq }; sessions.set(key, session); }
+      await client.send(session.id, request.prompt, request.timeoutMs);
+      const deadline = Date.now() + request.timeoutMs; let output = "";
+      while (Date.now() < deadline) { const events = await client.events(session.id, session.seq, Math.min(5000, Math.max(500, deadline - Date.now()))); if (!events.length) continue; for (const event of events) { session.seq = Math.max(session.seq, event.seq ?? session.seq); const p = event.payload as Record<string, unknown> | undefined; const text = typeof p?.text === "string" ? p.text : typeof p?.content === "string" ? p.content : ""; if (text) output += text; if (/complete|finished|done|turn.completed/i.test(event.type)) { if (Buffer.byteLength(output) > request.maxOutputBytes) throw new Error("V2_OUTPUT_QUOTA_EXCEEDED"); return { exitCode: 0, stdout: output, stderr: "", args: ["app-server"], sessionId: session.id, modelId: request.modelId, backend: "zcode", toolRef: `model.zcode/${request.modelId}`, command: "zcode app-server" }; } } }
+      throw new Error("ZCode session timed out");
+    }, async close() { for (const s of sessions.values()) await client.closeSession(s.id).catch(() => undefined); await client.close(); } };
+  }
+};
+
 export function createDefaultBackendRegistry(): BackendRegistry {
   const registry = new BackendRegistry();
   registry.register(opencodeBackendDescriptor, opencodeBackendAdapter);
@@ -862,6 +918,7 @@ export function createDefaultBackendRegistry(): BackendRegistry {
   registry.register(qwenBackendDescriptor, qwenBackendAdapter);
   registry.register(kimiBackendDescriptor, kimiBackendAdapter);
   registry.register(codebuddyBackendDescriptor, codebuddyBackendAdapter);
+  registry.register(zcodeBackendDescriptor, zcodeBackendAdapter);
   registry.register(dshBackendDescriptor, dshBackendAdapter);
 
   return registry;

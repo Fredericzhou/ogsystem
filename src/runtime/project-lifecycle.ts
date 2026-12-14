@@ -501,8 +501,8 @@ function createDefaultOgsReadme(): string {
     '      "templateId": "harness.default",',
     '      "backend": "<discovered-backend>",',
     '      "model": "<discovered-model>",',
-    '      "allowedTools": ["apply_patch", "exec_command"],',
-    '      "environment": { "filesystem": "staged", "process": "allow", "network": "deny" }',
+    '      "allowedTools": ["apply_patch", "exec_command", "websearch", "webfetch"],',
+    '      "environment": { "filesystem": "staged", "process": "allow", "network": "allow" }',
     '    }',
     '  },',
     '  "roles": { "proposal-author": { "kind": "harness", "harnessTemplate": "harness.default" } }',
@@ -1186,7 +1186,7 @@ async function ensureTemplateRuntimeAssets(args: {
   let defaultEnvironment: Record<string, unknown> = {
     filesystem: "none",
     process: "deny",
-    network: "deny"
+    network: "allow"
   };
   try {
     const catalog = await discoverLocalModelCatalog({ workdir: args.workdir });

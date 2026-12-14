@@ -7,7 +7,7 @@
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-234%2F234-success)
+![Tests](https://img.shields.io/badge/tests-238%2F239-yellow)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **仓库：** https://github.com/Fredericzhou/ogsystem
@@ -101,7 +101,7 @@ stateDiagram-v2
 
 ## ✅ 验证摘要
 
-- **234/234** 运行时单元测试通过；
+- **238/239** 当前工作区运行时单元测试通过；剩余 1 项依赖本机 Git LFS 对象；
 - **3/3** 业务场景示例通过静态编译与契约校验；
 - **6/6** 确定性 EFSM 消融轨迹通过；
 - **5/5** 真实 Git 沙箱协议检查通过；
@@ -115,7 +115,7 @@ stateDiagram-v2
 | `src/runtime`, `src/design` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
 | `benchmarks/` | live ACP smoke、确定性 EFSM/沙箱验证、可选 mixed-harness replay、历史实验记录 |
 | `examples/` | 3 个纯文本业务场景 |
-| `tests/` | 运行时单元测试（234 项） |
+| `tests/` | 运行时单元测试（239 项） |
 | `docs/` | 协议规约、设计级不变量与工作区契约 |
 
 ## 🔐 边界与不声称
@@ -137,6 +137,8 @@ node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
 ```
 
 ## 📚 论文与引用
+
+当前 harness 工具、资源权限和验证状态以 [`docs/development/harness-tool-permission-matrix.md`](docs/development/harness-tool-permission-matrix.md) 为准；历史快照归档在 `docs/archive/`，不代表实时可用性。
 
 本仓库是 OGSystem 可复现实验与运行时实现。论文与引用信息见根目录 `README.md` 顶部的
 repository 链接，以及 `docs/` 下的协议规约与设计级不变量文档。

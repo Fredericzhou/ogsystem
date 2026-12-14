@@ -108,9 +108,9 @@ test("native adapters expose stable versions and conservative resource facts", (
   assert.equal(opencodeBackendAdapter.adapterVersion, "opencode-sdk-v2-native-tools-1");
   assert.equal(codexBackendAdapter.adapterVersion, "codex-app-server-v2-native-tools-1");
   assert.deepEqual(opencodeBackendAdapter.getResourceCapabilities(), {
-    filesystem: false,
-    process: false,
-    network: false
+    filesystem: true,
+    process: true,
+    network: true
   });
   assert.deepEqual(codexBackendAdapter.getResourceCapabilities(), {
     filesystem: true,
@@ -155,6 +155,14 @@ test("OpenCode denies task and dynamic tools when host resources are not fully e
   assert.equal(opencodeBackendAdapter.validateToolResources("question", restricted).allowed, true);
 });
 
+test("OpenCode permits native web tools when network access is enabled", () => {
+  const enabled = { filesystem: { read: true, write: true }, process: true, network: true };
+  assert.equal(opencodeBackendAdapter.validateToolResources("websearch", enabled).allowed, true);
+  assert.equal(opencodeBackendAdapter.validateToolResources("webfetch", enabled).allowed, true);
+  const disabled = { ...enabled, network: false };
+  assert.equal(opencodeBackendAdapter.validateToolResources("websearch", disabled).allowed, false);
+});
+
 
 test("Codex protocol notifications normalize to bounded agent progress events", () => {
   assert.deepEqual(normalizeCodexProtocolEvent({
@@ -177,7 +185,7 @@ test("Codex protocol notifications normalize to bounded agent progress events", 
 
 test("backend capability directory is read-only and fail-closed for incomplete adapters", () => {
   const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry());
-  assert.deepEqual(entries.map((entry) => entry.backendId), ["codebuddy", "codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen"]);
+  assert.deepEqual(entries.map((entry) => entry.backendId), ["codebuddy", "codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen", "zcode"]);
   const codebuddy = entries.find((entry) => entry.backendId === "codebuddy");
   assert.equal(codebuddy.readiness, "degraded");
   assert.equal(codebuddy.nativeTools.status, "unavailable");
@@ -199,8 +207,9 @@ test("backend capability directory is read-only and fail-closed for incomplete a
   assert.equal(pi.resources.filesystem, false);
   assert.equal(pi.resources.process, false);
   const opencode = entries.find((entry) => entry.backendId === "opencode");
-  assert.equal(opencode.resources.filesystem, false);
-  assert.equal(opencode.resources.process, false);
+  assert.equal(opencode.resources.filesystem, true);
+  assert.equal(opencode.resources.process, true);
+  assert.equal(opencode.resources.network, true);
   const dsh = entries.find((entry) => entry.backendId === "dsh");
   assert.equal(dsh.readiness, "degraded");
   assert.equal(dsh.nativeTools.status, "refresh_required");
@@ -210,6 +219,10 @@ test("backend capability directory is read-only and fail-closed for incomplete a
     const entry = entries.find((item) => item.backendId === backendId);
     assert.equal(entry.readiness, "unavailable");
     assert.equal(entry.nativeTools.status, "unavailable");
+  }
+  for (const backendId of ["codebuddy", "kimi", "qwen", "zcode"]) {
+    const entry = entries.find((item) => item.backendId === backendId);
+    assert.deepEqual(entry.resources, { filesystem: true, process: true, network: true });
   }
   assert.equal(entries.some((entry) => entry.backendId === "claude"), false);
   for (const entry of entries) {
