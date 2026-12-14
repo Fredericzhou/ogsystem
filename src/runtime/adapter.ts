@@ -52,6 +52,12 @@ export { buildRolePromptInput } from "./role-input-projector.js";
 export { projectOgsSpan, toOgsCloudEvent } from "./observability.js";
 export { validateCapabilityPolicy } from "./capability-policy.js";
 export {
+  projectBackendCapabilityDirectory
+} from "./model-backend-registry.js";
+export type {
+  BackendCapabilityDirectoryEntry
+} from "./model-backend-registry.js";
+export {
   assertCapabilitySnapshot,
   assertWithinExecutionRoot,
   createCapabilityPreview,

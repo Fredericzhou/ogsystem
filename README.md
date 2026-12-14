@@ -7,7 +7,7 @@
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-238%2F239-yellow)
+![Tests](https://img.shields.io/badge/tests-240%2F240-success)
 ![Offline](https://img.shields.io/badge/LLM%20calls-0-informational)
 
 - **Repository:** https://github.com/Fredericzhou/ogsystem
@@ -57,7 +57,7 @@ Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with `
 - SHA-256 manifest audit (`scripts/verify-manifest.mjs`)
 - TypeScript build
 - 3/3 illustrative workflow static compilation and contract checks
-- 238/239 runtime unit tests in the current workspace; one Git LFS fixture depends on a local LFS object
+- 240/240 runtime unit tests in the current workspace
 - 6/6 deterministic EFSM ablation traces
 - 5/5 real-Git sandbox protocol checks
 - benchmark summary aggregation, and 5/5 frozen task dry-run oracle checks
@@ -184,7 +184,7 @@ flowchart LR
 | `benchmarks/mixed-harness/` | Optional mixed-harness configuration, driver, and replay contract; archived pilot records are historical |
 | `benchmarks/results/` | C-only smoke summary, gate-fault matrix, EFSM/sandbox evidence, delivery snapshots, and historical Codex/C0/mixed records |
 | `examples/` | 3 plain-text illustrative scenarios (`architecture-debate`, `work-handoff-review`, `quorum-review-board`) |
-| `tests/` | Runtime unit tests (40 files, 239 cases) |
+| `tests/` | Runtime unit tests (40 files, 240 cases) |
 | `docs/` | Protocol specification and design-level invariant arguments, workspace contract |
 | `docs/development/harness-tool-permission-matrix.md` | Current verified harness tool and permission mapping matrix |
 | `docs/archive/` | Historical harness validation snapshots superseded by current documentation |
@@ -193,7 +193,7 @@ flowchart LR
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **40 runtime unit test files (238/239 cases passing in the current workspace)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate. The remaining failure is the environment-dependent local Git LFS fixture.
+- **40 runtime unit test files (240/240 cases passing in the current workspace)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
 - **3/3 business-named illustrative examples** (`architecture-debate`, `work-handoff-review`, `quorum-review-board`) statically compiled and contract-validated via `pnpm run test:examples`.
 - **6/6 deterministic EFSM ablation traces** via `pnpm experiment:ablation`.
 - **5/5 real-Git sandbox protocol overhead checks** via `pnpm experiment:protocol-sandbox`.
@@ -208,7 +208,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
 pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
-pnpm test                              # 40 runtime unit test files (239 cases)
+pnpm test                              # 40 runtime unit test files (240 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary

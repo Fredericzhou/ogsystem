@@ -32,7 +32,7 @@
 | Kimi | ACP session 工具 | `--yolo acp` | 文件、进程、网络 | 未实现原生工具发现 | 仅配置验证 |
 | DeepSeek DSH | `read/write/edit/glob/grep/workspace.*` | profile allowlist | 由 profile 映射 | adapter allowlist | 已有 DSH ACP 测试 |
 | Pi | 原生工具 alias | session 工具集合 | adapter 映射 | 原生发现 | 已有协议和映射测试 |
-| ZCode | app-server session；无工具列表 RPC | `mode: yolo` | 文件、进程、网络 | 工具列表未验证 | app-server 能力可启动；GLM 会话尚未打通 |
+| ZCode | app-server session；无工具列表 RPC | `mode: yolo` | 文件、进程、网络 | 工具列表未验证 | app-server 能力可启动；GLM 会话尚未打通；已补齐明确终态、取消、超时和输出配额控制 |
 
 ## 权限翻译规则
 
@@ -46,6 +46,7 @@
 
 - 旧的测试期望不包含 `zcode`，已按实际 registry 更新。
 - ZCode 没有工具列表 RPC，因此不能把 `websearch` 或 `webfetch` 标记为已验证工具；联网能力只作为 runtime capability 配置。
+- ZCode 的 app-server 启动成功只证明传输层可用；模型在显式 probe 成功前保持 `unverified`，避免把个人配置误报为可运行。
 - Codex 的 `network` 当前为 `false`，不能在 OGS 中声称其原生联网搜索已可用。
 - README 中的历史实验数字属于论文复现记录，不代表当前工作区每个 harness 的实时可用性；实时状态以本矩阵和测试结果为准。
 

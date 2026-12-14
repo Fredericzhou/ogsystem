@@ -310,7 +310,7 @@ export function projectBackendCapabilityDirectory(
     const preview = previews.get(backendId)
       ?? [...previews.entries()].find(([key]) => key.startsWith(`${backendId}/`))?.[1];
     const resources = adapter.getResourceCapabilities?.() ?? { filesystem: false, process: false, network: false };
-    return [{
+    const entry: BackendCapabilityDirectoryEntry = {
       backendId: descriptor.backendId,
       displayName: descriptor.displayName,
       iconKey: descriptor.iconKey,
@@ -338,7 +338,20 @@ export function projectBackendCapabilityDirectory(
         approval: ["non_interactive"],
         configurable: false
       }
-    }];
+    };
+    // Capability directories are read models. Freeze the projection so UI or
+    // API consumers cannot accidentally mutate the registry-owned facts.
+    return [Object.freeze({
+      ...entry,
+      capabilities: Object.freeze({ ...entry.capabilities }),
+      nativeTools: Object.freeze({
+        ...entry.nativeTools,
+        verifiedTools: Object.freeze([...entry.nativeTools.verifiedTools])
+      }),
+      resources: Object.freeze({ ...entry.resources }),
+      permission: Object.freeze({ ...entry.permission, decisions: Object.freeze([...entry.permission.decisions]) }),
+      modes: Object.freeze({ ...entry.modes, execution: Object.freeze([...entry.modes.execution]), approval: Object.freeze([...entry.modes.approval]) })
+    }) as BackendCapabilityDirectoryEntry];
   });
 }
 
@@ -865,6 +878,22 @@ function zcodeDefaultModel(): string {
   return process.env.OGS_ZCODE_MODEL?.trim() || "GLM-4.7-Flash";
 }
 
+function zcodeEventText(event: { type: string; payload?: unknown }): string {
+  const value = event.payload && typeof event.payload === "object" && !Array.isArray(event.payload)
+    ? event.payload as Record<string, unknown>
+    : undefined;
+  for (const candidate of [value?.text, value?.content, value?.delta, value?.message]) {
+    if (typeof candidate === "string") return candidate;
+  }
+  return "";
+}
+
+function zcodeEventTerminal(event: { type: string }): "completed" | "failed" | undefined {
+  if (event.type === "turn.completed") return "completed";
+  if (event.type === "turn.failed") return "failed";
+  return undefined;
+}
+
 export const zcodeBackendAdapter: BackendAdapter = {
   backendId: "zcode", verifiedRunnable: true, adapterVersion: "zcode-app-server-v1",
   nativeToolsConfigurable: false,
@@ -892,7 +921,14 @@ export const zcodeBackendAdapter: BackendAdapter = {
     const fallback = models.length ? models : [{ modelId: zcodeDefaultModel(), name: zcodeDefaultModel() }];
     try {
       const client = await ZcodeAppServerClient.start({ cwd: workdir, timeoutMs: 10000 }); await client.close();
-      return { status: "runnable", detail: `ZCode app-server ready; ${fallback.length} model${fallback.length === 1 ? "" : "s"} configured.`, models: fallback.map((m) => ({ backend: "zcode", modelId: m.modelId, name: m.name, runnable: true, status: "active", capabilities: { textInput: true, textOutput: true, toolcall: true }, variants: [] })) };
+      return {
+        // Starting the app-server proves only that the transport is healthy.
+        // Provider/model registration is validated by the explicit model probe;
+        // do not advertise configured models as runnable before that probe.
+        status: "runnable",
+        detail: `ZCode app-server transport ready; ${fallback.length} model${fallback.length === 1 ? "" : "s"} configured but model readiness requires an explicit probe.`,
+        models: fallback.map((m) => ({ backend: "zcode", modelId: m.modelId, name: m.name, runnable: false, status: "unverified", capabilities: { textInput: true, textOutput: true, toolcall: true }, variants: [] }))
+      };
     } catch (error) { return { status: "installed_but_broken", detail: error instanceof Error ? error.message : String(error), models: [] }; }
   },
   async startRun(args) {
@@ -902,9 +938,54 @@ export const zcodeBackendAdapter: BackendAdapter = {
       const key = request.sessionKey ?? request.roleId; let session = sessions.get(key);
       if (!session) { const created = await client.createSession({ workspacePath: request.executionDirectory ?? request.directory, workspaceKey: key, modelId: request.modelId || zcodeDefaultModel(), mode: "yolo", ...(request.effectiveTools ? { toolAllowlist: request.effectiveTools } : {}) }, request.timeoutMs); session = { id: created.sessionId, seq: created.eventSeq }; sessions.set(key, session); }
       await client.send(session.id, request.prompt, request.timeoutMs);
-      const deadline = Date.now() + request.timeoutMs; let output = "";
-      while (Date.now() < deadline) { const events = await client.events(session.id, session.seq, Math.min(5000, Math.max(500, deadline - Date.now()))); if (!events.length) continue; for (const event of events) { session.seq = Math.max(session.seq, event.seq ?? session.seq); const p = event.payload as Record<string, unknown> | undefined; const text = typeof p?.text === "string" ? p.text : typeof p?.content === "string" ? p.content : ""; if (text) output += text; if (/complete|finished|done|turn.completed/i.test(event.type)) { if (Buffer.byteLength(output) > request.maxOutputBytes) throw new Error("V2_OUTPUT_QUOTA_EXCEEDED"); return { exitCode: 0, stdout: output, stderr: "", args: ["app-server"], sessionId: session.id, modelId: request.modelId, backend: "zcode", toolRef: `model.zcode/${request.modelId}`, command: "zcode app-server" }; } } }
-      throw new Error("ZCode session timed out");
+      const deadline = Date.now() + request.timeoutMs;
+      let output = "";
+      let stopping = false;
+      const stop = async (): Promise<void> => {
+        if (stopping) return;
+        stopping = true;
+        await client.stop(session!.id, Math.min(5_000, Math.max(500, request.timeoutMs))).catch(() => undefined);
+      };
+      const onAbort = (): void => { void stop(); };
+      request.signal?.addEventListener("abort", onAbort, { once: true });
+      try {
+        while (Date.now() < deadline) {
+          if (request.signal?.aborted) throw new Error("ZCode session cancelled");
+          const remaining = Math.max(1, deadline - Date.now());
+          let events;
+          try {
+            events = await client.events(session.id, session.seq, Math.min(5_000, remaining));
+          } catch (error) {
+            // An empty event poll may time out at the protocol layer; keep
+            // polling until the execution deadline rather than failing early.
+            if (Date.now() < deadline && /timed out/i.test(error instanceof Error ? error.message : String(error))) continue;
+            throw error;
+          }
+          for (const event of events) {
+            session.seq = Math.max(session.seq, event.seq ?? session.seq);
+            const text = zcodeEventText(event);
+            if (text) {
+              output += text;
+              if (Buffer.byteLength(output, "utf8") > request.maxOutputBytes) {
+                await stop();
+                throw new Error("V2_OUTPUT_QUOTA_EXCEEDED");
+              }
+            }
+            const terminal = zcodeEventTerminal(event);
+            if (terminal === "failed") {
+              const payload = event.payload && typeof event.payload === "object" ? event.payload as Record<string, unknown> : undefined;
+              throw new Error(`ZCode turn failed${typeof payload?.error === "string" ? `: ${payload.error}` : ""}`);
+            }
+            if (terminal === "completed") {
+              return { exitCode: 0, stdout: output, stderr: "", args: ["app-server"], sessionId: session.id, modelId: request.modelId, backend: "zcode", toolRef: `model.zcode/${request.modelId}`, command: "zcode app-server" };
+            }
+          }
+        }
+        await stop();
+        throw new Error("ZCode session timed out");
+      } finally {
+        request.signal?.removeEventListener("abort", onAbort);
+      }
     }, async close() { for (const s of sessions.values()) await client.closeSession(s.id).catch(() => undefined); await client.close(); } };
   }
 };

@@ -232,6 +232,16 @@ test("backend capability directory is read-only and fail-closed for incomplete a
   }
 });
 
+test("backend capability directory projections are immutable read models", () => {
+  const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry());
+  const opencode = entries.find((entry) => entry.backendId === "opencode");
+  assert.equal(Object.isFrozen(opencode), true);
+  assert.equal(Object.isFrozen(opencode.resources), true);
+  assert.equal(Object.isFrozen(opencode.nativeTools.verifiedTools), true);
+  assert.throws(() => { opencode.resources.network = false; }, TypeError);
+  assert.equal(opencode.resources.network, true);
+});
+
 test("capability preview is keyed by backend and model", () => {
   const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry(), new Map([
     ["codex/gpt-6-luna", { readiness: "ready", verifiedTools: ["apply_patch", "exec_command"] }]
