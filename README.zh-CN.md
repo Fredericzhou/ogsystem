@@ -101,7 +101,7 @@ stateDiagram-v2
 
 ## ✅ 验证摘要
 
-- **240/240** 当前工作区运行时单元测试通过；
+- **最近一次全量测试为 240/240 通过**；此后新增的 6 项 OpenCode JSON、Windows 原子写入和上下文投影回归测试均已在对应测试集中通过，全量复跑待执行；
 - **3/3** 业务场景示例通过静态编译与契约校验；
 - **6/6** 确定性 EFSM 消融轨迹通过；
 - **5/5** 真实 Git 沙箱协议检查通过；
@@ -115,7 +115,7 @@ stateDiagram-v2
 | `src/runtime`, `src/design` | Workspace / Release / EFSM / Join / Context Projection Map 运行时 |
 | `benchmarks/` | live ACP smoke、确定性 EFSM/沙箱验证、可选 mixed-harness replay、历史实验记录 |
 | `examples/` | 3 个纯文本业务场景 |
-| `tests/` | 运行时单元测试（240 项） |
+| `tests/` | 运行时单元测试（246 项） |
 | `docs/` | 协议规约、设计级不变量与工作区契约 |
 
 ## 🔐 边界与不声称
@@ -139,6 +139,8 @@ node benchmarks/summarize-gate-fault-matrix.mjs  # 重算 7-case fault matrix
 ## 📚 论文与引用
 
 当前 harness 工具、资源权限和验证状态以 [`docs/development/harness-tool-permission-matrix.md`](docs/development/harness-tool-permission-matrix.md) 为准；历史快照归档在 `docs/archive/`，不代表实时可用性。
+
+运行时 JSON 结果、Windows 原子写入及上下文映射诊断修复见 [`docs/development/runtime-path-hardening.md`](docs/development/runtime-path-hardening.md)。
 
 本仓库是 OGSystem 可复现实验与运行时实现。论文与引用信息见根目录 `README.md` 顶部的
 repository 链接，以及 `docs/` 下的协议规约与设计级不变量文档。

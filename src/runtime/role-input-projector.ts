@@ -148,6 +148,7 @@ function resolveObjectPath(args: {
   optional?: boolean;
 }): unknown {
   let current = args.value;
+  const missingPath = args.path.join(".");
   for (const segment of args.path) {
     if (
       typeof current !== "object" ||
@@ -158,7 +159,7 @@ function resolveObjectPath(args: {
       if (args.optional) return undefined;
       failContextProjection({
         errorCode: "ROLE_CONTEXT_PATH_MISSING",
-        message: `Role "${args.roleId}" selector "${args.selector}" is missing required path "${segment}".`,
+        message: `Role "${args.roleId}" selector "${args.selector}" is missing required path "${missingPath}" in the projected value. Check the source Role's output data and the context.map selector.`,
         roleId: args.roleId,
         branchId: args.branchId
       });
@@ -181,7 +182,7 @@ function resolveArtifactField(args: {
     if (args.optional) return undefined;
     failContextProjection({
       errorCode: "ROLE_CONTEXT_PATH_MISSING",
-      message: `Role "${args.roleId}" selector "${args.selector}" is missing required field "${args.field}".`,
+      message: `Role "${args.roleId}" selector "${args.selector}" is missing required field "${args.field}" in the source Role result. Check the source Role's output and the context.map selector.`,
       roleId: args.roleId,
       branchId: args.branchId
     });

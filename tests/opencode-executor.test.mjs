@@ -1027,6 +1027,42 @@ test("executeOpencodeModelRole accepts JSON string structured output", async () 
   });
 });
 
+test("executeOpencodeModelRole extracts the schema matching object from explanatory text and metadata", async () => {
+  const result = await executeOpencodeModelRole({
+    roleId: "role-structured-json-extraction",
+    prompt: "return json",
+    schema: {
+      type: "object",
+      required: ["event", "content"],
+      properties: { event: { type: "string" }, content: { type: "string" } },
+      additionalProperties: false
+    },
+    modelPackage: makeModelPackage(),
+    workdir: "/tmp/run/roles/role-structured-json-extraction",
+    timeoutMs: 5000,
+    maxOutputBytes: 4096,
+    runClient: makeRunClient({
+      client: {
+        session: {
+          async create() { return { data: { id: "ses_json_extraction" } }; },
+          async prompt() {
+            return {
+              data: {
+                id: "msg_json_extraction",
+                info: { structured: 'Snapshot metadata: {"hash":"abc123"}\n以下是方案：\n```json\n{"event":"READY","content":"business result"}\n```' },
+                parts: [{ type: "step-start" }, { type: "step-finish" }]
+              }
+            };
+          },
+          async abort() { return true; }
+        }
+      }
+    })
+  });
+
+  assert.deepEqual(JSON.parse(result.stdout), { event: "READY", content: "business result" });
+});
+
 test("executeOpencodeModelRole falls back to text parts when structured output is missing", async () => {
   const result = await executeOpencodeModelRole({
     roleId: "role-parts-fallback",
@@ -1196,7 +1232,7 @@ test("executeOpencodeModelRole falls back to schemaless JSON when provider rejec
                 parts: [
                   {
                     type: "text",
-                    text: '{"event":"READY","content":"fallback"}'
+                    text: 'Plan follows:\n```json\n{"event":"READY","content":"fallback"}\n```'
                   }
                 ]
               }

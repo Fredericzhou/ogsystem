@@ -57,7 +57,7 @@ Node.js >= 20 (verified on 22), pnpm 10, and Git (with Git LFS). Python 3 with `
 - SHA-256 manifest audit (`scripts/verify-manifest.mjs`)
 - TypeScript build
 - 3/3 illustrative workflow static compilation and contract checks
-- 240/240 runtime unit tests in the current workspace
+- Last full suite: 240/240 runtime unit tests; six additional regressions have since passed in their targeted suites
 - 6/6 deterministic EFSM ablation traces
 - 5/5 real-Git sandbox protocol checks
 - benchmark summary aggregation, and 5/5 frozen task dry-run oracle checks
@@ -184,16 +184,17 @@ flowchart LR
 | `benchmarks/mixed-harness/` | Optional mixed-harness configuration, driver, and replay contract; archived pilot records are historical |
 | `benchmarks/results/` | C-only smoke summary, gate-fault matrix, EFSM/sandbox evidence, delivery snapshots, and historical Codex/C0/mixed records |
 | `examples/` | 3 plain-text illustrative scenarios (`architecture-debate`, `work-handoff-review`, `quorum-review-board`) |
-| `tests/` | Runtime unit tests (40 files, 240 cases) |
+| `tests/` | Runtime unit tests (40 files, 246 cases) |
 | `docs/` | Protocol specification and design-level invariant arguments, workspace contract |
 | `docs/development/harness-tool-permission-matrix.md` | Current verified harness tool and permission mapping matrix |
+| `docs/development/runtime-path-hardening.md` | Runtime JSON output, Windows atomic write, and context-mapping diagnostics |
 | `docs/archive/` | Historical harness validation snapshots superseded by current documentation |
 
 ## ✅ Verification Summary
 
 All deterministic verification suites and benchmark summaries are directly reproducible offline (zero LLM calls):
 
-- **40 runtime unit test files (240/240 cases passing in the current workspace)** exercising the EFSM, Join, Context Projection Map, Git+LFS Workspace, Expected-Head CAS Lock, backend ACP/tool-overlay readiness, and Release Materialization substrate.
+- **Last full suite: 240/240 cases passed across 40 runtime test files.** Six additional OpenCode JSON, Windows atomic-write, and context-projection regressions have since passed in their targeted suites; a full-suite rerun remains pending.
 - **3/3 business-named illustrative examples** (`architecture-debate`, `work-handoff-review`, `quorum-review-board`) statically compiled and contract-validated via `pnpm run test:examples`.
 - **6/6 deterministic EFSM ablation traces** via `pnpm experiment:ablation`.
 - **5/5 real-Git sandbox protocol overhead checks** via `pnpm experiment:protocol-sandbox`.
@@ -208,7 +209,7 @@ pnpm install --frozen-lockfile
 pnpm build
 pnpm run test:examples                 # zero LLM calls (compiles & validates all 3 illustrative examples)
 pnpm run demo:mock                     # zero LLM calls (scripted 3-role end-to-end Git transaction demo)
-pnpm test                              # 40 runtime unit test files (240 cases)
+pnpm test                              # 40 runtime unit test files (246 cases)
 pnpm experiment:ablation               # zero LLM calls (6 deterministic traces)
 pnpm experiment:protocol-sandbox       # zero LLM calls (real-Git sandbox protocol overhead)
 pnpm experiment:c-smoke                # rebuild the ten-unit C-only smoke summary

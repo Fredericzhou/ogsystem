@@ -49,6 +49,18 @@ test("optional direct data selectors omit unavailable sources and missing paths"
   }), {});
 });
 
+test("required direct selectors report the full missing path and configuration hint", () => {
+  assert.throws(
+    () => project({ finding: "direct.data.latest_proposal.title" }, {
+      roleResults: { "producer@1#1": roleResult("producer", { proposal: { title: "Plan" } }) }
+    }),
+    (error) => error.envelope.errorCode === "ROLE_CONTEXT_PATH_MISSING"
+      && error.envelope.message.includes('selector "direct.data.latest_proposal.title"')
+      && error.envelope.message.includes('missing required path "latest_proposal.title"')
+      && error.envelope.message.includes("source Role's output data")
+  );
+});
+
 test("optional direct data selectors preserve explicit null and present values", () => {
   const roleResults = { "producer@1#1": roleResult("producer", { findings: null, issue: { id: "ISSUE-7" } }) };
   assert.deepEqual(project({ finding: "direct.data.findings?" }, { roleResults }), { finding: null });
@@ -137,6 +149,20 @@ test("optional join source selectors omit missing source data while required sel
   assert.throws(
     () => project({ findings: "source(worker-b).data.findings" }, args),
     (error) => error.envelope.errorCode === "ROLE_CONTEXT_SOURCE_UNAVAILABLE"
+  );
+});
+
+test("required join selectors identify the source and missing business path", () => {
+  assert.throws(
+    () => project({ finding: "source(worker-a).data.latest_proposal" }, {
+      joinMode: "all_of",
+      joinSources: ["worker-a"],
+      roleResults: { "worker-a@1#1": roleResult("worker-a", { proposal: "draft" }) }
+    }),
+    (error) => error.envelope.errorCode === "ROLE_CONTEXT_PATH_MISSING"
+      && error.envelope.message.includes('selector "source(worker-a).data.latest_proposal"')
+      && error.envelope.message.includes('missing required path "latest_proposal"')
+      && error.envelope.message.includes("context.map selector")
   );
 });
 

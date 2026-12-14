@@ -509,79 +509,88 @@ function extractStructuredOutputFromParts(parts: Array<Record<string, unknown>> 
   if (unique.length === 0) {
     return undefined;
   }
-  const jsonLike = unique.find((item) => item.includes("{") && item.includes("}"));
-  return jsonLike ?? unique.join("\n");
+  return unique.join("\n");
 }
 
-function extractJsonObjectCandidate(raw: string): string | undefined {
-  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fenced?.[1]?.trim()) {
-    return fenced[1].trim();
-  }
-
-  const start = raw.indexOf("{");
-  if (start < 0) {
-    return undefined;
-  }
-
-  let depth = 0;
-  let inString = false;
-  let escaping = false;
-  for (let index = start; index < raw.length; index += 1) {
-    const character = raw[index];
-    if (inString) {
-      if (escaping) {
-        escaping = false;
+function extractJsonObjectCandidates(raw: string): string[] {
+  const candidates: string[] = [];
+  const sources = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1] ?? "");
+  // Prefer fenced JSON blocks, but still inspect surrounding text when a
+  // fence contains prose or malformed JSON. Schema validation below selects
+  // the business object and rejects metadata-shaped decoys.
+  sources.push(raw);
+  for (const source of sources) {
+    const starts: number[] = [];
+    let inString = false;
+    let escaping = false;
+    for (let index = 0; index < source.length; index += 1) {
+      const character = source[index];
+      if (inString) {
+        if (escaping) {
+          escaping = false;
+          continue;
+        }
+        if (character === "\\") {
+          escaping = true;
+          continue;
+        }
+        if (character === '"') inString = false;
         continue;
       }
-      if (character === "\\") {
-        escaping = true;
+      if (character === '"' && starts.length > 0) {
+        inString = true;
         continue;
       }
-      if (character === '"') {
-        inString = false;
-      }
-      continue;
-    }
-
-    if (character === '"') {
-      inString = true;
-      continue;
-    }
-    if (character === "{") {
-      depth += 1;
-      continue;
-    }
-    if (character === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return raw.slice(start, index + 1).trim();
+      if (character === "{") {
+        starts.push(index);
+      } else if (character === "}" && starts.length > 0) {
+        const start = starts.pop();
+        if (start !== undefined) candidates.push(source.slice(start, index + 1).trim());
       }
     }
   }
+  return [...new Set(candidates)];
+}
 
-  return undefined;
+function parseSchemaMatchingJsonObject(raw: string, schema: Record<string, unknown>): Record<string, unknown> {
+  const candidates = [raw.trim(), ...extractJsonObjectCandidates(raw)];
+  const valid = new Map<string, Record<string, unknown>>();
+  for (const candidate of candidates) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(candidate) as unknown; } catch { continue; }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) continue;
+    if (listJsonSchemaIssues({ schema, data: parsed }).length === 0) valid.set(JSON.stringify(parsed), parsed as Record<string, unknown>);
+  }
+  if (valid.size === 1) return [...valid.values()][0]!;
+  if (valid.size > 1) throw new Error("OpenCode JSON output contains multiple objects matching the output schema");
+  throw new Error("OpenCode JSON output contains no object matching the output schema");
 }
 
 function normalizeStructuredOutput(args: {
+  schema: Record<string, unknown>;
   structured: unknown;
   parts?: Array<Record<string, unknown>>;
 }): string {
+  let raw: string | undefined;
   if (
     typeof args.structured === "object" &&
     args.structured !== null &&
     !Array.isArray(args.structured)
   ) {
-    return JSON.stringify(args.structured, null, 2);
+    raw = JSON.stringify(args.structured);
   }
-  if (typeof args.structured === "string" && args.structured.trim()) {
-    return args.structured.trim();
+  if (!raw && typeof args.structured === "string" && args.structured.trim()) {
+    raw = args.structured.trim();
   }
-  const fallback = extractStructuredOutputFromParts(args.parts);
-  if (fallback) {
-    return fallback;
+  if (!raw) {
+    raw = extractStructuredOutputFromParts(args.parts);
   }
-  throw new Error(STRUCTURED_OUTPUT_OBJECT_ERROR);
+  if (!raw) throw new Error(STRUCTURED_OUTPUT_OBJECT_ERROR);
+  try {
+    return JSON.stringify(parseSchemaMatchingJsonObject(raw, args.schema), null, 2);
+  } catch {
+    throw new Error(STRUCTURED_OUTPUT_OBJECT_ERROR);
+  }
 }
 
 function normalizeSchemalessJsonOutput(args: {
@@ -590,6 +599,7 @@ function normalizeSchemalessJsonOutput(args: {
   parts?: Array<Record<string, unknown>>;
 }): string {
   const rawOutput = normalizeStructuredOutput({
+    schema: args.schema,
     structured: args.structured,
     parts: args.parts
   });
@@ -598,28 +608,11 @@ function normalizeSchemalessJsonOutput(args: {
     throw new Error("OpenCode schemaless JSON output is empty");
   }
 
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(trimmed);
-  } catch (error) {
-    const candidate = extractJsonObjectCandidate(trimmed);
-    if (candidate && candidate !== trimmed) {
-      try {
-        parsed = JSON.parse(candidate);
-      } catch {
-        const message = error instanceof Error ? error.message : String(error);
-        throw new Error(`OpenCode schemaless JSON output must be valid JSON: ${message}`);
-      }
-    } else {
-      const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`OpenCode schemaless JSON output must be valid JSON: ${message}`);
-    }
+  let parsed: Record<string, unknown>;
+  try { parsed = parseSchemaMatchingJsonObject(trimmed, args.schema); }
+  catch (error) {
+    throw new Error(`OpenCode schemaless JSON output must contain one valid JSON object: ${getErrorMessage(error)}`);
   }
-
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error("OpenCode schemaless JSON output must be a JSON object");
-  }
-
   const issues = listJsonSchemaIssues({
     schema: args.schema,
     data: parsed
@@ -1304,6 +1297,7 @@ export async function executeOpencodeModelRole(
               try {
                 const stdout = mode === "structured"
                   ? normalizeStructuredOutput({
+                      schema,
                       structured: firstResponse.info?.structured,
                       parts: firstResponse.parts
                     })
@@ -1356,6 +1350,7 @@ export async function executeOpencodeModelRole(
                 const correctionResponse = await promptWithOptionalCorrection(correctionPromptText, "repair");
                 const stdout = mode === "structured"
                   ? normalizeStructuredOutput({
+                      schema,
                       structured: correctionResponse.info?.structured,
                       parts: correctionResponse.parts
                     })
