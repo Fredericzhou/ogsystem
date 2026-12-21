@@ -18,10 +18,21 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "typecheck:studio-client": "tsc -p tsconfig.visualizer-client.json --noEmit",
+    "build:studio-client": "esbuild src/visualizer/studio-client/main.ts --bundle --format=iife --global-name=OGSStudioGraphBundle --outfile=dist/visualizer/studio-client/studio-graph.js",
+    "build:visualizer-client": "node scripts/build-visualizer-client.mjs",
+    "build": "tsc -p tsconfig.json && pnpm run build:studio-client && pnpm run build:visualizer-client",
     "verify:manifest": "node scripts/verify-manifest.mjs",
     "verify:all": "pnpm run verify:manifest && pnpm build && pnpm run test:examples && pnpm run demo:mock && pnpm test && pnpm experiment:ablation && pnpm experiment:protocol-sandbox && pnpm experiment:c-smoke && pnpm experiment:fault-matrix && pnpm experiment:live-dry-run",
     "test": "pnpm build && node scripts/run-node-tests.mjs",
+    "test:team-site": "pnpm --dir apps/team-site test",
+    "team-site:start": "node scripts/team-site-service.mjs start",
+    "team-site:start:lan": "node scripts/team-site-service.mjs start --lan",
+    "team-site:stop": "node scripts/team-site-service.mjs stop",
+    "team-site:restart": "node scripts/team-site-service.mjs restart",
+    "team-site:restart:lan": "node scripts/team-site-service.mjs restart --lan",
+    "team-site:status": "node scripts/team-site-service.mjs status",
+    "start:team-site:tailnet": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-team-site-tailnet.ps1",
     "test:examples": "pnpm build && node scripts/verify-examples.mjs",
     "demo:mock": "pnpm build && node benchmarks/run-mock-pipeline.mjs",
     "experiment:ablation": "pnpm build && node benchmarks/run-efsm-ablation.mjs --out=benchmarks/results/efsm-ablation.json",
@@ -35,15 +46,22 @@
     "experiment:mixed:replay": "node benchmarks/replay-mixed-harness.mjs"
   },
   "dependencies": {
+    "@antv/x6": "^3.1.8",
     "@langchain/core": "^1.2.12",
     "@langchain/langgraph": "^1.4.17",
     "@opencode-ai/sdk": "^1.18.32",
     "ajv": "^8.20.0",
+    "dompurify": "^3.4.18",
+    "elkjs": "^0.12.0",
+    "marked": "^18.2.1",
     "tslib": "^2.8.1",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

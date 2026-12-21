@@ -10,11 +10,15 @@
     "resolveJsonModule": true,
     "outDir": "dist",
     "rootDir": "src",
+  "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": [
       "node"
     ]
   },
   "include": [
     "src/**/*.ts"
+  ],
+  "exclude": [
+    "src/visualizer/studio-client/**"
   ]
 }

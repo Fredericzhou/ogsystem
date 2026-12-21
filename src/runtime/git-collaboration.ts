@@ -409,7 +409,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     for (const entry of await worktreeEntries()) {
       if (!entry.branch?.startsWith(prefix)) continue;
       await removeWorktree(entry.path, true);
-      paths.push(entry.path);
+      paths.push(resolve(entry.path));
     }
     return paths;
   }

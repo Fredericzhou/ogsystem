@@ -1,0 +1,124 @@
+import { createHash } from "node:crypto";
+import { TEAM_CORE_DIGEST_VERSION } from "../domain/team.mjs";
+export { TEAM_CORE_DIGEST_VERSION } from "../domain/team.mjs";
+
+export function computeContentDigest(content) {
+  return createHash("sha256").update(content).digest("hex");
+}
+
+const secretValueKey = /(?:secret|token|password|credential|api[_-]?key)(?!ref$)/i;
+const volatileMetadataKeys = new Set(["createdAt", "updatedAt", "modifiedAt", "generatedAt", "probedAt", "refreshedAt"]);
+
+function canonicalTeamValue(value, key = "") {
+  if (secretValueKey.test(key)) return undefined;
+  if (typeof value === "string") return value.replace(/\r\n?/g, "\n");
+  if (Array.isArray(value)) return value.map((item) => canonicalTeamValue(item)).filter((item) => item !== undefined);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.keys(value).sort().flatMap((childKey) => {
+    if (volatileMetadataKeys.has(childKey)) return [];
+    const child = canonicalTeamValue(value[childKey], childKey);
+    return child === undefined ? [] : [[childKey, child]];
+  }));
+}
+
+const TRAINING_BASELINE_FIELDS = [
+  "scenarioId", "name", "revision", "prompt", "materials", "expectedRoleIds",
+  "outputSchema", "requiredForTraining"
+];
+
+export function trainingBaselinePayload(scenario) {
+  return Object.fromEntries(TRAINING_BASELINE_FIELDS
+    .filter((key) => scenario?.[key] !== undefined)
+    .map((key) => [key, canonicalTeamValue(scenario[key])]));
+}
+
+export function computeTrainingBaselineDigest(scenario) {
+  return computeContentDigest(JSON.stringify(trainingBaselinePayload(scenario)));
+}
+
+function canonicalTrainingBaselines(scenarios) {
+  return (Array.isArray(scenarios) ? scenarios : []).map((scenario) => ({
+    ...trainingBaselinePayload(scenario),
+    scenarioDigest: computeTrainingBaselineDigest(scenario)
+  }));
+}
+
+function canonicalExecutableFiles(files) {
+  return (Array.isArray(files) ? files : []).map((item) => ({
+    path: String(item?.path || "").replaceAll("\\", "/"),
+    content: typeof item?.content === "string" ? item.content.replace(/\r\n?/g, "\n") : ""
+  })).sort((left, right) => left.path.localeCompare(right.path));
+}
+
+export function teamCorePayload(bundle) {
+  const design = bundle?.team?.design;
+  const runtime = bundle?.team?.runtime;
+  const { runsDir: _runsDir, sharedDir: _sharedDir, ...runtimeExecution } = runtime && typeof runtime === "object" ? runtime : {};
+  return {
+    digestVersion: TEAM_CORE_DIGEST_VERSION,
+    systemSource: String(bundle?.team?.systemSource || "").replace(/\r\n?/g, "\n"),
+    design: design && typeof design === "object" ? canonicalTeamValue({
+      schemaVersion: design.schemaVersion,
+      intent: design.intent,
+      system: design.system,
+      seats: design.seats,
+      transitions: design.transitions,
+      state: design.state,
+      contracts: design.contracts,
+      policies: design.policies,
+      bindings: design.bindings
+    }) : null,
+    laws: canonicalTeamValue(bundle?.team?.laws || null),
+    runtime: canonicalTeamValue(runtimeExecution),
+    executionBindings: canonicalTeamValue(bundle?.team?.executionBindings || null),
+    teamDefaults: canonicalTeamValue(bundle?.team?.userProfile || null),
+    trainingBaselineScenarios: canonicalTrainingBaselines(bundle?.team?.trainingBaselineScenarios || []),
+    executableFiles: canonicalExecutableFiles(bundle?.team?.executableFiles)
+  };
+}
+
+export function computeTeamPackageCoreDigest(bundle) {
+  return computeContentDigest(JSON.stringify(teamCorePayload(bundle)));
+}
+
+export function projectDefinitionPayload(project) {
+  return {
+    name: String(project.name || ""),
+    overview: project.overview,
+    mountedTeams: (project.mountedTeams || []).map((team) => ({
+      teamName: String(team.teamName || team.name || ""),
+      teamVersionNumber: Number(team.teamVersionNumber || 1),
+      teamCoreDigest: team.teamCoreDigest || null,
+      builtIn: Boolean(team.builtIn)
+    })),
+    materials: (project.materials?.materials || []).map((item) => ({
+      filename: String(item.filename || ""),
+      contentType: String(item.contentType || "text/plain"),
+      encoding: String(item.encoding || "utf-8"),
+      contentHash: item.contentHash || (typeof item.content === "string" ? computeContentDigest(item.encoding === "base64" ? Buffer.from(item.content, "base64") : Buffer.from(item.content, "utf8")) : null)
+    })).sort((left, right) => left.filename.localeCompare(right.filename))
+  };
+}
+
+export function computeProjectDefinitionDigest(project) {
+  return computeContentDigest(JSON.stringify(projectDefinitionPayload(project)));
+}
+
+export function packageDigestPayload(bundle) {
+  const identityFields = new Set([
+    "packageDigest", "generatedAt", "projectId", "teamId", "teamRootId", "teamVersionId",
+    "mountedAt", "workspaceKey", "source", "runId", "taskId", "requestFingerprint", "taskRecords", "runs"
+  ]);
+  const canonicalize = (value) => {
+    if (Array.isArray(value)) return value.map(canonicalize);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(Object.entries(value)
+      .filter(([key]) => !identityFields.has(key))
+      .map(([key, child]) => [key, canonicalize(child)]));
+  };
+  return canonicalize(bundle || {});
+}
+
+export function computePackageDigest(bundle) {
+  return computeContentDigest(JSON.stringify(packageDigestPayload(bundle)));
+}
