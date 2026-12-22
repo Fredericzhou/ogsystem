@@ -1,0 +1,16 @@
+flowchart TD
+%% system.id=paper-review.sciop
+%% system.version=1.0.0
+%% law.global=law.paper-review
+%% role.mode.review-dispatcher=parallel_split
+%% join.mode.meta-review=all_of
+%% join.sources.meta-review=dsh-reviewer,codex-reviewer
+%% context.map.meta-review.deepseek_review=source(dsh-reviewer).content
+%% context.map.meta-review.codex_review=source(codex-reviewer).content
+
+start[开始] -->|START| reviewDispatcher[Role:review-dispatcher]
+reviewDispatcher[Role:review-dispatcher] -->|READY| dshReviewer[Role:dsh-reviewer]
+reviewDispatcher[Role:review-dispatcher] -->|READY| codexReviewer[Role:codex-reviewer]
+dshReviewer[Role:dsh-reviewer] -->|READY| metaReview[Role:meta-review]
+codexReviewer[Role:codex-reviewer] -->|READY| metaReview[Role:meta-review]
+metaReview[Role:meta-review] -->|READY| end[结束]

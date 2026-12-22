@@ -1,0 +1,13 @@
+{
+  "sourceBranch": "paper/experiments-v2",
+  "sourceCommit": "1edd633e505e394d4716f88eb4456ec9da949e3a",
+  "sourcePath": "docs/paper/scico-osp-paper-en.md",
+  "inputPath": "inputs/scico-osp-paper-en.md",
+  "sha256": "902617ceaf1f81bb4ab31e04ef30185325c1ab035fa0b0d9f9beec53c7fc9ac7",
+  "sizeBytes": 45402,
+  "originalSha256": "f21e423ddd341a055f0597c2c0ceb55f520a07ac39060ff081909976eb7d27d0",
+  "originalSizeBytes": 45421,
+  "inputSha256": "902617ceaf1f81bb4ab31e04ef30185325c1ab035fa0b0d9f9beec53c7fc9ac7",
+  "inputSizeBytes": 45402,
+  "anonymization": "author name; affiliation; ORCID; corresponding author contact; project owner repository and documentation URLs; named CRediT author"
+}

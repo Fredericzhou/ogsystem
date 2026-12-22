@@ -1,0 +1,33 @@
+{
+  "ogsContractVersion": 2,
+  "schemaVersion": 1,
+  "defaults": { "harnessTemplate": "dsh-review-readonly" },
+  "harnessTemplates": {
+    "dsh-review-readonly": {
+      "ogsContractVersion": 2,
+      "schemaVersion": 1,
+      "kind": "harness",
+      "templateId": "dsh-review-readonly",
+      "backend": "dsh",
+      "model": "deepseek-v4-flash",
+      "allowedTools": [],
+      "environment": { "filesystem": "none", "process": "deny", "network": "deny", "limits": { "timeoutMs": 900000, "maxOutputBytes": 262144 } }
+    },
+    "codex-review-readonly": {
+      "ogsContractVersion": 2,
+      "schemaVersion": 1,
+      "kind": "harness",
+      "templateId": "codex-review-readonly",
+      "backend": "codex",
+      "model": "gpt-6-luna",
+      "allowedTools": [],
+      "environment": { "filesystem": "none", "process": "deny", "network": "deny", "limits": { "timeoutMs": 900000, "maxOutputBytes": 262144 } }
+    }
+  },
+  "roles": {
+    "review-dispatcher": { "kind": "harness", "harnessTemplate": "codex-review-readonly" },
+    "dsh-reviewer": { "kind": "harness", "harnessTemplate": "dsh-review-readonly" },
+    "codex-reviewer": { "kind": "harness", "harnessTemplate": "codex-review-readonly" },
+    "meta-review": { "kind": "harness", "harnessTemplate": "codex-review-readonly" }
+  }
+}

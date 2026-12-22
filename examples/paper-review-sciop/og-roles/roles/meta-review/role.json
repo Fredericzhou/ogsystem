@@ -1,0 +1,18 @@
+{
+  "roleId": "meta-review",
+  "roleVersion": "1.0.0",
+  "name": "Meta Reviewer",
+  "description": "Synthesizes two completed independent reviews without erasing supported disagreements.",
+  "promptTemplate": "prompt.md",
+  "outputSchema": "output.schema.json",
+  "purpose": "Produce a traceable synthesis of independent reviews, preserve justified disagreements, and state an advisory recommendation.",
+  "responsibility": { "kind": "atomic", "owns": ["review synthesis"], "contributes": [], "doesNotOwn": ["changing reviewer records", "external verification", "final editorial decision"] },
+  "inputs": { "preconditions": [] },
+  "outputs": { "postconditions": [], "decisionCriteria": [] },
+  "authority": { "controlActions": [] },
+  "constraints": { "writableStateFields": [] },
+  "failure": { "retryableErrorCodes": [], "terminalErrorCodes": [] },
+  "audit": { "requiredFields": [] },
+  "ogsContractVersion": 2,
+  "schemaVersion": 2
+}

@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "required": ["event", "content", "data"],
+  "properties": {
+    "event": { "type": "string", "enum": ["READY"] },
+    "content": { "type": "string", "minLength": 200 },
+    "data": {
+      "type": "object",
+      "required": ["summary", "strengths", "major_concerns", "minor_concerns", "scores", "recommendation", "recommendation_rationale", "confidence", "verification_limits"],
+      "properties": {
+        "summary": { "type": "string" },
+        "strengths": { "type": "array", "items": { "type": "string" }, "maxItems": 8 },
+        "major_concerns": { "type": "array", "items": { "$ref": "#/$defs/concern" }, "maxItems": 12 },
+        "minor_concerns": { "type": "array", "items": { "$ref": "#/$defs/concern" }, "maxItems": 16 },
+        "scores": {
+          "type": "object",
+          "required": ["contribution", "technical_quality", "evidence", "reproducibility", "presentation"],
+          "properties": {
+            "contribution": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "technical_quality": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "evidence": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "reproducibility": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "presentation": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "rationale": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "recommendation": { "type": "string", "enum": ["accept", "minor_revision", "major_revision", "reject", "unable_to_recommend"] },
+        "recommendation_rationale": { "type": "string" },
+        "confidence": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "verification_limits": { "type": "array", "items": { "type": "string" }, "maxItems": 12 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "concern": {
+      "type": "object",
+      "required": ["severity", "category", "location", "issue", "evidence", "impact", "recommendation", "confidence"],
+      "properties": {
+        "severity": { "type": "string", "enum": ["major", "minor"] },
+        "category": { "type": "string" },
+        "location": { "type": "string" },
+        "issue": { "type": "string" },
+        "evidence": { "type": "string" },
+        "impact": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "confidence": { "type": "integer", "minimum": 1, "maximum": 5 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

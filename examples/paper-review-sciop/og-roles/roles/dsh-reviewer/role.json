@@ -1,0 +1,18 @@
+{
+  "roleId": "dsh-reviewer",
+  "roleVersion": "1.0.0",
+  "name": "DeepSeek Independent Reviewer",
+  "description": "Provides a blind, evidence-grounded SCIop manuscript review.",
+  "promptTemplate": "prompt.md",
+  "outputSchema": "output.schema.json",
+  "purpose": "Independently assess the manuscript's contribution, design, evidence, claims, limitations, and presentation.",
+  "responsibility": { "kind": "atomic", "owns": ["independent scientific review"], "contributes": [], "doesNotOwn": ["code execution", "editorial decision", "external literature search"] },
+  "inputs": { "preconditions": [] },
+  "outputs": { "postconditions": [], "decisionCriteria": [] },
+  "authority": { "controlActions": [] },
+  "constraints": { "writableStateFields": [] },
+  "failure": { "retryableErrorCodes": [], "terminalErrorCodes": [] },
+  "audit": { "requiredFields": [] },
+  "ogsContractVersion": 2,
+  "schemaVersion": 2
+}

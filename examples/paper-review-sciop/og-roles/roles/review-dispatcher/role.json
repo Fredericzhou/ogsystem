@@ -1,0 +1,18 @@
+{
+  "roleId": "review-dispatcher",
+  "roleVersion": "1.0.0",
+  "name": "Review Dispatcher",
+  "description": "Starts the two independent review branches without assessing or rewriting the manuscript.",
+  "promptTemplate": "prompt.md",
+  "outputSchema": "output.schema.json",
+  "purpose": "Establish one shared branch lineage for two independent reviewers and make no scientific assessment.",
+  "responsibility": { "kind": "atomic", "owns": ["review branch dispatch"], "contributes": [], "doesNotOwn": ["editorial decision", "manuscript assessment", "review synthesis"] },
+  "inputs": { "preconditions": [] },
+  "outputs": { "postconditions": [], "decisionCriteria": [] },
+  "authority": { "controlActions": [] },
+  "constraints": { "writableStateFields": [] },
+  "failure": { "retryableErrorCodes": [], "terminalErrorCodes": [] },
+  "audit": { "requiredFields": [] },
+  "ogsContractVersion": 2,
+  "schemaVersion": 2
+}

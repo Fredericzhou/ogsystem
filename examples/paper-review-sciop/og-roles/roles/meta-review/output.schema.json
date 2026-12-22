@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "required": ["event", "content", "data"],
+  "properties": {
+    "event": { "type": "string", "enum": ["READY"] },
+    "content": { "type": "string", "minLength": 200 },
+    "data": {
+      "type": "object",
+      "required": ["shared_findings", "reviewer_specific_findings", "disagreements", "recommendation", "rationale", "verification_limits", "human_editor_required"],
+      "properties": {
+        "shared_findings": { "type": "array", "items": { "$ref": "#/$defs/finding" }, "maxItems": 16 },
+        "reviewer_specific_findings": { "type": "array", "items": { "$ref": "#/$defs/finding" }, "maxItems": 16 },
+        "disagreements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["topic", "deepseek_position", "codex_position", "evidence", "resolution_needed"],
+            "properties": {
+              "topic": { "type": "string" },
+              "deepseek_position": { "type": "string" },
+              "codex_position": { "type": "string" },
+              "evidence": { "type": "string" },
+              "resolution_needed": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 12
+        },
+        "recommendation": { "type": "string", "enum": ["accept", "minor_revision", "major_revision", "reject", "unable_to_recommend"] },
+        "rationale": { "type": "string" },
+        "verification_limits": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "human_editor_required": { "type": "boolean", "const": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["severity", "category", "location", "issue", "evidence", "impact", "recommendation", "reviewers"],
+      "properties": {
+        "severity": { "type": "string", "enum": ["major", "minor"] },
+        "category": { "type": "string" },
+        "location": { "type": "string" },
+        "issue": { "type": "string" },
+        "evidence": { "type": "string" },
+        "impact": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "reviewers": { "type": "array", "items": { "type": "string", "enum": ["dsh-reviewer", "codex-reviewer"] }, "minItems": 1, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

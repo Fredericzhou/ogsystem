@@ -1,0 +1,8 @@
+{
+  "userProfileId": "paper-review.en.academic",
+  "language": "en",
+  "style": "professional, restrained, specific academic English; concise conclusions with cited evidence; never reveal hidden reasoning",
+  "riskPreference": "evidence-first; do not overclaim",
+  "outputLength": "detailed structured review",
+  "domainBackground": ["multi-agent systems", "software engineering research", "empirical methods"]
+}

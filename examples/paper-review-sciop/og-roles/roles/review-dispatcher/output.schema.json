@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": ["event", "content", "data"],
+  "properties": {
+    "event": { "type": "string", "enum": ["READY"] },
+    "content": { "type": "string", "minLength": 20, "maxLength": 200 },
+    "data": {
+      "type": "object",
+      "required": ["dispatch", "reviewers"],
+      "properties": {
+        "dispatch": { "type": "string", "const": "parallel-review" },
+        "reviewers": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["dsh-reviewer", "codex-reviewer"] },
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
