@@ -30,8 +30,3 @@
 ## 结论
 
 The migrated macmain project list, workspace, Task creation, Schedule, attempts API, mobile layout, and restart projection are operational. B4 pause/resume, B5 retry plus browser attempt comparison, and B7 Run deep-link context retention have been verified. Real CodeBuddy `websearch` E2E-1 passed. Together with the desktop/mobile scan and evidence files, B1-B9 are currently accepted.
-
-
-
-
-

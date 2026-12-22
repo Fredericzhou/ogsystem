@@ -883,12 +883,3 @@ Evidence files:
 - The historical OpenCode attempt remains marked as blocked; it must not be combined with the passing CodeBuddy E2E-1 evidence.
 
 The release decision is therefore: migration implementation, B1-B9 browser acceptance, B4 pause/resume, B5 retry attempts and comparison, B7 Run deep-link context retention, and real CodeBuddy E2E-1 are verified in the isolated macmain worktree. No merge or push is authorized by this record; `paper` was not touched, and the local `main` worktree retains its pre-existing uncommitted changes.
-
-
-
-
-
-
-
-
-
