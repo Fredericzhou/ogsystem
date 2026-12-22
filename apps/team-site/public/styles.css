@@ -16,6 +16,7 @@
   --blue-soft: #eaf1f4;
   --gold: #bc8b39;
   --shadow: 0 14px 38px rgba(35, 67, 56, .07);
+  --ogs-compact-panel-breakpoint: 768px;
   font-family: "DM Sans", "Noto Sans SC", system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -1883,7 +1884,7 @@ body { min-width: 0; font-size: 15px; }
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .studio-design-workbench-host {
     margin-bottom: 0;
     margin-inline: auto;
@@ -1975,7 +1976,7 @@ body { min-width: 0; font-size: 15px; }
   .studio-design-workbench-host .project-graph-preview { height: 100%; }
   .studio-design-workbench-host .studio-asset-drawer { height: calc(100% - 80px); max-height: calc(100% - 80px); right: 8px; top: 64px; width: min(380px, calc(100% - 16px)); }
 }
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .studio-design-page > .page-heading { gap: 10px; }
   .studio-design-page > .page-heading h1 { font-size: 19px; }
   .studio-design-actions { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; gap: 8px; max-width: 100%; min-width: 0; width: 100%; padding-bottom: 4px; scrollbar-width: none; box-sizing: border-box; }
@@ -2023,7 +2024,7 @@ body { min-width: 0; font-size: 15px; }
   .studio-design-workbench > .team-debug-panel.is-right-docked,
   .studio-design-workbench-host .studio-asset-drawer.is-right-docked,
   .studio-design-workbench-host .studio-build-panel.is-right-docked,
-  .studio-design-workbench-host .team-debug-panel.is-right-docked { bottom: 8px; height: auto; left: auto; max-height: none; max-width: calc(100% - 16px); min-height: 0; min-width: min(280px, calc(100% - 16px)); position: absolute; right: 8px; top: 8px; transform: none; width: min(var(--studio-panel-dock-width), calc(100% - 16px)); z-index: 8; }
+  .studio-design-workbench-host .team-debug-panel.is-right-docked { bottom: 8px; box-sizing: border-box; height: auto; left: auto; max-height: none; max-width: calc(100% - 16px); min-height: 0; min-width: min(280px, calc(100% - 16px)); overflow: hidden; position: absolute; right: 8px; top: 8px; transform: none; width: min(420px, calc(100% - 16px)); z-index: 8; }
 }
 
 /* Symmetrical Dock Split Handle & Dock Toggle Controls */

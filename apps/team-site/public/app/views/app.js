@@ -33,6 +33,15 @@ document.addEventListener("error", (event) => {
 let studioGraphLoad;
 const mountedStudioGraphs = new Set();
 let fallbackUuidCounter = 0;
+const COMPACT_PANEL_BREAKPOINT_FALLBACK_PX = 768;
+function compactPanelBreakpointPx() {
+  const token = getComputedStyle(document.documentElement).getPropertyValue("--ogs-compact-panel-breakpoint");
+  const value = Number.parseFloat(token);
+  return Number.isFinite(value) ? value : COMPACT_PANEL_BREAKPOINT_FALLBACK_PX;
+}
+function isCompactPanelViewport() {
+  return window.matchMedia?.(`(max-width: ${compactPanelBreakpointPx()}px)`).matches === true;
+}
 function createUuid() {
   const cryptoApi = globalThis.crypto;
   if (typeof cryptoApi?.randomUUID === "function") return cryptoApi.randomUUID();
@@ -1071,9 +1080,9 @@ async function renderProjectTeams(projectId, pageRequest = state.activeRequest) 
 async function renderPlatformConfig() {
   const root = $("#platform-view");
   const isModels = location.pathname === "/platform/models" || location.pathname === "/platform";
-  const title = isModels ? (state.locale === "en" ? "Model services" : "模型服务") : (state.locale === "en" ? "Platform settings" : "平台配置");
-  const subtitle = state.locale === "en" ? "Manage execution runtime connectivity, credentials, and default model routes." : "配置运行底座连接状态、API 凭据与默认模型路由。";
-  root.innerHTML = `<section class="project-library-toolbar page-heading"><div class="repository-heading"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="project-library-filters repository-actions"><button id="platform-discovery-refresh" class="secondary-button platform-action-button" type="button"><svg class="platform-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 10a7.5 7.5 0 0 1 12.7-3L20 9M4 17v-5h5m10.2 2a7.5 7.5 0 0 1-12.7 3L4 15"/></svg><span>${state.locale === "en" ? "Refresh" : "刷新"}</span></button></div></section><section class="platform-config-grid"><article class="project-panel platform-discovery-panel"><div class="panel-head"><div><span class="section-kicker">运行底座</span><h2>${state.locale === "en" ? "Discovered services" : "发现到的服务"}</h2></div></div><div id="platform-providers" class="platform-list" data-layout-scroll>正在读取...</div></article><article class="project-panel platform-discovery-panel"><div class="panel-head"><div><span class="section-kicker" id="platform-models-kicker">模型目录</span><h2>${state.locale === "en" ? "Discovered models" : "发现到的模型"}</h2></div><div class="platform-filter-toggle" role="group" aria-label="${state.locale === "en" ? "Model filter mode" : "模型列表过滤模式"}"><button type="button" class="filter-toggle-btn active" data-model-filter="service" data-touch-target-exempt>${state.locale === "en" ? "By service" : "按服务"}</button><button type="button" class="filter-toggle-btn" data-model-filter="available" data-touch-target-exempt>${state.locale === "en" ? "Available only" : "仅可用"}</button></div></div><div id="platform-models" class="platform-list" data-layout-scroll>正在读取...</div></article><article class="project-panel platform-settings-panel"><div class="panel-head"><div><span class="section-kicker">默认值</span><h2>执行设置</h2></div><p class="panel-note" id="platform-discovery-meta">正在读取探测时间...</p></div><form id="platform-settings-form" class="compact-form"><label>默认底座<select name="defaultProvider"><option value="codex">Codex</option><option value="opencode">OpenCode</option><option value="ollama">Ollama</option></select></label><label>默认模型<select name="defaultModel"><option value="default">自动选择</option></select></label><label><span>模型请求超时（秒）</span><input name="timeoutSeconds" type="number" min="10" max="604800" value="600" title="等待本次模型请求返回的最长时间；不限制整个任务的执行时长" aria-describedby="platform-timeout-help"><small id="platform-timeout-help" class="platform-field-hint">只计算单次模型请求等待返回的时间，不限制整个任务执行多久。超过后该次请求异常，可从任务记录重新处理。</small></label><label>失败重试次数<input name="retryCount" type="number" min="0" max="5" value="1"></label><button class="primary-button platform-action-button" type="submit"><svg class="platform-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4zM8 4v6h8V4M8 20v-7h8v7"/></svg><span>保存</span></button><p class="form-status" id="platform-settings-status"></p><p class="form-status platform-runtime-status" id="platform-runtime-status" role="status" aria-live="polite"></p></form></article></section>`;
+  const title = isModels ? (state.locale === "en" ? "Run readiness" : "运行准备") : (state.locale === "en" ? "Run settings" : "运行设置");
+  const subtitle = state.locale === "en" ? "Check whether tasks can run, then choose the default service and model." : "查看任务是否可以运行，并选择默认运行服务和模型。";
+  root.innerHTML = `<section class="project-library-toolbar page-heading"><div class="repository-heading"><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="project-library-filters repository-actions"><button id="platform-discovery-refresh" class="secondary-button platform-action-button" type="button"><svg class="platform-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 10a7.5 7.5 0 0 1 12.7-3L20 9M4 17v-5h5m10.2 2a7.5 7.5 0 0 1-12.7 3L4 15"/></svg><span>${state.locale === "en" ? "Refresh" : "刷新"}</span></button></div></section><section class="platform-config-grid"><article class="project-panel platform-discovery-panel"><div class="panel-head"><div><span class="section-kicker">运行状态</span><h2>${state.locale === "en" ? "Available services" : "可用运行服务"}</h2></div></div><div id="platform-providers" class="platform-list" data-layout-scroll>正在读取...</div></article><article class="project-panel platform-discovery-panel"><div class="panel-head"><div><span class="section-kicker" id="platform-models-kicker">模型状态</span><h2>${state.locale === "en" ? "Available models" : "可用模型"}</h2></div><div class="platform-filter-toggle" role="group" aria-label="${state.locale === "en" ? "Model filter mode" : "模型列表过滤模式"}"><button type="button" class="filter-toggle-btn active" data-model-filter="service" data-touch-target-exempt>${state.locale === "en" ? "By service" : "按服务"}</button><button type="button" class="filter-toggle-btn" data-model-filter="available" data-touch-target-exempt>${state.locale === "en" ? "Available only" : "仅可用"}</button></div></div><div id="platform-models" class="platform-list" data-layout-scroll>正在读取...</div></article><article class="project-panel platform-settings-panel"><div class="panel-head"><div><span class="section-kicker">默认设置</span><h2>任务运行设置</h2></div><p class="panel-note" id="platform-discovery-meta">正在读取检查时间...</p></div><form id="platform-settings-form" class="compact-form"><label>默认运行服务<select name="defaultProvider"><option value="codex">Codex</option><option value="opencode">OpenCode</option><option value="ollama">Ollama</option></select></label><label>默认模型<select name="defaultModel"><option value="default">自动选择</option></select></label><label><span>单次等待时间（秒）</span><input name="timeoutSeconds" type="number" min="10" max="604800" value="600" title="只限制单次模型请求等待返回的时间，不限制整个任务的执行时长" aria-describedby="platform-timeout-help"><small id="platform-timeout-help" class="platform-field-hint">只计算单次请求等待返回的时间，不限制整个任务执行多久。</small></label><label>失败后重试次数<input name="retryCount" type="number" min="0" max="5" value="1"></label><button class="primary-button platform-action-button" type="submit"><svg class="platform-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4zM8 4v6h8V4M8 20v-7h8v7"/></svg><span>保存</span></button><p class="form-status" id="platform-settings-status"></p><p class="form-status platform-runtime-status" id="platform-runtime-status" role="status" aria-live="polite"></p></form></article></section>`;
   const modelProbes = new Map();
   let discoverySnapshot;
   let selectedSettings;
@@ -1082,16 +1091,21 @@ async function renderPlatformConfig() {
   const timeoutHelp = root.querySelector("#platform-timeout-help");
   if (timeoutHelp) timeoutHelp.textContent = "单次请求最长等待时间，不限制任务时长；超时后可从运行记录重试。";
   const capabilityLabels = (capabilities = {}) => [capabilities.textInput && "文本输入", capabilities.textOutput && "文本输出", capabilities.toolcall && "工具调用"].filter(Boolean);
+  const userFacingStatus = (status) => {
+    const labels = state.locale === "en"
+      ? { checking: "Checking", runnable: "Runnable", unavailable: "Unavailable", not_installed: "Needs setup", installed_but_broken: "Needs attention", service_unavailable: "Needs attention" }
+      : { checking: "检查中", runnable: "可运行", unavailable: "不可用", not_installed: "需要设置", installed_but_broken: "需要处理", service_unavailable: "需要处理" };
+    return labels[status] || (state.locale === "en" ? "Needs attention" : "需要处理");
+  };
   const sourceDetail = (item) => {
     const status = String(item.status || "");
-    const detail = String(item.detail || "");
-    if (status === "checking") return "正在检查 CLI、协议和模型目录";
-    if (status === "not_installed" || /not found|missing|not installed/i.test(detail)) return "未安装该运行底座，安装后刷新即可识别";
-    if (status === "service_unavailable") return "已检测到本地 CLI，但后台服务未启动或无法连接";
-    if (status === "installed_but_broken") return "已检测到本地安装，但健康检查或目录探测异常";
-    if (status === "unavailable") return "已检测到本地 CLI，协议适配尚未开放运行";
-    if (status === "runnable") return detail || "运行底座已就绪，可通过实际请求探测模型可用性";
-    return detail || "已完成自动检查";
+    if (status === "checking") return state.locale === "en" ? "Checking whether tasks can run" : "正在检查是否可以运行任务";
+    if (status === "runnable") return state.locale === "en" ? "Ready for tasks" : "可以运行任务";
+    if (status === "unavailable") return state.locale === "en" ? "Not available for tasks" : "当前不能运行任务";
+    if (status === "not_installed") return state.locale === "en" ? "Install or configure this service, then refresh" : "完成安装或设置后刷新";
+    if (status === "service_unavailable") return state.locale === "en" ? "The service needs attention" : "运行服务需要处理";
+    if (status === "installed_but_broken") return state.locale === "en" ? "The service needs attention" : "运行服务需要处理";
+    return state.locale === "en" ? "Check the service before running" : "运行任务前请检查此服务";
   };
   const formatDiscoveryTime = (value) => { const date = new Date(value); return Number.isNaN(date.valueOf()) ? "时间未知" : date.toLocaleString(state.locale === "en" ? "en-US" : "zh-CN", { dateStyle: "medium", timeStyle: "short" }); };
   const probeKeyForModel = (item) => `${item.backend}:${item.modelId}`;
@@ -1160,10 +1174,10 @@ async function renderPlatformConfig() {
     }
 
     $("#platform-providers").innerHTML = providers.length ? providers.map((item) => {
-      const badge = formatBackendStatusBadge(item.status, state.locale);
+      const badge = { ...formatBackendStatusBadge(item.status, state.locale), label: userFacingStatus(item.status) };
       const displayName = item.displayName || resolveBackendIconEntry(item.backend).displayName;
       const isSelected = modelFilterMode === "service" && item.backend === selectedBackend;
-      return `<div class="platform-source-row is-clickable${isSelected ? " is-selected" : ""}" data-backend="${esc(item.backend)}" tabindex="0" role="button" aria-selected="${isSelected ? "true" : "false"}">${renderBackendIcon(item.backend, { iconKey: item.iconKey, displayName, status: item.status, size: 24 })}<div class="platform-row-main"><div class="platform-row-title"><strong>${esc(displayName)}</strong><span class="backend-id-pill">${esc(item.backend)}</span><span class="status-chip ${esc(badge.chipClass)}">${esc(badge.label)}</span></div><span class="platform-row-detail">${esc(sourceDetail(item))}</span></div></div>`;
+      return `<div class="platform-source-row is-clickable${isSelected ? " is-selected" : ""}" data-backend="${esc(item.backend)}" tabindex="0" role="button" aria-selected="${isSelected ? "true" : "false"}" title="${esc(displayName)}"><div class="platform-technical-icon" aria-label="${esc(displayName)}">${renderBackendIcon(item.backend, { iconKey: item.iconKey, displayName, status: item.status, size: 24, includeId: false })}</div><div class="platform-row-main"><div class="platform-row-title"><strong>${esc(displayName)}</strong><span class="status-chip ${esc(badge.chipClass)}">${esc(badge.label)}</span></div><span class="platform-row-detail">${esc(sourceDetail(item))}</span></div></div>`;
     }).join("") : `<div class="platform-empty">${state.locale === "en" ? "No services discovered." : "暂未发现运行底座"}</div>`;
 
     const toggleContainer = root.querySelector(".platform-filter-toggle");
@@ -1208,10 +1222,14 @@ async function renderPlatformConfig() {
       const modelStatus = probe?.status || item.status || "unverified";
       const availability = modelStatus === "verified" || probe?.status === "runnable" ? "可运行" : modelStatus === "unavailable" || probe?.status === "failed" ? "不可用" : modelStatus === "checking" ? "探测中" : "已发现，待验证";
       const chip = modelStatus === "verified" || probe?.status === "runnable" ? "confirmed" : modelStatus === "unavailable" || probe?.status === "failed" ? "error" : "";
-      const message = modelStatus === "verified" || probe?.status === "runnable" ? `<span class="platform-row-detail">验证成功${Number.isFinite(probe?.durationMs) ? `，${Math.round(probe.durationMs)} ms` : ""}</span>` : probe?.message || item.detail ? `<span class="platform-row-detail">${esc(probe?.message || item.detail)}</span>` : "";
+      const message = modelStatus === "verified" || probe?.status === "runnable"
+        ? `<span class="platform-row-detail">${state.locale === "en" ? "Ready for tasks" : "可以运行任务"}</span>`
+        : modelStatus === "checking"
+          ? `<span class="platform-row-detail">${state.locale === "en" ? "Checking availability" : "正在检查可用性"}</span>`
+          : `<span class="platform-row-detail">${state.locale === "en" ? "Unavailable; choose another model or open technical details" : "当前不可用，请选择其他模型或查看技术详情"}</span>`;
       const source = sourceByBackend.get(item.backend);
       const backendDisplayName = source?.displayName || resolveBackendIconEntry(item.backend).displayName;
-      return `<div class="platform-model-row is-clickable" data-backend="${esc(item.backend)}" data-model-id="${esc(item.modelId)}" tabindex="0" role="button" title="点击验证模型">${renderBackendIcon(item.backend, { iconKey: source?.iconKey, displayName: backendDisplayName, status: source?.status, size: 22 })}<div class="platform-row-main"><div class="platform-row-title"><strong>${esc(item.modelId)}</strong><span class="status-chip ${chip}">${availability}</span></div><span class="platform-row-detail">${esc(backendDisplayName)} · ${esc(item.name || item.modelId)}</span>${message}<div class="platform-capabilities">${capabilities.length ? capabilities.map((label) => `<span>${esc(label)}</span>`).join("") : "<span>能力信息未提供</span>"}</div></div></div>`;
+      return `<div class="platform-model-row is-clickable" data-backend="${esc(item.backend)}" data-model-id="${esc(item.modelId)}" tabindex="0" role="button" title="点击验证模型">${renderBackendIcon(item.backend, { iconKey: source?.iconKey, displayName: backendDisplayName, status: source?.status, size: 22, includeId: false })}<div class="platform-row-main"><div class="platform-row-title"><strong>${esc(item.modelId)}</strong><span class="status-chip ${chip}">${availability}</span></div><span class="platform-row-detail">${esc(backendDisplayName)} · ${esc(item.name || item.modelId)}</span>${message}<div class="platform-capabilities">${capabilities.length ? capabilities.map((label) => `<span>${esc(label)}</span>`).join("") : "<span>能力信息未提供</span>"}</div></div></div>`;
     }).join("") : `<div class="platform-empty">${emptyMessage}</div>`;
     const hasCodexModel = models.some((item) => item.backend === "codex" && ["verified", "runnable"].includes(modelProbes.get(probeKeyForModel(item))?.status));
     const hasOpenCodeModel = models.some((item) => item.backend === "opencode" && ["verified", "runnable"].includes(modelProbes.get(probeKeyForModel(item))?.status));
@@ -2511,7 +2529,7 @@ async function renderStudioSimulationDetail(teamId, teamVersionId, simulationId,
       let splitDrag = null;
       let splitRaf = null;
       splitHandle?.addEventListener("pointerdown", (event) => {
-        if (window.matchMedia?.("(max-width: 768px)").matches) return;
+        if (isCompactPanelViewport()) return;
         dualCoreContainer.classList.add("is-split-dragging");
         const bounds = dualCoreContainer.getBoundingClientRect();
         splitDrag = { pointerId: event.pointerId, left: bounds.left, width: bounds.width };
@@ -4167,7 +4185,6 @@ async function renderProjectGraph(projectId, stageId = "project-graph-stage", re
     let runtimeSidePanel = "debug";
     let syncRuntimeDualCore = null;
     let switchStudioSidePanel = null;
-    const isCompactPanelViewport = () => window.matchMedia?.("(max-width: 760px)").matches === true;
     const setRuntimeConfigReadOnly = (readOnly) => {
       if (!assetDrawer) return;
       assetDrawer.classList.toggle("is-runtime-config-readonly", readOnly);
@@ -5417,7 +5434,7 @@ async function renderProjectGraph(projectId, stageId = "project-graph-stage", re
         let splitDrag = null;
         let runtimeSplitRaf = null;
         splitHandle?.addEventListener("pointerdown", (event) => {
-          if (window.matchMedia?.("(max-width: 768px)").matches) return;
+          if (isCompactPanelViewport()) return;
           runtimeWorkbench.classList.add("is-split-dragging");
           const bounds = runtimeWorkbench.getBoundingClientRect();
           splitDrag = { pointerId: event.pointerId, left: bounds.left, width: bounds.width };
@@ -6382,13 +6399,13 @@ async function renderProjectDraft(projectId, pageRequest = state.activeRequest) 
       debug: { docked: false, floatingBounds: null }
     };
     let activeDockPanel = null;
+    let compactPanelMode = isCompactPanelViewport();
     let undockPanelForDrag = () => {};
     let dockPanelAfterDrag = () => false;
     let syncPanelDockLayout = () => {};
     let assetDrawer = null;
     let assetToggle = null;
     let buildPanel = null;
-    const isCompactPanelViewport = () => window.matchMedia?.("(max-width: 760px)").matches === true;
     if (graphPanel) {
       graphPanel.querySelector(".section-kicker")?.remove();
       graphPanel.querySelector(".studio-canvas-actions .status-chip")?.remove();
@@ -6409,6 +6426,7 @@ async function renderProjectDraft(projectId, pageRequest = state.activeRequest) 
       }
       workbench = document.createElement("section");
       workbench.className = "studio-design-workbench";
+      workbench.dataset.layoutMode = compactPanelMode ? "compact" : "desktop";
       workbench.dataset.layoutPreference = "structure-focus";
       if (state.studioRoute) root.querySelector("#studio-workbench-host")?.append(workbench);
       else graphPanel.before(workbench);
@@ -6625,9 +6643,23 @@ async function renderProjectDraft(projectId, pageRequest = state.activeRequest) 
         }
       };
       const syncDockLayout = () => {
+        const compact = isCompactPanelViewport();
+        compactPanelMode = compact;
+        workbench.dataset.layoutMode = compact ? "compact" : "desktop";
         workbench.classList.remove("is-build-docked", "is-asset-docked", "is-debug-docked");
         workbench.style.removeProperty("--studio-panel-dock-width");
-        for (const panel of [buildPanel, assetDrawer, debugPanel]) panel?.classList.remove("is-right-docked");
+        for (const panel of [buildPanel, assetDrawer, debugPanel]) {
+          panel?.classList.remove("is-right-docked");
+          if (compact && panel) {
+            ["left", "top", "right", "bottom", "width", "height"].forEach((property) => panel.style.removeProperty(property));
+          }
+        }
+        if (compact) {
+          for (const key of Object.keys(panelDockStates)) panelDockStates[key].docked = false;
+          activeDockPanel = null;
+          updateDockButtons();
+          return;
+        }
         if (!activeDockPanel || !panelDockStates[activeDockPanel]?.docked) {
           updateDockButtons();
           return;
@@ -6803,7 +6835,7 @@ async function renderProjectDraft(projectId, pageRequest = state.activeRequest) 
       let dockSplitDrag = null;
       let dockSplitRaf = null;
       dockSplitHandle?.addEventListener("pointerdown", (event) => {
-        if (window.matchMedia?.("(max-width: 768px)").matches) return;
+        if (isCompactPanelViewport()) return;
         if (!activeDockPanel || !panelDockStates[activeDockPanel]?.docked) return;
         workbench.classList.add("is-split-dragging");
         const host = workbench.getBoundingClientRect();
@@ -7103,7 +7135,36 @@ async function renderProjectDraft(projectId, pageRequest = state.activeRequest) 
       ].forEach(([panel, controller]) => {
         if (panel && controller) panel._studioPanelController = controller;
       });
+      let panelLayoutSyncRaf = null;
+      let lastWorkbenchSize = { width: workbench.clientWidth, height: workbench.clientHeight };
+      const syncResponsivePanelLayout = () => {
+        panelLayoutSyncRaf = null;
+        const nextSize = { width: workbench.clientWidth, height: workbench.clientHeight };
+        if (nextSize.width === lastWorkbenchSize.width && nextSize.height === lastWorkbenchSize.height && compactPanelMode === isCompactPanelViewport()) return;
+        lastWorkbenchSize = nextSize;
+        syncDockLayout();
+        triggerCanvasRefit();
+      };
+      const scheduleResponsivePanelLayout = () => {
+        if (panelLayoutSyncRaf !== null) return;
+        panelLayoutSyncRaf = window.requestAnimationFrame?.(syncResponsivePanelLayout) || window.setTimeout(syncResponsivePanelLayout, 0);
+      };
+      const compactPanelMedia = window.matchMedia?.(`(max-width: ${compactPanelBreakpointPx()}px)`);
+      compactPanelMedia?.addEventListener?.("change", scheduleResponsivePanelLayout);
+      compactPanelMedia?.addListener?.(scheduleResponsivePanelLayout);
+      const panelLayoutObserver = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
+        if (entries.some((entry) => entry.target === workbench)) scheduleResponsivePanelLayout();
+      }) : null;
+      panelLayoutObserver?.observe(workbench);
       root._studioDraftCleanup = () => {
+        compactPanelMedia?.removeEventListener?.("change", scheduleResponsivePanelLayout);
+        compactPanelMedia?.removeListener?.(scheduleResponsivePanelLayout);
+        panelLayoutObserver?.disconnect();
+        if (panelLayoutSyncRaf !== null) {
+          window.cancelAnimationFrame?.(panelLayoutSyncRaf);
+          window.clearTimeout(panelLayoutSyncRaf);
+          panelLayoutSyncRaf = null;
+        }
         if (dockSplitRaf) {
           window.cancelAnimationFrame(dockSplitRaf);
           dockSplitRaf = null;
@@ -7536,7 +7597,7 @@ function taskActionMarkup(task) {
   if (allowedActions.has("cancel")) actions.push(`<button class="secondary-button danger-button" type="button" data-task-action="cancel" data-task-id="${esc(task.taskId)}">${t("Cancel", "取消")}</button>`);
   if (allowedActions.has("delete")) actions.push(`<button class="text-button task-delete-button" type="button" data-task-action="delete" data-task-id="${esc(task.taskId)}">${t("Delete", "删除")}</button>`);
   if (task.status !== "deleted") actions.push(`<button class="text-button" type="button" data-task-schedule="${esc(task.taskId)}">${t("Schedule", "定时")}</button>`);
-  if (Array.isArray(task.runIds) && task.runIds.length) actions.push(`<button class="text-button" type="button" data-task-attempts="${esc(task.taskId)}">${t("Attempts", "尝试记录")}</button>`);
+  if (Array.isArray(task.runIds) && task.runIds.length) actions.push(`<button class="text-button" type="button" data-task-attempts="${esc(task.taskId)}">${t("Run history", "第几次运行")}</button>`);
   return `${actions.join("")}<p class="form-status task-action-status" role="status" aria-live="polite"></p>`;
 }
 
@@ -7833,7 +7894,7 @@ async function openTaskAttempts(projectId, taskId, task = {}) {
   const en = state.locale === "en";
   const dialog = document.createElement("dialog");
   dialog.className = "task-review-dialog task-attempts-dialog";
-  dialog.innerHTML = `<form method="dialog" class="task-review-form"><div class="panel-head"><div><span class="section-kicker">${en ? "Task attempts" : "Task 尝试"}</span><h2>${en ? `Attempts for Task #${task.taskNumber || taskId}` : `任务 #${task.taskNumber || taskId} 的尝试记录`}</h2></div><button class="text-button" value="cancel">${en ? "Close" : "关闭"}</button></div><div data-attempts-list><p class="empty-note">${en ? "Loading attempts..." : "正在读取尝试记录..."}</p></div><section data-attempt-diff hidden><h3>${en ? "Compare attempts" : "对比尝试"}</h3><div class="form-actions"><label>${en ? "First" : "第一次"}<select data-attempt-left></select></label><label>${en ? "Second" : "第二次"}<select data-attempt-right></select></label></div><div data-attempt-diff-body class="attempt-diff-body"></div></section></form></dialog>`;
+  dialog.innerHTML = `<form method="dialog" class="task-review-form"><div class="panel-head"><div><span class="section-kicker">${en ? "Run history" : "运行记录"}</span><h2>${en ? `Run history for Task #${task.taskNumber || taskId}` : `任务 #${task.taskNumber || taskId} 的运行记录`}</h2></div><button class="text-button" value="cancel">${en ? "Close" : "关闭"}</button></div><div data-attempts-list><p class="empty-note">${en ? "Loading run history..." : "正在读取运行记录..."}</p></div><section data-attempt-diff hidden><h3>${en ? "Compare runs" : "对比运行结果"}</h3><div class="form-actions"><label>${en ? "First run" : "第一次运行"}<select data-attempt-left></select></label><label>${en ? "Second run" : "第二次运行"}<select data-attempt-right></select></label></div><div data-attempt-diff-body class="attempt-diff-body"></div></section></form></dialog>`;
   document.body.append(dialog);
   dialog.showModal();
   const list = dialog.querySelector("[data-attempts-list]");

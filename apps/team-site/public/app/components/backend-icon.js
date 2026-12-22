@@ -92,9 +92,9 @@ export function resolveBackendIconEntry(backendId, displayName, iconKey) {
   };
 }
 
-export function renderBackendIcon(backendId, { displayName, iconKey, status, size = 22 } = {}) {
+export function renderBackendIcon(backendId, { displayName, iconKey, status, size = 22, includeId = true } = {}) {
   const entry = resolveBackendIconEntry(backendId, displayName, iconKey);
-  const label = `${entry.displayName} (${entry.backendId})`;
+  const label = includeId ? `${entry.displayName} (${entry.backendId})` : entry.displayName;
   const stateClass = ["unavailable", "not_installed", "installed_but_broken", "service_unavailable"].includes(status)
     ? " backend-icon--muted"
     : "";
