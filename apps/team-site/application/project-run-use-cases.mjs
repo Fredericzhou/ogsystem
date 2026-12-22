@@ -207,8 +207,13 @@ export function createProjectRunUseCases({ projectStore, teamStore, runStore, re
               }
               project = latest;
             }
-            await writeLock.release();
-            writeLockReleased = true;
+            // The Runtime has created the immutable Run snapshot at this point.
+            // Release the Project lock for both new and resumed Runs so a long
+            // or failed resumed execution cannot block later Task controls.
+            if (!writeLockReleased) {
+              await writeLock.release();
+              writeLockReleased = true;
+            }
           }
         });
         await runStore.rebuildIndex(project);

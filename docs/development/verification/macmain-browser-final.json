@@ -1,0 +1,119 @@
+﻿{
+  "generatedAt": "2026-12-22T17:23:25.715Z",
+  "base": "http://127.0.0.1:4203",
+  "project": "market-intel-codebuddy-e2e-5a151702",
+  "results": [
+    {
+      "name": "desktop",
+      "url": "http://127.0.0.1:4203/projects/market-intel-codebuddy-e2e-5a151702",
+      "errors": [],
+      "metrics": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "bodyClientWidth": 1440,
+        "text": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n← 协作项目\nmarket-intel-codebuddy-e2e\n1 个团队版本 · 14 个任务\n团队可运行\n\nCodeBuddy real websearch E2E acceptance\n\n管理团队\n新增任务\n任务与运行\n14\n协作产物\n5\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #11 · market-intel-e2e\n2026/12/23 01:15:21\n\nPause resume parser regression smoke test. Return a short status summary.\n\n已完成\nRun 20261223-011521-bb1fc02c\n已有协作产物\n已完成\n流程预览\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n输入已就绪\n调试历史 · 17 项决策与流转\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #10 · market-intel-e2e\n2026/12/23 01:12:00\n\nPerform an extended market research memo with many scenarios and source checks. Keep execution active for control testing before final synthesis.\n\n处理失败\nRun 20261223-011247-a7ea7005\n\nRUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n运行失败\n隔离运行\n执行中断 (0%)\n\n失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n查看全流程\n\nmarket-analyst\n开始执行\n运行器\n流程已启动\n运行器\n流程已启动\n运行器\n流程已启动\n调试历史 · 6 项决策与流转\n完整结果\n读取完整结果\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #9 · market-intel-e2e\n2026/12/23 01:08:04\n\nPause and resume control smoke. Produce a concise status summary and stop after the first useful checkpoint.\n\nRole 输出摘要：document-publisher: # Executive Brief — Status Summary (Checkpoint Hold) Runtime facts: loop_iteration=1; read, write, and command capabilities "
+      }
+    },
+    {
+      "name": "mobile",
+      "url": "http://127.0.0.1:4203/projects/market-intel-codebuddy-e2e-5a151702",
+      "errors": [],
+      "metrics": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "text": "O\nOGSystem\nTEAM ENGINEERING\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystemv2\n☰\n首页\n/\n业务协作\n···\n← 协作项目\nmarket-intel-codebuddy-e2e\n1 个团队版本 · 14 个任务\n团队可运行\n\nCodeBuddy real websearch E2E acceptance\n\n管理团队\n新增任务\n任务与运行\n14\n协作产物\n5\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #11 · market-intel-e2e\n2026/12/23 01:15:21\n\nPause resume parser regression smoke test. Return a short status summary.\n\n已完成\nRun 20261223-011521-bb1fc02c\n已有协作产物\n已完成\n流程预览\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n输入已就绪\n调试历史 · 17 项决策与流转\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #10 · market-intel-e2e\n2026/12/23 01:12:00\n\nPerform an extended market research memo with many scenarios and source checks. Keep execution active for control testing before final synthesis.\n\n处理失败\nRun 20261223-011247-a7ea7005\n\nRUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n运行失败\n隔离运行\n执行中断 (0%)\n\n失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n查看全流程\n\nmarket-analyst\n开始执行\n运行器\n流程已启动\n运行器\n流程已启动\n运行器\n流程已启动\n调试历史 · 6 项决策与流转\n完整结果\n读取完整结果\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #9 · market-intel-e2e\n2026/12/23 01:08:04\n\nPause and resume control smoke. Produce a concise status summary and stop after the first useful checkpoint.\n\nRole 输出摘要：document-publisher: # Executive Brief — Status Summary (Checkpoint Hold) Runtime facts: loop_iteration=1; read, write, and command capabilities disable"
+      }
+    },
+    {
+      "name": "task-ui",
+      "taskRows": 30,
+      "attemptsButtons": 11,
+      "errors": [],
+      "links": [
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-011521-bb1fc02c"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-011247-a7ea7005"
+        },
+        {
+          "text": "查看协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "已有协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-010854-4a97a23b"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-005514-1e186002"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-004242-43fc3ec1"
+        },
+        {
+          "text": "查看协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "已有协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-004112-1880ec0b"
+        },
+        {
+          "text": "查看协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "已有协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-003848-2922d4a4"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261223-002649-bc0684ea"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261222-234533-96477a9a"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261222-234140-5320aefe"
+        },
+        {
+          "text": "查看协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "已有协作产物",
+          "href": "#project-releases-panel"
+        },
+        {
+          "text": "查看全流程",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/runs/20261222-230046-08363387"
+        },
+        {
+          "text": "管理团队版本",
+          "href": "/projects/market-intel-codebuddy-e2e-5a151702/teams"
+        }
+      ]
+    }
+  ]
+}

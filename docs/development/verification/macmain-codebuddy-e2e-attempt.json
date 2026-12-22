@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-22T14:30:12.141Z",
+  "projectId": "market-intel-office-e2e-d438822a",
+  "runId": "20261222-221643-3178bd0b",
+  "mode": "sandbox",
+  "status": "done",
+  "summary": {
+    "durationMs": 316334,
+    "transitionCount": 9,
+    "okCount": 9,
+    "failedCount": 0
+  },
+  "backendEvents": [
+    {
+      "type": "backend_server_started",
+      "backend": "codex",
+      "at": "2026-12-22T14:16:51.580Z",
+      "lifecycle": "single-app-server-multi-thread"
+    }
+  ],
+  "toolEvents": [
+    {
+      "type": "role.input_ready",
+      "roleId": "engagement-lead"
+    },
+    {
+      "type": "agent_event",
+      "backend": "codex",
+      "roleId": "engagement-lead",
+      "eventType": "turn_completed"
+    },
+    {
+      "type": "audit",
+      "backend": "codex",
+      "roleId": "engagement-lead"
+    }
+  ],
+  "capabilityPreview": {
+    "ogsContractVersion": 2,
+    "schemaVersion": 1,
+    "refreshedAt": "2026-12-22T14:14:46.259Z",
+    "backends": [
+      {
+        "backendId": "codex",
+        "displayName": "Codex",
+        "iconKey": "codex",
+        "transport": "stdio-jsonrpc",
+        "sessionKind": "app-server-thread",
+        "processOwnership": "spawned_by_ogs",
+        "capabilities": {
+          "textInput": true,
+          "textOutput": true,
+          "toolcall": true,
+          "structuredOutput": true,
+          "sessionReuse": true,
+          "abort": true
+        },
+        "adapterVersion": "codex-app-server-v2-native-tools-1",
+        "readiness": "ready",
+        "nativeTools": {
+          "status": "ready",
+          "verifiedTools": [
+            "apply_patch",
+            "exec_command"
+          ],
+          "configurable": false
+        },
+        "resources": {
+          "filesystem": true,
+          "process": true,
+          "network": false
+        },
+        "permission": {
+          "decisions": [
+            "allow",
+            "deny"
+          ],
+          "interactiveApproval": false,
+          "configurable": false
+        },
+        "modes": {
+          "execution": [
+            "staged",
+            "read_only"
+          ],
+          "approval": [
+            "non_interactive"
+          ],
+          "configurable": false
+        },
+        "modelId": "gpt-6-luna"
+      }
+    ]
+  },
+  "acceptance": "BLOCKED_NOT_CODEBUDDY_WEBSEARCH",
+  "reason": "Run evidence is complete but backend_server_started and role executions are codex/gpt-6-luna; no websearch/webfetch tool event observed. URLs are model text output and cannot satisfy real websearch E2E-1."
+}

@@ -1,0 +1,113 @@
+{
+  "steps": [
+    {
+      "id": "B2",
+      "url": "http://127.0.0.1:4203/projects/market-intel-office-e2e-d438822a",
+      "body": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n← 协作项目\nmarket-intel-office-e2e\n1 个团队版本 · 1 个任务\n存在阻塞 (1)\n\nE2E daily office production acceptance project\n\n管理团队\n新增任务\n概况\n资料\n任务与运行\n团队\n任务与运行\n1\n协作产物\n0\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #1 · market-intel-e2e\n2026/12/22 21:43:33\n\nCompile a concise market intelligence brief with recommendation, sources, implementation path, and risks.\n\n待执行\n运行方式\n流程预览\n隔离运行\n开始处理\n取消\n删除\n定时\n\n团队运行\n运行结果\n×"
+    },
+    {
+      "id": "B3-modal",
+      "body": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n← 协作项目\nmarket-intel-office-e2e\n1 个团队版本 · 1 个任务\n存在阻塞 (1)\n\nE2E daily office production acceptance project\n\n管理团队\n新增任务\n概况\n资料\n任务与运行\n团队\n任务与运行\n1\n协作产物\n0\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #1 · market-intel-e2e\n2026/12/22 21:43:33\n\nCompile a concise market intelligence brief with recommendation, sources, implementation path, and risks.\n\n待执行\n运行方式\n流程预览\n隔离运行\n开始处理\n取消\n删除\n定时\n\n新增任务\n安排一项工作\n关闭\n执行团队\nmarket-intel-e2e · v1\n任务内容\n\n取消\n添加到清单\n团队运行\n运行结果\n×",
+      "buttons": [
+        "‹",
+        "普通",
+        "",
+        "中",
+        "存在阻塞 (1)",
+        "新增任务",
+        "新增任务",
+        "开始处理",
+        "取消",
+        "删除",
+        "定时",
+        "关闭",
+        "取消",
+        "添加到清单"
+      ],
+      "inputs": [
+        {
+          "type": "file",
+          "placeholder": "",
+          "name": "",
+          "aria": null
+        },
+        {
+          "type": "file",
+          "placeholder": "",
+          "name": "",
+          "aria": null
+        }
+      ]
+    },
+    {
+      "id": "B6-schedule",
+      "body": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n← 协作项目\nmarket-intel-office-e2e\n1 个团队版本 · 1 个任务\n存在阻塞 (1)\n\nE2E daily office production acceptance project\n\n管理团队\n新增任务\n概况\n资料\n任务与运行\n团队\n任务与运行\n1\n协作产物\n0\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #1 · market-intel-e2e\n2026/12/22 21:43:33\n\nCompile a concise market intelligence brief with recommendation, sources, implementation path, and risks.\n\n待执行\n运行方式\n流程预览\n隔离运行\n开始处理\n取消\n删除\n定时\n\n团队运行\n运行结果\n×\n删除定时\n\n尚未配置定时。\n\n任务定时\n设置任务 #1 定时\n关闭\n计划类型\n一次\n每天\n每周\n执行时间\n时间（HH:mm）\n星期（0 表示周日）\n时区\n\n取消\n保存定时",
+      "buttons": [
+        "‹",
+        "普通",
+        "",
+        "中",
+        "存在阻塞 (1)",
+        "新增任务",
+        "新增任务",
+        "开始处理",
+        "取消",
+        "删除",
+        "定时",
+        "",
+        "删除定时",
+        "关闭",
+        "取消",
+        "保存定时"
+      ],
+      "inputs": [
+        {
+          "type": "file",
+          "placeholder": "",
+          "name": "",
+          "aria": null,
+          "value": ""
+        },
+        {
+          "type": "file",
+          "placeholder": "",
+          "name": "",
+          "aria": null,
+          "value": ""
+        },
+        {
+          "type": "datetime-local",
+          "placeholder": "",
+          "name": "runAt",
+          "aria": null,
+          "value": ""
+        },
+        {
+          "type": "time",
+          "placeholder": "",
+          "name": "timeOfDay",
+          "aria": null,
+          "value": ""
+        },
+        {
+          "type": "number",
+          "placeholder": "",
+          "name": "weekday",
+          "aria": null,
+          "value": "1"
+        },
+        {
+          "type": "text",
+          "placeholder": "",
+          "name": "timezone",
+          "aria": null,
+          "value": "Asia/Shanghai"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failed": [
+    "http://127.0.0.1:4203/api/v2/projects/runs/recent?limit=50:net::ERR_ABORTED"
+  ]
+}

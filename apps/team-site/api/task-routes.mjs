@@ -25,6 +25,12 @@ export async function handleTaskRoutes({ request, response, url, readBody, sendJ
     catch (error) { sendJson(response, errorStatus(error), { error: error instanceof Error ? error.message : "Unable to read Task review context." }); }
     return true;
   }
+  const attemptsMatch = url.pathname.match(/^\/api\/v2\/projects\/([a-z0-9-]+)\/tasks\/([A-Za-z0-9._-]+)\/attempts$/);
+  if (attemptsMatch && request.method === "GET") {
+    try { sendJson(response, 200, { attempts: await useCases.listTaskAttempts(attemptsMatch[1], attemptsMatch[2]) }); }
+    catch (error) { sendJson(response, errorStatus(error), { error: error instanceof Error ? error.message : "Unable to list Task attempts." }); }
+    return true;
+  }
   if (itemMatch && request.method === "DELETE") {
     try {
       sendJson(response, 200, publicTask(await useCases.deleteProjectTask(itemMatch[1], itemMatch[2])));

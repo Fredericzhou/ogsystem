@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-22T17:35:37.206Z",
+  "url": "http://127.0.0.1:4203/projects/market-intel-codebuddy-e2e-5a151702",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "projectId": "market-intel-codebuddy-e2e-5a151702",
+  "taskId": "20261222-233344-065251c0",
+  "cardCount": 1,
+  "buttonCount": 1,
+  "attemptCount": 2,
+  "attempts": [
+    {
+      "runKind": "project_task",
+      "owner": {
+        "kind": "project_task",
+        "projectId": "market-intel-codebuddy-e2e-5a151702",
+        "taskId": "20261222-233344-065251c0",
+        "taskNumber": 2,
+        "attemptNumber": 1,
+        "teamVersionId": "market-intel-e2e-bddbef54",
+        "teamCoreDigest": "bd85acd3d822219707fc7ad08d5f0c7d7e265eb47df806fd81e724f0ac2492dd"
+      },
+      "runId": "20261222-233344-8e7c909a",
+      "taskId": "20261222-233344-065251c0",
+      "taskNumber": 2,
+      "attemptNumber": 1,
+      "isCurrent": false,
+      "projectName": "market-intel-codebuddy-e2e",
+      "workspaceKey": "",
+      "teamId": "market-intel-e2e-db7b7d7b",
+      "teamVersionId": "market-intel-e2e-bddbef54",
+      "teamName": "market-intel-e2e",
+      "teamVersionNumber": 2,
+      "input": "Prepare a short follow-up market brief and verify the prior evidence before responding.",
+      "status": "failed",
+      "mode": "sandbox",
+      "outputSummary": "",
+      "updatedAt": "2026-12-22T15:35:05.306Z",
+      "durationMs": 0,
+      "pendingReviewCount": 0
+    },
+    {
+      "runKind": "project_task",
+      "owner": {
+        "kind": "project_task",
+        "projectId": "market-intel-codebuddy-e2e-5a151702",
+        "taskId": "20261222-233344-065251c0",
+        "taskNumber": 2,
+        "attemptNumber": 2,
+        "teamVersionId": "market-intel-e2e-bddbef54",
+        "teamCoreDigest": "bd85acd3d822219707fc7ad08d5f0c7d7e265eb47df806fd81e724f0ac2492dd"
+      },
+      "runId": "20261222-234140-5320aefe",
+      "taskId": "20261222-233344-065251c0",
+      "taskNumber": 2,
+      "attemptNumber": 2,
+      "isCurrent": true,
+      "projectName": "market-intel-codebuddy-e2e",
+      "workspaceKey": "",
+      "teamId": "market-intel-e2e-db7b7d7b",
+      "teamVersionId": "market-intel-e2e-bddbef54",
+      "teamName": "market-intel-e2e",
+      "teamVersionNumber": 2,
+      "input": "Prepare a short follow-up market brief and verify the prior evidence before responding.",
+      "status": "failed",
+      "mode": "sandbox",
+      "outputSummary": "",
+      "updatedAt": "2026-12-22T15:42:46.378Z",
+      "durationMs": 0,
+      "pendingReviewCount": 0
+    }
+  ],
+  "comparisonVisible": true,
+  "comparisonText": "Task 尝试\n任务 #2 的尝试记录\n关闭\n尝试 1 · 20261222-233344-8e7c909a\nfailed · sandbox · 2026/12/22 23:35:05\nPrepare a short follow-up market brief and verify the prior evidence before responding.\n尝试 2 · 20261222-234140-5320aefe\nfailed · sandbox · 2026/12/22 23:42:46\nPrepare a short follow-up market brief and verify the prior evidence before responding.\n对比尝试\n第一次\n尝试 1 · 20261222-233344-8e7c909a\n尝试 2 · 20261222-234140-5320aefe\n第二次\n尝试 1 · 20261222-233344-8e7c909a\n尝试 2 · 20261222-234140-5320aefe\n输入\nPrepare a short follow-up market brief and verify the prior evidence before responding.\nPrepare a short follow-up market brief and verify the prior evidence before responding.\nTeamVersion\nmarket-intel-e2e-bddbef54\nmarket-intel-e2e-bddbef54\n执行模式\nsandbox\nsandbox\n状态\nfailed\nfailed\n输出摘要",
+  "attemptCards": [
+    "尝试 1 · 20261222-233344-8e7c909a",
+    "尝试 2 · 20261222-234140-5320aefe",
+    "尝试 1 · 20261222-233344-8e7c909a",
+    "尝试 2 · 20261222-234140-5320aefe",
+    "尝试 1 · 20261222-233344-8e7c909a",
+    "尝试 2 · 20261222-234140-5320aefe"
+  ],
+  "errors": [],
+  "failedCount": 0,
+  "abortedRequestCount": 103,
+  "httpFailureCount": 0,
+  "criticalRequestFailureCount": 0,
+  "abortedRequestSample": [
+    "http://127.0.0.1:4203/api/v2/projects/runs/recent?limit=50:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED"
+  ],
+  "requestAccounting": {
+    "failedCountDefinition": "HTTP failures and failures from critical API requests only",
+    "abortedCountDefinition": "Browser lifecycle cancellations reported as net::ERR_ABORTED; excluded from failedCount",
+    "criticalRequestFailureCountDefinition": "No critical API request failed; errors and pageerror remained empty"
+  }
+}

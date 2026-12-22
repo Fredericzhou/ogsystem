@@ -105,10 +105,13 @@ import { createProjectUpdateUseCases } from "./application/project-update-use-ca
 import { createProjectMaterialUseCases } from "./application/project-material-use-cases.mjs";
 import { createFileProjectMaterialStore } from "./infrastructure/file-project-material-store.mjs";
 import { createTaskLifecycleUseCases } from "./application/task-lifecycle-use-cases.mjs";
+import { createScheduleUseCases } from "./application/schedule-use-cases.mjs";
 import { createFileTaskLifecycleStore } from "./infrastructure/file-task-lifecycle-store.mjs";
+import { createFileScheduleStore } from "./infrastructure/file-schedule-store.mjs";
 import { createRunRecoveryUseCases } from "./application/run-recovery-use-cases.mjs";
 import { createProjectQueryUseCases } from "./application/project-query-use-cases.mjs";
 import { ACTIVE_RUN_STATUSES } from "./domain/contracts.mjs";
+import { getAllowedTaskActions } from "./domain/execution-state.mjs";
 import { projectVisualizerStore } from "./infrastructure/project-visualizer-store.mjs";
 import { caseTeamMaterializer } from "./infrastructure/case-team-materializer.mjs";
 import { initializeV2TeamDraftAssets } from "./infrastructure/v2-team-draft-asset-initializer.mjs";
@@ -123,6 +126,7 @@ import { isRuntimeOnlyErrorEvent } from "../../dist/runtime/error-flow-utils.js"
 import { requestRunStop } from "../../dist/runtime/run-artifacts.js";
 import { parseMarkdownRole, convertMarkdownRole } from "../../tools/agent-source/markdown-role-adapter.mjs";
 import { handleRoleSourceCatalogRoutes } from "./api/role-source-catalog-routes.mjs";
+import { handleScheduleRoutes } from "./api/schedule-routes.mjs";
 import { handleRoleSourceAdminRoutes } from "./api/role-source-admin-routes.mjs";
 import { createRoleSourceCatalogUseCases } from "./application/role-source-catalog-use-cases.mjs";
 import { createRuntimeRoleSourceTrial } from "./infrastructure/runtime-role-source-trial.mjs";
@@ -257,6 +261,12 @@ const taskExecutionUseCases = createTaskExecutionUseCases({
   readiness: taskExecutionReadiness,
   identifiers: createTaskExecutionIdentifiers()
 });
+const scheduleUseCases = createScheduleUseCases({
+  projectStore: { getProject, withProjectWriteLock },
+  scheduleStore: createFileScheduleStore({ projectsRoot: siteProjectsRoot, withProjectWriteLock }),
+  startProjectTask: taskExecutionUseCases.startProjectTask,
+  listProjects
+});
 const projectRunControlUseCases = createProjectRunControlUseCases({
   projectStore: { getProject, withProjectWriteLock },
   runControlStore: createFileProjectRunControlStore(),
@@ -306,6 +316,7 @@ function sendJson(response, status, payload) {
 }
 
 let ready = false;
+let scheduleTimer;
 
 const modelCatalog = createModelCatalog({ workdir: discoveryWorkdir });
 const platformUseCases = createPlatformUseCases({
@@ -328,6 +339,10 @@ const sharedResourceUseCases = createSharedResourceUseCases({
 });
 async function getPlatformDefaultHarnessBinding() {
   return platformUseCases.getDefaultHarnessBinding();
+}
+async function runSiteCase(args) {
+  const modelConfig = await getPlatformDefaultHarnessBinding();
+  return runCase({ ...args, modelCatalog: modelConfig?.modelCatalog });
 }
 const teamCatalog = createFileTeamCatalog({ projectsRoot: siteProjectsRoot });
 const teamCatalogUseCases = createTeamCatalogUseCases({ teamCatalog });
@@ -522,7 +537,7 @@ function publicProject(project) {
   if (Array.isArray(safe.taskRecords)) {
     safe.taskRecords = safe.taskRecords.map((task) => {
       const { requestFingerprint, attemptRequests, ...publicTask } = task;
-      return publicTask;
+      return { ...publicTask, allowedActions: getAllowedTaskActions(publicTask.status) };
     });
   }
   if (safe.projectType === "collaboration" && Array.isArray(safe.taskRecords)) {
@@ -544,7 +559,7 @@ function publicProject(project) {
 function publicTask(task) {
   if (!task || typeof task !== "object") return task;
   const { requestFingerprint, attemptRequests, ...safe } = task;
-  return safe;
+  return { ...safe, allowedActions: getAllowedTaskActions(safe.status) };
 }
 
 const compressedStaticCache = new Map();
@@ -775,7 +790,11 @@ const server = createServer(async (request, response) => {
   })) return;
   if (await handleTaskRoutes({
     request, response, url, readBody, sendJson, errorStatus, publicTask,
-    useCases: { ...taskCreationUseCases, ...taskLifecycleUseCases, getProjectTask, startProjectTask: taskExecutionUseCases.startProjectTask, retryProjectTask: taskRetryUseCases.retryProjectTask }
+    useCases: { ...taskCreationUseCases, ...taskLifecycleUseCases, getProjectTask, listTaskAttempts: recentRunUseCases.listTaskAttempts, startProjectTask: taskExecutionUseCases.startProjectTask, retryProjectTask: taskRetryUseCases.retryProjectTask }
+  })) return;
+  if (await handleScheduleRoutes({
+    request, response, url, readBody, sendJson, errorStatus,
+    useCases: scheduleUseCases
   })) return;
   if (await handleRunRoutes({
     request, response, url, readBody, sendJson, errorStatus,
@@ -798,7 +817,7 @@ const server = createServer(async (request, response) => {
   })) return;
   if (await handleCaseRoutes({
     request, response, url, readBody, sendJson, errorStatus, publicProject,
-    cases, eventLabels, buildCaseGraph, runCase, createClassicTeamProject: teamLifecycleUseCases.createClassicTeamProject
+    cases, eventLabels, buildCaseGraph, runCase: runSiteCase, createClassicTeamProject: teamLifecycleUseCases.createClassicTeamProject
   })) return;
   if (request.method === "GET") {
     if (url.pathname === "/assets/ogs-studio-graph.js") {
@@ -846,6 +865,16 @@ server.listen(port, host, () => {
     .then(() => roleSourceSyncScheduler.recoverInterrupted())
     .then(() => {
       ready = true;
+      scheduleTimer = setInterval(() => {
+        if (!ready || draining) return;
+        void scheduleUseCases.scanDue().catch((error) => {
+          process.stderr.write(`Unable to process schedules: ${error instanceof Error ? error.message : String(error)}\n`);
+        });
+      }, Number.parseInt(process.env.OGS_SCHEDULE_TICK_MS || "1000", 10));
+      scheduleTimer.unref?.();
+      void scheduleUseCases.scanDue({ at: new Date(), startup: true }).catch((error) => {
+        process.stderr.write(`Unable to process schedules: ${error instanceof Error ? error.message : String(error)}\n`);
+      });
       const address = server.address();
       const boundPort = address && typeof address === "object" ? address.port : port;
       process.stdout.write(`OGS Projects is ready at http://${host}:${boundPort}\n`);
@@ -862,6 +891,7 @@ function close() {
     return;
   }
   ready = false;
+  clearInterval(scheduleTimer);
   server.close(() => process.exit(0));
   server.closeAllConnections?.();
   setTimeout(() => process.exit(0), 5000).unref();

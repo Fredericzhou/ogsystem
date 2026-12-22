@@ -45,6 +45,12 @@ export function createTeamLifecycleUseCases({
       && ["classic", "classic-template"].includes(project.source)
       && project.caseId === caseId
       && project.teamVersionStatus === "trained");
+    const existingDraft = !asTemplate && !name
+      ? projects.find((project) => !project.teamProjectId
+        && project.source === "classic"
+        && project.caseId === caseId
+        && project.teamVersionStatus === "draft")
+      : undefined;
     let existingClassic = classicVersions.sort((left, right) => (right.teamVersionNumber || 0) - (left.teamVersionNumber || 0))[0];
     if (!asTemplate && !name && existingClassic && typeof caseMaterializer?.isCurrent === "function") {
       const current = await projectStore.getProject(existingClassic.projectId);
@@ -82,6 +88,13 @@ export function createTeamLifecycleUseCases({
         // The machine baseline proves that the generated team can execute; it does
         // not prove that its responsibilities and output fit the user's target.
         return confirmProjectTeam(template.projectId, { trustedClassic: true });
+      }
+      if (existingDraft) {
+        if (typeof releaseEvidence?.prepareBuiltInTeamVersion !== "function") {
+          throw new Error("TEAM_TRAINING_BASELINE_REQUIRED: built-in TeamVersions require current Sandbox evidence.");
+        }
+        await releaseEvidence.prepareBuiltInTeamVersion(existingDraft, { caseId, prompt: defaultIntent });
+        return confirmProjectTeam(existingDraft.projectId, { trustedClassic: true });
       }
     }
     const project = await projectStore.createProject({

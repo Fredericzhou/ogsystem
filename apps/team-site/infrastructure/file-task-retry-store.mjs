@@ -130,7 +130,15 @@ export function createFileTaskRetryStore({ projectsRoot = resolve(process.env.OG
     async loadMaterialSnapshots(projectId, taskId, runId) {
       const { workdir } = await evidenceRoot(projectId, taskId, runId);
       const runRoot = [".ogs", "runs", safeRunId(runId)];
-      await assertSafeEvidencePath(workdir, [...runRoot, "control", "materials.json"], { kind: "file", label: "Run materials" });
+      // Runs with no Project materials legitimately have no snapshot file.
+      // Retry should preserve an empty material set instead of turning this
+      // normal case into an ENOENT failure before a new attempt is created.
+      try {
+        await assertSafeEvidencePath(workdir, [...runRoot, "control", "materials.json"], { kind: "file", label: "Run materials" });
+      } catch (error) {
+        if (error?.code === "ENOENT") return [];
+        throw error;
+      }
       const snapshots = await loadProjectMaterialSnapshots(resolve(workdir, ...runRoot));
       for (const snapshot of snapshots) await safeRunArtifact(workdir, runId, snapshot.snapshotPath);
       return snapshots;

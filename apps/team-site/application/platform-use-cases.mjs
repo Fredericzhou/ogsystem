@@ -124,13 +124,21 @@ export function createPlatformUseCases({
     readPlatformSettings: () => platformSettingsStore.read(),
     async getDefaultHarnessBinding() {
       const settings = await platformSettingsStore.read();
-      const backendIds = [settings.defaultProvider, ...modelCatalog.listBackends()
+      const selectedBackend = String(settings.defaultProvider || "").trim();
+      const selectedDiscovery = selectedBackend
+        ? await modelCatalog.discoverBackend(selectedBackend, false).catch(() => undefined)
+        : undefined;
+      const fallbackBackends = modelCatalog.listBackends()
         .map((backend) => backend.backend)
-        .filter((backend) => backend && backend !== settings.defaultProvider)];
-      const discoveries = await Promise.all(backendIds.map(async (backend) => {
+        .filter((backend) => backend && backend !== selectedBackend);
+      const fallbackDiscoveries = await Promise.all(fallbackBackends.map(async (backend) => {
+        // Fallback choices are best effort. The configured provider above is
+        // the correctness boundary and is discovered without the UI timeout;
+        // an unavailable fallback must not delay starting a local run.
         try { return await discoverBackendForUi(backend); }
         catch { return undefined; }
       }));
+      const discoveries = [selectedDiscovery, ...fallbackDiscoveries].filter(Boolean);
       return resolvePlatformDefaultModelSelection({ settings, discoveries });
     },
     async updatePlatformSettings(payload) {
@@ -159,12 +167,38 @@ export function createPlatformUseCases({
 export function resolvePlatformDefaultModelSelection({ settings = {}, discoveries = [] } = {}) {
   const runnableModels = [];
   const unverifiedCandidates = [];
+  const catalogSources = new Map();
+  const catalogModels = new Map();
+  // Runtime model-catalog.json has a strict source status contract. UI discovery
+  // may return transient states such as `checking` while a slow backend is still
+  // probing; those states are useful to the UI but cannot be persisted into a
+  // runtime catalog. Keep only statuses accepted by the runtime validator.
+  const validCatalogSourceStatuses = new Set([
+    "runnable",
+    "unavailable",
+    "not_installed",
+    "installed_but_broken",
+    "service_unavailable"
+  ]);
 
   for (const discovery of discoveries) {
+    const sources = Array.isArray(discovery?.sources)
+      ? discovery.sources
+      : discovery?.source && typeof discovery.source === "object"
+        ? [discovery.source]
+        : [];
+    for (const source of sources) {
+      if (source?.backend && validCatalogSourceStatuses.has(String(source.status || ""))) {
+        catalogSources.set(String(source.backend), source);
+      }
+    }
     const isBackendRunnable = discovery?.sources?.some((source) => source.status === "runnable")
       || discovery?.source?.status === "runnable"
       || discovery?.status === "runnable";
     for (const model of discovery?.models || []) {
+      if (model?.backend && model?.modelId) {
+        catalogModels.set(`${model.backend}:${model.modelId}`, model);
+      }
       const statusLower = String(model.status || "").toLowerCase();
       if (["unavailable", "disabled", "deprecated"].includes(statusLower)) {
         continue;
@@ -220,6 +254,12 @@ export function resolvePlatformDefaultModelSelection({ settings = {}, discoverie
     } : {}),
     ...(unverifiedConfiguredModel ? { unverifiedConfiguredModel } : {}),
     modelCatalogGeneratedAt: generatedAt,
+    modelCatalog: {
+      catalogVersion: "4",
+      generatedAt: generatedAt || new Date().toISOString(),
+      sources: [...catalogSources.values()],
+      models: [...catalogModels.values()]
+    },
     modelCatalogModels: runnableModels.map((model) => ({
       backend: model.backend,
       modelId: model.modelId || model.id,

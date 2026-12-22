@@ -126,6 +126,17 @@ function professionalWorkspaceUrl(projectId, runId = "") {
   if (!projectId || !runId) return "";
   return `/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(runId)}`;
 }
+function restoreDeepLinkedRunFocus(detail, runId, shouldFocus = document.activeElement === document.body) {
+  if (!detail || !runId || !shouldFocus) return;
+  const match = location.pathname.match(/^\/projects\/([a-z0-9-]+)\/runs\/([A-Za-z0-9._-]+)$/);
+  if (!match || match[1] !== detail.dataset.projectId || match[2] !== runId) return;
+  detail.setAttribute("tabindex", "-1");
+  queueMicrotask(() => {
+    if (!detail.isConnected || location.pathname !== professionalWorkspaceUrl(match[1], runId)) return;
+    detail.focus({ preventScroll: true });
+    detail.scrollIntoView({ block: "center" });
+  });
+}
 function isStudioEvidenceEntryVisible(entry) {
   if (!entry || entry.kind !== "file") return false;
   const path = String(entry.path || "");
@@ -7445,9 +7456,11 @@ function renderTaskRunDetail(detail, run, eventsPayload) {
   const workspaceUrl = professionalWorkspaceUrl(run.owner?.projectId || detail.dataset.projectId, run.runId);
   const projectId = run.owner?.projectId || detail.dataset.projectId;
   const showWorkspaceLink = workspaceUrl && location.pathname !== `/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(run.runId)}`;
+  const shouldRestoreDeepLinkFocus = document.activeElement === document.body;
   mountRunTeamGraph(detail.dataset.teamVersionId || run.teamVersionId || run.task?.teamVersionId, eventsPayload, detail.dataset.taskId || run.taskId);
   detail.dataset.runStatus = status;
   detail.innerHTML = `<div class="task-run-detail-head"><strong class="task-run-status">${esc(projectRunStatusLabel(status))}</strong><span class="task-run-mode-label run-mode-chip">${mode === "sandbox" ? t("Isolated run", "隔离运行") : t("Flow preview", "流程预览")}</span><span class="task-run-progress-label ${progressStateClass}">${esc(progressText)}</span></div>${failure ? `<p class="task-run-failure task-failure-banner" role="status"><strong>${t("Failure reason:", "失败原因：")}</strong> ${esc(failure)}</p>` : ""}${workspaceUrl ? `<p class="task-run-workspace-link"><a class="text-button" href="${esc(workspaceUrl)}"${/^https?:\/\//.test(workspaceUrl) ? ' target="_blank" rel="noopener"' : ""}>${t("Inspect full workflow", "查看全流程")}</a></p>` : ""}<div class="task-run-progress ${progressStateClass}" role="progressbar" aria-label="${t("Run progress", "运行进度")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div><ul class="task-run-events">${events || `<li><span>${t("No recent events yet", "暂无事件摘要")}</span></li>`}</ul>${outputSummaryHtml}<section class="task-run-output"><strong>${t("Full output", "完整结果")}</strong>${fullResultHtml || `<button class="text-button" type="button" data-load-run-result>${t("Load full output", "读取完整结果")}</button>`}</section><p class="form-status task-run-error" role="status" aria-live="polite"></p>`;
+  restoreDeepLinkedRunFocus(detail, run.runId, shouldRestoreDeepLinkFocus);
   if (debugHistory) detail.querySelector(".task-run-events")?.insertAdjacentHTML("afterend", debugHistory);
   if (!showWorkspaceLink) detail.querySelector(".task-run-workspace-link")?.remove();
   detail.querySelector("[data-load-run-result]")?.addEventListener("click", async (event) => {
@@ -7512,15 +7525,18 @@ function taskActionMarkup(task) {
   const en = state.locale === "en";
   const t = (english, chinese) => (en ? english : chinese);
   const actions = [];
+  const allowedActions = new Set(Array.isArray(task.allowedActions) ? task.allowedActions : []);
   const defaultMode = defaultTaskRunMode(task);
-  if (["queued", "failed"].includes(task.status)) actions.push(`<label class="task-run-mode"><span>${t("Run mode", "运行方式")}</span><select data-task-mode="${esc(task.taskId)}"><option value="dry-run"${defaultMode === "dry-run" ? " selected" : ""}>${t("Flow preview", "流程预览")}</option><option value="sandbox"${defaultMode === "sandbox" ? " selected" : ""}>${t("Isolated run", "隔离运行")}</option></select></label>`);
-  if (task.status === "queued") actions.push(`<button class="secondary-button" type="button" data-task-action="start" data-task-id="${esc(task.taskId)}">${t("Start", "开始处理")}</button>`);
-  if (task.status === "failed" && task.currentRunId) actions.push(`<button class="secondary-button" type="button" data-task-action="retry" data-task-id="${esc(task.taskId)}">${t("Retry task", "重试此任务")}</button>`);
-  if (["running", "planning", "waiting_review", "pause_requested"].includes(task.status)) actions.push(`<button class="secondary-button" type="button" data-task-action="pause" data-task-id="${esc(task.taskId)}">${t("Pause", "暂停")}</button>`);
-  if (["pause_requested", "paused"].includes(task.status)) actions.push(`<button class="secondary-button" type="button" data-task-action="resume" data-task-id="${esc(task.taskId)}">${t("Resume", "继续")}</button>`);
-  if (["waiting_review", "paused"].includes(task.status)) actions.push(`<button class="secondary-button" type="button" data-task-action="review" data-task-id="${esc(task.taskId)}">${t("Human review", "人工审核")}</button>`);
-  if (["queued", "running", "planning", "pause_requested", "waiting_review", "paused", "cancel_requested"].includes(task.status)) actions.push(`<button class="secondary-button danger-button" type="button" data-task-action="cancel" data-task-id="${esc(task.taskId)}">${t("Cancel", "取消")}</button>`);
-  if (task.status !== "deleted") actions.push(`<button class="text-button task-delete-button" type="button" data-task-action="delete" data-task-id="${esc(task.taskId)}">${t("Delete", "删除")}</button>`);
+  if (allowedActions.has("start") || allowedActions.has("retry")) actions.push(`<label class="task-run-mode"><span>${t("Run mode", "运行方式")}</span><select data-task-mode="${esc(task.taskId)}"><option value="dry-run"${defaultMode === "dry-run" ? " selected" : ""}>${t("Flow preview", "流程预览")}</option><option value="sandbox"${defaultMode === "sandbox" ? " selected" : ""}>${t("Isolated run", "隔离运行")}</option></select></label>`);
+  if (allowedActions.has("start")) actions.push(`<button class="secondary-button" type="button" data-task-action="start" data-task-id="${esc(task.taskId)}">${t("Start", "开始处理")}</button>`);
+  if (allowedActions.has("retry")) actions.push(`<button class="secondary-button" type="button" data-task-action="retry" data-task-id="${esc(task.taskId)}">${t("Retry task", "重试此任务")}</button>`);
+  if (allowedActions.has("pause")) actions.push(`<button class="secondary-button" type="button" data-task-action="pause" data-task-id="${esc(task.taskId)}">${t("Pause", "暂停")}</button>`);
+  if (allowedActions.has("resume")) actions.push(`<button class="secondary-button" type="button" data-task-action="resume" data-task-id="${esc(task.taskId)}">${t("Resume", "继续")}</button>`);
+  if (allowedActions.has("review")) actions.push(`<button class="secondary-button" type="button" data-task-action="review" data-task-id="${esc(task.taskId)}">${t("Human review", "人工审核")}</button>`);
+  if (allowedActions.has("cancel")) actions.push(`<button class="secondary-button danger-button" type="button" data-task-action="cancel" data-task-id="${esc(task.taskId)}">${t("Cancel", "取消")}</button>`);
+  if (allowedActions.has("delete")) actions.push(`<button class="text-button task-delete-button" type="button" data-task-action="delete" data-task-id="${esc(task.taskId)}">${t("Delete", "删除")}</button>`);
+  if (task.status !== "deleted") actions.push(`<button class="text-button" type="button" data-task-schedule="${esc(task.taskId)}">${t("Schedule", "定时")}</button>`);
+  if (Array.isArray(task.runIds) && task.runIds.length) actions.push(`<button class="text-button" type="button" data-task-attempts="${esc(task.taskId)}">${t("Attempts", "尝试记录")}</button>`);
   return `${actions.join("")}<p class="form-status task-action-status" role="status" aria-live="polite"></p>`;
 }
 
@@ -7667,6 +7683,198 @@ async function openTaskReview(projectId, taskId, task = {}) {
     }
   });
   dialog.addEventListener("close", cleanup, { once: true });
+}
+
+function scheduleTimeZoneParts(date, timezone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+}
+
+function scheduleLocalInputToUtc(value, timezone) {
+  const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) throw new Error(state.locale === "en" ? "Enter a valid date and time." : "请输入有效的日期和时间。");
+  const [, year, month, day, hour, minute] = match;
+  const naive = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), 0);
+  const naiveDate = new Date(naive);
+  if (!Number.isFinite(naive) || naiveDate.getUTCFullYear() !== Number(year) || naiveDate.getUTCMonth() !== Number(month) - 1 || naiveDate.getUTCDate() !== Number(day) || naiveDate.getUTCHours() !== Number(hour) || naiveDate.getUTCMinutes() !== Number(minute)) {
+    throw new Error(state.locale === "en" ? "Enter a valid date and time." : "请输入有效的日期和时间。");
+  }
+  const offsetAt = (candidate) => {
+    const parts = scheduleTimeZoneParts(new Date(candidate), timezone);
+    return Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second)) - candidate;
+  };
+  const first = naive - offsetAt(naive);
+  const utc = naive - offsetAt(first);
+  const result = new Date(utc);
+  if (Number.isNaN(result.getTime())) throw new Error(state.locale === "en" ? "Enter a valid date and time." : "请输入有效的日期和时间。");
+  return result.toISOString();
+}
+
+function scheduleUtcToLocalInput(value, timezone) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = scheduleTimeZoneParts(date, timezone);
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+async function openTaskSchedule(projectId, taskId, task = {}) {
+  const en = state.locale === "en";
+  const dialog = document.createElement("dialog");
+  dialog.className = "task-review-dialog";
+  dialog.innerHTML = `<form method="dialog" class="task-review-form"><div class="panel-head"><div><span class="section-kicker">${en ? "Task schedule" : "任务定时"}</span><h2>${en ? `Schedule Task #${task.taskNumber || taskId}` : `设置任务 #${task.taskNumber || taskId} 定时`}</h2></div><button class="text-button" value="cancel">${en ? "Close" : "关闭"}</button></div><label>${en ? "Schedule type" : "计划类型"}<select name="kind"><option value="once">${en ? "Once" : "一次"}</option><option value="daily">${en ? "Daily" : "每天"}</option><option value="weekly">${en ? "Weekly" : "每周"}</option></select></label><label data-schedule-once>${en ? "Run at" : "执行时间"}<input name="runAt" type="datetime-local"></label><label data-schedule-time hidden>${en ? "Time (HH:mm)" : "时间（HH:mm）"}<input name="timeOfDay" type="time"></label><label data-schedule-weekday hidden>${en ? "Weekday (0 Sunday)" : "星期（0 表示周日）"}<input name="weekday" type="number" min="0" max="6" value="1"></label><label>${en ? "Timezone" : "时区"}<input name="timezone" value="Asia/Shanghai" required></label><p class="form-status" data-schedule-status role="status" aria-live="polite"></p><div class="form-actions"><button class="secondary-button" value="cancel">${en ? "Cancel" : "取消"}</button><button class="primary-button" value="submit">${en ? "Save schedule" : "保存定时"}</button></div></form>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  const form = dialog.querySelector("form");
+  const kind = form.elements.kind;
+  const sync = () => { const once = kind.value === "once"; form.querySelector("[data-schedule-once]").hidden = !once; form.querySelector("[data-schedule-time]").hidden = once; form.querySelector("[data-schedule-weekday]").hidden = kind.value !== "weekly"; };
+  kind.addEventListener("change", sync); sync();
+  let activeSchedule = null;
+  const scheduleSummary = document.createElement("p");
+  scheduleSummary.className = "form-status schedule-summary";
+  form.prepend(scheduleSummary);
+  const scheduleActions = document.createElement("div");
+  scheduleActions.className = "form-actions schedule-controls";
+  const toggleSchedule = document.createElement("button");
+  toggleSchedule.type = "button";
+  toggleSchedule.className = "secondary-button";
+  const deleteSchedule = document.createElement("button");
+  deleteSchedule.type = "button";
+  deleteSchedule.className = "secondary-button danger-button";
+  deleteSchedule.textContent = en ? "Delete schedule" : "删除定时";
+  scheduleActions.append(toggleSchedule, deleteSchedule);
+  form.prepend(scheduleActions);
+  const renderScheduleControls = () => {
+    if (!activeSchedule) {
+      scheduleSummary.textContent = en ? "No schedule configured." : "尚未配置定时。";
+      toggleSchedule.hidden = true;
+      deleteSchedule.hidden = true;
+      return;
+    }
+    const next = activeSchedule.nextRunAt ? new Date(activeSchedule.nextRunAt).toLocaleString(state.locale) : (en ? "none" : "无");
+    scheduleSummary.textContent = `${activeSchedule.enabled ? (en ? "Enabled" : "已启用") : (en ? "Paused" : "已暂停")} · ${en ? "Next" : "下次"}: ${next} · ${en ? "Last" : "最近"}: ${activeSchedule.lastResult || (en ? "none" : "无")}`;
+    toggleSchedule.hidden = false;
+    toggleSchedule.textContent = activeSchedule.enabled ? (en ? "Pause schedule" : "暂停定时") : (en ? "Enable schedule" : "启用定时");
+    deleteSchedule.hidden = false;
+  };
+  toggleSchedule.addEventListener("click", async () => {
+    if (!activeSchedule) return;
+    try {
+    const response = await pageFetch(`/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/schedules/${encodeURIComponent(activeSchedule.scheduleId)}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabled: !activeSchedule.enabled }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || (en ? "Unable to update schedule." : "更新定时失败。"));
+    activeSchedule = result;
+    renderScheduleControls();
+    } catch (error) {
+      dialog.querySelector("[data-schedule-status]").textContent = error.message;
+    }
+  });
+  deleteSchedule.addEventListener("click", async () => {
+    if (!activeSchedule || !window.confirm(en ? "Delete this schedule?" : "删除这个定时吗？")) return;
+    try {
+    const response = await pageFetch(`/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/schedules/${encodeURIComponent(activeSchedule.scheduleId)}`, { method: "DELETE" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || (en ? "Unable to delete schedule." : "删除定时失败。"));
+    activeSchedule = null;
+    renderScheduleControls();
+    } catch (error) {
+      dialog.querySelector("[data-schedule-status]").textContent = error.message;
+    }
+  });
+  renderScheduleControls();
+  try {
+    const response = await pageFetch(`/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/schedules`);
+    const payload = await response.json();
+    activeSchedule = payload.schedules?.find((item) => item.enabled) || payload.schedules?.[0] || null;
+    if (activeSchedule) {
+      kind.value = activeSchedule.kind || "once";
+      form.elements.timezone.value = activeSchedule.timezone || "Asia/Shanghai";
+      if (activeSchedule.kind === "once") form.elements.runAt.value = scheduleUtcToLocalInput(activeSchedule.runAt, form.elements.timezone.value);
+      else form.elements.timeOfDay.value = activeSchedule.timeOfDay || "09:00";
+      if (activeSchedule.kind === "weekly") form.elements.weekday.value = activeSchedule.weekday ?? 1;
+      sync();
+    }
+    renderScheduleControls();
+  } catch (error) { dialog.querySelector("[data-schedule-status]").textContent = error.message; }
+  form.addEventListener("submit", async (event) => {
+    if (event.submitter?.value !== "submit") return;
+    event.preventDefault();
+    const status = dialog.querySelector("[data-schedule-status]");
+    try {
+      const timezone = String(form.elements.timezone.value || "").trim();
+      if (!timezone) throw new Error(en ? "Enter an IANA timezone." : "请输入 IANA 时区。");
+      // Validate the timezone before converting the form value. This also
+      // keeps datetime-local independent from the browser's own timezone.
+      scheduleTimeZoneParts(new Date(), timezone);
+      const payload = { kind: kind.value, timezone };
+      if (kind.value === "once") payload.runAt = scheduleLocalInputToUtc(form.elements.runAt.value, timezone);
+      else {
+        if (!form.elements.timeOfDay.value) throw new Error(en ? "Enter a time of day." : "请输入每天执行时间。");
+        payload.timeOfDay = form.elements.timeOfDay.value;
+        if (kind.value === "weekly") payload.weekday = Number(form.elements.weekday.value);
+      }
+      const endpoint = activeSchedule
+        ? `/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/schedules/${encodeURIComponent(activeSchedule.scheduleId)}`
+        : `/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/schedules`;
+      const response = await pageFetch(endpoint, { method: activeSchedule ? "PATCH" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, ...(activeSchedule ? { enabled: true } : {}) }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || (en ? "Unable to save schedule." : "保存定时失败。"));
+      activeSchedule = result;
+      dialog.close("saved");
+      showToast(en ? "Schedule saved." : "定时已保存。");
+    } catch (error) { status.textContent = error.message; }
+  });
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+}
+
+async function openTaskAttempts(projectId, taskId, task = {}) {
+  const en = state.locale === "en";
+  const dialog = document.createElement("dialog");
+  dialog.className = "task-review-dialog task-attempts-dialog";
+  dialog.innerHTML = `<form method="dialog" class="task-review-form"><div class="panel-head"><div><span class="section-kicker">${en ? "Task attempts" : "Task 尝试"}</span><h2>${en ? `Attempts for Task #${task.taskNumber || taskId}` : `任务 #${task.taskNumber || taskId} 的尝试记录`}</h2></div><button class="text-button" value="cancel">${en ? "Close" : "关闭"}</button></div><div data-attempts-list><p class="empty-note">${en ? "Loading attempts..." : "正在读取尝试记录..."}</p></div><section data-attempt-diff hidden><h3>${en ? "Compare attempts" : "对比尝试"}</h3><div class="form-actions"><label>${en ? "First" : "第一次"}<select data-attempt-left></select></label><label>${en ? "Second" : "第二次"}<select data-attempt-right></select></label></div><div data-attempt-diff-body class="attempt-diff-body"></div></section></form></dialog>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  const list = dialog.querySelector("[data-attempts-list]");
+  const diffSection = dialog.querySelector("[data-attempt-diff]");
+  const left = dialog.querySelector("[data-attempt-left]");
+  const right = dialog.querySelector("[data-attempt-right]");
+  const diffBody = dialog.querySelector("[data-attempt-diff-body]");
+  try {
+    const response = await pageFetch(`/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/attempts`);
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || (en ? "Unable to load attempts." : "无法读取尝试记录。"));
+    const attempts = payload.attempts || [];
+    list.innerHTML = attempts.length ? `<div class="material-list">${attempts.map((item) => `<div class="material-row"><strong>${en ? "Attempt" : "尝试"} ${esc(item.attemptNumber)} · ${esc(item.runId)}</strong><span>${esc(item.status || "unknown")} · ${esc(item.mode || "unknown")} · ${esc(item.updatedAt ? new Date(item.updatedAt).toLocaleString(state.locale) : "")}</span><small>${esc(item.outputSummary || item.input || "")}</small></div>`).join("")}</div>` : `<p class="empty-note">${en ? "No attempts yet." : "暂无尝试记录。"}</p>`;
+    if (attempts.length >= 2) {
+      diffSection.hidden = false;
+      const options = attempts.map((item) => `<option value="${esc(item.runId)}">${en ? "Attempt" : "尝试"} ${esc(item.attemptNumber)} · ${esc(item.runId)}</option>`).join("");
+      left.innerHTML = options; right.innerHTML = options; right.selectedIndex = 1;
+      const detailCache = new Map();
+      const loadDetail = async (runId) => {
+        if (!detailCache.has(runId)) {
+          const response = await pageFetch(`/api/v2/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}`);
+          detailCache.set(runId, response.ok ? await response.json() : {});
+        }
+        return detailCache.get(runId);
+      };
+      const renderDiff = async () => {
+        const [a, b] = await Promise.all([loadDetail(left.value), loadDetail(right.value)]);
+        const fields = [
+          [en ? "Input" : "输入", a.task?.input || a.input || "", b.task?.input || b.input || ""],
+          [en ? "TeamVersion" : "TeamVersion", a.teamVersionId || a.owner?.teamVersionId || "", b.teamVersionId || b.owner?.teamVersionId || ""],
+          [en ? "Mode" : "执行模式", a.plan?.executionPolicy?.mode || "", b.plan?.executionPolicy?.mode || ""],
+          [en ? "Status" : "状态", a.state?.status || "", b.state?.status || ""],
+          [en ? "Output" : "输出摘要", a.task?.outputSummary || "", b.task?.outputSummary || ""]
+        ];
+        diffBody.innerHTML = `<div class="attempt-diff-grid">${fields.map(([label, first, second]) => `<div class="attempt-diff-label">${esc(label)}</div><div>${esc(String(first))}</div><div>${esc(String(second))}</div>`).join("")}</div>`;
+      };
+      left.addEventListener("change", () => void renderDiff()); right.addEventListener("change", () => void renderDiff());
+      await renderDiff();
+    }
+  } catch (error) { list.innerHTML = `<p class="form-status" role="status">${esc(error.message || String(error))}</p>`; }
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
 }
 
 let activeTaskReviewClose = null;
@@ -8174,6 +8382,16 @@ async function renderCollaborationProject(projectId, project, pageRequest = stat
       if (submit.isConnected) submit.disabled = false;
     }
   });
+  root.querySelectorAll("[data-task-schedule]").forEach((button) => button.addEventListener("click", () => {
+    const taskId = button.dataset.taskSchedule;
+    const task = tasks.find((item) => item.taskId === taskId);
+    void openTaskSchedule(projectId, taskId, task);
+  }));
+  root.querySelectorAll("[data-task-attempts]").forEach((button) => button.addEventListener("click", () => {
+    const taskId = button.dataset.taskAttempts;
+    const task = tasks.find((item) => item.taskId === taskId);
+    void openTaskAttempts(projectId, taskId, task);
+  }));
   root.querySelectorAll("[data-task-action]").forEach((button) => button.addEventListener("click", async () => {
     const action = button.dataset.taskAction;
     const taskId = button.dataset.taskId;

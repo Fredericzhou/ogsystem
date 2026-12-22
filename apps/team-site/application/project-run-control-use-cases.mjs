@@ -38,7 +38,8 @@ export function createProjectRunControlUseCases({ projectStore, runControlStore,
           || owner?.attemptNumber !== taskRunIds.indexOf(runId) + 1) {
           throw new Error("RUN_RESUME_INVALID: persisted Project Task and Run owner do not match.");
         }
-        return { resume: {
+        const resumedState = await runControlStore.updateState(project, runId, "resume", { projectLockHeld });
+        return { state: resumedState, resume: {
           prompt: task.prompt,
           mode: plan.executionPolicy.mode,
           resumeRunId: runId,
@@ -55,7 +56,12 @@ export function createProjectRunControlUseCases({ projectStore, runControlStore,
       const updatedState = await runControlStore.updateState(project, runId, control, { projectLockHeld: true });
       return { projectId, runId, state: updatedState, controlRequest };
       };
-      const result = projectLockHeld
+      // Resume performs its own Run state transition and then starts Runtime
+      // after this function returns. Holding the Project lock across that
+      // preparation makes a long or failed resume block every Task control.
+      // Task lifecycle callers already validate the Task under the Project
+      // lock, so resume can safely use the Run level lock here.
+      const result = projectLockHeld || control === "resume"
         ? execute()
         : projectStore.withProjectWriteLock(projectId, `project-run-${control}`, execute);
       const resolved = await result;

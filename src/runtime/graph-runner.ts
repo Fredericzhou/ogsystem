@@ -1658,7 +1658,9 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
         throw new Error("WORKSPACE_CHECKPOINT_INVALID: prepared worktree identity mismatch");
       }
       const executionId = checkpoint.worktreeId.slice(checkpoint.nodeId.length + 1);
-      if (!checkpoint.branch.startsWith(`ogs/${args.runContext.runId}/role/`)
+      if (typeof args.gitCollaboration?.collaboration.isOwnedBranch === "function") {
+        if (!args.gitCollaboration.collaboration.isOwnedBranch(checkpoint.branch)) continue;
+      } else if (!checkpoint.branch.startsWith(`ogs/${args.runContext.runId}/role/`)
         && !checkpoint.branch.startsWith(`ogs/${args.runContext.runId}/merge/`)) continue;
       const loggedCommit = Array.from(gitRoleCommitsByBranchId.values()).find((commit) =>
         commit.roleId === checkpoint.nodeId && commit.executionId === executionId
@@ -1995,7 +1997,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
           if (joinMerge?.status === "merged") {
             try {
               const verification = await verifyGitMerge(joinMerge);
-              if (!verification.passed) throw new Error(`GIT_COLLABORATION_MERGE_VERIFICATION_FAILED: ${verification.reason ?? "unknown"}`);
+              if (!verification.passed) throw new Error(`GIT_COLLABORATION_MERGE_VERIFICATION_FAILED: ${verification.reason ?? "unknown"}${verification.detail ? `; ${verification.detail}` : ""}`);
             } catch {
               joinMerge = undefined;
             }
@@ -2014,7 +2016,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
             throw new Error(`GIT_COLLABORATION_MERGE_CONFLICT: ${joinMerge.conflictPaths.join(", ")}`);
           }
           const verification = await verifyGitMerge(joinMerge);
-          if (!verification.passed) throw new Error(`GIT_COLLABORATION_MERGE_VERIFICATION_FAILED: ${verification.reason ?? "unknown"}`);
+          if (!verification.passed) throw new Error(`GIT_COLLABORATION_MERGE_VERIFICATION_FAILED: ${verification.reason ?? "unknown"}${verification.detail ? `; ${verification.detail}` : ""}`);
           await persistGitMerge(joinMerge, "join", verification);
         }
       }
@@ -2456,6 +2458,13 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
     });
     finalState = reviewReconciled.state;
     runtimeIndexes = reviewReconciled.indexes;
+    // A project pause is persisted as a stopped GraphState after the safe
+    // drain boundary. Resume reuses that checkpoint, so clear the prior stop
+    // marker before rebuilding the graph stream. Terminal states are rejected
+    // by the resume gate before reaching this point.
+    if (finalState.status === "stopped") {
+      finalState = { ...finalState, status: "running", error: "" };
+    }
     const activeBranchIds = new Set(args.plan.roleIds.flatMap((roleId) =>
       listActiveBranches(finalState, roleId).map((branch) => branch.branchId)
     ));

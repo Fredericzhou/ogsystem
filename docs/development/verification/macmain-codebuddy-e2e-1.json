@@ -1,0 +1,168 @@
+{
+    "acceptance":  "passed",
+    "recordedAt":  "2026-12-22T15:13:06.677Z",
+    "branch":  "teamsite-plan-macmain",
+    "service":  "http://127.0.0.1:4202",
+    "projectId":  "market-intel-codebuddy-e2e-5a151702",
+    "teamVersionId":  "market-intel-e2e-bddbef54",
+    "sourceTeamId":  "market-intel-e2e-db7b7d7b",
+    "taskId":  "20261222-225947-a702837d",
+    "runId":  "20261222-230046-08363387",
+    "mode":  "sandbox",
+    "backend":  "codebuddy",
+    "modelId":  "hy4flash-free",
+    "status":  "completed",
+    "evidenceAvailable":  true,
+    "runEvidenceMissing":  false,
+    "capabilitySnapshot":  "C:/ogs/e2e/projects/market-intel-codebuddy-e2e-5a151702/.ogs/capability-previews.json",
+    "verifiedTools":  [
+                          "webfetch",
+                          "websearch"
+                      ],
+    "capabilityDiscovery":  "GET /api/v2/harness/backends/codebuddy/discovery?refresh=1\u0026model=hy4flash-free",
+    "modelProbe":  "POST /api/v2/platform/models/probe {backend: codebuddy, modelId: hy4flash-free}",
+    "training":  {
+                     "baselineSimulationId":  "49cf5b19-cae6-446d-8d81-75c7dccdb589",
+                     "accuracyReview":  true,
+                     "trainingReadiness":  true,
+                     "trainedAt":  "2026-12-22T14:56:02.017Z"
+                 },
+    "toolEvents":  [
+                       {
+                           "at":  "2026-12-22T15:01:27.811Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "WebSearch",
+                           "input":  {
+
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:27.915Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "WebSearch",
+                           "input":  {
+
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:28.130Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "\"AI coding assistant market 2026 GitHub Copilot Cursor Claude Code adoption report\"",
+                           "input":  {
+                                         "mode":  "lite",
+                                         "query":  "AI coding assistant market 2026 GitHub Copilot Cursor Claude Code adoption report",
+                                         "count":  8
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:28.131Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "\"Stack Overflow Developer Survey 2026 AI coding tools adoption trust\"",
+                           "input":  {
+                                         "mode":  "lite",
+                                         "query":  "Stack Overflow Developer Survey 2026 AI coding tools adoption trust",
+                                         "count":  8
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:32.034Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "WebSearch",
+                           "input":  {
+
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:32.132Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "WebSearch",
+                           "input":  {
+
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:32.410Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "\"site:blog.jetbrains.com \"Developer Ecosystem Survey 2026\" AI coding agents Claude Code 39%\"",
+                           "input":  {
+                                         "mode":  "lite",
+                                         "query":  "site:blog.jetbrains.com \"Developer Ecosystem Survey 2026\" AI coding agents Claude Code 39%",
+                                         "count":  6
+                                     }
+                       },
+                       {
+                           "at":  "2026-12-22T15:01:32.411Z",
+                           "backend":  "codebuddy",
+                           "model":  "hy4flash-free",
+                           "tool":  "\"DORA 2025 AI-assisted software development report delivery stability throughput security AI generated code vulnerabilities\"",
+                           "input":  {
+                                         "mode":  "lite",
+                                         "query":  "DORA 2025 AI-assisted software development report delivery stability throughput security AI generated code vulnerabilities",
+                                         "count":  6
+                                     }
+                       }
+                   ],
+    "queries":  [
+                    "AI coding assistant market 2026 GitHub Copilot Cursor Claude Code adoption report",
+                    "Stack Overflow Developer Survey 2026 AI coding tools adoption trust",
+                    "site:blog.jetbrains.com \"Developer Ecosystem Survey 2026\" AI coding agents Claude Code 39%",
+                    "DORA 2025 AI-assisted software development report delivery stability throughput security AI generated code vulnerabilities"
+                ],
+    "sourceUrls":  [
+                       "https://certi.news/zh/article/12805",
+                       "https://ai2.work/blog/ai-coding-tools-hit-12-8b-as-agent-workflows-reshape-development",
+                       "https://insideaimedia.com/?p=5276/",
+                       "https://gildhq.com/research/state-of-ai-coding-agents-2026",
+                       "https://stackscout.dev/articles/ai-code-assistant-landscape-2026",
+                       "https://www.zinetics.com/blog/best-ai-coding-tools-2026",
+                       "https://zandigital.in/claude-code-cursor-copilot-verdict?trk=public_post_comment-text",
+                       "https://agentmarketcap.ai/blog/2026/10/19/claude-code-cursor-seven-coding-assistants-ranked-workflow",
+                       "https://survey.stackoverflow.co/2026",
+                       "https://survey.stackoverflow.co/2026/ai/data",
+                       "https://survey.stackoverflow.co/2026/ai",
+                       "https://survey.stackoverflow.co/2026/knowledge",
+                       "https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/",
+                       "https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/?utm_campaign=Embrace+Human-Centric+Transformation+-+23636809\u0026utm_medium=email\u0026utm_source=convertkit",
+                       "https://itbrief.asia/story/stack-overflow-survey-finds-developers-wary-of-ai-tools",
+                       "https://www.miyagami.com/resources/news/stack-overflow-2026-developer-survey-ai-agents-daily-use",
+                       "https://blog.jetbrains.com/?p=731770",
+                       "https://devecosystem.jetbrains.com/cn/artificial-intelligence",
+                       "https://blog.jetbrains.com/?p=765010",
+                       "https://blog.jetbrains.com/?p=734148/",
+                       "https://www.jetbrains.com/pages/ai-agents/",
+                       "https://dora.dev/insights/balancing-ai-tensions/",
+                       "https://www.peopleapp.com/rmharticle/30050555996",
+                       "https://baike.baidu.com/item/DORA2025/69242547",
+                       "https://www.fxbaogao.com/detail/5095564",
+                       "https://reveneau.com/guides/eval-driven-development/the-verification-gap-in-ai-coding",
+                       "https://hyperdev.matsuoka.com/p/dora-2025-ai-as-amplifier-not-magic",
+                       "https://survey.stackoverflow.co",
+                       "https://blog",
+                       "https://stackoverflow.co/",
+                       "https://survey.stackoverflow.co/2026/ai/data/ai-code-agent",
+                       "https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+                       "https://www.sonarsource.com/state-of-code-developer-survey-report.pdf/",
+                       "https://www.sonarsource.com/blog/state-of-code-developer-survey-report-2027/",
+                       "https://ramp.com/vendors/categories/code-ai",
+                       "https://docs.github.com/copilot/concepts/copilot-billing/about-billing-for-github-copilot-in-your-organization",
+                       "https://docs.github.com/en/copilot/get-started/whats-changing-with-github-enterprise-and-copilot",
+                       "https://code.claude.com/docs/en/costs",
+                       "http://code.claude.com/",
+                       "https://openai.com/business/pricing/"
+                   ],
+    "runEvidenceDirectory":  "C:/ogs/e2e/projects/market-intel-codebuddy-e2e-5a151702/.ogs/runs/20261222-230046-08363387",
+    "evidenceFiles":  [
+                          "events.ndjson",
+                          "summary.json",
+                          "state.json",
+                          "resolved-config.json",
+                          "logs/roles/market-analyst.ndjson"
+                      ]
+}

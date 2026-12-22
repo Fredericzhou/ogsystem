@@ -79,6 +79,7 @@ export type GitMergeVerification = {
   clean: boolean;
   changedPaths: string[];
   reason?: "WORKTREE_NOT_CLEAN" | "DIFF_CHECK_FAILED" | "MERGE_HEAD_MISMATCH" | "MERGE_CANDIDATE_MISMATCH" | "MERGE_CANDIDATE_PROVENANCE_MISMATCH" | "MERGE_WORKTREE_MISMATCH";
+  detail?: string;
 };
 
 export type GitRestoreResult = GitRoleCommit & {
@@ -112,6 +113,15 @@ type GitWorktreeEntry = { path: string; head?: string; branch?: string };
 function assertId(value: string, label: string): string {
   if (!SAFE_ID.test(value) || value.includes("..") || value.endsWith(".")) throw new Error(`GIT_COLLABORATION_INVALID_${label.toUpperCase()}`);
   return value;
+}
+
+// Git stores branch refs as directories on disk. Long simulation IDs and
+// execution IDs can exceed Windows' path limit when combined with the
+// workspace path. Keep short IDs readable and hash only the long ref parts.
+function compactRefPart(value: string, label: string): string {
+  const safe = assertId(value, label);
+  if (safe.length <= 32) return safe;
+  return `r-${createHash("sha256").update(safe, "utf8").digest("hex").slice(0, 20)}`;
 }
 
 function isWithin(root: string, candidate: string): boolean {
@@ -355,6 +365,8 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
   const repositoryRoot = resolve(options.repositoryRoot);
   const worktreeRoot = resolve(options.worktreeRoot);
   const runId = assertId(options.runId, "run_id");
+  const branchRunId = compactRefPart(runId, "run_id");
+  const branchRoot = `ogs/${branchRunId}`;
   const workspaceId = options.workspaceId ?? `workspace-${createHash("sha256").update(repositoryRoot, "utf8").digest("hex").slice(0, 24)}`;
   const timeoutMs = options.timeoutMs ?? 30_000;
   const roleCommitsBySha = new Map<string, GitRoleCommit>();
@@ -376,7 +388,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
   }
 
   async function runBranchEntries(): Promise<Array<{ ref: string; commit: string }>> {
-    const result = await runGitAllowFailure(repositoryRoot, ["for-each-ref", "--format=%(refname) %(objectname)", `refs/heads/ogs/${runId}`], timeoutMs);
+    const result = await runGitAllowFailure(repositoryRoot, ["for-each-ref", "--format=%(refname) %(objectname)", `refs/heads/${branchRoot}`], timeoutMs);
     if (result.code !== 0) return [];
     return result.stdout.split(/\r?\n/).filter(Boolean).flatMap((line) => {
       const [ref, commit] = line.trim().split(/\s+/);
@@ -385,7 +397,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
   }
 
   async function removeRunWorktrees(): Promise<string[]> {
-    const prefix = `refs/heads/ogs/${runId}/`;
+    const prefix = `refs/heads/${branchRoot}/`;
     const paths: string[] = [];
     for (const entry of await worktreeEntries()) {
       if (!entry.branch?.startsWith(prefix)) continue;
@@ -397,7 +409,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
 
   async function deleteRunBranch(args: { ref: string; expectedCommit: string; workspaceDir: string; expectedCanonicalHead: string; lock: CanonicalWorkspaceLock }): Promise<void> {
     const { ref, expectedCommit } = args;
-    if (!ref.startsWith(`refs/heads/ogs/${runId}/`) || !SHA.test(expectedCommit)) throw new Error("GIT_COLLABORATION_BRANCH_INVALID");
+    if (!ref.startsWith(`refs/heads/${branchRoot}/`) || !SHA.test(expectedCommit)) throw new Error("GIT_COLLABORATION_BRANCH_INVALID");
     if ((await worktreeEntries()).some((entry) => entry.branch === ref)) throw new Error("GIT_COLLABORATION_BRANCH_IN_USE");
     const currentCanonicalHead = (await runGit(repositoryRoot, ["rev-parse", "HEAD"], timeoutMs)).trim();
     const currentLock = await readCanonicalWorkspaceLock(args.workspaceDir);
@@ -415,8 +427,16 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
   }
 
   async function validateMergeCandidateSet(path: string, baseCommit: string, head: string, candidateCommits: string[]): Promise<void> {
+    // Git for Windows can treat an empty revision range as a pathspec in a
+    // linked worktree and report a misleading `Filename too long` error. An
+    // unchanged merge head has no history to validate, so the candidate set is
+    // already empty by definition.
+    if (baseCommit === head) return;
     const candidates = new Set(candidateCommits);
-    const history = await runGit(path, ["rev-list", "--parents", `${baseCommit}..${head}`], timeoutMs);
+    // `base..head` is parsed as a pathspec by some Git for Windows builds when
+    // the linked worktree path is long. The equivalent `head --not base` form
+    // keeps the revision arguments separate and is stable on Windows and Unix.
+    const history = await runGit(path, ["rev-list", "--parents", head, "--not", baseCommit], timeoutMs);
     for (const line of history.split(/\r?\n/).filter(Boolean)) {
       const [commit, firstParent, ...otherParents] = line.split(" ");
       if (candidates.has(commit)) continue;
@@ -442,7 +462,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
   async function readAppliedMergeOrder(path: string, baseCommit: string, head: string, candidateCommits: string[]): Promise<string[]> {
     if (head === baseCommit) return [];
     const candidates = new Set(candidateCommits);
-    const firstParentCommits = (await runGit(path, ["rev-list", "--first-parent", "--reverse", `${baseCommit}..${head}`], timeoutMs))
+    const firstParentCommits = (await runGit(path, ["rev-list", "--first-parent", "--reverse", head, "--not", baseCommit], timeoutMs))
       .split(/\r?\n/)
       .filter(Boolean);
     const order: string[] = [];
@@ -455,7 +475,12 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
   }
 
   function branchName(kind: string, id: string): string {
-    return `ogs/${runId}/${kind}/${assertId(id, kind)}`;
+    return `${branchRoot}/${kind}/${assertId(id, kind)}`;
+  }
+
+  function isOwnedBranch(branch: string): boolean {
+    return typeof branch === "string"
+      && (branch.startsWith(`${branchRoot}/role/`) || branch.startsWith(`${branchRoot}/merge/`));
   }
 
   async function validateRoleCommitProvenance(commit: GitRoleCommit): Promise<void> {
@@ -475,15 +500,15 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     const roleBranch = branchName("role", encodeWorktreeId(commit.roleId, commit.executionId));
     let expectedPath: string;
     if (commit.branch === roleBranch) {
-      expectedPath = resolve(worktreeRoot, runId, encodeWorktreeId(commit.roleId, commit.executionId));
+      expectedPath = resolve(worktreeRoot, branchRunId, encodeWorktreeId(commit.roleId, commit.executionId));
     } else {
-      const mergePrefix = `ogs/${runId}/merge/`;
+      const mergePrefix = `${branchRoot}/merge/`;
       if (!commit.branch.startsWith(mergePrefix)) throw new Error("GIT_COLLABORATION_ROLE_PROVENANCE_INVALID");
       const mergeId = commit.branch.slice(mergePrefix.length);
       if (!SAFE_ID.test(mergeId) || commit.branch !== branchName("merge", mergeId)) {
         throw new Error("GIT_COLLABORATION_ROLE_PROVENANCE_INVALID");
       }
-      expectedPath = resolve(worktreeRoot, runId, `merge-${mergeId}`);
+      expectedPath = resolve(worktreeRoot, branchRunId, `merge-${mergeId}`);
     }
     const actualCommitPath = await assertSafeWorktreePath(commit.path);
     const actualExpectedPath = await resolveActualPath(expectedPath, "ROLE_COMMIT_PATH");
@@ -520,7 +545,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     const executionId = assertId(args.executionId, "execution_id");
     const baseCommit = await fixedBase(args.baseCommit);
     const worktreeId = encodeWorktreeId(roleId, executionId);
-    const path = await assertSafeWorktreePath(resolve(worktreeRoot, runId, worktreeId));
+    const path = await assertSafeWorktreePath(resolve(worktreeRoot, branchRunId, worktreeId));
     await mkdir(dirname(path), { recursive: true });
     const branch = branchName("role", worktreeId);
     await runGit(repositoryRoot, ["worktree", "add", "--no-checkout", "-b", branch, path, baseCommit], timeoutMs);
@@ -581,7 +606,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     const executionId = assertId(args.executionId, "execution_id");
     const worktreeId = encodeWorktreeId(roleId, executionId);
     const expectedRoleBranch = branchName("role", worktreeId);
-    const mergePrefix = `ogs/${runId}/merge/`;
+    const mergePrefix = `${branchRoot}/merge/`;
     const isMergeBranch = args.branch.startsWith(mergePrefix);
     const expectedBranch = isMergeBranch ? args.branch : expectedRoleBranch;
     if (!isMergeBranch && args.branch !== expectedRoleBranch) {
@@ -621,8 +646,8 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
       executionId,
       branch: expectedBranch,
       path: isMergeBranch
-        ? resolve(worktreeRoot, runId, `merge-${args.branch.slice(mergePrefix.length)}`)
-        : resolve(worktreeRoot, runId, worktreeId),
+        ? resolve(worktreeRoot, branchRunId, `merge-${args.branch.slice(mergePrefix.length)}`)
+        : resolve(worktreeRoot, branchRunId, worktreeId),
       baseCommit,
       resultCommit,
       changedPaths,
@@ -671,7 +696,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     if (ordered.length !== candidateCommits.length || new Set(ordered).size !== candidateCommits.length || ordered.some((commit) => !candidateCommits.includes(commit))) {
       throw new Error("GIT_COLLABORATION_MERGE_ORDER_INVALID");
     }
-    const path = await assertSafeWorktreePath(resolve(worktreeRoot, runId, `merge-${mergeId}`));
+    const path = await assertSafeWorktreePath(resolve(worktreeRoot, branchRunId, `merge-${mergeId}`));
     const branch = branchName("merge", mergeId);
     await assertSafeWorktreePath(path);
     await mkdir(dirname(path), { recursive: true });
@@ -751,7 +776,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     if (actualTarget === await resolveActualPath(worktreeRoot, "WORKTREE_ROOT")) throw new Error("GIT_COLLABORATION_WORKTREE_PATH_INVALID");
     const base = await fixedBase(baseCommit);
     if (options.mergeId) {
-      const expectedPath = await assertSafeWorktreePath(resolve(worktreeRoot, runId, `merge-${assertId(options.mergeId, "merge_id")}`));
+      const expectedPath = await assertSafeWorktreePath(resolve(worktreeRoot, branchRunId, `merge-${assertId(options.mergeId, "merge_id")}`));
       if (actualTarget !== expectedPath) throw new Error("GIT_COLLABORATION_MERGE_WORKTREE_MISMATCH");
       const entries = await worktreeEntries();
       const entry = entries.find((item) => resolve(item.path) === actualTarget);
@@ -784,7 +809,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
       }
     }
     const diffCheck = await runGitAllowFailure(actualTarget, ["diff", "--check", base, head], timeoutMs);
-    if (diffCheck.code !== 0) return { passed: false, head, clean: true, changedPaths, reason: "DIFF_CHECK_FAILED" };
+    if (diffCheck.code !== 0) return { passed: false, head, clean: true, changedPaths, reason: "DIFF_CHECK_FAILED", detail: `${diffCheck.stdout}\n${diffCheck.stderr}`.trim().slice(0, 2000) };
     return { passed: true, head, clean: true, changedPaths };
   }
 
@@ -829,7 +854,7 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     const executionId = assertId(args.executionId, "execution_id");
     const worktreeId = encodeWorktreeId(roleId, executionId);
     const expectedBranch = branchName("role", worktreeId);
-    const expectedPath = await assertSafeWorktreePath(resolve(worktreeRoot, runId, worktreeId));
+      const expectedPath = await assertSafeWorktreePath(resolve(worktreeRoot, branchRunId, worktreeId));
     if (args.branch !== expectedBranch) throw new Error("GIT_COLLABORATION_PREPARED_IDENTITY_MISMATCH");
     const baseCommit = await fixedBase(args.baseCommit);
     const branchRef = `refs/heads/${expectedBranch}`;
@@ -851,5 +876,5 @@ export function createGitCollaboration(options: GitCollaborationOptions) {
     return true;
   }
 
-  return Object.freeze({ repositoryRoot, worktreeRoot, runId, workspaceId, probe: (workspaceDir?: string) => probeGitCollaboration({ repositoryRoot, workspaceDir, timeoutMs }), addWorktree, commitWorktree, registerRoleCommit, recoverPreparedRoleCommit, mergeCommits, verifyMergeWorktree, isCommitAncestor, resetWorktree, removeWorktree, discardPreparedWorktree, removeRunWorktrees, runBranchEntries, deleteRunBranch, restoreWorktree, updateCanonicalRef });
+  return Object.freeze({ repositoryRoot, worktreeRoot, runId, workspaceId, branchRunId, branchRoot, isOwnedBranch, probe: (workspaceDir?: string) => probeGitCollaboration({ repositoryRoot, workspaceDir, timeoutMs }), addWorktree, commitWorktree, registerRoleCommit, recoverPreparedRoleCommit, mergeCommits, verifyMergeWorktree, isCommitAncestor, resetWorktree, removeWorktree, discardPreparedWorktree, removeRunWorktrees, runBranchEntries, deleteRunBranch, restoreWorktree, updateCanonicalRef });
 }

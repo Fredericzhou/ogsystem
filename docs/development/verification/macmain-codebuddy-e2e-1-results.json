@@ -1,0 +1,44 @@
+﻿{
+    "generatedAt":  "2026-12-22T15:16:06.0161332Z",
+    "acceptance":  "E2E-1_PASS",
+    "projectId":  "market-intel-codebuddy-e2e-5a151702",
+    "teamVersionId":  "market-intel-e2e-bddbef54",
+    "taskId":  "20261222-225947-a702837d",
+    "runId":  "20261222-230046-08363387",
+    "mode":  "sandbox",
+    "taskStatus":  "completed",
+    "runStatus":  "completed",
+    "evidenceAvailable":  true,
+    "backend":  "codebuddy",
+    "model":  "hy4flash-free",
+    "capabilitySnapshot":  {
+                               "source":  "C:\\ogs\\e2e\\projects\\market-intel-codebuddy-e2e-5a151702\\.ogs\\runs\\20261222-230046-08363387\\resolved-config.json",
+                               "verifiedTools":  [
+                                                     "webfetch",
+                                                     "websearch"
+                                                 ],
+                               "adapterVersion":  "codebuddy-acp-stdio-1"
+                           },
+    "webSearchEvidence":  {
+                              "roleId":  "market-analyst",
+                              "exitCode":  0,
+                              "querySummary":  "Research current market intelligence for AI coding assistants; real CodeBuddy websearch returned cited sources, synthesis, recommendation, implementation path and risks.",
+                              "auditLog":  "C:\\ogs\\e2e\\projects\\market-intel-codebuddy-e2e-5a151702\\.ogs\\runs\\20261222-230046-08363387\\logs\\roles\\market-analyst.ndjson",
+                              "sourceUrls":  [
+                                                 "https://survey.stackoverflow.co/2026/ai",
+                                                 "https://survey.stackoverflow.co/2026/ai/data",
+                                                 "https://blog.jetbrains.com/?p=731770",
+                                                 "https://blog.jetbrains.com/?p=734148/",
+                                                 "https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/",
+                                                 "https://dora.dev/insights/balancing-ai-tensions/"
+                                             ],
+                              "selectedEvent":  "READY",
+                              "eventLog":  "C:\\ogs\\e2e\\projects\\market-intel-codebuddy-e2e-5a151702\\.ogs\\runs\\20261222-230046-08363387\\events.ndjson",
+                              "webSearchInvocationCount":  40,
+                              "webFetchInvocationCount":  8,
+                              "firstInvocationAt":  "2026-12-22T15:01:27.811Z"
+                          },
+    "runEvidenceDirectory":  "C:\\ogs\\e2e\\projects\\market-intel-codebuddy-e2e-5a151702\\.ogs\\runs\\20261222-230046-08363387",
+    "resultEndpoint":  "/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387/result",
+    "manifestEndpoint":  "/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387/manifest"
+}

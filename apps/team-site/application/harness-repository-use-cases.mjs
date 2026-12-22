@@ -1,4 +1,4 @@
-const ALLOWED_BACKENDS = new Set(["codex", "opencode", "pi"]);
+const ALLOWED_BACKENDS = new Set(["codex", "opencode", "codebuddy", "pi"]);
 
 function error(code, message = code) {
   const failure = new Error(message);

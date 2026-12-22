@@ -1,0 +1,73 @@
+{
+    "generatedAt":  "2026-12-22T15:45:59.0312674Z",
+    "acceptance":  [
+                       "B5_FAIL_RETRY",
+                       "B7_ATTEMPT_LIST"
+                   ],
+    "projectId":  "market-intel-codebuddy-e2e-5a151702",
+    "taskId":  "20261222-233344-065251c0",
+    "attempts":  [
+                     {
+                         "runKind":  "project_task",
+                         "owner":  {
+                                       "kind":  "project_task",
+                                       "projectId":  "market-intel-codebuddy-e2e-5a151702",
+                                       "taskId":  "20261222-233344-065251c0",
+                                       "taskNumber":  2,
+                                       "attemptNumber":  1,
+                                       "teamVersionId":  "market-intel-e2e-bddbef54",
+                                       "teamCoreDigest":  "bd85acd3d822219707fc7ad08d5f0c7d7e265eb47df806fd81e724f0ac2492dd"
+                                   },
+                         "runId":  "20261222-233344-8e7c909a",
+                         "taskId":  "20261222-233344-065251c0",
+                         "taskNumber":  2,
+                         "attemptNumber":  1,
+                         "isCurrent":  false,
+                         "projectName":  "market-intel-codebuddy-e2e",
+                         "workspaceKey":  "",
+                         "teamId":  "market-intel-e2e-db7b7d7b",
+                         "teamVersionId":  "market-intel-e2e-bddbef54",
+                         "teamName":  "market-intel-e2e",
+                         "teamVersionNumber":  2,
+                         "input":  "Prepare a short follow-up market brief and verify the prior evidence before responding.",
+                         "status":  "failed",
+                         "mode":  "sandbox",
+                         "outputSummary":  "",
+                         "updatedAt":  "2026-12-22T15:35:05.306Z",
+                         "durationMs":  0,
+                         "pendingReviewCount":  0
+                     },
+                     {
+                         "runKind":  "project_task",
+                         "owner":  {
+                                       "kind":  "project_task",
+                                       "projectId":  "market-intel-codebuddy-e2e-5a151702",
+                                       "taskId":  "20261222-233344-065251c0",
+                                       "taskNumber":  2,
+                                       "attemptNumber":  2,
+                                       "teamVersionId":  "market-intel-e2e-bddbef54",
+                                       "teamCoreDigest":  "bd85acd3d822219707fc7ad08d5f0c7d7e265eb47df806fd81e724f0ac2492dd"
+                                   },
+                         "runId":  "20261222-234140-5320aefe",
+                         "taskId":  "20261222-233344-065251c0",
+                         "taskNumber":  2,
+                         "attemptNumber":  2,
+                         "isCurrent":  true,
+                         "projectName":  "market-intel-codebuddy-e2e",
+                         "workspaceKey":  "",
+                         "teamId":  "market-intel-e2e-db7b7d7b",
+                         "teamVersionId":  "market-intel-e2e-bddbef54",
+                         "teamName":  "market-intel-e2e",
+                         "teamVersionNumber":  2,
+                         "input":  "Prepare a short follow-up market brief and verify the prior evidence before responding.",
+                         "status":  "failed",
+                         "mode":  "sandbox",
+                         "outputSummary":  "",
+                         "updatedAt":  "2026-12-22T15:42:46.378Z",
+                         "durationMs":  0,
+                         "pendingReviewCount":  0
+                     }
+                 ],
+    "retryObserved":  true,
+    "note":  "Two failed sandbox attempts are durably grouped under one Task; retry creates attemptNumber=2 and preserves attemptNumber=1."
+}

@@ -1,0 +1,38 @@
+﻿{
+    "taskId":  "20261222-223518-72103a2a",
+    "runId":  "20261222-223518-4c946896",
+    "initialFailure":  "WORKSPACE_REPOSITORY_REQUIRED: WORKTREE_NOT_CLEAN",
+    "retryResponse":  "ENOENT: no such file or directory lstat .ogs/runs/20261222-223518-4c946896/control/materials.json",
+    "attempts":  [
+                     {
+                         "runKind":  "project_task",
+                         "owner":  {
+                                       "kind":  "project_task",
+                                       "projectId":  "market-intel-office-e2e-d438822a",
+                                       "taskId":  "20261222-223518-72103a2a",
+                                       "taskNumber":  3,
+                                       "attemptNumber":  1,
+                                       "teamVersionId":  "market-intel-e2e-db7b7d7b",
+                                       "teamCoreDigest":  "e22fd59d650c0ebb569041b21ae3b3377b1b7d77d8c78f7b3788997465342738"
+                                   },
+                         "runId":  "20261222-223518-4c946896",
+                         "taskId":  "20261222-223518-72103a2a",
+                         "taskNumber":  3,
+                         "attemptNumber":  1,
+                         "isCurrent":  true,
+                         "projectName":  "market-intel-office-e2e",
+                         "workspaceKey":  "",
+                         "teamId":  "market-intel-e2e-db7b7d7b",
+                         "teamVersionId":  "market-intel-e2e-db7b7d7b",
+                         "teamName":  "market-intel-e2e",
+                         "teamVersionNumber":  1,
+                         "input":  "Pause and resume lifecycle test. Produce a short neutral status summary.",
+                         "status":  "failed",
+                         "mode":  "unknown",
+                         "outputSummary":  "",
+                         "updatedAt":  "2026-12-22T14:35:25.526Z",
+                         "durationMs":  0,
+                         "pendingReviewCount":  0
+                     }
+                 ]
+}

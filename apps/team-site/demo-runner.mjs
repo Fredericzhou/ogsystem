@@ -277,7 +277,7 @@ export async function materializeCaseTeam(caseId, workdir, locale = "zh-CN") {
   return { caseSpec, systemSource: buildCaseSystem(caseSpec) };
 }
 
-async function writeCaseProject(caseSpec, workdir, prompt, mode, locale = "zh-CN") {
+async function writeCaseProject(caseSpec, workdir, prompt, mode, locale = "zh-CN", modelCatalog) {
   const rolesRoot = join(workdir, "team-roles", "roles");
   const fileWriterRoleIds = new Set(caseSpec.roles.filter((role) => role.writesFiles).map((role) => role.id));
   // Team Site templates are V2 model roles. Legacy profile/tool assets are
@@ -351,7 +351,9 @@ async function writeCaseProject(caseSpec, workdir, prompt, mode, locale = "zh-CN
     version: 2,
     project: { workdir, systemPath: "system.mmd" }
   }, null, 2)}\n`);
-  const catalog = await readFile(join(repositoryRoot, ".ogs", "model-catalog.json"), "utf8").catch(() => undefined);
+  const catalog = modelCatalog && typeof modelCatalog === "object"
+    ? `${JSON.stringify(modelCatalog, null, 2)}\n`
+    : await readFile(join(repositoryRoot, ".ogs", "model-catalog.json"), "utf8").catch(() => undefined);
   if (catalog) await writeFile(join(configDir, "model-catalog.json"), catalog);
   await writeFile(join(configDir, "laws.json"), `${JSON.stringify({ laws: [{
     lawId: `law.site.${caseSpec.id}`,
@@ -552,7 +554,7 @@ function runCli(args, options) {
   });
 }
 
-export async function runCase({ caseId, prompt, mode = "simulation", locale = "zh-CN", timeoutMs }) {
+export async function runCase({ caseId, prompt, mode = "simulation", locale = "zh-CN", timeoutMs, modelCatalog }) {
   const caseSpec = getCase(caseId);
   if (!caseSpec) throw new Error("Unknown example team.");
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 1200) {
@@ -562,7 +564,7 @@ export async function runCase({ caseId, prompt, mode = "simulation", locale = "z
   const workdir = await mkdtemp(join(tmpdir(), "ogsystem-site-run-"));
   const start = Date.now();
   try {
-    await writeCaseProject(caseSpec, workdir, prompt.trim(), mode, locale);
+    await writeCaseProject(caseSpec, workdir, prompt.trim(), mode, locale, modelCatalog);
     const args = [
       "run", "start", "--system", "system.mmd", "--laws", ".ogs/laws.json",
       "--user-profile", ".ogs/user-profile.json", "--input", prompt.trim(),

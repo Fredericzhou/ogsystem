@@ -98,3 +98,40 @@ test("Studio simulations persist an isolated Git + LFS Workspace", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("Studio simulations persist the live platform model catalog before Git initialization", async () => {
+  const root = await mkdtemp(join(tmpdir(), "ogs-team-simulation-model-catalog-"));
+  try {
+    const teamWorkdir = join(root, "team");
+    await caseTeamMaterializer.materialize("software-team", teamWorkdir);
+    const bundle = await exportTeamPackage(teamWorkdir);
+    const liveCatalog = {
+      catalogVersion: "4",
+      generatedAt: "2026-12-22T00:00:00.000Z",
+      sources: [{ backend: "codebuddy", status: "runnable" }],
+      models: [{
+        backend: "codebuddy",
+        modelId: "hy4flash-free",
+        runnable: true,
+        status: "verified",
+        capabilities: { textInput: true, textOutput: true, toolcall: true },
+        variants: []
+      }]
+    };
+    let receivedCatalog;
+    const runner = createRuntimeTeamSimulation({
+      getDefaultHarnessBinding: async () => ({ modelCatalog: liveCatalog, modelCatalogModels: liveCatalog.models }),
+      run: async ({ workdir }) => {
+        receivedCatalog = JSON.parse(await readFile(join(workdir, ".ogs", "model-catalog.json"), "utf8"));
+        return { status: "done", auditTrail: [], finalOutputsByRoleId: {}, finalOutputRoleOrder: [] };
+      }
+    });
+    await runner.simulate({ workdir: teamWorkdir, source: "classic-template", teamVersionId: "software-team" }, {
+      prompt: "Use the live model catalog.",
+      teamPackageBundle: bundle
+    });
+    assert.deepEqual(receivedCatalog, liveCatalog);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

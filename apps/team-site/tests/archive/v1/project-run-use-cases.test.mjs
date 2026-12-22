@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createProjectRunUseCases } from "../application/project-run-use-cases.mjs";
 
-function fixture({ execute, acquireRunLock, readSnapshot } = {}) {
+function fixture({ execute, acquireRunLock, readSnapshot, validateResume } = {}) {
   const project = {
     projectId: "project-1", projectType: "collaboration", teamVersionId: "team-version-1", workdir: "/projects/project-1",
     projectStatus: "confirmed", projectDigest: "digest", confirmedAt: "confirmed", materials: { materials: [] },
@@ -11,7 +11,7 @@ function fixture({ execute, acquireRunLock, readSnapshot } = {}) {
   const ledger = {};
   const calls = [];
   const runStore = {
-    async validateResume() { return undefined; },
+    async validateResume(...args) { return validateResume ? validateResume(...args) : undefined; },
     async readLedger() { return ledger; },
     async writeLedger(_project, next) { Object.assign(ledger, next); calls.push(["ledger", next["request-1"]?.status]); },
     async acquireProjectWriteLock(_project, operation) { calls.push(["project-lock", operation]); return { async release() { calls.push(["project-unlock", operation]); } }; },
@@ -101,6 +101,23 @@ test("Project Run resumes the same reserved run ID when ledger exists without Ru
   const response = await startOwnedRun({ prompt: "Run this", idempotencyKey: "request-1" });
   assert.equal(response.runId, "reserved-run");
   assert.ok(calls.some(([kind, runId]) => kind === "execute" && runId === "reserved-run"));
+});
+
+test("Project Run releases the snapshot lock when a resumed Run is prepared", async () => {
+  const { startOwnedRun, calls } = fixture({
+    validateResume: async () => ({
+      runId: "run-1",
+      runDir: "/projects/project-1/.ogs/runs/run-1",
+      task: { prompt: "Run this" },
+      plan: { executionPolicy: { mode: "dry-run" }, projectDigest: "digest" }
+    })
+  });
+  await startOwnedRun({
+    prompt: "Run this",
+    resumeRunId: "run-1",
+    resumeRunDir: "/projects/project-1/.ogs/runs/run-1"
+  });
+  assert.ok(calls.some(([kind, name]) => kind === "project-unlock" && name === "run-snapshot"));
 });
 
 test("Project Run plan or Runtime failure records a failed request and releases both locks", async () => {

@@ -177,7 +177,12 @@ test("Codex protocol notifications normalize to bounded agent progress events", 
 
 test("backend capability directory is read-only and fail-closed for incomplete adapters", () => {
   const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry());
-  assert.deepEqual(entries.map((entry) => entry.backendId), ["codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen"]);
+  assert.deepEqual(entries.map((entry) => entry.backendId), ["codebuddy", "codex", "dsh", "kimi", "ollama", "opencode", "pi", "qwen"]);
+  const codebuddy = entries.find((entry) => entry.backendId === "codebuddy");
+  assert.equal(codebuddy.readiness, "degraded");
+  assert.equal(codebuddy.nativeTools.status, "refresh_required");
+  assert.equal(codebuddy.nativeTools.configurable, false);
+  assert.deepEqual(codebuddy.resources, { filesystem: true, process: true, network: true });
   const codex = entries.find((entry) => entry.backendId === "codex");
   assert.equal(codex.readiness, "degraded");
   assert.equal(codex.nativeTools.status, "refresh_required");
@@ -227,6 +232,11 @@ test("capability preview is keyed by backend and model", () => {
   const entries = projectBackendCapabilityDirectory(createDefaultBackendRegistry(), new Map([
     ["codex/gpt-6-luna", { readiness: "ready", verifiedTools: ["apply_patch", "exec_command"] }]
   ]));
+  const codebuddy = entries.find((entry) => entry.backendId === "codebuddy");
+  assert.equal(codebuddy.readiness, "degraded");
+  assert.equal(codebuddy.nativeTools.status, "refresh_required");
+  assert.equal(codebuddy.nativeTools.configurable, false);
+  assert.deepEqual(codebuddy.resources, { filesystem: true, process: true, network: true });
   const codex = entries.find((entry) => entry.backendId === "codex");
   assert.equal(codex.readiness, "ready");
   assert.equal(codex.nativeTools.status, "ready");

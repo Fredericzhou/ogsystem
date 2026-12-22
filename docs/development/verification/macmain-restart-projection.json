@@ -1,0 +1,97 @@
+﻿{
+    "timestamp":  "2026-12-22T14:03:50.9889198Z",
+    "url":  "http://127.0.0.1:4203",
+    "ready":  {
+                  "status":  "ready"
+              },
+    "project":  {
+                    "projectId":  "market-intel-office-e2e-d438822a",
+                    "name":  "market-intel-office-e2e",
+                    "overview":  "E2E daily office production acceptance project",
+                    "templateId":  "empty",
+                    "projectStatus":  "confirmed",
+                    "projectDigest":  "d45b5045ca060511de2868ab7694fb42e7c4478d8a4cf241ebc739c38db8eccb",
+                    "teamCoreDigest":  null,
+                    "teamDigestVersion":  null,
+                    "projectDefinitionDigest":  "6ca6ce4ba05afe1714213b4ac873a6337eacc3821e434dccfca84f22a7a93584",
+                    "confirmedAt":  "2026-12-22T13:42:13.462Z",
+                    "createdAt":  "2026-12-22T13:42:01.434Z",
+                    "updatedAt":  "2026-12-22T13:57:47.047Z",
+                    "source":  "collaboration-project",
+                    "teamId":  "market-intel-office-e2e-d438822a",
+                    "teamRootId":  "market-intel-office-e2e-d438822a",
+                    "teamVersionId":  "market-intel-office-e2e-d438822a",
+                    "teamVersionNumber":  1,
+                    "teamVersionStatus":  "draft",
+                    "teamName":  "market-intel-office-e2e",
+                    "trainedAt":  null,
+                    "archivedAt":  null,
+                    "workspaceId":  "workspace-560e0ef275b81170ad9537a0",
+                    "workspaceBackend":  "git-lfs",
+                    "ogsProjectId":  "market-intel-office-e2e-d438822a",
+                    "projectType":  "collaboration",
+                    "mountedTeams":  [
+                                         {
+                                             "teamId":  "market-intel-e2e-db7b7d7b",
+                                             "teamVersionId":  "market-intel-e2e-db7b7d7b",
+                                             "teamVersionNumber":  1,
+                                             "teamName":  "market-intel-e2e",
+                                             "mountedAt":  "2026-12-22T13:42:01.433Z",
+                                             "status":  "available",
+                                             "teamCoreDigest":  "e22fd59d650c0ebb569041b21ae3b3377b1b7d77d8c78f7b3788997465342738",
+                                             "teamDigestVersion":  3
+                                         }
+                                     ],
+                    "taskRecords":  [
+                                        {
+                                            "taskId":  "20261222-214333-3673732f",
+                                            "taskNumber":  1,
+                                            "projectId":  "market-intel-office-e2e-d438822a",
+                                            "input":  "Compile a concise market intelligence brief with recommendation, sources, implementation path, and risks.",
+                                            "teamId":  "market-intel-e2e-db7b7d7b",
+                                            "teamVersionId":  "market-intel-e2e-db7b7d7b",
+                                            "teamVersionNumber":  1,
+                                            "teamCoreDigest":  "e22fd59d650c0ebb569041b21ae3b3377b1b7d77d8c78f7b3788997465342738",
+                                            "teamDigestVersion":  3,
+                                            "teamName":  "market-intel-e2e",
+                                            "status":  "completed",
+                                            "idempotencyKey":  "e2e-task-1",
+                                            "currentRunId":  "20261222-215739-e2b9b11a",
+                                            "runIds":  [
+                                                           "20261222-215739-e2b9b11a"
+                                                       ],
+                                            "createdAt":  "2026-12-22T13:43:33.285Z",
+                                            "startedAt":  "2026-12-22T13:57:39.280Z",
+                                            "completedAt":  "2026-12-22T13:57:47.030Z",
+                                            "updatedAt":  "2026-12-22T13:57:47.047Z",
+                                            "deletedAt":  null,
+                                            "review":  null,
+                                            "outputSummary":  "[dry-run] codex-app-server",
+                                            "runEvidenceMissing":  false,
+                                            "lastError":  null,
+                                            "reviewTransition":  null,
+                                            "allowedActions":  [
+                                                                   "delete"
+                                                               ]
+                                        }
+                                    ],
+                    "nextTaskNumber":  2,
+                    "workspaceAvailable":  true,
+                    "taskCapacity":  {
+                                         "capacity":  1,
+                                         "used":  0,
+                                         "available":  1,
+                                         "activeTasks":  [
+
+                                                         ]
+                                     },
+                    "executionSlot":  {
+                                          "capacity":  1,
+                                          "used":  0,
+                                          "available":  1,
+                                          "activeTasks":  [
+
+                                                          ]
+                                      }
+                }
+}

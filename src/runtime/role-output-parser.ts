@@ -50,6 +50,44 @@ function extractJsonObjectCandidate(raw: string): string | undefined {
   return undefined;
 }
 
+function extractJsonObjectCandidates(raw: string): string[] {
+  const candidates: string[] = [];
+  let start = -1;
+  let depth = 0;
+  let inString = false;
+  let escaping = false;
+  for (let index = 0; index < raw.length; index += 1) {
+    const character = raw[index];
+    if (inString) {
+      if (escaping) {
+        escaping = false;
+      } else if (character === "\\") {
+        escaping = true;
+      } else if (character === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (character === '"') {
+      inString = true;
+      continue;
+    }
+    if (character === "{") {
+      if (depth === 0) start = index;
+      depth += 1;
+      continue;
+    }
+    if (character === "}" && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && start >= 0) {
+        candidates.push(raw.slice(start, index + 1).trim());
+        start = -1;
+      }
+    }
+  }
+  return candidates;
+}
+
 export function parseRoleExecutionOutputWithRepair(args: {
   rawOutput: string;
   requireEvent: boolean;
@@ -89,8 +127,37 @@ export function parseRoleExecutionOutputWithRepair(args: {
     throw new Error("Executable role output must be a JSON object");
   }
 
-  const record = parsed as Record<string, unknown>;
   const allowedKeys = new Set(["event", "content", "data"]);
+  let record = parsed as Record<string, unknown>;
+  const parsedCandidates = extractJsonObjectCandidates(trimmed)
+    .map((candidate) => {
+      try {
+        const value = JSON.parse(candidate);
+        return value && typeof value === "object" && !Array.isArray(value)
+          ? value as Record<string, unknown>
+          : undefined;
+      } catch {
+        return undefined;
+      }
+    })
+    .filter((value): value is Record<string, unknown> => Boolean(value));
+  const currentHasUnsupportedKeys = Object.keys(record).some((key) => !allowedKeys.has(key));
+  const roleOutputCandidate = currentHasUnsupportedKeys
+    ? [...parsedCandidates].reverse().find((candidate) =>
+      Object.keys(candidate).every((key) => allowedKeys.has(key))
+        && Object.keys(candidate).some((key) => allowedKeys.has(key))
+    )
+    : undefined;
+  if (roleOutputCandidate) {
+    record = roleOutputCandidate;
+    repair = {
+      kind: "invalid_json",
+      attempted: true,
+      applied: true,
+      strategy: "select_json_object_after_preamble",
+      detail: "Selected the role output object after a model schema or reasoning preamble"
+    };
+  }
   for (const key of Object.keys(record)) {
     if (!allowedKeys.has(key)) {
       throw new Error(`Executable role output contains unsupported field "${key}"`);

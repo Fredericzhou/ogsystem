@@ -66,3 +66,12 @@ test("Harness capability discovery ignores responses that no longer match the se
   assert.match(discovery, /catch \(error\) \{\s*if \(isCurrentRequest\(\)\)/);
   assert.match(discovery, /finally \{\s*if \(isCurrentRequest\(\)\) saveButtons\.forEach/);
 });
+
+test("Task schedule controls handle update and delete failures in the dialog", async () => {
+  const source = await readFile(appSourcePath, "utf8");
+  const controls = source.slice(source.indexOf("toggleSchedule.addEventListener"), source.indexOf("renderScheduleControls();", source.indexOf("deleteSchedule.addEventListener")));
+  assert.match(controls, /toggleSchedule\.addEventListener\([\s\S]*?try \{/);
+  assert.match(controls, /deleteSchedule\.addEventListener\([\s\S]*?try \{/);
+  assert.match(controls, /data-schedule-status/);
+  assert.match(controls, /catch \(error\) \{\s*dialog\.querySelector\("\[data-schedule-status\]"\)\.textContent = error\.message;/);
+});

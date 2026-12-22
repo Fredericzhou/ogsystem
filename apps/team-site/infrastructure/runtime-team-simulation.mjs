@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -46,6 +46,16 @@ export function createRuntimeTeamSimulation({ run = runSystemWithAdapter, getDef
             : "";
           throw new Error(`TEAM_SIMULATION_INVALID: team version failed validation.${diagnostics ? ` ${diagnostics}` : ""}`);
         }
+        const modelConfig = await getDefaultHarnessBinding();
+        if (modelConfig?.modelCatalog
+          && Array.isArray(modelConfig.modelCatalog.sources)
+          && Array.isArray(modelConfig.modelCatalog.models)) {
+          await writeFile(
+            join(workdir, ".ogs", "model-catalog.json"),
+            `${JSON.stringify(modelConfig.modelCatalog, null, 2)}\n`,
+            "utf8"
+          );
+        }
         const workspace = await ensureGitLfsWorkspace({ workspaceDir: workdir });
         const collaboration = createGitCollaboration({
           repositoryRoot: workdir,
@@ -61,7 +71,6 @@ export function createRuntimeTeamSimulation({ run = runSystemWithAdapter, getDef
               workspaceId: workspace.workspaceId
             })
           : undefined;
-        const modelConfig = await getDefaultHarnessBinding();
         const result = await run({
           systemPath: resolve(workdir, "system.mmd"),
           prompt,

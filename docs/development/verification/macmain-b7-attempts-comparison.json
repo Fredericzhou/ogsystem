@@ -1,0 +1,869 @@
+{
+  "generatedAt": "2026-12-22T17:31:45.551Z",
+  "url": "http://127.0.0.1:4203/projects/market-intel-codebuddy-e2e-5a151702",
+  "projectId": "market-intel-codebuddy-e2e-5a151702",
+  "taskId": "20261222-233344-065251c0",
+  "taskText": true,
+  "attemptCount": 2,
+  "attempts": [
+    {
+      "runKind": "project_task",
+      "owner": {
+        "kind": "project_task",
+        "projectId": "market-intel-codebuddy-e2e-5a151702",
+        "taskId": "20261222-233344-065251c0",
+        "taskNumber": 2,
+        "attemptNumber": 1,
+        "teamVersionId": "market-intel-e2e-bddbef54",
+        "teamCoreDigest": "bd85acd3d822219707fc7ad08d5f0c7d7e265eb47df806fd81e724f0ac2492dd"
+      },
+      "runId": "20261222-233344-8e7c909a",
+      "taskId": "20261222-233344-065251c0",
+      "taskNumber": 2,
+      "attemptNumber": 1,
+      "isCurrent": false,
+      "projectName": "market-intel-codebuddy-e2e",
+      "workspaceKey": "",
+      "teamId": "market-intel-e2e-db7b7d7b",
+      "teamVersionId": "market-intel-e2e-bddbef54",
+      "teamName": "market-intel-e2e",
+      "teamVersionNumber": 2,
+      "input": "Prepare a short follow-up market brief and verify the prior evidence before responding.",
+      "status": "failed",
+      "mode": "sandbox",
+      "outputSummary": "",
+      "updatedAt": "2026-12-22T15:35:05.306Z",
+      "durationMs": 0,
+      "pendingReviewCount": 0
+    },
+    {
+      "runKind": "project_task",
+      "owner": {
+        "kind": "project_task",
+        "projectId": "market-intel-codebuddy-e2e-5a151702",
+        "taskId": "20261222-233344-065251c0",
+        "taskNumber": 2,
+        "attemptNumber": 2,
+        "teamVersionId": "market-intel-e2e-bddbef54",
+        "teamCoreDigest": "bd85acd3d822219707fc7ad08d5f0c7d7e265eb47df806fd81e724f0ac2492dd"
+      },
+      "runId": "20261222-234140-5320aefe",
+      "taskId": "20261222-233344-065251c0",
+      "taskNumber": 2,
+      "attemptNumber": 2,
+      "isCurrent": true,
+      "projectName": "market-intel-codebuddy-e2e",
+      "workspaceKey": "",
+      "teamId": "market-intel-e2e-db7b7d7b",
+      "teamVersionId": "market-intel-e2e-bddbef54",
+      "teamName": "market-intel-e2e",
+      "teamVersionNumber": 2,
+      "input": "Prepare a short follow-up market brief and verify the prior evidence before responding.",
+      "status": "failed",
+      "mode": "sandbox",
+      "outputSummary": "",
+      "updatedAt": "2026-12-22T15:42:46.378Z",
+      "durationMs": 0,
+      "pendingReviewCount": 0
+    }
+  ],
+  "attemptButtonCount": 11,
+  "buttonsBefore": [
+    "‹",
+    "普通",
+    "",
+    "中",
+    "团队可运行",
+    "新增任务",
+    "新增任务",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "展开全部",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "尝试 1运行失败历史尝试隔离运行",
+    "尝试 2运行失败当前尝试隔离运行",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "展开全部",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "删除",
+    "定时",
+    "删除",
+    "定时",
+    "删除",
+    "定时",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG"
+  ],
+  "buttonsAfter": [
+    "‹",
+    "普通",
+    "",
+    "中",
+    "团队可运行",
+    "新增任务",
+    "新增任务",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "展开全部",
+    "读取完整结果",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "读取完整结果",
+    "尝试 1运行失败历史尝试隔离运行",
+    "尝试 2运行失败当前尝试隔离运行",
+    "重试此任务",
+    "删除",
+    "定时",
+    "尝试记录",
+    "展开全部",
+    "读取完整结果",
+    "删除",
+    "定时",
+    "尝试记录",
+    "删除",
+    "定时",
+    "删除",
+    "定时",
+    "删除",
+    "定时",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "−−",
+    "++",
+    "1:1100%",
+    "⛶全屏",
+    "◎适应画布",
+    "i流转编号",
+    "/快速定位",
+    "⇩PNG",
+    "关闭"
+  ],
+  "checkboxes": 0,
+  "radios": 0,
+  "selects": [
+    {
+      "name": "",
+      "value": "sandbox",
+      "options": [
+        {
+          "text": "流程预览",
+          "value": "dry-run",
+          "selected": false
+        },
+        {
+          "text": "隔离运行",
+          "value": "sandbox",
+          "selected": true
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "dry-run",
+      "options": [
+        {
+          "text": "流程预览",
+          "value": "dry-run",
+          "selected": true
+        },
+        {
+          "text": "隔离运行",
+          "value": "sandbox",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "dry-run",
+      "options": [
+        {
+          "text": "流程预览",
+          "value": "dry-run",
+          "selected": true
+        },
+        {
+          "text": "隔离运行",
+          "value": "sandbox",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "sandbox",
+      "options": [
+        {
+          "text": "流程预览",
+          "value": "dry-run",
+          "selected": false
+        },
+        {
+          "text": "隔离运行",
+          "value": "sandbox",
+          "selected": true
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "sandbox",
+      "options": [
+        {
+          "text": "流程预览",
+          "value": "dry-run",
+          "selected": false
+        },
+        {
+          "text": "隔离运行",
+          "value": "sandbox",
+          "selected": true
+        }
+      ]
+    },
+    {
+      "name": "teamVersionId",
+      "value": "market-intel-e2e-bddbef54",
+      "options": [
+        {
+          "text": "market-intel-e2e · v2",
+          "value": "market-intel-e2e-bddbef54",
+          "selected": true
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "flow",
+      "options": [
+        {
+          "text": "流程布局",
+          "value": "flow",
+          "selected": true
+        },
+        {
+          "text": "紧凑布局",
+          "value": "compact",
+          "selected": false
+        },
+        {
+          "text": "分层布局",
+          "value": "stacked",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "name": "",
+      "value": "",
+      "options": []
+    },
+    {
+      "name": "",
+      "value": "",
+      "options": []
+    }
+  ],
+  "comparisonText": [
+    "尝试记录",
+    "处理失败",
+    "运行失败",
+    "失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.",
+    "重试此任务",
+    "尝试记录",
+    "尝试记录",
+    "尝试记录",
+    "处理失败",
+    "运行失败",
+    "失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.",
+    "重试此任务",
+    "尝试记录",
+    "尝试记录",
+    "尝试记录",
+    "处理失败",
+    "运行失败",
+    "失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.",
+    "重试此任务",
+    "尝试记录",
+    "处理失败",
+    "运行失败",
+    "失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.",
+    "重试此任务",
+    "尝试记录",
+    "处理失败",
+    "运行失败",
+    "尝试 1",
+    "运行失败",
+    "历史尝试",
+    "尝试 2",
+    "运行失败",
+    "当前尝试",
+    "重试此任务",
+    "尝试记录",
+    "尝试记录",
+    "Task 尝试",
+    "任务 #11 的尝试记录",
+    "尝试 1 · 20261223-011521-bb1fc02c"
+  ],
+  "bodyAfter": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n← 协作项目\nmarket-intel-codebuddy-e2e\n1 个团队版本 · 14 个任务\n团队可运行\n\nCodeBuddy real websearch E2E acceptance\n\n管理团队\n新增任务\n任务与运行\n14\n协作产物\n5\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #11 · market-intel-e2e\n2026/12/23 01:15:21\n\nPause resume parser regression smoke test. Return a short status summary.\n\n已完成\nRun 20261223-011521-bb1fc02c\n已有协作产物\n已完成\n流程预览\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n输入已就绪\n调试历史 · 17 项决策与流转\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #10 · market-intel-e2e\n2026/12/23 01:12:00\n\nPerform an extended market research memo with many scenarios and source checks. Keep execution active for control testing before final synthesis.\n\n处理失败\nRun 20261223-011247-a7ea7005\n\nRUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n运行失败\n隔离运行\n执行中断 (0%)\n\n失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n查看全流程\n\nmarket-analyst\n开始执行\n运行器\n流程已启动\n运行器\n流程已启动\n运行器\n流程已启动\n调试历史 · 6 项决策与流转\n完整结果\n读取完整结果\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #9 · market-intel-e2e\n2026/12/23 01:08:04\n\nPause and resume control smoke. Produce a concise status summary and stop after the first useful checkpoint.\n\nRole 输出摘要：document-publisher: # Executive Brief — Status Summary (Checkpoint Hold) Runtime facts: loop_iteration=1; read, write, and command capabilities disabled; no files created or published; external data treated as data only. ## Executive Summary Hold at the reported first useful checkpoint. Reported/unverified handoff: 3/4 arrival gate stands (commercial, market, operations views arrived), framing-only scope, no client-specific facts. Arrival is not business approval: operations explicitly support\n\n该 Run 已形成协作产物\n查看协作产物\n下方为 Role 输出摘要；运行过程和协作记录可在 Run 历史中查看。\n\n已完成\nRun 20261223-010854-4a97a23b\n已有协作产物\n已完成\n隔离运行\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n输入已就绪\n调试历史 · 16 项决策与流转\n结果摘要\ndocument-publisher: # Executive Brief — Status Summary (Checkpoint Hold)\n\nRuntime facts: loop_iteration=1; read, write, and command capabilities disabled; no files created or published; external data treated as data only.\n\n## Executive Summary\nHold at the reported first useful checkpoint. Reported/unverified handoff: 3/4 arrival gate stands (commercial, market, operations views arrived), framing-only scope, no client-specific facts. Arrival is not business approval: operations explicitly support\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #8 · market-intel-e2e\n2026/12/23 00:55:14\n\nPause resume final smoke test. Return a short status summary.\n\n已取消\nRun 20261223-005514-1e186002\n已取消\n流程预览\n执行中断 (0%)\n\n查看全流程\n\n运行器\n流程已启动\n运行器\nrun_stopped\n运行器\n入口分发已选择\n运行器\n流程已启动\n调试历史 · 3 项决策与流转\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #7 · market-intel-e2e\n2026/12/23 00:42:42\n\nPause resume controlled smoke test. Return a short status summary.\n\n处理失败\nRun 20261223-004242-43fc3ec1\n\nRUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n运行失败\n流程预览\n执行中断 (0%)\n\n失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n查看全流程\n\n运行器\nrun_stopped\n运行器\n入口分发已选择\n运行器\n流程已启动\n调试历史 · 2 项决策与流转\n完整结果\n读取完整结果\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #6 · market-intel-e2e\n2026/12/23 00:41:11\n\nPause resume immediate smoke test. Return a short status summary.\n\nRole 输出摘要：[dry-run] codebuddy\n\n该 Run 已形成协作产物\n查看协作产物\n下方为 Role 输出摘要；运行过程和协作记录可在 Run 历史中查看。\n\n已完成\nRun 20261223-004112-1880ec0b\n已有协作产物\n已完成\n流程预览\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n输入已就绪\n调试历史 · 16 项决策与流转\n结果摘要\n[dry-run] codebuddy\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #5 · market-intel-e2e\n2026/12/23 00:35:46\n\nPause resume smoke test. Return a short status summary.\n\nRole 输出摘要：[dry-run] codebuddy\n\n该 Run 已形成协作产物\n查看协作产物\n下方为 Role 输出摘要；运行过程和协作记录可在 Run 历史中查看。\n\n已完成\nRun 20261223-003848-2922d4a4\n已有协作产物\n已完成\n流程预览\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n输入已就绪\n调试历史 · 16 项决策与流转\n结果摘要\n[dry-run] codebuddy\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 #4 · market-intel-e2e\n2026/12/23 00:26:49\n\nPause resume smoke test. Return a short status summary.\n\n处理失败\nRun 20261223-002649-bc0684ea\n\nRUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n运行失败\n流程预览\n执行中断 (0%)\n\n失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n查看全流程\n\n运行器\n流程已启动\n运行器\nrun_stopped\n运行器\n入口分发已选择\n运行器\n流程已启动\n调试历史 · 3 项决策与流转\n完整结果\n读取完整结果\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #3 · market-intel-e2e\n2026/12/22 23:44:07\n\nPerform a deliberately long market research memo. Think through many scenarios and produce a detailed analysis with sources; keep the run active long enough for pause control testing.\n\n展开全部\n处理失败\nRun 20261222-234533-96477a9a\n\nRUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n运行失败\n隔离运行\n执行中断 (44%)\n\n失败原因： RUNNER_RESTARTED: the service restarted before this run reached a terminal state.\n\n查看全流程\n\nrisk-advisor\n输入已就绪\nrisk-advisor\n开始执行\n运行器\n流程已启动\nsynthesis-consultant\n汇聚节点已激活\n调试历史 · 9 项决策与流转\n完整结果\n读取完整结果\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #2 · market-intel-e2e\n2026/12/22 23:33:44\n\nPrepare a short follow-up market brief and verify the prior evidence before responding.\n\n处理失败\nRun 20261222-234140-5320aefe\n运行失败\n隔离运行\n执行中断 (33%)\n\n查看全流程\n\ncommercial-analyst\n输入已就绪\ncommercial-analyst\n开始执行\noperations-analyst\n已提交结果\noperations-analyst\n输入已就绪\n调试历史 · 6 项决策与流转\n完整结果\n读取完整结果\n尝试 1\n运行失败\n历史尝试\n隔离运行\n尝试 2\n运行失败\n当前尝试\n隔离运行\n运行方式\n流程预览\n隔离运行\n重试此任务\n删除\n定时\n尝试记录\n\n任务 #1 · market-intel-e2e\n2026/12/22 22:59:47\n\nUse websearch to research current market intelligence for AI coding assistants. Cite at least three source URLs, summarize each source, and produce a concise recommendation, implementation path, and risks.\n\n展开全部\n\nRole 输出摘要：document-publisher: FINAL BUSINESS DOCUMENT DELIVERY — AI Coding Assistants: Governed Pilot Decision Delivery status: Harness staging is write-disabled (read=disabled; write=disabled; command=disabled). No file was created; the document content is returned inline. 1. EXECUTIVE SUMMARY Fact basis (current web research, cited and summarized): - Source 1: https://survey.stackoverflow.co/2026/ai/data/ai-code-agent — Stack Overflow 2026 AI coding agents data; past-year multi-select use among 12,255\n\n该 Run 已形成协作产物\n查看协作产物\n下方为 Role 输出摘要；运行过程和协作记录可在 Run 历史中查看。\n\n已完成\nRun 20261222-230046-08363387\n已有协作产物\n已完成\n隔离运行\n100%\n\n查看全流程\n\n运行器\n流程已启动\ndocument-publisher\n已提交结果\ndocument-publisher\n已提交结果\ndocument-publisher\n等待上游或审阅\n调试历史 · 16 项决策与流转\n结果摘要\ndocument-publisher: FINAL BUSINESS DOCUMENT DELIVERY — AI Coding Assistants: Governed Pilot Decision\nDelivery status: Harness staging is write-disabled (read=disabled; write=disabled; command=disabled). No file was created; the document content is returned inline.\n\n1. EXECUTIVE SUMMARY\nFact basis (current web research, cited and summarized):\n- Source 1: https://survey.stackoverflow.co/2026/ai/data/ai-code-agent — Stack Overflow 2026 AI coding agents data; past-year multi-select use among 12,255\n完整结果\n读取完整结果\n删除\n定时\n尝试记录\n\n任务 # · market-intel-codebuddy-e2e\n任务 #undefined\n\nPause resume smoke test. Return a short status summary.\n\n已取消\n删除\n定时\n\n任务 # · market-intel-codebuddy-e2e\n任务 #undefined\n\nPause resume final smoke test. Return a short status summary.\n\n已取消\n删除\n定时\n\n任务 # · market-intel-codebuddy-e2e\n任务 #undefined\n\nPause resume parser regression smoke test. Return a short status summary.\n\nRole 输出摘要：[dry-run] codebuddy\n\n已完成\n删除\n定时\n\n已选团队 · 任务 20261223-002649-314f4b41\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已选团队 · 任务 20261222-225947-a702837d\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已完成\n已选团队 · 任务 20261222-234407-408c1efe\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已选团队 · 任务 20261222-233344-065251c0\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已选团队 · 任务 20261223-003546-3e3cad88\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已完成\n已选团队 · 任务 20261223-010804-c6dc90ba\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已完成\n已选团队 · 任务 20261223-004242-fa6bba57\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已选团队 · 任务 20261223-004111-76f22b37\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已完成\n已选团队 · 任务 20261223-005514-34fc2ecd\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已选团队 · 任务 20261223-011200-1ba1c8b6\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n已选团队 · 任务 20261223-011521-60006066\n团队协作结构\n\n只读图谱，用于查看此运行经过的角色与交接。\n\n只读\n−\n−\n+\n+\n1:1\n100%\n⛶\n全屏\n◎\n适应画布\n流程布局\n紧凑布局\n分层布局\ni\n流转编号\n/\n快速定位\n⇩\nPNG\n▶ 任务分发\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n🏁 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n✓ 准备好了\n开始\n已完成\nCA\nCommercial and financial analyst\nDP\nDocument publisher\nEL\nEngagement lead\nEC\nExecutive brief consultant\nMA\nMarket and customer analyst\nOA\nOperations analyst\nQR\nQuality reviewer\nRA\nRisk and compliance advisor\nSC\nSynthesis consultant\n结束\n团队运行\n运行结果\n×\nTask 尝试\n任务 #11 的尝试记录\n关闭\n尝试 1 · 20261223-011521-bb1fc02c\ncompleted · dry-run · 2026/12/23 01:15:30\nPause resume parser regression smoke test. Return a short status summary.",
+  "errors": [],
+  "failed": [
+    "http://127.0.0.1:4203/api/v2/projects/runs/recent?limit=50:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c/events?cursor=0&limit=1000:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-225947-a702837d/runs/20261222-230046-08363387:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-233344-065251c0/runs/20261222-234140-5320aefe:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261222-234407-408c1efe/runs/20261222-234533-96477a9a:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-002649-314f4b41/runs/20261223-002649-bc0684ea:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-003546-3e3cad88/runs/20261223-003848-2922d4a4:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004111-76f22b37/runs/20261223-004112-1880ec0b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-004242-fa6bba57/runs/20261223-004242-43fc3ec1:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-005514-34fc2ecd/runs/20261223-005514-1e186002:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-010804-c6dc90ba/runs/20261223-010854-4a97a23b:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011200-1ba1c8b6/runs/20261223-011247-a7ea7005:net::ERR_ABORTED",
+    "http://127.0.0.1:4203/api/v2/projects/market-intel-codebuddy-e2e-5a151702/tasks/20261223-011521-60006066/runs/20261223-011521-bb1fc02c:net::ERR_ABORTED"
+  ]
+}

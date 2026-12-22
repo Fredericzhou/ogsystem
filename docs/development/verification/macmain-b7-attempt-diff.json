@@ -1,0 +1,15 @@
+﻿{
+  "generatedAt": "2026-12-22T17:33:38.836Z",
+  "base": "http://127.0.0.1:4203",
+  "projectId": "market-intel-codebuddy-e2e-5a151702",
+  "taskId": "20261222-233344-065251c0",
+  "viewport": "1440x900",
+  "buttonFound": true,
+  "diffVisible": true,
+  "attempts": [
+    {"attemptNumber": 1, "runId": "20261222-233344-8e7c909a", "status": "failed"},
+    {"attemptNumber": 2, "runId": "20261222-234140-5320aefe", "status": "failed"}
+  ],
+  "errors": [],
+  "screenshot": "macmain-b7-attempt-diff.png"
+}

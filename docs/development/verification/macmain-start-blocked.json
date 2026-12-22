@@ -1,0 +1,35 @@
+{
+  "body": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n← 协作项目\nmarket-intel-office-e2e\n1 个团队版本 · 1 个任务\n存在阻塞 (1)\n\nE2E daily office production acceptance project\n\n管理团队\n新增任务\n概况\n资料\n任务与运行\n团队\n任务与运行\n1\n协作产物\n0\n生产资料\n0\n团队与配置\n1\n任务与运行\n运行信息\n新增任务\n\n每项任务绑定一个团队版本；同一项目一次运行一个任务，其他任务可先加入清单。\n\n执行槽位 0/1，可开始排队任务。\n\n任务 #1 · market-intel-e2e\n2026/12/22 21:43:33\n\nCompile a concise market intelligence brief with recommendation, sources, implementation path, and risks.\n\n待执行\n运行方式\n流程预览\n隔离运行\n开始处理\n取消\n删除\n定时\n\n团队运行\n运行结果\n×",
+  "task": {
+    "taskId": "20261222-214333-3673732f",
+    "taskNumber": 1,
+    "projectId": "market-intel-office-e2e-d438822a",
+    "input": "Compile a concise market intelligence brief with recommendation, sources, implementation path, and risks.",
+    "teamId": "market-intel-e2e-db7b7d7b",
+    "teamVersionId": "market-intel-e2e-db7b7d7b",
+    "teamVersionNumber": 1,
+    "teamCoreDigest": "e22fd59d650c0ebb569041b21ae3b3377b1b7d77d8c78f7b3788997465342738",
+    "teamDigestVersion": 3,
+    "teamName": "market-intel-e2e",
+    "status": "queued",
+    "idempotencyKey": "e2e-task-1",
+    "currentRunId": null,
+    "runIds": [],
+    "createdAt": "2026-12-22T13:43:33.285Z",
+    "startedAt": null,
+    "completedAt": null,
+    "updatedAt": "2026-12-22T13:43:33.285Z",
+    "deletedAt": null,
+    "review": null,
+    "outputSummary": "",
+    "allowedActions": [
+      "start",
+      "cancel",
+      "delete"
+    ]
+  },
+  "errors": [],
+  "failed": [
+    "http://127.0.0.1:4203/api/v2/projects/runs/recent?limit=50:net::ERR_ABORTED"
+  ]
+}

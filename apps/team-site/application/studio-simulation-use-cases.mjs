@@ -306,7 +306,7 @@ export function createStudioSimulationUseCases({ teamCatalog, teamPackageReader,
     async prepareBuiltInTeamVersion(team, { caseId, prompt } = {}) {
       const { teamId, teamVersionId } = teamVersionIdentity(team);
       const scenarioId = `classic-${String(caseId || "team").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "").slice(0, 56)}`;
-      const scenarioPrompt = `${String(prompt || "Review the built-in team workflow.").trim().slice(0, 3900)}\n\nReturn the final result as a valid JSON object.`;
+      const scenarioPrompt = `${String(prompt || "Review the built-in team workflow.").trim().slice(0, 3700)}\n\nTraining smoke constraints: this is a real Sandbox run. Do not create or edit workspace files during this smoke check; return the role result in the response only. Every role must return a valid JSON object without formatting padding.`;
       const baseline = await withLockedTeamVersion(teamVersionId, async () => {
         const snapshot = await loadTeamVersion(teamId, teamVersionId);
         const roleIds = Object.keys(snapshot.bundle?.team?.design?.seats || snapshot.bundle?.team?.design?.roles || {}).sort();

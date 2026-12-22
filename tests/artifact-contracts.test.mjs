@@ -35,6 +35,16 @@ test("role output keeps business data in content or data", () => {
   assert.deepEqual(parsed.output.data, { mediaType: "application/json" });
 });
 
+test("role output selects the final object after a model schema preamble", () => {
+  const parsed = parseRoleExecutionOutputWithRepair({
+    rawOutput: '{"type":"object","required":["event","content"]}</think>{"event":"READY","content":"recovered"}',
+    requireEvent: true
+  });
+  assert.equal(parsed.output.event, "READY");
+  assert.equal(parsed.output.content, "recovered");
+  assert.equal(parsed.repair?.strategy, "select_json_object_after_preamble");
+});
+
 test("role schema rejects Runtime-owned file declarations", () => {
   assert.throws(() => validateRoleOutputSchema({
     roleId: "writer",

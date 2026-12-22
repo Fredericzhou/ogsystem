@@ -1,0 +1,37 @@
+{
+  "before": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n协作项目\n搜索项目\n创建项目\n全部\n2\n进行中\n1\n有失败\n0\n已完成\n1\n待开始\n0\n按团队筛选\n全部团队\nmarket-intel-e2e\n项目排序\n最近更新\n名称排序\n⌘\n已完成\n⋯\nmarket-intel-office-e2e\n\nE2E daily office production acceptance project\n\nmarket-intel-e2e · v1\n1 个任务 · 12/22 21:57\n打开项目\n⌘\n进行中\n⋯\n?????????\n\n????? E2E ??\n\nmarket-intel-e2e · v1\n2 个任务 · 12/22 21:46\n打开项目\n团队运行\n运行结果\n×",
+  "inputs": [
+    {
+      "type": "search",
+      "placeholder": "搜索项目",
+      "name": "",
+      "aria": null,
+      "value": ""
+    }
+  ],
+  "selects": [
+    {
+      "name": "",
+      "aria": null,
+      "value": "all",
+      "options": [
+        "全部团队",
+        "market-intel-e2e"
+      ]
+    },
+    {
+      "name": "",
+      "aria": null,
+      "value": "updated",
+      "options": [
+        "最近更新",
+        "名称排序"
+      ]
+    }
+  ],
+  "after": "O\nOGSystem\nTEAM ENGINEERING\n‹\n业务协作\n协作项目\n团队工程\n团队仓库\n角色仓库\n平台配置\nHarness 仓库\nY\n个人工作台\n访客空间\n⌄\n运行服务就绪\nOGSystem\nv2\n首页\n/\n业务协作\n普通\n访客体验\n中\n协作项目\n搜索项目\n创建项目\n全部\n1\n进行中\n0\n有失败\n0\n已完成\n1\n待开始\n0\n按团队筛选\n全部团队\nmarket-intel-e2e\n项目排序\n最近更新\n名称排序\n⌘\n已完成\n⋯\nmarket-intel-office-e2e\n\nE2E daily office production acceptance project\n\nmarket-intel-e2e · v1\n1 个任务 · 12/22 21:57\n打开项目\n团队运行\n运行结果\n×",
+  "errors": [],
+  "failed": [
+    "http://127.0.0.1:4203/api/v2/projects/runs/recent?limit=50:net::ERR_ABORTED"
+  ]
+}
