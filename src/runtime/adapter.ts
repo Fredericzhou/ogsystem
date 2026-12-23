@@ -489,6 +489,7 @@ export async function runSystemWithAdapter(args: {
             runtimeEdgeIdsByTransition: args.runtimeEdgeIdsByTransition,
             dryRunScenario: args.dryRunScenario,
             gitCollaboration: args.gitCollaboration,
+            maxInFlight: setup.runtimeConfig.execution.maxInFlight,
             logRun: args.logRun ?? false,
             runControl
           };

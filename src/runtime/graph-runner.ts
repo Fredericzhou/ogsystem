@@ -25,6 +25,7 @@ import type { LangGraphRunnableConfig } from "@langchain/langgraph";
 import { createRunConsoleLogger } from "./console-run-log.js";
 import type { Executor } from "./executor.js";
 import { getExecutionPlanNode } from "./execution-plan.js";
+import { MAX_RUNTIME_MAX_IN_FLIGHT } from "./config.js";
 import { countPendingHumanReviews } from "./human-review.js";
 import {
   getFlowContractByTarget,
@@ -262,6 +263,113 @@ const TEST_CRASH_AFTER_WORKSPACE_GIT_COMMIT_ENV = "OGSYSTEM_TEST_CRASH_AFTER_WOR
 const TEST_WORKSPACE_COMMIT_FILE_ENV = "OGSYSTEM_TEST_WORKSPACE_COMMIT_FILE";
 const DEFAULT_ROLE_EXECUTION_TIMEOUT_MS = 600000;
 const ROLE_NODE_TIMEOUT_GRACE_MS = 15000;
+const DEFAULT_MAX_IN_FLIGHT = 1;
+
+function resolveMaxInFlight(value: unknown): number {
+  if (value === undefined) return DEFAULT_MAX_IN_FLIGHT;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > MAX_RUNTIME_MAX_IN_FLIGHT) {
+    throw new Error(`INVALID_MAX_IN_FLIGHT: expected an integer between 1 and ${MAX_RUNTIME_MAX_IN_FLIGHT}`);
+  }
+  return value;
+}
+
+type SettledResult<T> = { status: "fulfilled"; value: T } | { status: "rejected"; reason: unknown };
+
+export async function runWorkerPool<T, R>(items: readonly T[], concurrency: number, worker: (item: T, index: number) => Promise<R>): Promise<Array<SettledResult<R>>> {
+  const results: Array<SettledResult<R>> = new Array(items.length);
+  let nextIndex = 0;
+  const runWorker = async (): Promise<void> => {
+    for (;;) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      try {
+        results[index] = { status: "fulfilled", value: await worker(items[index], index) };
+      } catch (reason) {
+        results[index] = { status: "rejected", reason };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, concurrency), items.length) }, () => runWorker()));
+  return results;
+}
+
+export function createAsyncSemaphore(limit: number): { acquire(signal?: AbortSignal): Promise<() => void> } {
+  if (!Number.isInteger(limit) || limit < 1) throw new Error("SEMAPHORE_INVALID_LIMIT");
+  let active = 0;
+  type Waiter = {
+    resolve: (release: () => void) => void;
+    reject: (reason: unknown) => void;
+    signal?: AbortSignal;
+    onAbort?: () => void;
+    queued: boolean;
+  };
+  const waiters: Waiter[] = [];
+  const makeRelease = (): (() => void) => {
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      active -= 1;
+      drain();
+    };
+  };
+  const drain = (): void => {
+    while (active < limit && waiters.length > 0) {
+      const waiter = waiters.shift()!;
+      waiter.queued = false;
+      if (waiter.signal?.aborted) {
+        waiter.onAbort = undefined;
+        continue;
+      }
+      if (waiter.signal && waiter.onAbort) waiter.signal.removeEventListener("abort", waiter.onAbort);
+      active += 1;
+      waiter.resolve(makeRelease());
+    }
+  };
+  return {
+    acquire: (signal?: AbortSignal) => {
+      if (signal?.aborted) return Promise.reject(signal.reason ?? new Error("SEMAPHORE_ABORTED"));
+      if (active < limit) {
+        active += 1;
+        return Promise.resolve(makeRelease());
+      }
+      return new Promise<() => void>((resolve, reject) => {
+        const waiter: Waiter = { resolve, reject, signal, queued: true };
+        const onAbort = (): void => {
+          if (!waiter.queued) return;
+          waiter.queued = false;
+          const index = waiters.indexOf(waiter);
+          if (index >= 0) waiters.splice(index, 1);
+          reject(signal?.reason ?? new Error("SEMAPHORE_ABORTED"));
+        };
+        waiter.onAbort = onAbort;
+        if (signal) signal.addEventListener("abort", onAbort, { once: true });
+        if (signal?.aborted) {
+          onAbort();
+          return;
+        }
+        waiters.push(waiter);
+      });
+    }
+  };
+}
+
+// Shared by every run in this process. Per-run maxInFlight remains a stricter local bound.
+const PROCESS_EXECUTION_SEMAPHORE = createAsyncSemaphore(MAX_RUNTIME_MAX_IN_FLIGHT);
+const PROCESS_BACKEND_SEMAPHORES = new Map<string, ReturnType<typeof createAsyncSemaphore>>();
+
+function createAsyncMutex(): () => Promise<() => void> {
+  let tail = Promise.resolve();
+  return async () => {
+    const previous = tail;
+    let release!: () => void;
+    tail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    return release;
+  };
+}
 
 export type RunnerInput = {
   plan: ExecutionPlan;
@@ -287,6 +395,8 @@ export type RunnerInput = {
   logRun: boolean;
   runControl?: RunControl;
   runtimeServices?: RuntimeExecutionServices;
+  /** Maximum number of role branches released by the scheduler at once. Defaults to one. */
+  maxInFlight?: number;
   runtimeEdgeIdsByTransition?: Record<string, string>;
   /** Named deterministic dry-run scenario used for repeatable Studio UAT. */
   dryRunScenario?: "review-reject-once";
@@ -486,6 +596,10 @@ const GraphStateAnnotation = Annotation.Root({
     reducer: (_current, update) => update,
     default: () => 1
   }),
+  nextCommitSequence: Annotation<number>({
+    reducer: (current, update) => Math.max(current, update),
+    default: () => 1
+  }),
   lastCheckpointSequence: Annotation<number>({
     reducer: (_current, update) => update,
     default: () => 0
@@ -558,6 +672,7 @@ function mergeGraphUpdates(current: GraphUpdate, update: GraphUpdate): GraphUpda
     finalRoleIds: update.finalRoleIds ?? current.finalRoleIds,
     lastExecutedRoleId: update.lastExecutedRoleId ?? current.lastExecutedRoleId,
     nextBranchSequence: update.nextBranchSequence ?? current.nextBranchSequence,
+    nextCommitSequence: Math.max(current.nextCommitSequence ?? 1, update.nextCommitSequence ?? 1),
     lastCheckpointSequence: Math.max(
       current.lastCheckpointSequence ?? 0,
       update.lastCheckpointSequence ?? 0
@@ -624,6 +739,7 @@ export function applyGraphUpdate(state: GraphState, update: GraphUpdate): GraphS
     finalRoleIds: update.finalRoleIds ?? state.finalRoleIds,
     lastExecutedRoleId: update.lastExecutedRoleId ?? state.lastExecutedRoleId,
     nextBranchSequence: update.nextBranchSequence ?? state.nextBranchSequence,
+    nextCommitSequence: Math.max(state.nextCommitSequence ?? 1, update.nextCommitSequence ?? 1),
     lastCheckpointSequence: Math.max(
       state.lastCheckpointSequence,
       update.lastCheckpointSequence ?? state.lastCheckpointSequence
@@ -648,7 +764,10 @@ async function persistProjectedState(args: {
       error: typeof args.state.error === "string" ? args.state.error : "",
       nextBranchSequence: Number.isInteger(args.state.nextBranchSequence)
         ? args.state.nextBranchSequence
-        : maxBranchSequence + 1
+        : maxBranchSequence + 1,
+      nextCommitSequence: Number.isInteger(args.state.nextCommitSequence)
+        ? args.state.nextCommitSequence
+        : 1
     };
     const projectionUpdatedAt = new Date().toISOString();
     const stateWriteStartedAt = Date.now();
@@ -1333,6 +1452,7 @@ async function persistAfterCleanup(args: {
  * stay in one place.
  */
 export async function runSystemWithGraphRunner(args: RunnerInput): Promise<AdapterRunResult> {
+  const maxInFlight = resolveMaxInFlight(args.maxInFlight);
   if (args.runtimeServices) {
     runtimeServicesByContext.set(args.runContext, args.runtimeServices);
   }
@@ -1355,11 +1475,30 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
   }
   const logger = createRunConsoleLogger(args.logRun);
   const runControl = args.runControl ?? new RunControl();
+  const acquireCommitLock = createAsyncMutex();
+  const withCommitLock = async <T>(operation: () => Promise<T>): Promise<T> => {
+    const release = await acquireCommitLock();
+    try {
+      return await operation();
+    } finally {
+      release();
+    }
+  };
+  const auditAppend = validatedAuditAppend;
+  const serializedAuditAppend = auditAppend
+    ? async (event: Parameters<typeof auditAppend>[0]): Promise<void> =>
+        withCommitLock(() => auditAppend(event))
+    : undefined;
   const initialState = args.initialState ?? createInitialGraphState({ plan: args.plan, prompt: args.prompt, runId: args.runContext.runId });
   let runtimeIndexes = buildRuntimeIndexes(initialState);
+  let linearizedState = initialState;
   const gitRoleCommitsByBranchId = new Map<string, GitRoleCommit>();
   const gitRoleExecutionSucceededByBranchId = new Map<string, boolean>();
   const gitMergeResults: GitMergeResult[] = [];
+  let scheduledBranchCountByRoleId = new Map<string, number>();
+  let schedulerCursor = 0;
+  let activeModelExecutions = 0;
+  let peakModelExecutions = 0;
   const sameStringArray = (left: unknown, right: string[]): boolean => Array.isArray(left)
     && left.length === right.length
     && left.every((item, index) => item === right[index]);
@@ -1489,7 +1628,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
       }
     }
   }
-  const persistGitRoleCommit = async (branchId: string, commit: GitRoleCommit): Promise<WorkspaceRef[]> => {
+  const persistGitRoleCommitUnlocked = async (branchId: string, commit: GitRoleCommit): Promise<WorkspaceRef[]> => {
     gitRoleCommitsByBranchId.set(branchId, commit);
     const hasContentCommit = commit.changedPaths.length > 0;
     await appendEvent(args.runContext, {
@@ -1580,6 +1719,8 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
     }
     return commit.workspaceRefs;
   };
+  const persistGitRoleCommit = async (branchId: string, commit: GitRoleCommit): Promise<WorkspaceRef[]> =>
+    withCommitLock(() => persistGitRoleCommitUnlocked(branchId, commit));
   const persistPreparedGitRoleCheckpoint = async (checkpointArgs: {
     roleId: string;
     branch: BranchRecord;
@@ -1961,16 +2102,20 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
     const node = getExecutionPlanNode(args.plan, roleId);
     const roleNodeTimeoutMs = resolveRoleNodeTimeoutMs(node, args.profilesById);
     graphBuilder.addNode(roleId, async (state: GraphState, config?: LangGraphRunnableConfig) => {
-      const activeBranches = listActiveBranches(state, roleId, runtimeIndexes);
+      const activeBranches = listActiveBranches(state, roleId, buildRuntimeIndexes(state));
       if (activeBranches.length === 0) {
         return {};
       }
 
+      const branchPhaseById = new Map<string, string>();
+      const executeBranchOnce = async (branch: BranchRecord): Promise<GraphUpdate> => {
+      branchPhaseById.set(branch.branchId, "dispatch");
+      let branchRuntimeIndexes = buildRuntimeIndexes(state);
+
       let workingState = state;
       let combinedUpdate: GraphUpdate = {};
 
-      // One branch per node attempt keeps LangGraph's timeout scoped to one role execution.
-      const branch = activeBranches[0];
+      // The default batch contains one branch; explicit maxInFlight enables bounded fan-out.
       let joinMerge: GitMergeResult | undefined;
       if (args.gitCollaboration?.collaboration && node.joinMode) {
         const sourceCommitEntries = node.joinSources.flatMap((sourceRoleId) => Object.values(workingState.branchRecords)
@@ -2021,12 +2166,37 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
         }
       }
       const retryPolicy = args.plan.semanticIR?.retryByRoleId?.[roleId];
+      const executeRoleNodeWithConcurrency = async (
+        input: Parameters<typeof executeRoleNode>[0]
+      ): Promise<Awaited<ReturnType<typeof executeRoleNode>>> => {
+        const backendKey = node.binding.kind === "model" ? node.binding.backend : "agent";
+        let backendSemaphore = PROCESS_BACKEND_SEMAPHORES.get(backendKey);
+        if (!backendSemaphore) {
+          backendSemaphore = createAsyncSemaphore(16);
+          PROCESS_BACKEND_SEMAPHORES.set(backendKey, backendSemaphore);
+        }
+        const releaseGlobal = await PROCESS_EXECUTION_SEMAPHORE.acquire(input.signal);
+        let releaseBackend: (() => void) | undefined;
+        try {
+          releaseBackend = await backendSemaphore.acquire(input.signal);
+          activeModelExecutions += 1;
+          peakModelExecutions = Math.max(peakModelExecutions, activeModelExecutions);
+          return await executeRoleNode(input);
+        } finally {
+          if (releaseBackend) {
+            activeModelExecutions -= 1;
+            releaseBackend();
+          }
+          releaseGlobal();
+        }
+      };
       if (args.gitCollaboration) {
         // A branch that reaches execution is required to succeed before promotion. This
         // prevents an empty commit map from making `every(Boolean)` vacuously true.
         gitRoleExecutionSucceededByBranchId.set(branch.branchId, false);
       }
-      let result = await executeRoleNode({
+      branchPhaseById.set(branch.branchId, "model_execution");
+      let result = await executeRoleNodeWithConcurrency({
           roleId, node, plan: args.plan, state: workingState, branch,
           attempt: 1,
           maxAttempts: retryPolicy?.maxAttempts ?? 1,
@@ -2034,7 +2204,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
           rolePackagesByRoleId: args.rolePackagesByRoleId, contractPlan: args.contractPlan,
           compilerSnapshot: args.compilerSnapshot, runContext: args.runContext, executor: args.executor,
           userProfile: args.userProfile, workdir: args.workdir, commandBaseDir: args.commandBaseDir,
-          logger, signal: config?.signal, auditAppend: validatedAuditAppend,
+          logger, signal: config?.signal, auditAppend: serializedAuditAppend,
           dryRunScenario: args.dryRunScenario,
           ...(args.gitCollaboration && !joinMerge ? {
             prepareExecutionWorkspace: async (execution) => {
@@ -2095,9 +2265,10 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
       const priorAttemptExecutionIds: string[] = [];
       for (let attempt = 2; result.status === "failed" && retryPolicy && result.failure.retryable && attempt <= retryPolicy.maxAttempts; attempt += 1) {
         if (config?.signal?.aborted || runControl.drainRequested || result.failure.errorCode === "RUN_CANCELLED") break;
+        const retryFailure = result.failure;
         const delayMs = retryPolicy.backoff === "exponential" ? 25 * 2 ** (attempt - 2) : 25;
         await new Promise((resolve) => setTimeout(resolve, delayMs));
-        await appendEvent(args.runContext, {
+        await withCommitLock(() => appendEvent(args.runContext, {
           type: "role_retry_scheduled",
           at: new Date().toISOString(),
           roleId,
@@ -2107,11 +2278,11 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
           loopIteration: branch.loopIteration,
           attempt,
           maxAttempts: retryPolicy.maxAttempts,
-          errorCode: result.failure.errorCode,
+          errorCode: retryFailure.errorCode,
           backoffMs: delayMs
-        });
+        }));
         priorAttemptExecutionIds.push(result.executionId);
-        result = await executeRoleNode({
+        result = await executeRoleNodeWithConcurrency({
           roleId, node, plan: args.plan, state: workingState, branch,
           attempt,
           maxAttempts: retryPolicy.maxAttempts,
@@ -2119,7 +2290,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
           rolePackagesByRoleId: args.rolePackagesByRoleId, contractPlan: args.contractPlan,
           compilerSnapshot: args.compilerSnapshot, runContext: args.runContext, executor: args.executor,
           userProfile: args.userProfile, workdir: args.workdir, commandBaseDir: args.commandBaseDir,
-          logger, signal: config?.signal, auditAppend: validatedAuditAppend,
+          logger, signal: config?.signal, auditAppend: serializedAuditAppend,
           dryRunScenario: args.dryRunScenario,
           ...(joinMerge ? {
             prepareExecutionWorkspace: async (execution) => {
@@ -2204,6 +2375,24 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
         }
       }
 
+      const releaseCommitLock = await acquireCommitLock();
+      try {
+        branchPhaseById.set(branch.branchId, "pre_commit");
+        // Parallel role nodes execute against the same LangGraph value snapshot. Refresh the
+        // durable linearization point before planning this branch's transition so a completed
+        // sibling cannot be silently overwritten by a stale state update.
+        if (args.runtimeServices) {
+          const durable = await args.runtimeServices.stateStore.load(args.runContext.runId);
+          if (durable && durable.state.stateVersion >= workingState.stateVersion) {
+            workingState = durable.state;
+            branchRuntimeIndexes = buildRuntimeIndexes(workingState);
+          }
+        } else if (linearizedState.stateVersion >= workingState.stateVersion) {
+          workingState = linearizedState;
+          branchRuntimeIndexes = buildRuntimeIndexes(workingState);
+        }
+        const commitSequence = workingState.nextCommitSequence ?? 1;
+
       const businessState = applySemanticBusinessState({
         state: workingState,
         plan: args.plan,
@@ -2244,11 +2433,16 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
         },
         logger,
         errorFlowRoutingEnabled: args.errorFlowRoutingEnabled,
-        indexes: runtimeIndexes
+        indexes: branchRuntimeIndexes,
+        arrivalSequence: commitSequence
       });
       if (businessState) {
         transitionPlan.update = { ...transitionPlan.update, businessState };
       }
+      transitionPlan.update = {
+        ...transitionPlan.update,
+        nextCommitSequence: commitSequence + 1
+      };
       // Review requests are created from the pre-transition snapshot. Bind them to the version
       // produced by this checkpoint so a subsequent resume validates against the durable state.
       if (transitionPlan.reviewRequests?.length && transitionPlan.update.pendingReviewsById) {
@@ -2298,7 +2492,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
         checkpointSequence: checkpoint.checkpointSequence
       });
       for (const event of transitionPlan.events) {
-        await appendEvent(args.runContext, event);
+        await appendEvent(args.runContext, { ...event, commitSequence });
       }
       await ensureLoopBudgetReviewEvents({ context: args.runContext, state: workingState });
       if (transitionPlan.update.resultCommit?.status === "committed") {
@@ -2315,6 +2509,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
             update: { ...checkpoint.update, lastCheckpointSequence: checkpoint.checkpointSequence }
           })
         : undefined;
+      branchPhaseById.set(branch.branchId, "state_committed");
       const effectiveUpdate: GraphUpdate = stateCommit
         ? {
             ...checkpoint.update,
@@ -2322,8 +2517,20 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
             lastEventId: eventId
           }
         : checkpoint.update;
+      await appendEvent(args.runContext, {
+        type: "branch_commit_linearized",
+        eventId: `branch-commit:${args.runContext.runId}:${branch.branchId}:${result.executionId}:${commitSequence}`,
+        at: new Date().toISOString(),
+        runId: args.runContext.runId,
+        roleId,
+        branchId: branch.branchId,
+        executionId: result.executionId,
+        commitSequence,
+        recoveryState: "committed"
+      });
       workingState = stateCommit?.snapshot.state ?? applyGraphUpdate(workingState, effectiveUpdate);
-      runtimeIndexes = applyGraphUpdateToIndexes(runtimeIndexes, effectiveUpdate);
+      linearizedState = workingState;
+      branchRuntimeIndexes = applyGraphUpdateToIndexes(branchRuntimeIndexes, effectiveUpdate);
       combinedUpdate = mergeGraphUpdates(combinedUpdate, effectiveUpdate);
 
       for (const activated of Object.values(effectiveUpdate.branchRecords ?? {})) {
@@ -2396,7 +2603,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
         if (stopRequest) {
           const stopUpdate: GraphUpdate = { status: "stopping" };
           workingState = applyGraphUpdate(workingState, stopUpdate);
-          runtimeIndexes = applyGraphUpdateToIndexes(runtimeIndexes, stopUpdate);
+          branchRuntimeIndexes = applyGraphUpdateToIndexes(branchRuntimeIndexes, stopUpdate);
           combinedUpdate = mergeGraphUpdates(combinedUpdate, stopUpdate);
           await appendEvent(args.runContext, {
             type: "run_stopping",
@@ -2409,6 +2616,82 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
       }
 
       return combinedUpdate;
+      } finally {
+        linearizedState = workingState;
+        runtimeIndexes = branchRuntimeIndexes;
+        releaseCommitLock();
+      }
+      };
+
+      const executeBranch = async (branch: BranchRecord): Promise<GraphUpdate> => {
+        try {
+          const update = await executeBranchOnce(branch);
+          branchPhaseById.delete(branch.branchId);
+          return update;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          const cancelled = config?.signal?.aborted
+            || runControl.drainRequested
+            || (error instanceof Error && (error.name === "AbortError" || /RUN_CANCELLED|GRAPH_DRAINED/.test(error.message)));
+          if (cancelled) {
+            await withCommitLock(() => appendEvent(args.runContext, {
+              type: "branch_execution_cancelled",
+              eventId: `branch-cancelled:${args.runContext.runId}:${branch.branchId}:${Date.now()}`,
+              at: new Date().toISOString(),
+              runId: args.runContext.runId,
+              roleId,
+              branchId: branch.branchId,
+              lineageId: branch.lineageId,
+              loopIteration: branch.loopIteration,
+              executionPhase: branchPhaseById.get(branch.branchId) ?? "dispatch",
+              recoveryState: "cancelled",
+              message
+            })).catch(() => undefined);
+            throw error;
+          }
+          const executionPhase = branchPhaseById.get(branch.branchId) ?? "unknown";
+          const recoveryState = executionPhase === "state_committed"
+            ? "committed_needs_projection"
+            : executionPhase === "pre_commit"
+              ? "execution_complete_uncommitted"
+              : "uncommitted";
+          await withCommitLock(() => appendEvent(args.runContext, {
+            type: "branch_execution_infrastructure_failed",
+            eventId: `branch-infrastructure-failed:${args.runContext.runId}:${branch.branchId}:${Date.now()}`,
+            at: new Date().toISOString(),
+            runId: args.runContext.runId,
+            roleId,
+            branchId: branch.branchId,
+            lineageId: branch.lineageId,
+            loopIteration: branch.loopIteration,
+            errorCategory: "infrastructure",
+            executionPhase,
+            recoveryState,
+            message
+          })).catch(() => undefined);
+          throw Object.assign(new Error(`BRANCH_EXECUTION_INFRASTRUCTURE_FAILED: ${roleId}/${branch.branchId}: ${message}`), {
+            cause: error,
+            roleId,
+            branchId: branch.branchId
+          });
+        }
+      };
+
+      const batchLimit = scheduledBranchCountByRoleId.get(roleId) ?? maxInFlight;
+      const batch = activeBranches.slice(0, Math.max(1, batchLimit));
+      const outcomes = await runWorkerPool(batch, Math.min(batchLimit, maxInFlight), (branch) => executeBranch(branch));
+      const updates: GraphUpdate[] = [];
+      const failures: unknown[] = [];
+      for (const outcome of outcomes) {
+        if (outcome.status === "fulfilled") updates.push(outcome.value);
+        else failures.push(outcome.reason);
+      }
+      if (failures.length > 0) {
+        throw failures.length === 1
+          ? failures[0]
+          : new AggregateError(failures, `Role "${roleId}" had ${failures.length} failed branch executions`);
+      }
+      return updates.reduce((merged, update) => mergeGraphUpdates(merged, update), {} as GraphUpdate);
     }, roleNodeTimeoutMs ? { timeout: roleNodeTimeoutMs } : undefined);
     graphBuilder.addEdge(roleId, SCHEDULER_NODE_ID);
   }
@@ -2417,18 +2700,40 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
   // Invariant: the scheduler can only move to END when no active roles remain so that every
   // transition is explicitly drained before termination.
   graphBuilder.addConditionalEdges(SCHEDULER_NODE_ID, (state: GraphState) => {
-    if (state.status !== "running") {
+    if (state.status !== "running" || runControl.drainRequested) {
       return END;
     }
     const activeRoles = getActiveRoleIds(state, runtimeIndexes);
     if (activeRoles.length === 0) {
       return END;
     }
-    return activeRoles[0];
+    const start = schedulerCursor % activeRoles.length;
+    const rotatedRoles = activeRoles.slice(start).concat(activeRoles.slice(0, start));
+    schedulerCursor = (start + Math.min(maxInFlight, activeRoles.length)) % activeRoles.length;
+    if (maxInFlight === 1) return rotatedRoles[0];
+    // LangGraph executes multiple destinations from one conditional edge concurrently. The
+    // slice is the bounded dispatcher: later active roles remain in the frontier for the next
+    // scheduler turn after this batch commits.
+    const selectedRoles = rotatedRoles.slice(0, maxInFlight);
+    scheduledBranchCountByRoleId = new Map(
+      selectedRoles.map((selectedRoleId) => [selectedRoleId, selectedRoles.length === 1 ? maxInFlight : 1])
+    );
+    return selectedRoles;
   });
 
   const graph = graphBuilder.compile();
   let finalState = args.initialState ?? createInitialGraphState({ plan: args.plan, prompt: args.prompt, runId: args.runContext.runId });
+  const refreshAuthoritativeState = async (): Promise<boolean> => {
+    const durable = await args.runtimeServices?.stateStore.load(args.runContext.runId);
+    if (durable && durable.state.stateVersion >= finalState.stateVersion) {
+      const changed = durable.state.stateVersion !== finalState.stateVersion
+        || durable.state.lastEventId !== finalState.lastEventId;
+      finalState = durable.state;
+      runtimeIndexes = buildRuntimeIndexes(finalState);
+      return changed;
+    }
+    return false;
+  };
   if (args.initialState) {
     // Reliability: restore the exact state frontier by replaying checkpoint WAL first,
     // then reconciling any committed role outcomes that crashed before checkpoint emission.
@@ -2519,6 +2824,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
     for await (const chunk of stream) {
       finalState = chunk;
       await persistProjectedState({ state: finalState, plan: args.plan, runContext: args.runContext });
+      await refreshAuthoritativeState();
       if (finalState.status === "stopping" && !runControl.drainRequested) {
         runControl.requestDrain(finalState.error || "stop requested");
       }
@@ -2557,6 +2863,14 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
     } else {
       throw error;
     }
+  }
+
+  // LangGraph may merge a stale in-memory batch result after branch commits have already been
+  // linearized. The durable state store is authoritative for every subsequent decision and the
+  // terminal projection.
+  const refreshedBeforeTerminalProjection = await refreshAuthoritativeState();
+  if (refreshedBeforeTerminalProjection) {
+    await persistProjectedState({ state: finalState, plan: args.plan, runContext: args.runContext });
   }
 
   const hasSkippedJoinSource = Object.values(finalState.joinSourceOutcomesByScope ?? {})
@@ -2914,6 +3228,17 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
       triggerThreshold: args.autoCleanupRetention.executionDirThreshold
     });
   }
+
+  await appendEvent(args.runContext, {
+    type: "branch_dispatch_summary",
+    eventId: `branch_dispatch_summary:${args.runContext.runId}`,
+    at: new Date().toISOString(),
+    runId: args.runContext.runId,
+    configuredMaxInFlight: maxInFlight,
+    peakModelExecutions: peakModelExecutions,
+    physicalConcurrencyObserved: peakModelExecutions > 1
+  });
+  await flushBufferedRunArtifacts(args.runContext);
 
   logger.runEnd({
     status:

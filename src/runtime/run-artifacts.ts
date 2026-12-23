@@ -695,7 +695,11 @@ async function restoreCheckpointSequence(checkpointsDir: string): Promise<number
 }
 
 function buildExecutionId(executionIndex: number, startedAt: string): string {
-  return `${String(executionIndex).padStart(4, "0")}-${startedAt.replace(/[:.]/g, "-")}`;
+  // The per-role sequence and timestamp were sufficient for serial execution, but two roles
+  // can allocate their first execution in the same millisecond once bounded fan-out is enabled.
+  // Keep the readable prefix while adding entropy so prompt call IDs and artifact paths remain
+  // globally unique within a run.
+  return `${String(executionIndex).padStart(4, "0")}-${startedAt.replace(/[:.]/g, "-")}-${randomUUID().slice(0, 12)}`;
 }
 
 function buildCheckpointFileName(sequence: number, executionId: string): string {

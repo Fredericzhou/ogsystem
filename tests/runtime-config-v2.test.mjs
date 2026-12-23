@@ -22,3 +22,23 @@ test("V2 runtime config rejects removed runtime error-flow roots", () => {
     /\$\.runtime: unknown field/
   );
 });
+
+test("runtime execution concurrency defaults to one and accepts a positive maxInFlight", () => {
+  const defaultConfig = validateRuntimeConfig(baseConfig, "/tmp/runtime.json");
+  assert.equal(defaultConfig.execution.maxInFlight, 1);
+
+  const configured = validateRuntimeConfig({
+    ...baseConfig,
+    execution: { maxInFlight: 3 }
+  }, "/tmp/runtime.json");
+  assert.equal(configured.execution.maxInFlight, 3);
+});
+
+test("runtime execution concurrency rejects invalid maxInFlight values", () => {
+  for (const maxInFlight of [0, -1, 1.5, "2", null, 65]) {
+    assert.throws(
+      () => validateRuntimeConfig({ ...baseConfig, execution: { maxInFlight } }, "/tmp/runtime.json"),
+      /maxInFlight.*(integer|at most)/
+    );
+  }
+});
