@@ -429,6 +429,10 @@ export type RuntimeToolEnvironmentConfig = {
   envAllowlist: string[];
 };
 
+export type RuntimeExecutionConfig = {
+  maxInFlight: number;
+};
+
 export type RuntimeConfig = {
   configVersion: "2";
   executor: "opencode";
@@ -439,6 +443,7 @@ export type RuntimeConfig = {
   retention?: RuntimeRetentionConfig;
   redaction?: RuntimeRedactionConfig;
   tools: RuntimeToolEnvironmentConfig;
+  execution: RuntimeExecutionConfig;
   opencode?: {
     baseArgs?: string[];
   };
@@ -900,6 +905,8 @@ export type GraphState = {
   finalRoleIds: string[];
   lastExecutedRoleId: string;
   nextBranchSequence: number;
+  /** Monotonic commit boundary sequence used for deterministic arrival ordering. */
+  nextCommitSequence: number;
   lastCheckpointSequence: number;
 };
 
@@ -915,7 +922,7 @@ export type JoinScopeState = {
   readySourceRoleIds: string[];
   missingSourceRoleIds: string[];
   sourceStatusByRoleId?: Record<string, "pending" | "arrived" | "skipped" | "failed">;
-  sourceArrivalByRoleId?: Record<string, { branchId: string; arrivedAt: string }>;
+  sourceArrivalByRoleId?: Record<string, { branchId: string; arrivedAt: string; arrivalSequence?: number }>;
   startedAt: string;
   timeoutSeconds: number;
   status: "waiting" | "activated" | "timed_out" | "failed";

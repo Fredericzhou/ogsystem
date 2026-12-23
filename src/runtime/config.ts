@@ -14,6 +14,9 @@ import type {
   UserProfile
 } from "./types.js";
 
+/** Platform safety ceiling for per-run branch dispatch. */
+export const MAX_RUNTIME_MAX_IN_FLIGHT = 64;
+
 type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export class ConfigValidationError extends Error {
@@ -284,6 +287,7 @@ export function validateRuntimeConfig(value: unknown, filePath: string): Runtime
       "retention",
       "redaction",
       "tools",
+      "execution",
       "opencode"
     ],
     filePath,
@@ -419,6 +423,22 @@ export function validateRuntimeConfig(value: unknown, filePath: string): Runtime
     enabled: expectOptionalBoolean(redactionRecord?.enabled, filePath, "$.redaction.enabled") ?? true
   };
 
+  const executionRecord =
+    record.execution === undefined
+      ? undefined
+      : expectRecord(record.execution, filePath, "$.execution");
+  if (executionRecord) {
+    expectNoExtraKeys(executionRecord, ["maxInFlight"], filePath, "$.execution");
+  }
+  const maxInFlight = expectOptionalPositiveInteger(
+    executionRecord?.maxInFlight,
+    filePath,
+    "$.execution.maxInFlight"
+  ) ?? 1;
+  if (maxInFlight > MAX_RUNTIME_MAX_IN_FLIGHT) {
+    fail(filePath, "$.execution.maxInFlight", `must be at most ${MAX_RUNTIME_MAX_IN_FLIGHT}`);
+  }
+
   return {
     configVersion: "2",
     executor: "opencode",
@@ -442,6 +462,7 @@ export function validateRuntimeConfig(value: unknown, filePath: string): Runtime
       environmentPolicy: (environmentPolicy as "inherit" | "minimal" | undefined) ?? "inherit",
       envAllowlist
     },
+    execution: { maxInFlight },
     opencode: { baseArgs }
   };
 }

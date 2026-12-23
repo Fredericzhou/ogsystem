@@ -378,6 +378,7 @@ export function createInitialGraphState(args: {
     finalRoleIds: [],
     lastExecutedRoleId: "",
     nextBranchSequence: selectedEntryRoleIds.length + 1,
+    nextCommitSequence: 1,
     lastCheckpointSequence: 0
   };
 }

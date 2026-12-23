@@ -76,6 +76,7 @@ type JoinTransitionEvent = {
     status: "pending" | "arrived" | "skipped" | "failed";
     branchId?: string;
     arrivedAt?: string;
+    arrivalSequence?: number;
   }>;
   arrivedFromRoleId: string;
   arrivedFromBranchId: string;
@@ -237,6 +238,7 @@ export type TransitionPlannerInput = {
   logger: RunConsoleLogger;
   errorFlowRoutingEnabled: boolean;
   indexes?: RuntimeIndexes;
+  arrivalSequence?: number;
 };
 
 export type ReviewDecisionTransitionInput = {
@@ -1220,8 +1222,8 @@ function buildApprovedHumanReviewTransition(args: {
                 [args.review.branchId]: args.review.draftResult
               }
             },
-            currentResult: args.review.draftResult,
-            indexes: args.indexes
+             currentResult: args.review.draftResult,
+             indexes: args.indexes
           })
         });
         continue;
@@ -1579,7 +1581,8 @@ function buildLoopBudgetDecisionTransition(args: ReviewDecisionTransitionInput):
     terminalOutput: args.review.draftResult.content ?? "",
     loopBudgetFailureMode: "fail_run",
     allowOrphanedJoinFailure: false,
-    indexes: args.indexes
+       indexes: args.indexes,
+       arrivalSequence: args.state.nextCommitSequence
   });
   if (!transition) throw new Error(`[GRAPH_LOOP_BUDGET_TRANSITION_ABORTED] Could not activate ${targetRoleId}`);
   const authorizationKey = buildLoopScopeKey(args.review.lineageId, loopBudget.loopId);
@@ -1950,7 +1953,7 @@ function buildJoinSourceOutcomeUpdates(args: {
 function mergeJoinScopeOutcomeUpdates(args: {
   state: GraphState;
   updates: NonNullable<GraphState["joinSourceOutcomesByScope"]>;
-  sourceArrival?: { roleId: string; branchId: string; arrivedAt: string };
+  sourceArrival?: { roleId: string; branchId: string; arrivedAt: string; arrivalSequence?: number };
 }): NonNullable<GraphState["joinScopes"]> {
   const updates: NonNullable<GraphState["joinScopes"]> = {};
   for (const [scopeKey, outcomes] of Object.entries(args.updates)) {
@@ -1964,7 +1967,8 @@ function mergeJoinScopeOutcomeUpdates(args: {
     if (args.sourceArrival && outcomes[args.sourceArrival.roleId] === "arrived" && !sourceArrivalByRoleId[args.sourceArrival.roleId]) {
       sourceArrivalByRoleId[args.sourceArrival.roleId] = {
         branchId: args.sourceArrival.branchId,
-        arrivedAt: args.sourceArrival.arrivedAt
+        arrivedAt: args.sourceArrival.arrivedAt,
+        ...(args.sourceArrival.arrivalSequence === undefined ? {} : { arrivalSequence: args.sourceArrival.arrivalSequence })
       };
     }
     const readySourceRoleIds = scope.expectedSourceRoleIds.filter((roleId) => sourceStatusByRoleId[roleId] === "arrived");
@@ -1986,14 +1990,16 @@ function buildJoinSourceSnapshot(args: {
   currentRoleId: string;
   currentBranchId: string;
   currentArrivalAt: string;
+  currentArrivalSequence?: number;
 }): NonNullable<JoinTransitionEvent["sourceSnapshot"]> {
   return args.node.joinSources.map((roleId) => {
     const arrival = args.sourceArrivalByRoleId?.[roleId]
-      ?? (roleId === args.currentRoleId ? { branchId: args.currentBranchId, arrivedAt: args.currentArrivalAt } : undefined);
+      ?? (roleId === args.currentRoleId ? { branchId: args.currentBranchId, arrivedAt: args.currentArrivalAt, arrivalSequence: args.currentArrivalSequence } : undefined);
     return {
       roleId,
       status: args.readiness.sourceStatusByRoleId[roleId] ?? "pending",
       ...(arrival ? { branchId: arrival.branchId, arrivedAt: arrival.arrivedAt } : {})
+      , ...(arrival?.arrivalSequence === undefined ? {} : { arrivalSequence: arrival.arrivalSequence })
     };
   });
 }
@@ -2018,6 +2024,7 @@ function buildRoutedTransitionPlan(args: {
   budgetAuthorizationRollbackKeys?: string[];
   allowOrphanedJoinFailure: boolean;
   indexes?: RuntimeIndexes;
+  arrivalSequence?: number;
 }): TransitionPlan | undefined {
   const branchUpdates: Record<string, BranchRecord> = {
     [args.currentBranch.branchId]: completeBranch(args.currentBranch)
@@ -2043,7 +2050,7 @@ function buildRoutedTransitionPlan(args: {
   Object.assign(joinScopeUpdates, mergeJoinScopeOutcomeUpdates({
     state: args.state,
     updates: joinSourceOutcomeUpdates,
-    sourceArrival: { roleId: args.roleId, branchId: args.currentBranch.branchId, arrivedAt: sourceArrivalAt }
+    sourceArrival: { roleId: args.roleId, branchId: args.currentBranch.branchId, arrivedAt: sourceArrivalAt, arrivalSequence: args.arrivalSequence }
   }));
   let nextBranchSequence = args.state.nextBranchSequence;
   let finalStatus: GraphRunStatus = "running";
@@ -2218,7 +2225,7 @@ function buildRoutedTransitionPlan(args: {
           sourceArrivalByRoleId: {
             ...(existingScope?.sourceArrivalByRoleId ?? {}),
             ...(readiness.completedSourceRoleIds.includes(args.roleId)
-              ? { [args.roleId]: { branchId: args.currentBranch.branchId, arrivedAt: sourceArrivalAt } }
+              ? { [args.roleId]: { branchId: args.currentBranch.branchId, arrivedAt: sourceArrivalAt, arrivalSequence: args.arrivalSequence } }
               : {})
           },
           startedAt: existingScope?.startedAt ?? now, timeoutSeconds: joinSpec?.timeoutSeconds ?? 3600,
@@ -2296,7 +2303,7 @@ function buildRoutedTransitionPlan(args: {
           sourceArrivalByRoleId: {
             ...(joinScopeUpdates[scopeKey]?.sourceArrivalByRoleId ?? existingScope?.sourceArrivalByRoleId ?? {}),
             ...(readiness.completedSourceRoleIds.includes(args.roleId) && !existingScope?.sourceArrivalByRoleId?.[args.roleId]
-              ? { [args.roleId]: { branchId: args.currentBranch.branchId, arrivedAt: sourceArrivalAt } }
+              ? { [args.roleId]: { branchId: args.currentBranch.branchId, arrivedAt: sourceArrivalAt, arrivalSequence: args.arrivalSequence } }
               : {})
           },
           status: "activated",
@@ -2323,7 +2330,8 @@ function buildRoutedTransitionPlan(args: {
             sourceArrivalByRoleId: joinScopeUpdates[scopeKey]?.sourceArrivalByRoleId ?? existingScope?.sourceArrivalByRoleId,
             currentRoleId: args.roleId,
             currentBranchId: args.currentBranch.branchId,
-            currentArrivalAt: sourceArrivalAt
+            currentArrivalAt: sourceArrivalAt,
+            currentArrivalSequence: args.arrivalSequence
           }),
           arrivedFromRoleId: args.roleId,
           arrivedFromBranchId: args.currentBranch.branchId,
@@ -2348,7 +2356,8 @@ function buildRoutedTransitionPlan(args: {
           sourceArrivalByRoleId: joinScopeUpdates[scopeKey]?.sourceArrivalByRoleId ?? existingScope?.sourceArrivalByRoleId,
           currentRoleId: args.roleId,
           currentBranchId: args.currentBranch.branchId,
-          currentArrivalAt: sourceArrivalAt
+            currentArrivalAt: sourceArrivalAt,
+            currentArrivalSequence: args.arrivalSequence
         }),
         arrivedFromRoleId: args.roleId,
         arrivedFromBranchId: args.currentBranch.branchId,
@@ -2567,7 +2576,8 @@ export function planTransition(args: TransitionPlannerInput): TransitionPlan {
             ? { budgetAuthorizationRollbackKeys: args.outcome.branch.consumedLoopBudgetKeys }
             : {}),
           allowOrphanedJoinFailure: false,
-          indexes: args.indexes
+          indexes: args.indexes,
+          arrivalSequence: args.arrivalSequence
         });
         if (handledTransition) {
           return handledTransition;
@@ -2789,7 +2799,8 @@ export function planTransition(args: TransitionPlannerInput): TransitionPlan {
       // A branch termination records a skipped source before its siblings finish. Once the
       // graph drains, the same orphan check must apply even without transition-mode contracts.
       allowOrphanedJoinFailure: args.contractPlan?.handoffMode === "transition" || hasSkippedJoinSource,
-      indexes: args.indexes
+       indexes: args.indexes,
+       arrivalSequence: args.arrivalSequence
     }) ?? buildContractValidationFailureTransition({
       roleId: args.outcome.roleId,
       branch: args.outcome.branch,

@@ -340,6 +340,9 @@ function createDefaultRuntimeConfig(): Record<string, unknown> {
       environmentPolicy: "inherit",
       envAllowlist: []
     },
+    execution: {
+      maxInFlight: 1
+    },
     opencode: {
       baseArgs: ["run"]
     }

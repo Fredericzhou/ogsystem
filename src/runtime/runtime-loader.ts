@@ -39,6 +39,9 @@ export async function loadRuntimeConfig(
       environmentPolicy: "inherit",
       envAllowlist: []
     },
+    execution: {
+      maxInFlight: 1
+    },
     opencode: {
       baseArgs: ["run"]
     },
@@ -101,6 +104,18 @@ export async function loadRuntimeConfig(
         overlayRecord.tools &&
         !Array.isArray(overlayRecord.tools)
           ? (overlayRecord.tools as Record<string, unknown>)
+          : {})
+      },
+      execution: {
+        ...(typeof merged.execution === "object" &&
+        merged.execution &&
+        !Array.isArray(merged.execution)
+          ? (merged.execution as Record<string, unknown>)
+          : {}),
+        ...(typeof overlayRecord.execution === "object" &&
+        overlayRecord.execution &&
+        !Array.isArray(overlayRecord.execution)
+          ? (overlayRecord.execution as Record<string, unknown>)
           : {})
       },
       opencode: {
