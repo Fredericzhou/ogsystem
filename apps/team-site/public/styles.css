@@ -722,6 +722,8 @@ html[data-product-mode="professional"] .studio-decision-auto-id { display: none;
   height: 32px;
   justify-content: center;
   width: 32px;
+  object-fit: cover;
+  overflow: hidden;
 }
 .role-avatar-badge {
   align-items: center;

@@ -3111,7 +3111,10 @@ function renderRoleAvatarWithBadge(roleId, authoring = {}, explicitBackend = "",
     ? `<span class="role-avatar-badge" title="${esc(backend)}">${renderBackendIcon(backend, { size: badgeSize })}</span>`
     : "";
   const focusAttrs = options.focusable ? ` data-focus-role="${esc(roleId)}" role="button" tabindex="0" aria-label="${esc(state.locale === "en" ? `Focus ${name} in graph` : `在图谱中定位${name}`)}"` : "";
-  return `<div class="team-debug-avatar-wrap"${focusAttrs} style="--role-accent:${esc(color.accent)};--role-fill:${esc(color.fill)}"><span class="team-debug-avatar" aria-label="${esc(name)}">${esc(monogram)}</span>${badgeMarkup}</div>`;
+  const teamKey = authoring?.system?.systemId || "ogs";
+  const avatarSet = authoring?.system?.avatarSet || "";
+  const avatarSrc = studioRoleAvatarDataUri(teamKey, roleId || "system", 0, avatarSet);
+  return `<div class="team-debug-avatar-wrap"${focusAttrs} style="--role-accent:${esc(color.accent)};--role-fill:${esc(color.fill)}"><img class="team-debug-avatar" src="${esc(avatarSrc)}" alt="${esc(name)}" aria-label="${esc(name)}">${badgeMarkup}</div>`;
 }
 
 function studioRoleTopology(authoring = {}, roleId = "") {
