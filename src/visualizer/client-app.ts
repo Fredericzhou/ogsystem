@@ -154,6 +154,7 @@ import { getDictionary, type Dictionary, type Locale } from "./i18n/index.js";
 import { applyCanvasLayoutPatchToAuthoring } from "./client-studio-authoring.js";
 import { createClientApi } from "./client-api.js";
 import { roleColorForId } from "./role-color.js";
+import { studioRoleAvatarDataUri, studioRoleAvatarSvg } from "./studio-client/studio-role-avatar.js";
 
 export {
   buildRouteSearch,
@@ -198,6 +199,9 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
     const INITIAL_LOCALE = ${JSON.stringify(locale)};
     const I18N_MESSAGES = ${JSON.stringify(messagesByLocale)};
     const roleColorForId = ${roleColorForId.toString()};
+    const AVATAR_SET_IDS = ["adventurer", "bottts", "fun-emoji", "notionists"];
+    const studioRoleAvatarSvg = ${studioRoleAvatarSvg.toString()};
+    const studioRoleAvatarDataUri = ${studioRoleAvatarDataUri.toString()};
     const I18N_STORAGE_KEY = "ogs.visualizer.lang";
     const VISUALIZER_THEME_STORAGE_KEY = "ogs.visualizer.theme";
     const STUDIO_INSPECTOR_WIDTH_STORAGE_KEY = "ogs.visualizer.studio.inspectorWidth";
@@ -5235,7 +5239,13 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
     }
 
     function renderStudioChatPanel() {
-      return renderStudioChatPanelHtml({ state, t, escapeText });
+      return renderStudioChatPanelHtml({
+        state,
+        t,
+        escapeText,
+        roleAvatarDataUri: studioRoleAvatarDataUri,
+        avatarSet: state.studioBridge?.authoring?.system?.avatarSet || ""
+      });
     }
 
     function patchStudioChatPanel() {
@@ -5541,6 +5551,11 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
             setFlash("error", t("run.inputRequired", undefined, "Run input is required."));
             return false;
           }
+          if (state.workbenchSource !== state.workbenchDiskSource || state.studioAuthoringDraftStatus === "stale") {
+            setFlash("info", t("studio.debugSaveBeforeRun", undefined, "Save the unsaved graph changes with the graph toolbar Save button before debugging."));
+            renderWorkbench();
+            return false;
+          }
           const ready = await prepareWorkbenchForDryRunSurface();
           if (!ready) {
             return false;
@@ -5560,6 +5575,11 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
           return true;
         },
         onFocusDebugInput: async () => {
+          if (state.workbenchSource !== state.workbenchDiskSource || state.studioAuthoringDraftStatus === "stale") {
+            setFlash("info", t("studio.debugSaveBeforeRun", undefined, "Save the unsaved graph changes with the graph toolbar Save button before debugging."));
+            renderWorkbench();
+            return false;
+          }
           const ready = await prepareWorkbenchForDryRunSurface({ focusInput: true });
           return ready === true;
         },
@@ -6416,7 +6436,10 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
           escapeText,
           statusClass,
           displayUiToken,
-          formatTime
+          formatTime,
+          teamKey: state.studioBridge?.authoring?.system?.systemId || state.graph?.authoring?.system?.systemId || "ogs",
+          roleAvatarDataUri: studioRoleAvatarDataUri,
+          avatarSet: state.studioBridge?.authoring?.system?.avatarSet || state.graph?.authoring?.system?.avatarSet || ""
         });
         return;
       }

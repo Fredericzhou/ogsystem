@@ -115,6 +115,7 @@ export const en = {
   "studio.debugReviewOpenFailed": "Could not open this review: {message}",
   "studio.debugSnapshotUnavailable": "Could not load the latest dry-run details.",
   "studio.debugNoRun": "Start a dry run to see role handoffs, human reviews, and role outputs here.",
+  "studio.debugSaveBeforeRun": "Save the unsaved graph changes with the graph toolbar Save button before debugging.",
   "studio.resultsTab": "Results",
   "studio.topologyOrder": "authoring order",
   "studio.topologyOrderHint": "Cycle bodies take a top-level index and use secondary numbering (e.g. 2.1, 2.2) inside.",

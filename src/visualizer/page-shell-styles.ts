@@ -2279,6 +2279,20 @@ export function renderPageShellStyles(): string {
       background: linear-gradient(90deg, var(--role-fill, transparent), rgba(255, 255, 255, 0.04)), var(--surface-section);
     }
     .studio-role-seat-identity {
+      align-items: center;
+      display: flex;
+      gap: 8px;
+      min-width: 0;
+    }
+    .studio-role-list-avatar {
+      border: 1px solid color-mix(in srgb, var(--role-accent, var(--accent)) 32%, transparent);
+      border-radius: 8px;
+      flex: 0 0 32px;
+      height: 32px;
+      object-fit: cover;
+      width: 32px;
+    }
+    .studio-role-seat-identity > span {
       display: grid;
       gap: 2px;
       min-width: 0;

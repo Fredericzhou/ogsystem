@@ -14,6 +14,7 @@ export function systemDefinitionToDesign(
   const design = createEmptySystemDesign({
     systemId: system.systemId,
     systemVersion: system.systemVersion,
+    avatarSet: system.avatarSet,
     startDispatch: system.startDispatch,
     endJoin: system.endJoin ?? { mode: "all_of" },
     lawGlobalRef: system.lawBinding.globalLawRef
@@ -74,6 +75,7 @@ export function exportDesignToMermaid(design: SystemDesignDocument): string {
     "flowchart TD",
     `%% system.id=${design.system.systemId}`,
     `%% system.version=${design.system.systemVersion}`,
+    ...(design.system.avatarSet ? [`%% avatar.set=${design.system.avatarSet}`] : []),
     `%% law.global=${design.system.lawGlobalRef}`,
   ];
   if (design.system.endJoin?.mode && design.system.endJoin.mode !== "all_of") lines.push(`%% end.join.mode=${design.system.endJoin.mode}`);

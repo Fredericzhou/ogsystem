@@ -1,4 +1,5 @@
 type Translator = (key: string, vars?: Record<string, unknown>, fallback?: string) => string;
+type RoleAvatarDataUri = (teamKey: string, roleId: string, attempt?: number, avatarSet?: string) => string;
 import { roleColorForId } from "./role-color.js";
 
 export function renderLoadingSkeletonHtml(args: {
@@ -389,8 +390,11 @@ export function renderConversationHtml(args: {
   statusClass: (value: string) => string;
   displayUiToken: (value: unknown, t: Translator) => string;
   formatTime: (value: unknown) => string;
+  teamKey?: string;
+  roleAvatarDataUri?: RoleAvatarDataUri;
+  avatarSet?: string;
 }): string {
-  const { projection, t, escapeText, statusClass, displayUiToken, formatTime } = args;
+  const { projection, t, escapeText, statusClass, displayUiToken, formatTime, teamKey = "ogs", roleAvatarDataUri, avatarSet = "" } = args;
   const items = Array.isArray(projection?.items) ? projection.items : [];
   if (!items.length) {
     return '<div class="hint">' + escapeText(t("timeline.conversationEmpty", undefined, "No conversation items captured yet.")) + '</div>';
@@ -449,11 +453,16 @@ export function renderConversationHtml(args: {
       ? '<div class="chat-bubble-content conversation-content">' + escapeText(rawText) + (item.content?.truncated ? "..." : "") + '</div>'
       : "";
 
-    const avatarHtml = isUser
-      ? '<div class="chat-avatar is-user" aria-hidden="true">U</div>'
-      : isSystem
-        ? ''
-        : '<div class="chat-avatar" style="background: ' + (roleColors ? roleColors.accent : "var(--accent)") + ';" aria-hidden="true">' + escapeText(monogram || "A") + '</div>';
+    const avatarSrc = roleAvatarDataUri && !isSystem
+      ? roleAvatarDataUri(teamKey, roleId || (isUser ? "user" : "assistant"), 0, avatarSet)
+      : "";
+    const avatarHtml = isSystem
+      ? ''
+      : avatarSrc
+        ? '<img class="chat-avatar' + (isUser ? ' is-user' : '') + '" src="' + escapeText(avatarSrc) + '" alt="" aria-hidden="true">'
+        : isUser
+          ? '<div class="chat-avatar is-user" aria-hidden="true">U</div>'
+          : '<div class="chat-avatar" style="background: ' + (roleColors ? roleColors.accent : "var(--accent)") + ';" aria-hidden="true">' + escapeText(monogram || "A") + '</div>';
 
     const focusBtnHtml = roleId && !isUser
       ? '<button type="button" class="bubble-focus-btn" data-focus-role-id="' + escapeText(roleId) + '" title="' + escapeText(t("action.focusRole", undefined, "Focus role in graph")) + '">📍</button>'

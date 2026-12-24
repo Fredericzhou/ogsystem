@@ -1939,6 +1939,7 @@ body { min-width: 0; font-size: 15px; }
 .studio-asset-row small { color: var(--muted); font-size: 10px; }
 .studio-role-avatar { align-items: center; background: transparent; border: 0; display: inline-flex !important; flex: 0 0 32px; height: 32px; justify-content: center; position: relative; width: 32px; }
 .studio-role-avatar svg { fill: var(--role-accent); height: 24px; width: 24px; }
+.studio-role-avatar img { border-radius: 8px; height: 32px; object-fit: cover; width: 32px; }
 .studio-role-avatar .role-avatar-badge { bottom: -1px; height: 13px; position: absolute; right: -1px; width: 13px; }
 .studio-flow-contract-icon { align-items: center; background: transparent; border: 0; color: var(--flow-accent, var(--accent)); display: inline-flex !important; flex: 0 0 32px; height: 32px; justify-content: center; position: relative; width: 32px; }
 .studio-flow-contract-icon svg.flow-contract-svg { display: block; fill: var(--flow-accent, currentColor); height: 24px; width: 24px; }

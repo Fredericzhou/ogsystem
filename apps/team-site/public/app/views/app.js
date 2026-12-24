@@ -10,6 +10,7 @@ import { renderSharedResourcePage } from "./shared-resources.js";
 import { renderPlatformRoleSources } from "./platform-role-sources.js";
 import { createFloatingPanelController } from "../components/floating-panel.js";
 import { renderBackendIcon, formatBackendStatusBadge, resolveBackendIconEntry } from "../components/backend-icon.js";
+import { studioRoleAvatarDataUri } from "../components/studio-role-avatar.js";
 import { createStudioTranscriptTools } from "../components/studio-transcript.js";
 import { renderStudioMarkdown } from "../components/markdown-renderer.bundle.js";
 import {
@@ -4455,7 +4456,9 @@ async function renderProjectGraph(projectId, stageId = "project-graph-stage", re
       if (!roleList || !flowList) return;
       const roles = Object.values(authoring.roles || {});
       const flows = Object.values(authoring.flows || {});
-      roleList.innerHTML = `<label class="studio-asset-search"><span class="sr-only">${state.locale === "en" ? "Search roles" : "搜索角色"}</span><input type="search" placeholder="${state.locale === "en" ? "Search roles" : "搜索角色"}"></label>${roles.map((role) => { const color = roleColorForId(role.roleId); const binding = selection.assets?.executionBindings?.roles?.[role.roleId]; const template = binding?.harnessTemplate || role.harnessTemplate || ""; const backend = role.backend || (role.modelRef ? role.modelRef.split("/", 1)[0] : ""); const badge = backend ? `<span class="role-avatar-badge" title="${esc(backend)}">${renderBackendIcon(backend, { size: 10 })}</span>` : ""; return `<button type="button" class="studio-asset-row" data-studio-asset-role="${esc(role.roleId)}" aria-current="${selection.roleId === role.roleId ? "true" : "false"}"><span class="studio-role-avatar" style="--role-accent:${color.accent}" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="7.5" r="3.3"></circle><path d="M4.5 21c.3-4.2 3-6.7 7.5-6.7s7.2 2.5 7.5 6.7z"></path></svg>${badge}</span><span><strong>${esc(studioRoleDisplayName(authoring, role.roleId, state.locale))}</strong><small>${esc(role.roleId)} · ${esc(template || (state.locale === "en" ? "No Harness" : "未绑定 Harness"))}</small></span></button>`; }).join("") || `<p class="empty-note">${state.locale === "en" ? "No roles yet." : "尚无角色。"}</p>`}`;
+      const teamKey = authoring.system?.systemId || "ogs";
+      const avatarSet = authoring.system?.avatarSet || "";
+      roleList.innerHTML = `<label class="studio-asset-search"><span class="sr-only">${state.locale === "en" ? "Search roles" : "搜索角色"}</span><input type="search" placeholder="${state.locale === "en" ? "Search roles" : "搜索角色"}"></label>${roles.map((role) => { const color = roleColorForId(role.roleId); const binding = selection.assets?.executionBindings?.roles?.[role.roleId]; const template = binding?.harnessTemplate || role.harnessTemplate || ""; const backend = role.backend || (role.modelRef ? role.modelRef.split("/", 1)[0] : ""); const badge = backend ? `<span class="role-avatar-badge" title="${esc(backend)}">${renderBackendIcon(backend, { size: 10 })}</span>` : ""; return `<button type="button" class="studio-asset-row" data-studio-asset-role="${esc(role.roleId)}" aria-current="${selection.roleId === role.roleId ? "true" : "false"}"><span class="studio-role-avatar" style="--role-accent:${color.accent}" aria-hidden="true"><img src="${esc(studioRoleAvatarDataUri(teamKey, role.roleId, 0, avatarSet))}" alt="">${badge}</span><span><strong>${esc(studioRoleDisplayName(authoring, role.roleId, state.locale))}</strong><small>${esc(role.roleId)} · ${esc(template || (state.locale === "en" ? "No Harness" : "未绑定 Harness"))}</small></span></button>`; }).join("") || `<p class="empty-note">${state.locale === "en" ? "No roles yet." : "尚无角色。"}</p>`}`;
       roleList.querySelectorAll("[data-studio-asset-role]").forEach((button) => {
         const role = roles.find((item) => item.roleId === button.dataset.studioAssetRole);
         const binding = selection.assets?.executionBindings?.roles?.[role?.roleId];
@@ -5975,7 +5978,10 @@ async function renderProjectGraph(projectId, stageId = "project-graph-stage", re
         syncAssetNavigatorSelection();
       },
       onChatGenerate: () => state.teamStudioDialog?.("assistant"),
-      onOpenDebug: () => state.teamStudioDialog?.("run"),
+      onOpenDebug: () => {
+        state.teamStudioDialog?.("run");
+        if (dirty) showUnsavedDebugNotice();
+      },
       onQuickDebugRun: (input) => simulateTeam(input),
       onFocusDebugInput: () => { state.teamStudioDialog?.("run"); return true; },
       onStatusChange: setEditorState,

@@ -1,4 +1,5 @@
 type Translator = (key: string, vars?: Record<string, unknown>, fallback?: string) => string;
+type RoleAvatarDataUri = (teamKey: string, roleId: string, attempt?: number, avatarSet?: string) => string;
 
 export function asStudioChatList(value: unknown): any[] {
   return Array.isArray(value) ? value.filter(Boolean) : [];
@@ -27,14 +28,18 @@ export function renderStudioChatPanelHtml(args: {
   state: Record<string, any>;
   t: Translator;
   escapeText: (value: unknown) => string;
+  roleAvatarDataUri?: RoleAvatarDataUri;
+  avatarSet?: string;
 }): string {
   // Chat input stays draft-only until an explicit send/regenerate/apply action fires.
-  const { state, t, escapeText } = args;
+  const { state, t, escapeText, roleAvatarDataUri, avatarSet } = args;
   const result = state.studioChatResult;
   const disabled = state.actionBusy ? " disabled" : "";
   const chatBusy = state.actionBusy === "studio:chat-mmd";
   const messages = asStudioChatList(state.studioChatMessages);
   const previewMermaid = String(result?.previewMermaid || "");
+  const teamKey = String(state.studioBridge?.authoring?.system?.systemId || "ogs");
+  const selectedAvatarSet = avatarSet || String(state.studioBridge?.authoring?.system?.avatarSet || "");
   const questions = asStudioChatList(result?.questions);
   const assumptions = asStudioChatList(result?.assumptions);
   const warnings = asStudioChatList(result?.warnings);
@@ -61,9 +66,13 @@ export function renderStudioChatPanelHtml(args: {
   const messageHtml = messages.length
     ? messages.slice(-8).map((message) => {
         const isAssistant = message.role === "assistant";
-        const avatar = isAssistant
-          ? '<div class="chat-avatar" style="background: var(--accent);" aria-hidden="true">✦</div>'
-          : '<div class="chat-avatar is-user" aria-hidden="true">U</div>';
+        const messageRoleId = String(message.roleId || state.studioBridgeSelectedRoleId || (isAssistant ? "assistant" : "user"));
+        const avatarSrc = roleAvatarDataUri?.(teamKey, messageRoleId, 0, selectedAvatarSet) || "";
+        const avatar = avatarSrc
+          ? '<img class="chat-avatar' + (isAssistant ? '' : ' is-user') + '" src="' + escapeText(avatarSrc) + '" alt="" aria-hidden="true">'
+          : isAssistant
+            ? '<div class="chat-avatar" style="background: var(--accent);" aria-hidden="true">✦</div>'
+            : '<div class="chat-avatar is-user" aria-hidden="true">U</div>';
         return '<div class="chat-bubble-row event ' + (isAssistant ? "is-agent" : "is-user") + '">' +
           avatar +
           '<div class="chat-bubble-card">' +

@@ -49,6 +49,7 @@ export function authoringToDesign(
   const base = existing ?? createEmptySystemDesign({
     systemId: authoring.system.systemId,
     systemVersion: authoring.system.systemVersion,
+    avatarSet: authoring.system.avatarSet,
     startDispatch: authoring.system.startDispatch,
     lawGlobalRef: authoring.system.lawGlobalRef
   });
@@ -59,6 +60,7 @@ export function authoringToDesign(
       ...base.system,
       systemId: authoring.system.systemId,
       systemVersion: authoring.system.systemVersion,
+      avatarSet: authoring.system.avatarSet,
       startDispatch: authoring.system.startDispatch,
       endJoin: authoring.system.endJoin,
       lawGlobalRef: authoring.system.lawGlobalRef,
@@ -365,6 +367,7 @@ export function importSystemToAuthoring(args: {
     system: {
       systemId: args.system.systemId,
       systemVersion: args.system.systemVersion,
+      avatarSet: args.system.avatarSet,
       startDispatch: args.system.startDispatch,
       endJoin: args.system.endJoin,
       lawGlobalRef: args.system.lawBinding.globalLawRef,
@@ -612,6 +615,7 @@ export function serializeAuthoringToMermaid(authoring: StudioAuthoringDocument):
     "flowchart TD",
     serializeMetadataLine("system.id", authoring.system.systemId),
     serializeMetadataLine("system.version", authoring.system.systemVersion),
+    serializeMetadataLine("avatar.set", authoring.system.avatarSet),
     serializeMetadataLine("law.global", authoring.system.lawGlobalRef),
     serializeMetadataLine("start.dispatch.mode", authoring.system.startDispatch.mode === "random_n" ? "random_n" : undefined),
     serializeMetadataLine("start.dispatch.count", authoring.system.startDispatch.mode === "random_n" ? authoring.system.startDispatch.count : undefined),

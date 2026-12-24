@@ -3,6 +3,7 @@ import { studioRolePackageHasRequiredFileCoverage, type StudioRolePackageSummary
 import { roleColorForId } from "./role-color.js";
 import { listContextSelectorCandidates, summarizeContextSelector } from "../context-selector.js";
 import { BUSINESS_EVENT_TYPES } from "../runtime/business-events.js";
+import { studioRoleAvatarDataUri } from "./studio-client/studio-role-avatar.js";
 
 type JsonRecord = Record<string, unknown>;
 type Translator = (key: string, vars?: Record<string, unknown>, fallback?: string) => string;
@@ -1008,11 +1009,19 @@ export function renderStudioSystemSettingsEditor(args: {
   const lawCatalog = asRecord(args.projectConfig?.laws) ?? {};
   const laws = Array.isArray(lawCatalog.laws) ? lawCatalog.laws.map(asRecord).filter((entry): entry is JsonRecord => Boolean(entry)) : [];
   const lawRef = String(system.lawGlobalRef ?? "");
+  const avatarSet = String(system.avatarSet ?? "");
+  const avatarSetOptions = [
+    ["", t("studio.avatarSetAuto", undefined, "Automatic by team")],
+    ["adventurer", t("studio.avatarSetAdventurer", undefined, "Adventurer · illustrated people")],
+    ["bottts", t("studio.avatarSetBottts", undefined, "Bottts · robots")],
+    ["fun-emoji", t("studio.avatarSetFunEmoji", undefined, "Fun Emoji · expressive faces")],
+    ["notionists", t("studio.avatarSetNotionists", undefined, "Notionists · geometric portraits")]
+  ].map(([value, label]) => '<option value="' + escapeText(value) + '"' + (value === avatarSet ? " selected" : "") + '>' + escapeText(label) + '</option>').join("");
   const lawOptions = [
     ...(lawRef && !laws.some((law) => law.lawId === lawRef) ? [{ lawId: lawRef, label: t("studio.systemLawUnavailable", { lawId: lawRef }, "{lawId} (unavailable)") }] : []),
     ...laws.map((law) => ({ lawId: String(law.lawId ?? ""), label: String(law.lawId ?? "") }))
   ].filter((law) => law.lawId).map((law) => '<option value="' + escapeText(law.lawId) + '"' + (law.lawId === lawRef ? " selected" : "") + '>' + escapeText(law.label) + '</option>').join("");
-  return '<details class="studio-system-settings"><summary>' + escapeText(t("studio.systemSettings", undefined, "System settings")) + '</summary><div class="form-grid"><label class="field"><span>' + escapeText(t("studio.systemId", undefined, "System ID")) + '</span><input data-system-setting="systemId" value="' + escapeText(String(system.systemId ?? "")) + '"></label><label class="field"><span>' + escapeText(t("studio.systemVersion", undefined, "Version")) + '</span><input data-system-setting="systemVersion" value="' + escapeText(String(system.systemVersion ?? "")) + '"></label><label class="field"><span>' + escapeText(t("studio.globalLaw", undefined, "Global law")) + '</span><select data-system-setting="lawGlobalRef">' + lawOptions + '</select></label><label class="field"><span>' + escapeText(t("studio.handoffMode", undefined, "Handoff mode")) + '</span><select data-system-setting="handoffMode"><option value="">' + escapeText(t("common.none", undefined, "None")) + '</option><option value="transition"' + (system.handoffMode === "transition" ? " selected" : "") + '>' + escapeText(t("studio.handoffModeTransition", undefined, "Transition")) + '</option><option value="strict"' + (system.handoffMode === "strict" ? " selected" : "") + '>' + escapeText(t("studio.handoffModeStrict", undefined, "Strict")) + '</option></select></label><label class="field full"><span>' + escapeText(t("studio.handoffContractsFile", undefined, "Handoff contracts file")) + '</span><input data-system-setting="handoffContracts" value="' + escapeText(String(system.handoffContracts ?? "")) + '"></label></div><button type="button" class="button primary" data-system-settings-save>' + escapeText(t("studio.saveSystemSettings", undefined, "Save system settings")) + '</button></details>';
+  return '<details class="studio-system-settings"><summary>' + escapeText(t("studio.systemSettings", undefined, "System settings")) + '</summary><div class="form-grid"><label class="field"><span>' + escapeText(t("studio.systemId", undefined, "System ID")) + '</span><input data-system-setting="systemId" value="' + escapeText(String(system.systemId ?? "")) + '"></label><label class="field"><span>' + escapeText(t("studio.systemVersion", undefined, "Version")) + '</span><input data-system-setting="systemVersion" value="' + escapeText(String(system.systemVersion ?? "")) + '"></label><label class="field"><span>' + escapeText(t("studio.avatarSet", undefined, "Avatar set")) + '</span><select data-system-setting="avatarSet">' + avatarSetOptions + '</select><div class="hint">' + escapeText(t("studio.avatarSetHint", undefined, "A curated local SVG family is shared by the graph, chat, and role list.")) + '</div></label><label class="field"><span>' + escapeText(t("studio.globalLaw", undefined, "Global law")) + '</span><select data-system-setting="lawGlobalRef">' + lawOptions + '</select></label><label class="field"><span>' + escapeText(t("studio.handoffMode", undefined, "Handoff mode")) + '</span><select data-system-setting="handoffMode"><option value="">' + escapeText(t("common.none", undefined, "None")) + '</option><option value="transition"' + (system.handoffMode === "transition" ? " selected" : "") + '>' + escapeText(t("studio.handoffModeTransition", undefined, "Transition")) + '</option><option value="strict"' + (system.handoffMode === "strict" ? " selected" : "") + '>' + escapeText(t("studio.handoffModeStrict", undefined, "Strict")) + '</option></select></label><label class="field full"><span>' + escapeText(t("studio.handoffContractsFile", undefined, "Handoff contracts file")) + '</span><input data-system-setting="handoffContracts" value="' + escapeText(String(system.handoffContracts ?? "")) + '"></label></div><button type="button" class="button primary" data-system-settings-save>' + escapeText(t("studio.saveSystemSettings", undefined, "Save system settings")) + '</button></details>';
 }
 
 export function renderStudioBoundaryConfigEditor(args: {
@@ -1462,6 +1471,8 @@ export function renderStudioBridgeStructureHtml(args: {
   const rolesOpen = filterActive || listMode === "roles";
   const flowsOpen = filterActive || listMode === "flows";
   const busy = args.actionBusy ? " disabled" : "";
+  const teamKey = String(asRecord(bridge.authoring)?.system && asRecord(asRecord(bridge.authoring)?.system)?.systemId || extracted.systemId || "ogs");
+  const avatarSet = String(asRecord(asRecord(bridge.authoring)?.system)?.avatarSet || "");
   const roleButtons = filtered.roles.length
     ? filtered.roles.map((role) => {
         const roleId = String(role.roleId ?? "");
@@ -1469,9 +1480,10 @@ export function renderStudioBridgeStructureHtml(args: {
         const active = selectedRole && selectedRole.roleId === roleId ? " active" : "";
         const badges = Array.isArray(role.badges) ? role.badges.join(" ") : "";
         const roleColor = roleColorForId(roleId);
+        const avatar = studioRoleAvatarDataUri(teamKey, roleId, 0, avatarSet);
         return (
           '<button class="run-card studio-role-seat' + active + '" data-studio-role-id="' + escapeText(roleId) + '" style="--role-accent:' + roleColor.accent + ';--role-fill:' + roleColor.fill + '"' + busy + ">" +
-          '<div class="run-title"><span class="studio-role-seat-identity"><strong>' + escapeText(roleId) + '</strong><span>' + escapeText(roleTitle) + '</span></span><span class="status ' +
+          '<div class="run-title"><span class="studio-role-seat-identity"><img class="studio-role-list-avatar" src="' + escapeText(avatar) + '" alt="" aria-hidden="true"><span><strong>' + escapeText(roleId) + '</strong><span>' + escapeText(roleTitle) + '</span></span></span><span class="status ' +
           escapeText(bindingTone(String(role.bindingKind ?? ""))) + '">' + escapeText(displayBindingKind(String(role.bindingKind ?? ""), t)) +
           '</span></div><div class="meta"><span>' + escapeText(badges || t("studio.standard", undefined, "standard")) + '</span><span>' +
           escapeText(t("studio.events", { count: String((role.allowedEvents as unknown[] | undefined)?.length ?? 0) }, "events " + String((role.allowedEvents as unknown[] | undefined)?.length ?? 0))) + "</span></div></button>"

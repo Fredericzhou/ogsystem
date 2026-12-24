@@ -20,6 +20,17 @@ await build({
 });
 
 await build({
+  entryPoints: [resolve(scriptDirectory, "../../../src/visualizer/studio-client/studio-role-avatar.ts")],
+  outfile: join(publicDirectory, "app/components/studio-role-avatar.js"),
+  bundle: false,
+  format: "esm",
+  platform: "browser",
+  target: ["es2022"],
+  legalComments: "none",
+  logLevel: "silent"
+});
+
+await build({
   entryPoints: [join(publicDirectory, "styles.css")],
   outfile: join(publicDirectory, "styles.min.css"),
   bundle: false,

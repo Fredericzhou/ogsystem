@@ -92,6 +92,7 @@ export type SystemDesignDocument = {
   system: {
     systemId: string;
     systemVersion: string;
+    avatarSet?: string;
     startDispatch?: SystemStartDispatch;
     endJoin?: { mode: "all_of" | "quorum_of"; min?: number };
     lawGlobalRef: string;

@@ -153,6 +153,7 @@ export type LawBinding = {
 export type SystemDefinition = {
   systemId: string;
   systemVersion: string;
+  avatarSet?: string;
   /** Derived from explicit Start -> Role flows. */
   entryRoleIds: string[];
   startDispatch: SystemStartDispatch;

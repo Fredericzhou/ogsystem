@@ -22,6 +22,7 @@ import {
   type LayoutSide
 } from "./semantic-layout-projection.js";
 import { studioRoleMarkerVisible, studioRoleMonogram } from "./studio-role-marker.js";
+import { resolveStudioRoleAvatarDataUris } from "./studio-role-avatar.js";
 
 export {
   formatStudioEdgeLabel,
@@ -134,9 +135,13 @@ export function renderStudioGraphViewModel(
   graph: Graph,
   viewModel: GraphViewModel,
   projection: LayoutProjection,
-  options: { showTechnicalDetails?: boolean } = {}
+  options: { showTechnicalDetails?: boolean; teamKey?: string; avatarSet?: string; roleIds?: readonly string[] } = {}
 ): void {
   const showTechnicalDetails = options.showTechnicalDetails !== false;
+  const roleIds = options.roleIds?.length
+    ? options.roleIds
+    : viewModel.nodes.filter((node) => node.roleSeat).map((node) => node.roleId);
+  const avatarByRoleId = resolveStudioRoleAvatarDataUris(options.teamKey || "ogs", roleIds, options.avatarSet);
   const projectedNodes = viewModel.nodes.map((node) => {
     const layout = projection.nodes.find((candidate) => candidate.id === node.id);
     return layout ? { ...node, layout } : node;
@@ -163,9 +168,9 @@ export function renderStudioGraphViewModel(
     for (const node of projectedViewModel.nodes) {
       const existing = graph.getCellById(node.id);
       if (existing?.isNode()) {
-        updateStudioNode(existing, node, portsByNodeId.get(node.id));
+        updateStudioNode(existing, node, portsByNodeId.get(node.id), avatarByRoleId[node.roleId]);
       } else {
-        graph.addNode(studioNodeMetadata(node, portsByNodeId.get(node.id)));
+        graph.addNode(studioNodeMetadata(node, portsByNodeId.get(node.id), avatarByRoleId[node.roleId]));
       }
     }
 
@@ -543,7 +548,7 @@ function fallbackPortSpecs(node: GraphViewModelNode): StudioPortSpec[] {
   ];
 }
 
-function studioNodeMetadata(node: GraphViewModelNode, ports?: readonly StudioPortSpec[]): Node.Metadata {
+function studioNodeMetadata(node: GraphViewModelNode, ports?: readonly StudioPortSpec[], avatarHref?: string): Node.Metadata {
   return {
     id: node.id,
     x: node.layout.x,
@@ -555,6 +560,7 @@ function studioNodeMetadata(node: GraphViewModelNode, ports?: readonly StudioPor
     markup: [
       { tagName: "rect", selector: "body", className: "studio-node-body" },
       { tagName: "title", selector: "nodeTitle" },
+      { tagName: "image", selector: "roleAvatar", className: "studio-role-avatar" },
       { tagName: "rect", selector: "roleMarkerBadge", className: "studio-role-marker-badge" },
       { tagName: "text", selector: "roleMarkerText", className: "studio-role-marker-text" },
       { tagName: "text", selector: "label" },
@@ -563,7 +569,7 @@ function studioNodeMetadata(node: GraphViewModelNode, ports?: readonly StudioPor
       { tagName: "text", selector: "diagnosticText" }
     ],
     data: { studioNode: node },
-    attrs: studioNodeAttrs(node),
+    attrs: studioNodeAttrs(node, avatarHref),
     ports: studioNodePorts(node, ports)
   };
 }
@@ -575,9 +581,10 @@ function nodeFill(node: GraphViewModelNode, roleColor?: ReturnType<typeof roleCo
   return "#ffffff";
 }
 
-function studioNodeAttrs(node: GraphViewModelNode): Node.Metadata["attrs"] {
+function studioNodeAttrs(node: GraphViewModelNode, avatarHref?: string): Node.Metadata["attrs"] {
   const dark = isDarkTheme();
   const showRoleMarker = studioRoleMarkerVisible(node);
+  const showAvatar = showRoleMarker && Boolean(avatarHref);
   const roleColor = node.roleSeat ? roleColorForId(node.roleId, dark ? "dark" : "light") : undefined;
   const markerX = 28;
   const markerY = 10;
@@ -593,6 +600,17 @@ function studioNodeAttrs(node: GraphViewModelNode): Node.Metadata["attrs"] {
     nodeTitle: {
       text: showRoleMarker ? formatStudioNodeLabel(node) : ""
     },
+    roleAvatar: {
+      x: 8,
+      y: 4,
+      width: 36,
+      height: 36,
+      "xlink:href": avatarHref || "",
+      href: avatarHref || "",
+      preserveAspectRatio: "xMidYMid slice",
+      visibility: showAvatar ? "visible" : "hidden",
+      "pointer-events": "none"
+    },
     roleMarkerBadge: {
       x: markerX - 22,
       y: markerY - 12,
@@ -605,7 +623,7 @@ function studioNodeAttrs(node: GraphViewModelNode): Node.Metadata["attrs"] {
       stroke: roleColor?.accent ?? "none",
       strokeOpacity: 0.85,
       strokeWidth: 1.6,
-      visibility: showRoleMarker ? "visible" : "hidden"
+      visibility: showAvatar ? "hidden" : showRoleMarker ? "visible" : "hidden"
     },
     roleMarkerText: {
       x: markerX - node.layout.width / 2,
@@ -615,12 +633,12 @@ function studioNodeAttrs(node: GraphViewModelNode): Node.Metadata["attrs"] {
       fontSize: 11,
       fontWeight: 700,
       fill: roleColor?.ink ?? (dark ? "#e5eefb" : "#243b32"),
-      visibility: showRoleMarker ? "visible" : "hidden"
+      visibility: showAvatar ? "hidden" : showRoleMarker ? "visible" : "hidden"
     },
     label: {
       text: showRoleMarker ? node.label : nodeLabel(node),
       ...(showRoleMarker ? {
-        x: 70 - node.layout.width / 2,
+        x: 64 - node.layout.width / 2,
         y: 0,
         textAnchor: "start",
         textVerticalAnchor: "middle"
@@ -629,22 +647,22 @@ function studioNodeAttrs(node: GraphViewModelNode): Node.Metadata["attrs"] {
       fontSize: node.kind === "specialRole" ? 14 : 13,
       fontWeight: 650,
       textWrap: {
-        width: node.layout.width - (showRoleMarker ? 74 : 18),
-        height: node.layout.height - 12,
+        width: node.layout.width - (showRoleMarker ? 68 : 18),
+        height: node.description ? 24 : node.layout.height - 12,
         ellipsis: true
       }
     },
     description: {
       text: node.description || "",
-      x: 70 - node.layout.width / 2,
-      y: 19,
+      x: 64 - node.layout.width / 2,
+      y: 23,
       textAnchor: "start",
       textVerticalAnchor: "middle",
       fill: dark ? "#8fa1c3" : "#52665e",
       fontSize: 11,
       fontWeight: 450,
       textWrap: {
-        width: node.layout.width - 76,
+        width: node.layout.width - 70,
         height: 36,
         ellipsis: true
       },
@@ -704,11 +722,11 @@ function studioNodePorts(node: GraphViewModelNode, projectedPorts?: readonly Stu
   };
 }
 
-function updateStudioNode(cell: Node, node: GraphViewModelNode, projectedPorts?: readonly StudioPortSpec[]): void {
+function updateStudioNode(cell: Node, node: GraphViewModelNode, projectedPorts?: readonly StudioPortSpec[], avatarHref?: string): void {
   cell.setData({ studioNode: node });
   cell.position(node.layout.x, node.layout.y);
   cell.resize(node.layout.width, node.layout.height);
-  cell.attr(studioNodeAttrs(node));
+  cell.attr(studioNodeAttrs(node, avatarHref));
   const nextPorts = studioNodePorts(node, projectedPorts);
   const currentPorts = cell.getPorts();
   const missingPorts = nextPorts.items.filter((port) => !cell.hasPort(String(port.id ?? "")));

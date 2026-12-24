@@ -44,6 +44,7 @@ export function createEmptySystemDesign(args: Partial<SystemDesignDocument["syst
     system: {
       systemId: args.systemId ?? "ogs.system",
       systemVersion: args.systemVersion ?? "1.0.0",
+      ...(args.avatarSet ? { avatarSet: args.avatarSet } : {}),
       startDispatch: args.startDispatch ?? { mode: "all" },
       endJoin: args.endJoin ?? { mode: "all_of" },
       lawGlobalRef: args.lawGlobalRef ?? "law.global"

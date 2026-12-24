@@ -29,6 +29,7 @@ export type StudioAuthoringDocument = {
   system: {
     systemId: string;
     systemVersion: string;
+    avatarSet?: string;
     startDispatch: { mode: "all" } | { mode: "random_n"; count: number };
     endJoin?: { mode: "all_of" | "quorum_of"; min?: number };
     lawGlobalRef: string;

@@ -2336,7 +2336,10 @@ export class StudioGraphIsland {
           edges: this.currentViewModel.edges.map((edge) => ({ ...edge, topologyOrder: undefined }))
         };
     renderStudioGraphViewModel(this.graph, viewModel, this.currentLayoutProjection, {
-      showTechnicalDetails: this.showTechnicalDetails
+      showTechnicalDetails: this.showTechnicalDetails,
+      teamKey: this.options.authoring?.system?.systemId || "ogs",
+      avatarSet: this.options.authoring?.system?.avatarSet,
+      roleIds: Object.keys(this.options.authoring?.roles || {})
     });
   }
 

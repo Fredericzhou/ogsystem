@@ -109,6 +109,7 @@ function failMermaid(args: {
 type ValidatedSystemGraph = ParsedSystemGraph & {
   systemId: string;
   systemVersion: string;
+  avatarSet?: string;
   globalLawRef: string;
   entryRoleIds: string[];
   startDispatch: { mode: "all" } | { mode: "random_n"; count: number };
@@ -673,7 +674,8 @@ function validateParsedSystemGraph(graph: ParsedSystemGraph): ValidatedSystemGra
   const reviewTerminateScopeByRoleId: Record<string, HumanReviewSpec["terminateScope"]> = {};
   let handoffMode: HandoffMode | undefined;
   let handoffContracts: string | undefined;
-  const exactMetadataKeys = new Set(["system.id", "system.version", "law.global", "start.dispatch.mode", "start.dispatch.count", "end.join.mode", "end.join.min"]);
+  let avatarSet: string | undefined;
+  const exactMetadataKeys = new Set(["system.id", "system.version", "avatar.set", "law.global", "start.dispatch.mode", "start.dispatch.count", "end.join.mode", "end.join.min"]);
 
   const declaredEndJoinMode = graph.metadata.get("end.join.mode");
   if (declaredEndJoinMode !== undefined) {
@@ -698,6 +700,13 @@ function validateParsedSystemGraph(graph: ParsedSystemGraph): ValidatedSystemGra
   }
 
   for (const [key, value] of graph.metadata.entries()) {
+    if (key === "avatar.set") {
+      if (!["adventurer", "bottts", "fun-emoji", "notionists"].includes(value)) {
+        failMermaid({ stage: "validate", errorCode: "MERMAID_UNSUPPORTED_AVATAR_SET", message: `Unsupported avatar.set "${value}".`, lineNumber: metadataLine(key) });
+      }
+      avatarSet = value;
+      continue;
+    }
     if (key === "handoff.mode") {
       if (!isSupportedHandoffMode(value)) {
         failMermaid({
@@ -1331,6 +1340,7 @@ function validateParsedSystemGraph(graph: ParsedSystemGraph): ValidatedSystemGra
     ...graph,
     systemId,
     systemVersion,
+    avatarSet,
     globalLawRef,
     entryRoleIds,
     startDispatch,
@@ -1349,6 +1359,7 @@ function compileSystemDefinition(graph: ValidatedSystemGraph): SystemDefinition 
   return {
     systemId: graph.systemId,
     systemVersion: graph.systemVersion,
+    avatarSet: graph.avatarSet,
     entryRoleIds: graph.entryRoleIds,
     startDispatch: graph.startDispatch,
     startEventType: graph.startEventType,

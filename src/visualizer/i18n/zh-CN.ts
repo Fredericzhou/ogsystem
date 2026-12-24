@@ -129,6 +129,7 @@ export const zhCN = {
   "studio.debugReviewOpenFailed": "无法打开此评审：{message}",
   "studio.debugSnapshotUnavailable": "无法加载最近一次试运行详情。",
   "studio.debugNoRun": "启动试运行后，可在此查看角色交接、人工评审和角色产物。",
+  "studio.debugSaveBeforeRun": "请先点击图谱工具栏中的“保存”，保存未提交的图谱修改，再开始调试。",
   "studio.resultsTab": "结果",
   "studio.topologyOrder": "编排顺序",
   "studio.topologyOrderHint": "循环体作为一个整体占用一级序号，内部流转按执行主路径依次使用二级编号（如 2.1、2.2）。",
