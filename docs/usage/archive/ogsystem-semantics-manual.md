@@ -1,6 +1,6 @@
 # OGSystem 语义手册（实现对齐版）
 
-> **Contract Set v1 — 当前实现。** 本手册描述当前 Runtime 的 Semantic IR v1、模型选择、
+> **历史 Contract Set v1 — 已由 Contract Set v2 取代。** 本手册描述当前 Runtime 的 Semantic IR v1、模型选择、
 > `exec.bind`、`context.map` 和受 Law 约束的 `noop` 行为，不是 v2 目标架构的输入规范。
 > v2 尚未切换前，本手册与源码和测试共同定义当前行为。
 

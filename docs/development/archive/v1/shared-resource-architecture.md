@@ -1,6 +1,6 @@
 # Shared Resource Architecture
 
-> **Contract Set v1 — Current implementation reference.** This document describes the current
+> **Historical Contract Set v1 — superseded by Contract Set v2 implementation reference.** This document describes the current
 > shared resource catalog, TeamVersion `profiles.json`/`tools.json`, and v1 model binding. These
 > assets are not Contract Set v2 input objects; v2 uses Harness Templates and Backend-native
 > capabilities.

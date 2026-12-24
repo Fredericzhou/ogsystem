@@ -1,6 +1,6 @@
 # OGS Product Boundary And Evolution
 
-Status: Contract Set v1 — Current architecture guidance
+Status: Historical Contract Set v1 — superseded by Contract Set v2 architecture guidance
 Date: 2026-09-03
 
 This document freezes the scope rule for OGS evolution. OGS keeps a small, strict execution core

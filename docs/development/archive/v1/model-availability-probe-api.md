@@ -1,6 +1,6 @@
 # Model Availability Probe API
 
-> **Contract Set v1 — Current API reference.** This endpoint documents current Backend/model
+> **Historical Contract Set v1 — superseded by Contract Set v2 API reference.** This endpoint documents current Backend/model
 > discovery and probing. Contract Set v2 may use it as an Adapter/Capability Preview input, but
 > this API is not itself the v2 Harness or Run Snapshot contract.
 

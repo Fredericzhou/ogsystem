@@ -1,6 +1,6 @@
 # OGSystem Compiler Semantics v1
 
-> **Contract Set v1 — Current.** 本文描述当前 Semantic IR v1 编译合同；Contract Set v2 仍是目标提案。
+> **Historical Contract Set v1 — superseded by Contract Set v2.** 本文记录 V1 时期的 Semantic IR v1 编译合同；Contract Set v2 已取代本 V1 文档。
 
 ## Scope
 

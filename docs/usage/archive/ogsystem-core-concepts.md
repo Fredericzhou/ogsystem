@@ -1,6 +1,6 @@
 # OGS Core Concepts
 
-Status: Contract Set v1 — Current product concept contract
+Status: Historical Contract Set v1 — superseded by Contract Set v2 product concept contract
 
 治理边界和不可违反规则见 [OGSystem Constitution and Rules](../development/ogsystem-constitution-v1.md)。
 本文只定义产品词汇、所有权和 Role-first 图模型，避免与运行语义手册重复。
@@ -28,7 +28,7 @@ role and does not change the process graph.
 
 | Term | Contains | Does not contain |
 | --- | --- | --- |
-| **Framework** | Runtime core, parser/compiler, CLI, and `nl2mmd`. | Role library, model library, Vis UI, or product-site data. |
+| **Framework** | Runtime core, parser/compiler, CLI, and NL2OGS authoring. | Role library, model library, Vis UI, or product-site data. |
 | **Platform** | Framework plus model adapters/catalog, installed role library, and the professional workbench. | User teams, projects, or project run history. |
 | **Team** | A reusable static collaboration definition: roles, relationships, handoffs, loops/branches, execution bindings, and team metadata. | Framework code, credentials, workspace materials, task runs, or `.ogs/runs`. |
 | **Run** | One dynamic execution attempt of a released Team version, bound to one run workspace and its inputs, state, artifacts, and audit evidence. | The static Team definition, a business Task, or the whole Project. |

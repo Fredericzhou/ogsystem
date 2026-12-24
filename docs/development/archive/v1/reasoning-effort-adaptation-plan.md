@@ -1,6 +1,6 @@
 # Role Reasoning Effort 适配方案
 
-> **Contract Set v1 extension — Current implementation reference.** 本文记录当前 reasoning
+> **Historical Contract Set v1 extension — superseded by Contract Set v2.** 本文记录当前 reasoning
 > capability、catalog、adapter、审计和 resume 行为；它不是 Contract Set v2 核心合同，也不是活动 backlog。
 
 ## v2 Boundary

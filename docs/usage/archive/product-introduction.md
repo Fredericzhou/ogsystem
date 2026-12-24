@@ -1,6 +1,6 @@
 # OGSystem 产品简介
 
-> **Contract Set v1 — Current product guide.** The product and configuration references here
+> **Historical Contract Set v1 — superseded by Contract Set v2 product guide.** The product and configuration references here
 > describe the current Runtime and Studio. In particular, CLI Profiles and current model
 > selection are v1 behavior; they are not Contract Set v2 input objects.
 
