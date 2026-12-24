@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseSystemFromMermaidSource } from "../../../dist/runtime/parse-mermaid.js";
-import { authoringToCanvasDocument, harnessBindingsAsModelSelection, importMermaidToAuthoring, loadStudioAuthoringDraft, loadStudioSemanticConfig, serializeAuthoringToMermaid } from "../../../dist/visualizer/studio-authoring.js";
+import { harnessBindingsAsModelSelection, importMermaidToAuthoring, loadStudioAuthoringDraft, loadStudioSemanticConfig, serializeAuthoringToMermaid } from "../../../dist/visualizer/studio-authoring.js";
+import { authoringToGraphSnapshot } from "../../../dist/visualizer/studio-authoring-projection.js";
 import { loadExecutionBindingsV2 } from "../../../dist/runtime/contract-v2-loader.js";
 import { buildGraphViewModel } from "../../../dist/visualizer/graph-view-model.js";
 import { localizedEventLabel } from "../event-labels.mjs";
@@ -19,7 +20,7 @@ export function createVisualizerProjectDesignProjector({
   loadSemanticConfig = loadStudioSemanticConfig,
   serializeAuthoring = serializeAuthoringToMermaid,
   buildViewModel = buildGraphViewModel,
-  toCanvas = authoringToCanvasDocument
+  toCanvas = authoringToGraphSnapshot
 } = {}) {
   return Object.freeze({
     async project(project, locale = "zh-CN") {

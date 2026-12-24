@@ -19,7 +19,7 @@ export function createTeamStudioUseCases({ visualizer, readPlatformSettings, get
       if (!model) {
         throw new Error("TEAM_ASSISTANT_MODEL_UNAVAILABLE: configure an active OpenCode model in Platform settings and refresh discovery.");
       }
-      // The legacy NL2MMD transport still accepts OpenCode's provider/model wire
+      // The legacy NL2OGS transport still accepts OpenCode's provider/model wire
       // value. Keep it ephemeral at this boundary; persisted selection remains
       // backend + modelId.
       const transportPayload = model.backend === "opencode"

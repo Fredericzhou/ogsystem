@@ -123,7 +123,11 @@ const HUMANIZED_EVENT_LABELS = {
   "loop_exhausted": { zh: "循环次数已达上限", en: "Loop budget exhausted" },
   "failure_handled": { zh: "触发失败处理", en: "Failure handled" },
   "human_review_requested": { zh: "等待人工审核", en: "Human review requested" },
-  "human_review_decided": { zh: "人工审核已决定", en: "Human review decided" }
+  "human_review_decided": { zh: "人工审核已决定", en: "Human review decided" },
+  "branch_dispatch_summary": { zh: "并发执行汇总", en: "Parallel execution summary" },
+  "branch_commit_linearized": { zh: "分支结果已安全提交", en: "Branch result committed safely" },
+  "branch_execution_cancelled": { zh: "分支已安全停止", en: "Branch stopped safely" },
+  "branch_execution_infrastructure_failed": { zh: "运行基础设施故障", en: "Runtime infrastructure failure" }
 };
 
 export function humanizeRunEvent(eventName, locale = "zh-CN") {

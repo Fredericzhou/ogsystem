@@ -559,7 +559,7 @@ async function renderProjectCreate() {
   const root = $("#new-project-view");
   const en = state.locale === "en";
   const t = (english, chinese) => (en ? english : chinese);
-  root.innerHTML = `<section class="page-heading project-create-heading"><div><a class="detail-back" href="/projects" data-route="/projects">← ${t("Collaboration projects", "协作项目")}</a><div class="eyebrow">${t("OGS Projects · Collaboration", "OGS Projects · 普适协作")}</div><h1>${t("Create collaboration project", "创建协作项目")}</h1><p>${t("Organize project materials, mounted teams, and tasks; collaboration outputs stay attached to each task run.", "项目用于组织资料、团队和协作任务，协作产物保留在各次运行记录中。")}</p></div></section><section class="project-builder project-create-builder"><form id="collaboration-project-form" class="project-form"><div class="new-team-form-heading"><span class="section-kicker">${t("Project basics", "项目基础信息")}</span><h2>${t("Name and overview", "项目名称与概述")}</h2><p>${t("Projects and teams are managed separately; each task runs on one mounted team version.", "项目与团队分别管理；每项任务会选择一个已挂载团队。")}</p></div><label>${t("Project name", "项目名称")}<input name="name" required maxlength="120" placeholder="${t("For example: New product launch", "例如：新产品上市项目")}"></label><label>${t("Overview (optional)", "项目概述（选填）")}<textarea name="overview" rows="4" maxlength="4000" placeholder="${t("Describe collaboration goals, milestones, and expected outputs", "描述协作目标、阶段安排和预期产物")}"></textarea></label><fieldset class="builder-choice-group"><legend>${t("Select trained teams", "选择已练成团队")} <span>${t("Select at least one", "至少选择一个")}</span></legend><div id="project-team-options" class="builder-choice-grid"><span class="project-loading">${t("Loading team repository...", "正在读取团队仓库...")}</span></div></fieldset><div class="new-team-form-footer"><p class="form-hint">${t("Teams are designed, debugged, and trained in OGS Studio; projects mount frozen team versions.", "团队在 OGS Studio 设计、调试并练成；项目选择需要使用的固定团队版本。")}</p><div class="form-actions"><a class="secondary-button" href="/projects" data-route="/projects">${t("Cancel", "取消")}</a><button class="primary-button" type="submit">${t("Create project", "创建项目")}</button></div></div><p class="form-status" id="collaboration-project-status" role="status" aria-live="polite"></p></form></section>`;
+  root.innerHTML = `<section class="page-heading project-create-heading"><div><a class="detail-back" href="/projects" data-route="/projects">← ${t("Collaboration projects", "协作项目")}</a><div class="eyebrow">${t("OGS Projects · Collaboration", "OGS Projects · 普适协作")}</div><h1>${t("Create collaboration project", "创建协作项目")}</h1><p>${t("Give the project a name, choose a trained team, and start working.", "填写项目名称，选择已练成团队，即可开始工作。")}</p></div></section><section class="project-builder project-create-builder"><form id="collaboration-project-form" class="project-form"><div class="new-team-form-heading"><span class="section-kicker">${t("Project basics", "项目基础信息")}</span><h2>${t("Name and team", "项目名称与团队")}</h2><p>${t("The selected team is ready to run tasks. You can add more teams later.", "所选团队已可运行任务，创建后仍可继续添加团队。")}</p></div><label>${t("Project name", "项目名称")}<input name="name" required maxlength="120" autocomplete="organization" placeholder="${t("For example: New product launch", "例如：新产品上市项目")}"></label><label>${t("Overview (optional)", "项目概述（选填）")}<textarea name="overview" rows="3" maxlength="4000" placeholder="${t("What should this project deliver?", "这个项目要交付什么？")}"></textarea></label><fieldset class="builder-choice-group"><legend>${t("Trained team", "已练成团队")} <span>${t("Choose at least one", "至少选择一个")}</span></legend><div id="project-team-options" class="builder-choice-grid"><span class="project-loading">${t("Loading team repository...", "正在读取团队仓库...")}</span></div></fieldset><div class="new-team-form-footer"><p class="form-hint">${t("You can change the team after the project is created.", "项目创建后仍可更换团队。")}</p><div class="form-actions"><a class="secondary-button" href="/projects" data-route="/projects">${t("Cancel", "取消")}</a><button class="primary-button" type="submit">${t("Create project", "创建项目")}</button></div></div><p class="form-status" id="collaboration-project-status" role="status" aria-live="polite"></p></form></section>`;
   const options = $("#project-team-options");
   options.insertAdjacentHTML("beforebegin", `<div class="team-picker-toolbar"><label class="team-picker-search"><span class="sr-only">${t("Search teams", "搜索团队")}</span><input id="project-team-search" type="search" placeholder="${t("Search team name or goal", "搜索团队名称或目标")}" autocomplete="off"></label><span id="project-team-count" class="team-picker-count">${t("0 selected", "已选 0 个")}</span></div>`);
   try {
@@ -568,21 +568,36 @@ async function renderProjectCreate() {
     const selectableTeams = teams.filter((team) => team.teamVersionStatus === "trained");
     options.innerHTML = selectableTeams.length ? selectableTeams.map((team) => `<label class="builder-choice"><input type="checkbox" name="teamVersionIds" value="${esc(team.projectId)}"><strong>${esc(team.name)} · v${team.teamVersionNumber || 1}${team.builtIn ? (en ? " · Built-in" : " · 内置") : ""}</strong><span>${esc((team.overview || "").slice(0, 120))}</span></label>`).join("") : `<p class="empty-note">${t("No trained teams yet. Create, debug, and train a team version in OGS Studio first.", "暂无已练成团队。请先到 OGS Studio 创建、调试并练成版本。")}</p>`;
     const search = $("#project-team-search"); const count = $("#project-team-count");
-    const refreshTeamPicker = () => { const query = String(search?.value || "").trim().toLocaleLowerCase(); let selectedCount = 0; options.querySelectorAll(".builder-choice").forEach((card) => { const input = card.querySelector("input"); const matches = !query || card.textContent.toLocaleLowerCase().includes(query); card.hidden = !matches; card.classList.toggle("selected", Boolean(input?.checked)); if (input?.checked) selectedCount += 1; }); if (count) count.textContent = en ? `${selectedCount} selected` : `已选 ${selectedCount} 个`; };
-    search?.addEventListener("input", refreshTeamPicker); options.querySelectorAll("input[type=checkbox]").forEach((input) => input.addEventListener("change", refreshTeamPicker));
     const preselectedTeam = new URLSearchParams(location.search).get("team");
-    if (preselectedTeam) options.querySelector(`input[value="${CSS.escape(preselectedTeam)}"]`)?.setAttribute("checked", "checked");
+    const preselectedCard = preselectedTeam ? options.querySelector(`input[value="${CSS.escape(preselectedTeam)}"]`)?.closest(".builder-choice") : null;
+    let pickerExpanded = !preselectedCard;
+    if (preselectedCard) {
+      preselectedCard.querySelector("input")?.setAttribute("checked", "checked");
+      const teamName = preselectedCard.querySelector("strong")?.textContent?.replace(/\s+·\s+v\d+.*$/, "").trim();
+      const nameInput = $("#collaboration-project-form input[name=name]");
+      if (nameInput && !nameInput.value && teamName) nameInput.value = `${teamName}${en ? " project" : "项目"}`;
+      options.insertAdjacentHTML("beforebegin", `<p class="selected-team-hint" role="status">${t("Using the team selected from the repository.", "已使用团队仓库中选定的团队。")}</p><button type="button" class="text-button team-picker-change" id="project-team-change">${t("Change team", "更换团队")}</button>`);
+      if (search?.parentElement) search.parentElement.hidden = true;
+      $("#project-team-change")?.addEventListener("click", () => {
+        pickerExpanded = true;
+        if (search?.parentElement) search.parentElement.hidden = false;
+        $("#project-team-change")?.setAttribute("hidden", "hidden");
+        refreshTeamPicker();
+      });
+    }
+    const refreshTeamPicker = () => { const query = String(search?.value || "").trim().toLocaleLowerCase(); let selectedCount = 0; options.querySelectorAll(".builder-choice").forEach((card) => { const input = card.querySelector("input"); const matches = !query || card.textContent.toLocaleLowerCase().includes(query); const isSelected = Boolean(input?.checked); card.hidden = !matches || (!pickerExpanded && !isSelected); card.classList.toggle("selected", isSelected); if (isSelected) selectedCount += 1; }); if (count) count.textContent = en ? `${selectedCount} selected` : `已选 ${selectedCount} 个`; };
+    search?.addEventListener("input", refreshTeamPicker); options.querySelectorAll("input[type=checkbox]").forEach((input) => input.addEventListener("change", refreshTeamPicker));
     refreshTeamPicker();
     const collaborationProjectForm = $("#collaboration-project-form");
     bindDirtyForm(collaborationProjectForm, () => setDirty("collaboration-project-form"));
-    collaborationProjectForm.addEventListener("submit", async (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); const teamVersionIds = form.getAll("teamVersionIds").map(String); const status = $("#collaboration-project-status"); const submit = event.currentTarget.querySelector("button[type=submit]"); if (!teamVersionIds.length) { status.textContent = t("Select at least one trained team version.", "请至少选择一个已练成团队版本。"); return; } submit.disabled = true; status.textContent = t("Creating project...", "正在创建项目..."); try { const createResponse = await pageFetch("/api/v2/projects", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: form.get("name"), overview: form.get("overview"), teamVersionIds }) }); const project = await createResponse.json(); if (!createResponse.ok) throw new Error(project.error || t("Project creation failed.", "项目创建失败")); clearDirty("collaboration-project-form"); navigate(`/projects/${encodeURIComponent(project.projectId)}`); } catch (error) { if (isAbort(error)) return; status.textContent = error.message || t("Project creation failed.", "项目创建失败"); submit.disabled = false; } });
+    collaborationProjectForm.addEventListener("submit", async (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); const teamVersionIds = form.getAll("teamVersionIds").map(String); const status = $("#collaboration-project-status"); const submit = event.currentTarget.querySelector("button[type=submit]"); if (!teamVersionIds.length) { status.textContent = t("Choose a trained team to continue.", "请选择一个已练成团队后继续。"); status.setAttribute("role", "alert"); return; } submit.disabled = true; submit.setAttribute("aria-busy", "true"); status.textContent = t("Creating project...", "正在创建项目..."); try { const createResponse = await pageFetch("/api/v2/projects", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: form.get("name"), overview: form.get("overview"), teamVersionIds }) }); const project = await createResponse.json(); if (!createResponse.ok) throw new Error(project.error || t("Project creation failed.", "项目创建失败")); clearDirty("collaboration-project-form"); navigate(`/projects/${encodeURIComponent(project.projectId)}`); } catch (error) { if (isAbort(error)) return; status.textContent = error.message || t("Project creation failed.", "项目创建失败"); status.setAttribute("role", "alert"); submit.disabled = false; submit.removeAttribute("aria-busy"); } });
   } catch (error) { if (isAbort(error)) return; if (error?.name !== "AbortError") options.innerHTML = `<p class="run-error">${esc(error.message || t("Unable to load team repository.", "无法读取团队仓库"))}</p>`; }
 }
 async function renderNewProject() {
   const root = $("#new-project-view");
   const english = state.locale === "en";
   const t = (en, zh) => english ? en : zh;
-  root.innerHTML = `<section class="page-heading new-team-heading"><div><a class="detail-back" href="/teams" data-route="/teams">← ${t("Team repository", "团队仓库")}</a><div class="eyebrow">Team Studio · ${t("Create", "创建")}</div><h1>${t("Describe the team’s goal", "先说清团队要完成什么")}</h1><p>${t("The assistant will turn your goal into a design that you can review and refine.", "提交目标后，团队助手会先整理你的意图，再通过对话完善职责、协作关系和交付结果。")}</p></div></section><section class="project-builder new-team-builder"><form id="new-project-form" class="project-form"><div class="new-team-form-heading"><span class="section-kicker">${t("Team design", "团队设计")}</span><h2>${t("What should this team accomplish?", "你希望团队完成什么？")}</h2><p>${t("Start with the goal. Refine the name, roles, and workflow in the design workspace.", "从目标开始，创建后可在设计工作区调整名称、角色和协作结构。")}</p></div><label>${t("Team name", "团队名称")}<input name="name" required maxlength="120" autocomplete="organization" placeholder="${t("For example: Product research team", "例如：产品研究团队")}"></label><label>${t("Team goal", "团队目标")}<textarea name="overview" required maxlength="4000" rows="6" placeholder="${t("For example: compare competitor research and produce evidence-based recommendations; researchers collect sources, analysts compare findings, and a lead reviews the result.", "例如：目标是分析竞品资料并提出行动建议；研究员负责资料整理，分析员负责比较，负责人汇总并审核；流程为收集材料、独立分析、汇总审核；输入包括竞品文档，输出为带依据的建议清单。")}"></textarea><small class="field-hint">${esc(copy[state.locale].targetHint)}</small></label><div class="new-team-form-footer"><p class="form-hint">${t("After creation, refine roles, workflow, and output requirements with the assistant.", "创建后可继续用自然语言调整角色、流程和输出要求。")}</p><div class="form-actions"><button class="primary-button" type="submit">${t("Create team", "创建团队")} <span aria-hidden="true">→</span></button></div></div><p class="form-status" id="new-project-status" role="status" aria-live="polite"></p></form></section>`;
+  root.innerHTML = `<section class="page-heading new-team-heading"><div><a class="detail-back" href="/teams" data-route="/teams">← ${t("Team repository", "团队仓库")}</a><div class="eyebrow">Team Studio · ${t("Create", "创建")}</div><h1>${t("Describe the team’s goal", "先说清团队要完成什么")}</h1><p>${t("The assistant will turn your goal into a design that you can review and refine.", "提交目标后，团队教练会先整理你的意图，再通过对话完善职责、协作关系和交付结果。")}</p></div></section><section class="project-builder new-team-builder"><form id="new-project-form" class="project-form"><div class="new-team-form-heading"><span class="section-kicker">${t("Team design", "团队设计")}</span><h2>${t("What should this team accomplish?", "你希望团队完成什么？")}</h2><p>${t("Start with the goal. Refine the name, roles, and workflow in the design workspace.", "从目标开始，创建后可在设计工作区调整名称、角色和协作结构。")}</p></div><label>${t("Team name", "团队名称")}<input name="name" required maxlength="120" autocomplete="organization" placeholder="${t("For example: Product research team", "例如：产品研究团队")}"></label><label>${t("Team goal", "团队目标")}<textarea name="overview" required maxlength="4000" rows="6" placeholder="${t("For example: compare competitor research and produce evidence-based recommendations; researchers collect sources, analysts compare findings, and a lead reviews the result.", "例如：目标是分析竞品资料并提出行动建议；研究员负责资料整理，分析员负责比较，负责人汇总并审核；流程为收集材料、独立分析、汇总审核；输入包括竞品文档，输出为带依据的建议清单。")}"></textarea><small class="field-hint">${esc(copy[state.locale].targetHint)}</small></label><div class="new-team-form-footer"><p class="form-hint">${t("After creation, refine roles, workflow, and output requirements with the assistant.", "创建后可继续用自然语言调整角色、流程和输出要求。")}</p><div class="form-actions"><button class="primary-button" type="submit">${t("Create team", "创建团队")} <span aria-hidden="true">→</span></button></div></div><p class="form-status" id="new-project-status" role="status" aria-live="polite"></p></form></section>`;
   const studioCreateBack = root.querySelector(".new-team-heading .detail-back");
   const createIntro = root.querySelector(".new-team-heading p");
   if (createIntro) createIntro.textContent = t("Describe the goal, then refine the team design until it is ready for use.", "描述团队目标，再完善设计，直到团队可以稳定协作。");
@@ -629,8 +644,6 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
   const root = $("#team-assistant");
   if (!root) return;
   let latestDesign;
-  let latestDigest = project.projectDigest;
-  let lastResponse;
   let sending = false;
   root.innerHTML = `<p class="panel-intro">团队目标已预填。发送后先生成结构预览，确认后才应用到草案。</p><div class="assistant-history" id="team-assistant-history"><div class="assistant-message"><strong>当前目标</strong><span>${esc(project.overview || "还没有填写团队目标")}</span></div><div class="assistant-message"><strong>可以这样说</strong><span>增加一个事实核查角色，并让最终结论都附上来源。</span></div></div><div class="assistant-choices"><button type="button" class="builder-choice" data-assistant-choice="按顺序接力完成任务，并在最后增加人工审核"><strong>增加审核</strong><span>在最终输出前检查质量</span></button><button type="button" class="builder-choice" data-assistant-choice="减少角色，优先保证运行速度和成本"><strong>减少角色</strong><span>让流程更短、更容易运行</span></button><button type="button" class="builder-choice" data-assistant-choice="为每个关键结论增加来源引用要求"><strong>增加来源</strong><span>让结果更容易核查</span></button></div><label class="assistant-input-label"><span>团队目标或调整要求</span><textarea id="team-assistant-input" rows="3" maxlength="4000" placeholder="例如：让研究员先分析，再让审核员检查事实依据">${esc(project.overview || "")}</textarea></label><div class="form-actions"><button class="primary-button" type="button" id="team-assistant-send">生成结构预览</button></div><p class="form-status" id="team-assistant-status" role="status" aria-live="polite"></p><div id="team-assistant-preview"></div>`;
   const assistantIntro = root.querySelector(".panel-intro");
@@ -638,7 +651,6 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
   try {
     const designResponse = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/design`);
     latestDesign = await designResponse.json();
-    latestDigest = latestDesign.saveSnapshotDigest || latestDesign.teamVersionDigest || latestDigest;
   } catch (error) { if (isAbort(error)) return;
     $("#team-assistant-status").textContent = error.message || "无法读取当前团队设计";
   }
@@ -662,49 +674,30 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
       const payload = await response.json();
       const responseError = typeof payload.error === "string"
         ? payload.error
-        : payload.error?.message || payload.error?.code || "团队助手暂时不可用";
+        : payload.error?.message || payload.error?.code || "团队教练暂时不可用";
       if (!response.ok) throw new Error(responseError);
-      lastResponse = payload;
-      addMessage("团队助手", payload.summary || payload.questions?.join("\n") || "已生成下一步建议。");
+      addMessage("团队教练", payload.summary || payload.questions?.join("\n") || "已生成下一步建议。");
       const preview = $("#team-assistant-preview");
       const questions = (payload.questions || []).map((question) => `<button type="button" class="assistant-question" data-assistant-choice="${esc(question)}">${esc(question)}</button>`).join("");
-      const patchReady = payload.authoringPatch?.authoring;
-      if (patchReady) setDirty("team-assistant");
+      const userView = payload.userView && typeof payload.userView === "object" ? payload.userView : {};
+      const proposalReady = Boolean(
+        payload.proposalId &&
+        payload.validationStatus === "passed" &&
+        (payload.actions || []).some((action) => action?.id === "apply-proposal" && action.enabled !== false)
+      );
+      const rolePreview = Array.isArray(userView.roles) ? userView.roles.map((role) => role?.title || "责任角色").filter(Boolean) : [];
+      const flowPreview = Array.isArray(userView.flows)
+        ? userView.flows.map((flow) => `${flow?.from || "上游角色"} → ${flow?.to || "下游角色"}${flow?.description ? `：${flow.description}` : ""}`).filter(Boolean)
+        : [];
       const modeLabel = payload.mode === "draft" ? (state.locale === "en" ? "In design" : "设计中") : payload.mode || (state.locale === "en" ? "In design" : "设计中");
-      preview.innerHTML = `<div class="assistant-preview"><div class="preview-list"><div><strong>当前状态</strong><span>${esc(modeLabel)}</span></div><div><strong>待确认问题</strong><span>${payload.unresolvedItems?.length || 0}</span></div></div>${payload.assumptions?.length ? `<p class="form-hint">假设：${esc(payload.assumptions.join("；"))}</p>` : ""}${questions ? `<div class="assistant-question-list">${questions}</div>` : ""}${patchReady ? '<div class="form-actions"><button type="button" class="primary-button" id="team-assistant-apply">应用到团队设计</button></div>' : ""}</div>`;
+      preview.innerHTML = `<div class="assistant-preview"><div class="preview-list"><div><strong>当前状态</strong><span>${esc(modeLabel)}</span></div><div><strong>待确认问题</strong><span>${payload.unresolvedItems?.length || 0}</span></div></div>${userView.goal ? `<p class="form-hint">目标：${esc(userView.goal)}</p>` : ""}${rolePreview.length ? `<p class="form-hint">角色：${esc(rolePreview.join("、"))}</p>` : ""}${flowPreview.length ? `<p class="form-hint">流程：${esc(flowPreview.join("；"))}</p>` : ""}${payload.assumptions?.length ? `<p class="form-hint">假设：${esc(payload.assumptions.join("；"))}</p>` : ""}${questions ? `<div class="assistant-question-list">${questions}</div>` : ""}${proposalReady ? '<div class="form-actions"><button type="button" class="primary-button" id="team-assistant-open-studio">在 Studio 中检查并应用</button></div>' : ""}</div>`;
       preview.querySelectorAll("[data-assistant-choice]").forEach((button) => button.addEventListener("click", () => send(button.dataset.assistantChoice)));
-      $("#team-assistant-apply")?.addEventListener("click", async (event) => {
-        const patch = lastResponse?.authoringPatch?.authoring;
-        if (!patch) return;
-        const applyButton = event.currentTarget;
-        applyButton.disabled = true;
-        status.textContent = "正在保存团队设计…";
-        try {
-          const save = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/save`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ authoring: patch, expectedTeamVersionDigest: latestDigest }) });
-          const saved = await save.json();
-          if (!save.ok) throw new Error(saved.error || "团队设计保存失败");
-          if (saved.createdDraft) {
-            clearDirty("team-assistant");
-            navigate(withCurrentSearch(`/studio/teams/${encodeURIComponent(saved.teamVersionId)}/design`));
-            return;
-          }
-          latestDigest = saved.teamVersionDigest || latestDigest;
-          latestDesign = saved;
-          clearDirty("team-assistant");
-          status.textContent = "修改已应用，团队处于设计中，请检查后练成新版本。";
-          await renderProjectStudio(projectId, pageRequest);
-          state.teamStudioDialog?.("assistant");
-          const refreshedStatus = $("#team-assistant-status");
-          if (refreshedStatus) refreshedStatus.textContent = status.textContent;
-        } catch (error) {
-          if (isAbort(error)) return;
-          status.textContent = error.message || "团队设计保存失败";
-          applyButton.disabled = false;
-        }
+      $("#team-assistant-open-studio")?.addEventListener("click", () => {
+        navigate(withCurrentSearch(`/studio/teams/${encodeURIComponent(projectId)}/design`));
       });
-      status.textContent = patchReady ? "预览已生成，确认后才会保存。" : "请回答团队助手的问题，继续完善团队。";
+      status.textContent = proposalReady ? "预览已生成，请在 Studio 中检查后应用。" : "请回答团队教练的问题，继续完善团队。";
     } catch (error) { if (isAbort(error)) return;
-      status.innerHTML = teamStudioErrorMarkup(error.message || "团队助手暂时不可用");
+      status.innerHTML = teamStudioErrorMarkup(error.message || "团队教练暂时不可用");
     } finally {
       sending = false;
       if (sendButton?.isConnected) sendButton.disabled = false;
@@ -1244,10 +1237,10 @@ async function renderPlatformConfig() {
       : missingBackends.length
         ? (state.locale === "en"
           ? `No ${missingBackends.join(" or ")} model has passed a live availability probe. Probe discovered models before using them. Team Assistant requires OpenCode.`
-          : `尚无通过实际请求验证的 ${missingBackends.join(" 或 ")} 模型。请对发现的模型执行可用性探测；团队助手对话需要 OpenCode。`)
+          : `尚无通过实际请求验证的 ${missingBackends.join(" 或 ")} 模型。请对发现的模型执行可用性探测；团队教练对话需要 OpenCode。`)
         : (state.locale === "en"
           ? "Codex and OpenCode models have passed live availability probes. Team Assistant uses OpenCode."
-          : "Codex 和 OpenCode 均有模型通过实际请求验证；团队助手对话使用 OpenCode。");
+          : "Codex 和 OpenCode 均有模型通过实际请求验证；团队教练对话使用 OpenCode。");
     $("#platform-models .platform-model-requirement")?.remove();
     $("#platform-models").insertAdjacentHTML("afterbegin", `<p class="form-hint platform-model-requirement" role="status">${esc(requirementMessage)}</p>`);
     $("#platform-discovery-meta").textContent = `上次检查：${formatDiscoveryTime(discovery.generatedAt)}${discovery.stale ? " · 建议刷新" : ""}`;
@@ -3111,10 +3104,7 @@ function renderRoleAvatarWithBadge(roleId, authoring = {}, explicitBackend = "",
     ? `<span class="role-avatar-badge" title="${esc(backend)}">${renderBackendIcon(backend, { size: badgeSize })}</span>`
     : "";
   const focusAttrs = options.focusable ? ` data-focus-role="${esc(roleId)}" role="button" tabindex="0" aria-label="${esc(state.locale === "en" ? `Focus ${name} in graph` : `在图谱中定位${name}`)}"` : "";
-  const teamKey = authoring?.system?.systemId || "ogs";
-  const avatarSet = authoring?.system?.avatarSet || "";
-  const avatarSrc = studioRoleAvatarDataUri(teamKey, roleId || "system", 0, avatarSet);
-  return `<div class="team-debug-avatar-wrap"${focusAttrs} style="--role-accent:${esc(color.accent)};--role-fill:${esc(color.fill)}"><img class="team-debug-avatar" src="${esc(avatarSrc)}" alt="${esc(name)}" aria-label="${esc(name)}">${badgeMarkup}</div>`;
+  return `<div class="team-debug-avatar-wrap"${focusAttrs} style="--role-accent:${esc(color.accent)};--role-fill:${esc(color.fill)}"><span class="team-debug-avatar" aria-label="${esc(name)}">${esc(monogram)}</span>${badgeMarkup}</div>`;
 }
 
 function studioRoleTopology(authoring = {}, roleId = "") {
@@ -6320,9 +6310,9 @@ function mountRunTeamGraph(teamVersionId, eventsPayload, taskId = teamVersionId)
 
 function projectRunStatusLabel(status) {
   if (state.locale === "en") {
-    return ({ waiting_review: "Waiting review", paused: "Paused", pause_requested: "Pausing", running: "Running", planning: "Preparing", completed: "Completed", failed: "Failed", cancelled: "Cancelled", cancel_requested: "Cancelling" })[status] || status || "Completed";
+    return ({ waiting_review: "Waiting review", paused: "Paused", pause_requested: "Pausing safely", running: "Running", planning: "Preparing", completed: "Completed", failed: "Failed", cancelled: "Cancelled", cancel_requested: "Waiting for active branches to finish" })[status] || status || "Completed";
   }
-  return ({ waiting_review: "等待人工审核", paused: "已安全暂停", pause_requested: "正在暂停", running: "运行中", planning: "准备运行", completed: "已完成", failed: "运行失败", cancelled: "已取消", cancel_requested: "正在取消" })[status] || status || "已完成";
+  return ({ waiting_review: "等待人工审核", paused: "已安全暂停", pause_requested: "正在等待当前分支安全结束", running: "运行中", planning: "准备运行", completed: "已完成", failed: "运行失败", cancelled: "已取消", cancel_requested: "正在等待当前分支安全结束" })[status] || status || "已完成";
 }
 
 async function renderProjectDraft(projectId, pageRequest = state.activeRequest) {
@@ -7469,7 +7459,7 @@ function teamStudioErrorMarkup(message) {
     return '部署环境尚未发现可运行的 OpenCode 模型。请确认 OpenCode 已安装并配置 API provider，再到<a href="/platform" data-route="/platform">平台设置</a>刷新底座与模型后重试。';
   }
   if (detail.includes("TEAM_ASSISTANT_UNAVAILABLE") || /fetch failed/i.test(detail)) {
-    return `团队助手无法连接 Visualizer。请启动 Visualizer，或在启动 Team Site 时将 OGS_VIS_URL 配置为可访问的服务地址。<br><small>${esc(detail)}</small> <a href="/platform" data-route="/platform">检查运行底座与模型</a>`;
+    return `团队教练无法连接 Visualizer。请启动 Visualizer，或在启动 Team Site 时将 OGS_VIS_URL 配置为可访问的服务地址。<br><small>${esc(detail)}</small> <a href="/platform" data-route="/platform">检查运行底座与模型</a>`;
   }
   return esc(detail);
 }
@@ -7506,6 +7496,8 @@ function renderTaskRunDetail(detail, run, eventsPayload) {
   const progress = runProgress(run);
   const mode = run.plan?.executionPolicy?.mode || run.mode || "dry-run";
   const events = runEventSummary(eventsPayload);
+  const runtimeEvents = runtimeEventsFromPayload(eventsPayload);
+  const concurrency = [...runtimeEvents].reverse().find((event) => event.type === "branch_dispatch_summary");
   const failure = run.state?.error || run.error || "";
   const isFailed = status === "failed" || status === "cancelled";
   const progressStateClass = isFailed ? "is-failed" : status === "completed" ? "is-completed" : status === "paused" || status === "waiting_review" ? "is-paused" : "is-running";
@@ -7523,13 +7515,26 @@ function renderTaskRunDetail(detail, run, eventsPayload) {
   const outputSummaryHtml = outputSummary
     ? `<section class="task-run-output"><strong>${t("Output summary", "结果摘要")}</strong><pre>${esc(outputSummary)}</pre></section>`
     : "";
+  const concurrencyHtml = concurrency
+    ? (() => {
+      const configured = Number(concurrency.configuredMaxInFlight);
+      const peak = Number(concurrency.peakExecutions ?? concurrency.peakModelExecutions);
+      const configuredLabel = Number.isFinite(configured) ? String(configured) : "—";
+      const peakLabel = Number.isFinite(peak) ? String(peak) : "—";
+      const observed = concurrency.physicalConcurrencyObserved === true || peak > 1;
+      const queueHint = Number.isFinite(configured) && Number.isFinite(peak) && configured > peak
+        ? t("Some branches waited for available capacity.", "部分分支等待可用运行容量。")
+        : "";
+      return `<section class="task-run-concurrency" aria-label="${t("Parallel execution", "并发执行")}"><strong>${t("Parallel execution", "并发执行")}</strong><div class="task-run-concurrency-grid"><span><small>${t("Configured limit", "配置上限")}</small><b>${esc(configuredLabel)}</b></span><span><small>${t("Observed peak", "实际峰值")}</small><b>${esc(peakLabel)}</b></span><span><small>${t("Observed", "执行方式")}</small><b>${observed ? t("Parallel", "已并行") : t("Serial", "串行")}</b></span></div>${queueHint ? `<p>${esc(queueHint)}</p>` : ""}</section>`;
+    })()
+    : "";
   const workspaceUrl = professionalWorkspaceUrl(run.owner?.projectId || detail.dataset.projectId, run.runId);
   const projectId = run.owner?.projectId || detail.dataset.projectId;
   const showWorkspaceLink = workspaceUrl && location.pathname !== `/projects/${encodeURIComponent(projectId)}/runs/${encodeURIComponent(run.runId)}`;
   const shouldRestoreDeepLinkFocus = document.activeElement === document.body;
   mountRunTeamGraph(detail.dataset.teamVersionId || run.teamVersionId || run.task?.teamVersionId, eventsPayload, detail.dataset.taskId || run.taskId);
   detail.dataset.runStatus = status;
-  detail.innerHTML = `<div class="task-run-detail-head"><strong class="task-run-status">${esc(projectRunStatusLabel(status))}</strong><span class="task-run-mode-label run-mode-chip">${mode === "sandbox" ? t("Isolated run", "隔离运行") : t("Flow preview", "流程预览")}</span><span class="task-run-progress-label ${progressStateClass}">${esc(progressText)}</span></div>${failure ? `<p class="task-run-failure task-failure-banner" role="status"><strong>${t("Failure reason:", "失败原因：")}</strong> ${esc(failure)}</p>` : ""}${workspaceUrl ? `<p class="task-run-workspace-link"><a class="text-button" href="${esc(workspaceUrl)}"${/^https?:\/\//.test(workspaceUrl) ? ' target="_blank" rel="noopener"' : ""}>${t("Inspect full workflow", "查看全流程")}</a></p>` : ""}<div class="task-run-progress ${progressStateClass}" role="progressbar" aria-label="${t("Run progress", "运行进度")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div><ul class="task-run-events">${events || `<li><span>${t("No recent events yet", "暂无事件摘要")}</span></li>`}</ul>${outputSummaryHtml}<section class="task-run-output"><strong>${t("Full output", "完整结果")}</strong>${fullResultHtml || `<button class="text-button" type="button" data-load-run-result>${t("Load full output", "读取完整结果")}</button>`}</section><p class="form-status task-run-error" role="status" aria-live="polite"></p>`;
+  detail.innerHTML = `<div class="task-run-detail-head"><strong class="task-run-status">${esc(projectRunStatusLabel(status))}</strong><span class="task-run-mode-label run-mode-chip">${mode === "sandbox" ? t("Isolated run", "隔离运行") : t("Flow preview", "流程预览")}</span><span class="task-run-progress-label ${progressStateClass}">${esc(progressText)}</span></div>${failure ? `<p class="task-run-failure task-failure-banner" role="status"><strong>${t("Failure reason:", "失败原因：")}</strong> ${esc(failure)}</p>` : ""}${workspaceUrl ? `<p class="task-run-workspace-link"><a class="text-button" href="${esc(workspaceUrl)}"${/^https?:\/\//.test(workspaceUrl) ? ' target="_blank" rel="noopener"' : ""}>${t("Inspect full workflow", "查看全流程")}</a></p>` : ""}<div class="task-run-progress ${progressStateClass}" role="progressbar" aria-label="${t("Run progress", "运行进度")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div>${concurrencyHtml}<ul class="task-run-events">${events || `<li><span>${t("No recent events yet", "暂无事件摘要")}</span></li>`}</ul>${outputSummaryHtml}<section class="task-run-output"><strong>${t("Full output", "完整结果")}</strong>${fullResultHtml || `<button class="text-button" type="button" data-load-run-result>${t("Load full output", "读取完整结果")}</button>`}</section><p class="form-status task-run-error" role="status" aria-live="polite"></p>`;
   restoreDeepLinkedRunFocus(detail, run.runId, shouldRestoreDeepLinkFocus);
   if (debugHistory) detail.querySelector(".task-run-events")?.insertAdjacentHTML("afterend", debugHistory);
   if (!showWorkspaceLink) detail.querySelector(".task-run-workspace-link")?.remove();
