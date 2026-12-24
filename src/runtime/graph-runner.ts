@@ -3235,6 +3235,7 @@ export async function runSystemWithGraphRunner(args: RunnerInput): Promise<Adapt
     at: new Date().toISOString(),
     runId: args.runContext.runId,
     configuredMaxInFlight: maxInFlight,
+    peakExecutions: peakModelExecutions,
     peakModelExecutions: peakModelExecutions,
     physicalConcurrencyObserved: peakModelExecutions > 1
   });
