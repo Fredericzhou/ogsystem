@@ -116,6 +116,13 @@ command may run again after resume. Use idempotent operations or reconcile exter
 
 ## OS Process Recipes
 
+The default Team Site service remains a local single host service. Keep the
+listener on loopback for one operator. For LAN access, restrict the chosen port
+with the host firewall or put a trusted HTTPS reverse proxy in front of it; the
+LAN mode is a trusted-network boundary and does not add application accounts.
+The Windows Tailnet launcher keeps Team Site loopback-only and publishes it
+through Tailscale Serve over HTTPS, subject to the Tailnet ACL.
+
 Run scheduled work as a dedicated OS account with its own provider CLI setup and a fixed project
 directory. OGS runs remain one-shot processes; OS restart policies must not blindly rerun
 `ogs run start`, since that creates a new run.

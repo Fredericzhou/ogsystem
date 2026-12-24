@@ -1,6 +1,7 @@
 import { resolveExecutable } from "./cli-adapter-support.js";
 import { AcpClient } from "./acp-client.js";
 import { createAcpRunSession } from "./acp-adapter-support.js";
+import { shellForCommand } from "./process-launch.js";
 import type { BackendAdapter, BackendDescriptor } from "./model-backend-registry.js";
 import type { ModelCatalogEntry } from "./types.js";
 
@@ -40,7 +41,7 @@ const definition = {
   backendId: "codebuddy" as const,
   command: "codebuddy",
   args: ["--acp", ...(permissionMode ? ["--permission-mode", permissionMode] : [])],
-  shell: process.platform === "win32",
+  shell: shellForCommand("codebuddy"),
   protocolVersion: 1,
   modelEnv: "OGS_CODEBUDDY_MODEL"
 };

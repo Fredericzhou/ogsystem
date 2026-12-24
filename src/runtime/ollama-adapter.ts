@@ -11,6 +11,7 @@ import type {
   BackendRunSession
 } from "./model-backend-registry.js";
 import type { ModelCatalogEntry } from "./types.js";
+import { shellForCommand } from "./process-launch.js";
 
 const DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434";
 
@@ -41,7 +42,8 @@ async function isCommandInstalled(command: string, args: string[], cwd: string):
     const child = spawn(command, args, {
       cwd,
       stdio: "ignore",
-      shell: process.platform === "win32"
+      shell: shellForCommand(command),
+      windowsHide: true
     });
     const timer = setTimeout(() => child.kill(), 2500);
     child.once("error", (error) => {

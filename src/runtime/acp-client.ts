@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { RpcStdioClient, type JsonRpcMessage } from "./rpc-stdio-client.js";
+import { shellForCommand } from "./process-launch.js";
 import type { ReasoningCapability, ReasoningEffort, ReasoningEffortLevel } from "./types.js";
 
 export type AcpClientOptions = {
@@ -243,5 +244,11 @@ export class AcpClient {
 }
 
 export function acpProcess(command: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv, shell?: boolean) {
-  return spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "pipe"], shell: shell ?? process.platform === "win32" });
+  return spawn(command, args, {
+    cwd,
+    env: { ...process.env, ...env },
+    stdio: ["pipe", "pipe", "pipe"],
+    shell: shellForCommand(command, shell),
+    windowsHide: true
+  });
 }

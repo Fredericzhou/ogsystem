@@ -11,6 +11,7 @@ import { compileExecutionSnapshot } from "./compiler.js";
 import { loadFlowContractPlan } from "./flow-contract.js";
 import { loadExecutionBindingsV2 } from "./contract-v2-loader.js";
 import { resolveExecutable } from "./cli-adapter-support.js";
+import { shellForCommand } from "./process-launch.js";
 import { loadOgsSpecification } from "./ogs-spec-loader.js";
 import { loadSystemFromMermaid } from "./parse-mermaid.js";
 import { buildRunPlanFingerprint } from "./plan-fingerprint.js";
@@ -95,7 +96,7 @@ function getCliVersion(command: string, cwd: string): Promise<{ version?: string
     const child = spawn(command, ["--version"], {
       cwd,
       stdio: ["ignore", "pipe", "ignore"],
-      shell: process.platform === "win32",
+      shell: shellForCommand(command),
       windowsHide: true
     });
     let output = "";

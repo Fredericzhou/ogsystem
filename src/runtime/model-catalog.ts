@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { readJsonFile } from "./json-file.js";
 import { defaultBackendRegistry } from "./model-backend-registry.js";
 import { pathExists } from "./run-store.js";
+import { shellForCommand } from "./process-launch.js";
 import type {
   ModelCatalog,
   ModelCatalogEntry,
@@ -434,7 +435,8 @@ export async function runOpencodeModelsVerbose(
     const child = spawn("opencode", ["models", "--verbose"], {
       cwd: workdir,
       stdio: ["ignore", "pipe", "pipe"],
-      shell: process.platform === "win32"
+      shell: shellForCommand("opencode"),
+      windowsHide: true
     });
     let stdout = "";
     let stderr = "";

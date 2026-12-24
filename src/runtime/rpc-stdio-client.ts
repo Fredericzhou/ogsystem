@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 import { terminateChildProcessTree, waitForChildExit } from "./child-process-lifecycle.js";
+import { shellForCommand } from "./process-launch.js";
 
 export type JsonRpcMessage = Record<string, unknown>;
 type Pending = { resolve(value: unknown): void; reject(error: Error): void; timer: NodeJS.Timeout };
@@ -32,7 +33,8 @@ export class RpcStdioClient {
       cwd: options.cwd,
       env: { ...process.env, ...options.env },
       stdio: ["pipe", "pipe", "pipe"],
-      shell: options.shell ?? process.platform === "win32"
+      shell: shellForCommand(command, options.shell),
+      windowsHide: true
     });
     return new RpcStdioClient(child, options);
   }

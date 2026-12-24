@@ -394,14 +394,14 @@ export async function probe(url = "http://127.0.0.1:4173/healthz") {
   }
 }
 
-export async function waitForReady({ timeoutMs = 15000, port = process.env.PORT || "4173" } = {}) {
+export async function waitForReady({ timeoutMs = 60000, port = process.env.PORT || "4173" } = {}) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const result = await probe(`http://127.0.0.1:${port}/readyz`);
     if (result.ok && result.status === 200) return result;
     await delay(150);
   }
-  throw new Error("Team Site launchd job did not become ready within 15 seconds. Inspect ~/.ogsystem/team-site/logs/.");
+  throw new Error("Team Site did not become ready within 60 seconds. Inspect ~/.ogsystem/team-site/logs/.");
 }
 
 export async function readServiceStatus() {

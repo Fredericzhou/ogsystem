@@ -2,6 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 import { randomUUID } from "node:crypto";
 import { hasExited, terminateChildProcessTree, waitForChildExit } from "./child-process-lifecycle.js";
+import { shellForCommand } from "./process-launch.js";
 
 type JsonRecord = Record<string, unknown>;
 type PendingRequest = { resolve(value: unknown): void; reject(error: Error): void; timer: NodeJS.Timeout };
@@ -62,7 +63,8 @@ export class CodexAppServerClient {
       cwd: args.cwd,
       env: { ...process.env, ...args.env },
       stdio: ["pipe", "pipe", "pipe"],
-      shell: process.platform === "win32"
+      shell: shellForCommand("codex"),
+      windowsHide: true
     });
     const client = new CodexAppServerClient(child);
     try {

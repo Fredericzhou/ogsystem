@@ -261,7 +261,8 @@ export async function runCliTool(args: {
         allowlist: args.envAllowlist,
         explicitEnv: args.env
       }),
-      stdio: ["pipe", "pipe", "pipe"]
+      stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true
     });
 
     const removeAbortListener = () => {

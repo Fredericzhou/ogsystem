@@ -157,7 +157,8 @@ async function runDshCli(launcher: DshLauncher, args: string[], cwd: string, tim
       cwd,
       env: { ...process.env, ...launcher.env },
       shell: false,
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true
     });
     let stdout = "";
     let stderr = "";

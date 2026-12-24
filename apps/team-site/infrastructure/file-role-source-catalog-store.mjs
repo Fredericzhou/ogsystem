@@ -3,6 +3,7 @@ import { execFile as execFileCallback } from "node:child_process";
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { isIP } from "node:net";
+import { lookup as lookupHost } from "node:dns/promises";
 import { dirname, join, resolve } from "node:path";
 
 const execFile = promisify(execFileCallback);
@@ -14,30 +15,35 @@ const MAX_TOTAL_BYTES = 64 * 1024 * 1024;
 const locks = new Map();
 
 async function resolveHostOverHttps(host) {
-  const records = await Promise.all([1, 28].map(async (type) => {
-    const query = new URL("https://dns.google/resolve");
-    query.searchParams.set("name", host);
-    query.searchParams.set("type", String(type));
-    let response;
-    try {
-      response = await fetch(query, {
+  try {
+    const records = await Promise.all([1, 28].map(async (type) => {
+      const query = new URL("https://dns.google/resolve");
+      query.searchParams.set("name", host);
+      query.searchParams.set("type", String(type));
+      const response = await fetch(query, {
         headers: { accept: "application/dns-json" },
         redirect: "error",
         signal: AbortSignal.timeout(5000)
       });
-    } catch {
-      throw new Error("ROLE_SOURCE_GIT_DNS_QUERY_FAILED");
-    }
-    if (!response.ok) throw new Error("ROLE_SOURCE_GIT_DNS_QUERY_FAILED");
-    let result;
-    try { result = await response.json(); }
-    catch { throw new Error("ROLE_SOURCE_GIT_DNS_RESPONSE_INVALID"); }
-    if (result.Status !== 0) throw new Error("ROLE_SOURCE_GIT_DNS_QUERY_FAILED");
-    return (Array.isArray(result.Answer) ? result.Answer : [])
-      .filter((answer) => answer.type === type && typeof answer.data === "string")
-      .map((answer) => ({ address: answer.data, family: type === 1 ? 4 : 6 }));
-  }));
-  return records.flat();
+      if (!response.ok) throw new Error("ROLE_SOURCE_GIT_DNS_QUERY_FAILED");
+      const result = await response.json();
+      if (result.Status !== 0) throw new Error("ROLE_SOURCE_GIT_DNS_QUERY_FAILED");
+      return (Array.isArray(result.Answer) ? result.Answer : [])
+        .filter((answer) => answer.type === type && typeof answer.data === "string")
+        .map((answer) => ({ address: answer.data, family: type === 1 ? 4 : 6 }));
+    }));
+    const resolved = records.flat();
+    if (resolved.length > 0) return resolved;
+  } catch {
+    // Fall through to the operating system resolver. Some Windows networks
+    // block public DNS over HTTPS while normal DNS resolution still works.
+  }
+  try {
+    return (await lookupHost(host, { all: true, verbatim: true }))
+      .map((entry) => ({ address: entry.address, family: entry.family }));
+  } catch {
+    throw new Error("ROLE_SOURCE_GIT_DNS_QUERY_FAILED");
+  }
 }
 
 function isPublicIp(address) {

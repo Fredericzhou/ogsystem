@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import { boundedText, modelFromEnv, resolveExecutable, schemaInstruction } from "./cli-adapter-support.js";
 import { createAgentEventEmitter } from "./agent-client-types.js";
 import { terminateChildProcessTree, waitForChildExit } from "./child-process-lifecycle.js";
+import { shellForCommand } from "./process-launch.js";
 import type { BackendAdapter, BackendDescriptor, BackendRunSession } from "./model-backend-registry.js";
 import type { ModelCatalogEntry, ReasoningCapability, ReasoningEffort } from "./types.js";
 import { OpencodeExecutionError } from "./opencode-executor.js";
@@ -44,7 +45,12 @@ class PiRpcSession {
       args.push("--no-tools");
       if (tools.length > 0) args.push("--tools", tools.join(","));
     }
-    const child = spawn(command, args, { cwd, stdio: ["pipe", "pipe", "pipe"], shell: process.platform === "win32" });
+    const child = spawn(command, args, {
+      cwd,
+      stdio: ["pipe", "pipe", "pipe"],
+      shell: shellForCommand(command),
+      windowsHide: true
+    });
     const session = new PiRpcSession(child);
     try {
       await session.request("get_state", {}, 10_000);
