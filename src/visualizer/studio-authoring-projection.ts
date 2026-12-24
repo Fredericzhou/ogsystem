@@ -131,6 +131,3 @@ export function authoringToGraphSnapshot(authoring: StudioAuthoringDocument): St
     viewport: authoring.layout.viewport
   };
 }
-
-/** Compatibility adapter for the existing bridge response and persisted client payloads. */
-export const authoringToCanvasDocument = authoringToGraphSnapshot;

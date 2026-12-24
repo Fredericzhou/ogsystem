@@ -23,7 +23,7 @@ const defaultModelRoot = resolve(repoRoot, "og-models");
 function usage() {
   return [
     "Usage:",
-    "  node skills/ogsystem-nl-to-mmd/scripts/validate_ogsystem_mmd.mjs --system <file.mmd>",
+    "  node skills/ogsystem-nl-to-ogs/scripts/validate_ogsystem_mermaid.mjs --system <file.mmd>",
     "",
     "Options:",
     "  --system <file>        Mermaid system file to validate",
@@ -292,3 +292,4 @@ main().catch((error) => {
   console.log(JSON.stringify(result, null, 2));
   process.exitCode = 1;
 });
+

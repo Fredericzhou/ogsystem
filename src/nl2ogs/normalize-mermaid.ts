@@ -1,13 +1,13 @@
 /**
- * @fileoverview Mermaid normalizer/stabilizer for NL2MMD model outputs.
- * File Set: nl2mmd-normalization
+ * @fileoverview Mermaid normalizer/stabilizer for NL2OGS model outputs.
+ * File Set: nl2ogs-normalization
  * Responsibilities:
  * - Canonicalize boundary/node tokens, metadata ordering, and join metadata placement.
  * - Repair common generation drift while preserving runtime-supported syntax.
  * Boundaries:
  * - Does not parse final runtime execution plan.
  */
-import type { Nl2MmdContext } from "./types.js";
+import type { Nl2OgsContext } from "./types.js";
 
 const FLOWCHART_HEADER_REGEX = /^flowchart\s+(TD|LR)$/;
 const ROLE_TOKEN_REGEX = /^([A-Za-z0-9._:-]+)\[Role:([A-Za-z0-9._:-]+)\]$/;
@@ -403,7 +403,7 @@ function pickLoopBudgetRole(component: string[]): string {
 
 function canonicalizeWithRuntimeDefaults(args: {
   normalizedMermaid: string;
-  context: Nl2MmdContext;
+  context: Nl2OgsContext;
 }): string {
   const lines = args.normalizedMermaid.split(/\r?\n/);
   const metadata = new Map<string, string>();
@@ -458,7 +458,7 @@ function canonicalizeWithRuntimeDefaults(args: {
     header = "flowchart TD";
   }
   if (!metadata.get("system.id")) {
-    metadata.set("system.id", "ogsystem.nl2mmd.autofix");
+    metadata.set("system.id", "ogsystem.nl2ogs.autofix");
     metadataOrder.push("system.id");
   }
   if (!metadata.get("system.version")) {
@@ -518,10 +518,10 @@ function canonicalizeWithRuntimeDefaults(args: {
 }
 
 /**
- * Normalize NL2MMD Mermaid output into the strict runtime subset.
+ * Normalize NL2OGS Mermaid output into the strict runtime subset.
  * This closes common model gaps (standalone node declarations and bare edge node ids).
  */
-export function normalizeNl2MmdMermaid(mermaid: string): string {
+export function normalizeNl2OgsMermaid(mermaid: string): string {
   const lines = mermaid.split(/\r?\n/).filter((line) => !isMarkdownFence(line));
   const nodeRoleMap = collectNodeRoleMap(lines);
   const normalizedLines: string[] = [];
@@ -552,11 +552,11 @@ export function normalizeNl2MmdMermaid(mermaid: string): string {
   return normalizedLines.join("\n").trim();
 }
 
-export function stabilizeNl2MmdMermaidForRuntime(args: {
+export function stabilizeNl2OgsMermaidForRuntime(args: {
   mermaid: string;
-  context: Nl2MmdContext;
+  context: Nl2OgsContext;
 }): string {
-  const normalized = normalizeNl2MmdMermaid(args.mermaid);
+  const normalized = normalizeNl2OgsMermaid(args.mermaid);
   return canonicalizeWithRuntimeDefaults({
     normalizedMermaid: normalized,
     context: args.context

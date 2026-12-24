@@ -1,6 +1,6 @@
 /**
- * @fileoverview Search/ranking and semantic hint extraction for NL2MMD prompts.
- * File Set: nl2mmd-context
+ * @fileoverview Search/ranking and semantic hint extraction for NL2OGS prompts.
+ * File Set: nl2ogs-context
  * Responsibilities:
  * - Build reusable search index over role/model catalogs.
  * - Rank query matches and extract fixed intent hints from user text.
@@ -8,11 +8,11 @@
  * - Heuristic assistance only; no DSL validation.
  */
 import type {
-  Nl2MmdCatalogSearchResult,
-  Nl2MmdContext,
-  Nl2MmdModelSummary,
-  Nl2MmdRoleSummary,
-  Nl2MmdSemanticHint
+  Nl2OgsCatalogSearchResult,
+  Nl2OgsContext,
+  Nl2OgsModelSummary,
+  Nl2OgsRoleSummary,
+  Nl2OgsSemanticHint
 } from "./types.js";
 
 type SearchField<T> = {
@@ -31,11 +31,11 @@ type IndexedCatalogItem<T> = {
 };
 
 type SearchIndex = {
-  roles: IndexedCatalogItem<Nl2MmdRoleSummary>[];
-  models: IndexedCatalogItem<Nl2MmdModelSummary>[];
+  roles: IndexedCatalogItem<Nl2OgsRoleSummary>[];
+  models: IndexedCatalogItem<Nl2OgsModelSummary>[];
 };
 
-const ROLE_SEARCH_FIELDS: SearchField<Nl2MmdRoleSummary>[] = [
+const ROLE_SEARCH_FIELDS: SearchField<Nl2OgsRoleSummary>[] = [
   { getter: (item) => item.roleId, weight: 5 },
   { getter: (item) => item.name, weight: 4 },
   { getter: (item) => item.tags, weight: 3 },
@@ -43,7 +43,7 @@ const ROLE_SEARCH_FIELDS: SearchField<Nl2MmdRoleSummary>[] = [
   { getter: (item) => item.description, weight: 1 }
 ];
 
-const MODEL_SEARCH_FIELDS: SearchField<Nl2MmdModelSummary>[] = [
+const MODEL_SEARCH_FIELDS: SearchField<Nl2OgsModelSummary>[] = [
   { getter: (item) => item.modelRef, weight: 5 },
   { getter: (item) => item.provider, weight: 3 },
   { getter: (item) => item.name, weight: 3 },
@@ -54,7 +54,7 @@ const MODEL_SEARCH_FIELDS: SearchField<Nl2MmdModelSummary>[] = [
   { getter: (item) => item.reasoningEffort, weight: 1 }
 ];
 
-const searchIndexCache = new WeakMap<Nl2MmdContext, SearchIndex>();
+const searchIndexCache = new WeakMap<Nl2OgsContext, SearchIndex>();
 
 function normalize(text: string): string {
   return text.toLowerCase();
@@ -101,7 +101,7 @@ function buildIndex<T>(args: {
   });
 }
 
-function getSearchIndex(context: Nl2MmdContext): SearchIndex {
+function getSearchIndex(context: Nl2OgsContext): SearchIndex {
   const cached = searchIndexCache.get(context);
   if (cached) {
     return cached;
@@ -124,14 +124,14 @@ function getSearchIndex(context: Nl2MmdContext): SearchIndex {
 function rankMatches<T>(args: {
   query: string;
   index: IndexedCatalogItem<T>[];
-}): Array<Nl2MmdCatalogSearchResult<T>> {
+}): Array<Nl2OgsCatalogSearchResult<T>> {
   const query = normalize(args.query).trim();
   const tokens = tokenize(query);
   if (!query) {
     return [];
   }
 
-  const ranked: Array<Nl2MmdCatalogSearchResult<T>> = [];
+  const ranked: Array<Nl2OgsCatalogSearchResult<T>> = [];
   for (const entry of args.index) {
     let score = 0;
     const reasons: string[] = [];
@@ -169,10 +169,10 @@ function rankMatches<T>(args: {
 }
 
 export function searchRoles(
-  context: Nl2MmdContext,
+  context: Nl2OgsContext,
   query: string,
   limit = 8
-): Array<Nl2MmdCatalogSearchResult<Nl2MmdRoleSummary>> {
+): Array<Nl2OgsCatalogSearchResult<Nl2OgsRoleSummary>> {
   const index = getSearchIndex(context);
   return rankMatches({
     query,
@@ -181,10 +181,10 @@ export function searchRoles(
 }
 
 export function searchModels(
-  context: Nl2MmdContext,
+  context: Nl2OgsContext,
   query: string,
   limit = 8
-): Array<Nl2MmdCatalogSearchResult<Nl2MmdModelSummary>> {
+): Array<Nl2OgsCatalogSearchResult<Nl2OgsModelSummary>> {
   const index = getSearchIndex(context);
   return rankMatches({
     query,
@@ -194,7 +194,7 @@ export function searchModels(
 
 type HintRule = {
   pattern: RegExp;
-  hint: Nl2MmdSemanticHint;
+  hint: Nl2OgsSemanticHint;
 };
 
 const HINT_RULES: HintRule[] = [
@@ -203,7 +203,7 @@ const HINT_RULES: HintRule[] = [
     hint: {
       kind: "routing_mode",
       label: "parallel_split",
-      detail: 'Detected intent to activate all statically declared normal downstream branches. Consider `role.mode.<roleId>=parallel_split`; this does not imply task splitting or simultaneous execution.'
+      detail: 'Detected intent to start all statically declared normal downstream branches. Consider `role.mode.<roleId>=parallel_split`; physical overlap is bounded by the runtime concurrency limit and commits remain ordered.'
     }
   },
   {
@@ -288,8 +288,8 @@ const HINT_RULES: HintRule[] = [
   }
 ];
 
-export function detectSemanticHints(message: string): Nl2MmdSemanticHint[] {
-  const hints: Nl2MmdSemanticHint[] = [];
+export function detectSemanticHints(message: string): Nl2OgsSemanticHint[] {
+  const hints: Nl2OgsSemanticHint[] = [];
   for (const rule of HINT_RULES) {
     if (rule.pattern.test(message)) {
       hints.push(rule.hint);

@@ -71,7 +71,7 @@
     "team-site:restart": "node scripts/team-site-service.mjs restart",
     "team-site:restart:lan": "node scripts/team-site-service.mjs restart --lan",
     "team-site:status": "node scripts/team-site-service.mjs status",
-    "run:nl2mmd": "tsx src/nl2mmd/cli.ts",
+    "run:nl2ogs": "tsx src/nl2ogs/cli.ts",
     "run:doctor": "tsx src/runtime/doctor.ts",
     "lint:system": "tsx src/runtime/lint.ts"
   },

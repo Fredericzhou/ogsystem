@@ -6,22 +6,23 @@ export function asStudioChatList(value: unknown): any[] {
 }
 
 export function studioChatCanApply(result: Record<string, any> | null | undefined): boolean {
-  if (!result?.authoringPatch?.authoring) {
-    return false;
-  }
-  const action = asStudioChatList(result.actions).find((item) => item && item.id === "apply-authoring-patch");
-  if (action && action.enabled === false) {
-    return false;
-  }
-  const projectValidation = result.validation?.project;
-  return !projectValidation || projectValidation.ok === true;
+  if (!result?.proposalId || result.validationStatus !== "passed") return false;
+  const action = asStudioChatList(result.actions).find((item) => item && item.id === "apply-proposal");
+  return Boolean(action?.enabled !== false);
 }
 
 export function studioChatModeLabel(mode: string | undefined, t: Translator): string {
-  if (mode === "ask") return t("studio.chat.mode.ask", undefined, "needs input");
-  if (mode === "final") return t("studio.chat.mode.final", undefined, "ready");
-  if (mode === "draft") return t("studio.chat.mode.draft", undefined, "draft");
+  if (mode === "clarify") return t("studio.chat.mode.clarify", undefined, "needs input");
+  if (mode === "review") return t("studio.chat.mode.review", undefined, "ready");
+  if (mode === "draft" || mode === "patch") return t("studio.chat.mode.draft", undefined, "draft");
   return t("studio.chat.mode.idle", undefined, "idle");
+}
+
+export function studioChatRiskLabel(risk: string | undefined, t: Translator): string {
+  if (risk === "high") return t("studio.chat.risk.high", undefined, "High risk");
+  if (risk === "medium") return t("studio.chat.risk.medium", undefined, "Needs review");
+  if (risk === "low") return t("studio.chat.risk.low", undefined, "Low risk");
+  return "";
 }
 
 export function renderStudioChatPanelHtml(args: {
@@ -35,34 +36,32 @@ export function renderStudioChatPanelHtml(args: {
   const { state, t, escapeText, roleAvatarDataUri, avatarSet } = args;
   const result = state.studioChatResult;
   const disabled = state.actionBusy ? " disabled" : "";
-  const chatBusy = state.actionBusy === "studio:chat-mmd";
+  const chatBusy = state.actionBusy === "studio:team-coach";
   const messages = asStudioChatList(state.studioChatMessages);
-  const previewMermaid = String(result?.previewMermaid || "");
   const teamKey = String(state.studioBridge?.authoring?.system?.systemId || "ogs");
   const selectedAvatarSet = avatarSet || String(state.studioBridge?.authoring?.system?.avatarSet || "");
   const questions = asStudioChatList(result?.questions);
   const assumptions = asStudioChatList(result?.assumptions);
-  const warnings = asStudioChatList(result?.warnings);
-  const projectDiagnostics = asStudioChatList(result?.validation?.project?.diagnostics);
-  const nlDiagnostics = asStudioChatList(result?.validation?.nl2mmd?.diagnostics);
-  const diagnostics = projectDiagnostics.length ? projectDiagnostics : nlDiagnostics;
+  const warnings = [
+    ...asStudioChatList(result?.warnings),
+    ...asStudioChatList(result?.validationHints),
+    ...(result?.safety?.blocked ? asStudioChatList(result?.safety?.reasons) : [])
+  ];
+  const diagnostics = asStudioChatList(result?.diagnostics);
   const selectedContext = state.studioBridgeSelectedRoleId
-    ? t("studio.chat.contextRole", { roleId: state.studioBridgeSelectedRoleId }, "role {roleId}")
+    ? t("studio.chat.contextRole", undefined, "selected role")
     : state.studioBridgeSelectedFlowKey
-      ? t("studio.chat.contextFlow", { flowKey: state.studioBridgeSelectedFlowKey }, "flow {flowKey}")
-      : t("studio.chat.contextGraph", undefined, "whole graph");
+      ? t("studio.chat.contextFlow", undefined, "selected flow")
+      : t("studio.chat.contextGraph", undefined, "whole team");
   const resultMode = result?.mode || "idle";
-  const validationOk = result?.validation?.project?.ok === true;
+  const validationOk = result?.validationStatus === "passed";
   const hasResult = Boolean(result);
   const applyDisabled = !studioChatCanApply(result) || Boolean(state.actionBusy);
-  const applyReason = result?.actions?.find((item: Record<string, any>) => item?.id === "apply-authoring-patch")?.reason || "";
-  const patchType = result?.authoringPatch?.type || "";
-  const changeCount = Array.isArray(result?.changeSet?.operations) ? result.changeSet.operations.length : 0;
-  const proposalLabel = patchType === "commands"
-    ? t("studio.chat.proposalCommands", undefined, "Focused changes")
-    : patchType === "replace-authoring"
-      ? t("studio.chat.proposalStructure", undefined, "Structure proposal")
-      : "";
+  const applyReason = result?.actions?.find((item: Record<string, any>) => item?.id === "apply-proposal")?.reason || "";
+  const changeCount = Array.isArray(result?.userView?.changes) ? result.userView.changes.length : 0;
+  const proposalLabel = result?.proposalId
+    ? t("studio.chat.proposalStructure", undefined, "Proposal ready")
+    : "";
   const messageHtml = messages.length
     ? messages.slice(-8).map((message) => {
         const isAssistant = message.role === "assistant";
@@ -96,6 +95,50 @@ export function renderStudioChatPanelHtml(args: {
   const warningHtml = warnings.length
     ? '<div class="hint">' + escapeText(t("studio.chat.warnings", undefined, "Warnings")) + ": " + escapeText(warnings.join(" · ")) + '</div>'
     : "";
+  const uiSummary = result?.uiSummary;
+  const uiSummarySection = (label: string, values: unknown[]) => {
+    const items = values.filter(Boolean).map((item) => `<li>${escapeText(item)}</li>`).join("");
+    return items ? `<div class="studio-chat-summary-group"><strong>${escapeText(label)}</strong><ul>${items}</ul></div>` : "";
+  };
+  const uiSummaryGroups = uiSummary && typeof uiSummary === "object"
+    ? [
+        uiSummarySection(t("studio.chat.summary.roles", undefined, "Roles"), uiSummary.roles || []),
+        uiSummarySection(t("studio.chat.summary.flows", undefined, "Flow"), uiSummary.flows || []),
+        uiSummarySection(t("studio.chat.summary.permissions", undefined, "Permissions and review"), [
+          ...(uiSummary.permissions || []),
+          ...(uiSummary.reviewPoints || [])
+        ]),
+        uiSummarySection(t("studio.chat.summary.changes", undefined, "Changes"), uiSummary.changes || [])
+      ].join("")
+    : "";
+  const uiSummaryHtml = uiSummary
+    ? `<section class="event studio-chat-user-summary"><div class="event-top"><span>${escapeText(t("studio.chat.preview", undefined, "Team design preview"))}</span><span>${escapeText(studioChatRiskLabel(result?.riskLevel, t))}</span></div><strong>${escapeText(uiSummary.goal || result?.summary || "")}</strong>${uiSummaryGroups}${uiSummary.nextActions?.length ? `<p class="hint">${escapeText(uiSummary.nextActions.join(" · "))}</p>` : ""}</section>`
+    : "";
+  const userView = result?.userView && typeof result.userView === "object" ? result.userView : undefined;
+  const businessRoles = asStudioChatList(userView?.roles).map((role: any) => String(role?.title || "责任角色")).filter(Boolean);
+  const businessFlows = asStudioChatList(userView?.flows).map((flow: any) => {
+    const from = String(flow?.from || "上游角色");
+    const to = String(flow?.to || "下游角色");
+    const description = flow?.description ? `：${String(flow.description)}` : "";
+    return `${from} → ${to}${description}`;
+  });
+  const businessGraphPreviewHtml = businessRoles.length || businessFlows.length
+    ? '<section class="event studio-chat-business-graph"><div class="event-top"><span>' + escapeText(t("studio.chat.graphPreview", undefined, "Team relationship preview")) + '</span><span>' + escapeText(String(businessRoles.length)) + '</span></div>' +
+      (businessRoles.length ? '<div class="studio-chat-graph-roles">' + businessRoles.map((role) => '<span class="status">' + escapeText(role) + '</span>').join("") + '</div>' : "") +
+      (businessFlows.length ? '<ul>' + businessFlows.map((flow) => '<li>' + escapeText(flow) + '</li>').join("") + '</ul>' : "") +
+      '</section>'
+    : "";
+  const intentOptions = asStudioChatList(userView?.intentOptions);
+  const intentOptionsHtml = intentOptions.length
+    ? '<section class="event studio-chat-intent-options"><div class="event-top"><span>' + escapeText(t("studio.chat.intentOptions", undefined, "Choose an option")) + '</span><span>' + escapeText(String(intentOptions.length)) + '</span></div>' +
+      intentOptions.map((item: any) => {
+        const group = String(item?.group || "方案选项");
+        const recommended = String(item?.recommended || "");
+        const alternatives = asStudioChatList(item?.alternatives);
+        const values = [recommended, ...alternatives].filter(Boolean);
+        return '<div class="studio-chat-intent-group"><strong>' + escapeText(group) + '</strong><div class="studio-chat-intent-buttons">' + values.map((value) => '<button class="button subtle" type="button" data-studio-intent-option data-intent-group="' + escapeText(group) + '" data-intent-value="' + escapeText(value) + '">' + escapeText(value) + '</button>').join("") + '</div></div>';
+      }).join("") + '</section>'
+    : "";
   const diagnosticHtml = diagnostics.length
     ? diagnostics.slice(0, 4).map((diagnostic) =>
         '<div class="event"><div class="event-top"><span>' + escapeText(String(diagnostic.code || diagnostic.severity || "diagnostic")) + '</span><span>' +
@@ -106,7 +149,7 @@ export function renderStudioChatPanelHtml(args: {
       : "";
   return [
     '<div class="studio-chat-panel structure-list' + (state.studioChatDialogOpen ? ' is-open' : '') + '" data-studio-bridge-region="chat"' + (state.studioChatDialogOpen ? ' role="region"' : ' hidden') + '>',
-    '<div class="event"><div class="event-top"><span>' + escapeText(t("studio.chat.title", undefined, "Chat to MMD")) + '</span><span>' + escapeText(studioChatModeLabel(resultMode, t)) + '</span></div><strong>' +
+    '<div class="event"><div class="event-top"><span>' + escapeText(t("studio.chat.title", undefined, "Team Coach")) + '</span><span>' + escapeText(studioChatModeLabel(resultMode, t)) + '</span></div><strong>' +
       escapeText(t("studio.chat.subtitle", undefined, "Generate or adjust the Studio draft with natural language.")) +
       '</strong><div class="hint">' + escapeText(t("studio.chat.context", { context: selectedContext }, "Context: {context}")) + '</div></div>',
     state.studioChatCollapsed
@@ -125,6 +168,9 @@ export function renderStudioChatPanelHtml(args: {
           '</div></div>',
           '</div>',
           '<div class="structure-list">',
+          uiSummaryHtml,
+          intentOptionsHtml,
+          businessGraphPreviewHtml,
           '<div class="event"><div class="event-top"><span>' + escapeText(t("studio.chat.preview", undefined, "preview")) + '</span><span>' + escapeText(validationOk ? t("workbench.validationOk", undefined, "validation ok") : studioChatModeLabel(resultMode, t)) + '</span></div><strong>' +
             escapeText(result?.summary || t("studio.chat.noPreview", undefined, "No generated preview yet.")) + '</strong></div>',
           proposalLabel ? '<div class="studio-chat-proposal"><div class="studio-chat-proposal-mark" aria-hidden="true">&#10003;</div><div><strong>' + escapeText(proposalLabel) + '</strong><p>' + escapeText(changeCount ? `${changeCount} ${t("studio.chat.designChanges", undefined, "design changes ready for review")}.` : t("studio.chat.proposalHint", undefined, "The preview stays separate until you apply it to the design.")) + '</p></div></div>' : "",
@@ -132,12 +178,12 @@ export function renderStudioChatPanelHtml(args: {
           assumptionHtml,
           warningHtml,
           diagnosticHtml,
-          previewMermaid ? '<pre class="studio-chat-preview">' + escapeText(previewMermaid) + '</pre>' : "",
           applyReason ? '<div class="hint">' + escapeText(applyReason) + '</div>' : "",
           '<div class="toolbar-row compact"><div class="toolbar-group">',
-          '<button class="button primary" type="button" id="studio-chat-apply"' + (applyDisabled ? " disabled" : "") + '>' + escapeText(t("studio.chat.apply", undefined, "Apply")) + '</button>',
+          result?.proposalId ? '<button class="button subtle" type="button" id="studio-chat-save-version"' + (state.actionBusy ? " disabled" : "") + '>' + escapeText(t("studio.chat.saveVersion", undefined, "Save version")) + '</button>' : "",
+          result?.proposalId && result?.status === "applied" ? '<button class="button subtle" type="button" id="studio-chat-undo"' + (state.actionBusy ? " disabled" : "") + '>' + escapeText(t("studio.chat.undo", undefined, "Undo applied version")) + '</button>' : "",
+          '<button class="button primary" type="button" id="studio-chat-apply"' + (applyDisabled ? " disabled" : "") + '>' + escapeText(t("studio.chat.apply", undefined, "Apply to team draft")) + '</button>',
           '<button class="button subtle" type="button" id="studio-chat-refine"' + (state.actionBusy || !hasResult ? " disabled" : "") + '>' + escapeText(t("studio.chat.refine", undefined, "Refine")) + '</button>',
-          '<button class="button subtle" type="button" id="studio-chat-save-draft"' + (state.actionBusy || !state.studioBridge?.authoring ? " disabled" : "") + '>' + escapeText(t("studio.saveDraft", undefined, "Save draft")) + '</button>',
           '</div></div>',
           '</div>',
           '</div>'

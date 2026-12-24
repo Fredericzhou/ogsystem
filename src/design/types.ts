@@ -141,6 +141,8 @@ export type DesignAssumption = {
 export type ChangeSet = {
   id: string;
   baseRevision: number;
+  /** Content fingerprint captured with the proposal to detect same-revision edits. */
+  baseDigest: string;
   summary: string;
   assumptions: DesignAssumption[];
   operations: DesignOperation[];

@@ -66,6 +66,12 @@ test("page shell keeps HTML, style, assets, and client script mounted", () => {
   assert.match(styles, /\.studio-system-settings > summary,[\s\S]*?\.studio-contract-editor > summary[\s\S]*?font-size: 13px;[\s\S]*?font-weight: 600/);
   assert.match(styles, /\.studio-system-settings \.field input,[\s\S]*?\.studio-system-settings \.field select[\s\S]*?min-height: 36px;[\s\S]*?font-size: 13px/);
   assert.match(styles, /\.studio-graph-island input\[type="checkbox"\][\s\S]*?width: 16px;[\s\S]*?height: 16px;[\s\S]*?accent-color: #38bdf8/);
+  assert.match(styles, /\.studio-chat-grid \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/);
+  assert.match(styles, /@media \(max-width: 720px\) \{[\s\S]*?\.studio-chat-grid \{ grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(styles, /\.studio-chat-panel \.toolbar-group \.button \{ flex: 1 1 132px/);
+  assert.match(styles, /@media \(max-width: 380px\) \{[\s\S]*?flex-basis: 100%/);
+  assert.match(styles, /\.studio-chat-graph-roles \{ display: flex; flex-wrap: wrap/);
+  assert.match(styles, /\.studio-chat-intent-buttons \{ display: flex; flex-wrap: wrap/);
   assert.match(styles, /\.card \{[\s\S]*?background: var\(--surface-panel\)/);
   assert.match(styles, /\.event \{[\s\S]*?background: var\(--surface-section\)/);
   assert.match(html, /<body>/);

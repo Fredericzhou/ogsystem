@@ -1,6 +1,6 @@
 /**
- * @fileoverview Lightweight debug logger for NL2MMD workflows.
- * File Set: nl2mmd-observability
+ * @fileoverview Lightweight debug logger for NL2OGS workflows.
+ * File Set: nl2ogs-observability
  * Responsibilities:
  * - Gate debug logs by environment flag.
  * - Sanitize structured fields before printing.
@@ -39,15 +39,15 @@ function sanitizeFields(fields: Record<string, unknown>): Record<string, unknown
   return sanitized;
 }
 
-function isNl2MmdDebugEnabled(): boolean {
-  const value = process.env.OGSYSTEM_NL2MMD_DEBUG?.trim().toLowerCase();
+function isNl2OgsDebugEnabled(): boolean {
+  const value = process.env.OGSYSTEM_NL2OGS_DEBUG?.trim().toLowerCase();
   return value === "1" || value === "true" || value === "yes" || value === "on";
 }
 
-export function logNl2MmdDebug(event: string, fields?: Record<string, unknown>): void {
-  if (!isNl2MmdDebugEnabled()) {
+export function logNl2OgsDebug(event: string, fields?: Record<string, unknown>): void {
+  if (!isNl2OgsDebugEnabled()) {
     return;
   }
   const payload = fields ? ` ${JSON.stringify(sanitizeFields(fields))}` : "";
-  console.error(`[nl2mmd] ${event}${payload}`);
+  console.error(`[nl2ogs] ${event}${payload}`);
 }

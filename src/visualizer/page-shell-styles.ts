@@ -302,6 +302,25 @@ export function renderPageShellStyles(): string {
     .studio-chat-proposal { display: flex; gap: 10px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border)); border-radius: 8px; background: var(--accent-soft); }
     .studio-chat-proposal-mark { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
     .studio-chat-proposal p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .studio-chat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-width: 0; }
+    .studio-chat-grid > * { min-width: 0; }
+    .studio-chat-user-summary,
+    .studio-chat-business-graph,
+    .studio-chat-proposal { min-width: 0; overflow-wrap: anywhere; }
+    .studio-chat-summary-group ul,
+    .studio-chat-business-graph ul { margin: 6px 0 0; padding-left: 18px; }
+    .studio-chat-summary-group li,
+    .studio-chat-business-graph li { overflow-wrap: anywhere; word-break: break-word; }
+    .studio-chat-graph-roles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-width: 0; }
+    .studio-chat-graph-roles .status { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+    .studio-chat-intent-group { min-width: 0; margin-top: 9px; }
+    .studio-chat-intent-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
+    .studio-chat-intent-buttons .button { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+    .studio-chat-panel .toolbar-row { min-width: 0; flex-wrap: wrap; }
+    .studio-chat-panel .toolbar-group { min-width: 0; flex-wrap: wrap; }
+    .studio-chat-panel textarea,
+    .studio-chat-panel pre { box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+    .studio-chat-panel pre { white-space: pre-wrap; word-break: break-word; }
     .field select,
     .studio-command-form select {
       width: 100%;
@@ -3168,9 +3187,26 @@ export function renderPageShellStyles(): string {
     }
     @media (max-width: 720px) {
       .studio-chat-panel.is-open {
-        inset: 12px;
+        inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
         width: auto;
         max-height: none;
+        padding: 10px;
+        border-radius: 12px;
+      }
+      .studio-chat-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .studio-chat-panel .toolbar-group { width: 100%; }
+      .studio-chat-panel .toolbar-group .button { flex: 1 1 132px; min-width: 0; }
+      .studio-chat-panel .studio-chat-proposal { align-items: flex-start; }
+    }
+    @media (max-width: 380px) {
+      .studio-chat-panel.is-open { padding: 8px; }
+      .studio-chat-panel .toolbar-group .button { flex-basis: 100%; width: 100%; }
+      .studio-chat-panel .field textarea { min-height: 96px; }
+      .studio-chat-panel .studio-chat-summary-group,
+      .studio-chat-panel .studio-chat-business-graph { font-size: 12px; }
+    }
+    @media (min-width: 721px) and (max-width: 980px) {
+      .studio-chat-grid { grid-template-columns: minmax(0, 1fr); }
       }
     }
     .timeline {
@@ -5091,13 +5127,15 @@ export function renderPageShellStyles(): string {
       width: 32px;
       height: 32px;
       min-width: 32px;
-      border-radius: 8px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
       font-weight: 700;
       color: #ffffff;
+      object-fit: cover;
+      background: var(--accent-soft);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
       user-select: none;
     }

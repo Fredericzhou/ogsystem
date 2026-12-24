@@ -45,7 +45,7 @@ import { runDoctorCli, usage as doctorUsage } from "./doctor.js";
 import { runLintCli, usage as lintUsage } from "./lint.js";
 import type { RunSummaryProjection } from "./run-summary-schema.js";
 import { startVisualizationServer } from "../visualizer/server.js";
-import { runNl2MmdCli, usage as nl2mmdUsage } from "../nl2mmd/cli.js";
+import { runNl2OgsCli, usage as nl2ogsUsage } from "../nl2ogs/cli.js";
 import { ensureSystemHome } from "./system-home.js";
 import { discoverLocalModelCatalog } from "./model-catalog.js";
 import { defaultBackendRegistry, projectBackendCapabilityDirectory } from "./model-backend-registry.js";
@@ -61,7 +61,7 @@ await ensureSystemHome();
 const require = createRequire(import.meta.url);
 const { version: CLI_VERSION } = require("../../package.json") as { version: string };
 
-type HelpTopic = "compatibility" | "doctor" | "lint" | "nl2mmd" | "project" | "run" | "vis" | "visualizer";
+type HelpTopic = "compatibility" | "doctor" | "lint" | "nl2ogs" | "project" | "run" | "vis" | "visualizer";
 type ProjectSubcommand = "init" | "create" | "sync" | "sync-models" | "manifest";
 type RunSubcommand = "start" | "resume" | "stop" | "list" | "status" | "inspect" | "logs" | "review";
 
@@ -80,7 +80,7 @@ function usageRoot(): string {
     "  doctor   Check environment, providers, and required tools",
     "  models   Discover installed CLI backends and synchronize model choices",
     "  lint     Statically validate a Mermaid system file",
-    "  nl2mmd   Generate Mermaid from natural language",
+    "  nl2ogs   Generate Mermaid from natural language",
     "  project  Init, create, or sync project files",
     "  run      Start, inspect, review, or control runs",
     "  serve    Serve interactive sessions and run management APIs",
@@ -98,7 +98,7 @@ function usageRoot(): string {
     "Modeling invariant:",
     "  A graph node is a stable responsibility role/seat; an agent performs that role's work.",
     "  A flow is a direct role-to-role handoff after the source role completes its work.",
-    "  parallel_split activates every statically declared normal downstream branch; it does not split tasks or promise simultaneous execution.",
+    "  parallel_split starts every declared normal downstream branch; branches may run concurrently within the configured limit, while commits remain ordered.",
     "  Task decomposition must be explicit in role output and input/context mappings.",
     "  Events, actions, tasks, gateways, process steps, and runtime records are not role nodes.",
     "",
@@ -556,8 +556,8 @@ function usage(topic?: HelpTopic, subcommand?: ProjectSubcommand | RunSubcommand
   if (topic === "lint") {
     return lintUsage();
   }
-  if (topic === "nl2mmd") {
-    return nl2mmdUsage();
+  if (topic === "nl2ogs") {
+    return nl2ogsUsage();
   }
   if (topic === "project") {
     return usageProject(subcommand as ProjectSubcommand | undefined);
@@ -1992,7 +1992,7 @@ async function main(): Promise<void> {
       topic === "doctor" ||
       topic === "compatibility" ||
       topic === "lint" ||
-      topic === "nl2mmd" ||
+      topic === "nl2ogs" ||
       topic === "project" ||
       topic === "run" ||
       isVisualizerTopic(topic)
@@ -2017,8 +2017,8 @@ async function main(): Promise<void> {
       await runLintCli(rest);
       return;
     }
-    if (command === "nl2mmd") {
-      await runNl2MmdCli(rest);
+    if (command === "nl2ogs") {
+      await runNl2OgsCli(rest);
       return;
     }
     if (command === "project") {

@@ -29,7 +29,7 @@ import {
 } from "../dist/visualizer/client-renderers.js";
 import { renderConversationHtml } from "../dist/visualizer/client-lifecycle-panels.js";
 import { createTranslator } from "../dist/visualizer/i18n/index.js";
-import { authoringToCanvasDocument } from "../dist/visualizer/studio-authoring.js";
+import { authoringToGraphSnapshot } from "../dist/visualizer/studio-authoring.js";
 import { latestRoleContract } from "../tests-support/role-fixture.mjs";
 
 const PAGE_ELEMENT_IDS = [
@@ -1539,6 +1539,9 @@ function createBackend(options = {}) {
     lastRoleImportBody: null,
     lastRolePackageSaveBody: null,
     lastStudioChatBody: null,
+    lastProposalApplyBody: null,
+    proposedAuthoring: null,
+    proposalApplied: false,
     workspaceFailOnce: Boolean(options.workspaceFailOnce),
     decisionDeferred: options.decisionDeferred ?? null,
     fetchCalls: [],
@@ -1747,24 +1750,9 @@ function createBackend(options = {}) {
         if (Array.isArray(options.studioBridgeResponses) && options.studioBridgeResponses.length) {
           return options.studioBridgeResponses.shift();
         }
-        return createResponse({
-          workdir: "/tmp/demo",
-          systemPath: "/tmp/demo/system.mmd",
-          systemSource: body.systemSource || "",
-          validation: {
-            ok: true,
-            diagnostics: [],
-            structure: {
-              systemId: "viz.review.demo",
-              systemVersion: "1.0.0",
-              entryRoleIds: ["demo-analyst"],
-              roleCount: 1,
-              flowCount: 1,
-              roles: [{ roleId: "demo-analyst", bindingKind: "model", reviewMode: "required" }],
-              flows: [{ fromRoleId: "demo-analyst", toRoleId: "output", eventType: "READY" }]
-            }
-          },
-          authoring: {
+        const authoring = this.proposalApplied && this.proposedAuthoring
+          ? cloneJson(this.proposedAuthoring)
+          : {
             version: 1,
             project: { workdir: "/tmp/demo", systemPath: "/tmp/demo/system.mmd" },
             system: {
@@ -1790,31 +1778,87 @@ function createBackend(options = {}) {
               }
             },
             layout: { nodes: { "demo-analyst": { x: 120, y: 120 } } }
+          };
+        const extracted = {
+          systemId: "viz.review.demo",
+          systemVersion: "1.0.0",
+          entryRoleIds: ["demo-analyst"],
+          lawGlobal: "law.minimal.base",
+          roles: [{
+            roleId: "demo-analyst",
+            bindingKind: "model",
+            modelRef: "opencode/gpt-5.4",
+            review: { mode: "required" },
+            incomingFlowCount: 0,
+            outgoingFlowCount: 1,
+            allowedEvents: ["READY"],
+            badges: ["entry", "M", "R"]
+          }],
+          flows: [{
+            flowId: "1:demo-analyst:READY:output",
+            flowKey: "demo-analyst:READY:output",
+            fromRoleId: "demo-analyst",
+            toRoleId: "__system_end__",
+            eventType: "READY",
+            runtimeOnlyErrorFlow: false,
+            participatesInJoin: false
+          }]
+        };
+        if (this.proposalApplied) {
+          extracted.roles.push({
+            roleId: "qa-reviewer",
+            bindingKind: "exec",
+            profileId: "profile.review",
+            incomingFlowCount: 1,
+            outgoingFlowCount: 1,
+            allowedEvents: ["REVIEW"],
+            badges: []
+          });
+          extracted.flows.push({
+            flowId: "2:demo-analyst:REVIEW:qa-reviewer",
+            flowKey: "demo-analyst:REVIEW:qa-reviewer",
+            fromRoleId: "demo-analyst",
+            toRoleId: "qa-reviewer",
+            eventType: "REVIEW",
+            label: "进入复核",
+            runtimeOnlyErrorFlow: false,
+            participatesInJoin: false
+          });
+        }
+        return createResponse({
+          workdir: "/tmp/demo",
+          systemPath: "/tmp/demo/system.mmd",
+          systemSource: body.systemSource || "",
+          validation: {
+            ok: true,
+            diagnostics: [],
+            structure: {
+              systemId: "viz.review.demo",
+              systemVersion: "1.0.0",
+              entryRoleIds: ["demo-analyst"],
+              roleCount: 1,
+              flowCount: 1,
+              roles: [{ roleId: "demo-analyst", bindingKind: "model", reviewMode: "required" }],
+              flows: [{ fromRoleId: "demo-analyst", toRoleId: "output", eventType: "READY" }]
+            }
           },
-          extracted: {
-            systemId: "viz.review.demo",
-            systemVersion: "1.0.0",
-            entryRoleIds: ["demo-analyst"],
-            lawGlobal: "law.minimal.base",
-            roles: [{
-              roleId: "demo-analyst",
-              bindingKind: "model",
-              modelRef: "opencode/gpt-5.4",
-              review: { mode: "required" },
-              incomingFlowCount: 0,
-              outgoingFlowCount: 1,
-              allowedEvents: ["READY"],
-              badges: ["entry", "M", "R"]
-            }],
-            flows: [{
-              flowId: "1:demo-analyst:READY:output",
-              flowKey: "demo-analyst:READY:output",
-              fromRoleId: "demo-analyst",
-              toRoleId: "__system_end__",
-              eventType: "READY",
-              runtimeOnlyErrorFlow: false,
-              participatesInJoin: false
-            }]
+          authoring,
+          extracted
+        });
+      }
+      if (pathname === "/api/v1/ogs/workspace/design/proposal/apply" && method === "POST") {
+        this.lastProposalApplyBody = JSON.parse(request.body ?? "{}");
+        this.proposalApplied = true;
+        return createResponse({
+          status: "applied",
+          proposalId: this.lastProposalApplyBody.proposalId,
+          validationStatus: "passed",
+          userView: {
+            goal: "Add a QA review role",
+            roles: [{ title: "QA Reviewer" }],
+            flows: [{ from: "Researcher", to: "QA Reviewer", description: "review findings" }],
+            changes: [{ type: "role-added", label: "QA Reviewer" }],
+            riskLabel: "low"
           }
         });
       }
@@ -1826,8 +1870,8 @@ function createBackend(options = {}) {
         if (options.studioChatError) {
           return createResponse({
             error: {
-              code: options.studioChatError.code ?? "STUDIO_CHAT_NL2MMD_UNAVAILABLE",
-              message: options.studioChatError.message ?? "Studio Chat to MMD cannot reach OpenCode or the model provider."
+              code: options.studioChatError.code ?? "STUDIO_CHAT_NL2OGS_UNAVAILABLE",
+              message: options.studioChatError.message ?? "Studio Chat to OGS cannot reach OpenCode or the model provider."
             }
           }, options.studioChatError.status ?? 503, "Service Unavailable");
         }
@@ -1839,28 +1883,18 @@ function createBackend(options = {}) {
             questions: [],
             assumptions: [],
             warnings: ["Fix the missing entry role before applying."],
-            previewMermaid: "flowchart TD\nINVALID\n",
-            validation: {
-              project: {
-                ok: false,
-                diagnostics: [
-                  {
-                    code: "MERMAID_PARSE_FAILED",
-                    message: "Unable to parse generated Mermaid.",
-                    severity: "error",
-                    stage: "parse"
-                  }
-                ]
+            validationStatus: "pending",
+            diagnostics: [
+              {
+                code: "MERMAID_PARSE_FAILED",
+                message: "Unable to parse generated Mermaid.",
+                severity: "error",
+                stage: "parse"
               }
-            },
-            authoringPatch: {
-              type: "replace-authoring",
-              source: "nl2mmd",
-              authoring: this.lastStudioChatBody.authoring
-            },
+            ],
             actions: [
               {
-                id: "apply-authoring-patch",
+                id: "apply-proposal",
                 enabled: false,
                 reason: "Project validation must pass before applying the patch."
               }
@@ -1904,6 +1938,7 @@ function createBackend(options = {}) {
             "qa-reviewer": { x: 380, y: 120, width: 180, height: 84 }
           }
         };
+        this.proposedAuthoring = cloneJson(nextAuthoring);
         return createResponse({
           mode: "draft",
           sessionId: "studio-chat-test",
@@ -1911,43 +1946,16 @@ function createBackend(options = {}) {
           questions: [],
           assumptions: ["Using the selected Studio context."],
           warnings: [],
-          previewMermaid: [
-            "flowchart TD",
-            "%% system.id=viz.review.demo",
-            "%% system.version=1.0.0",
-            "%% law.global=law.minimal.base",
-            "start[开始] -->|START| analyst[Role:demo-analyst]",
-            "analyst[Role:demo-analyst] -->|REVIEW| reviewer[Role:qa-reviewer]",
-            "reviewer[Role:qa-reviewer] -->|READY| end[结束]",
-            ""
-          ].join("\n"),
-          validation: {
-            project: { ok: true, diagnostics: [], structure: null }
+          proposalId: "proposal-studio-chat-test",
+          validationStatus: "passed",
+          userView: {
+            goal: "Add a QA review role",
+            roles: [{ title: "QA Reviewer" }],
+            flows: [{ from: "Researcher", to: "QA Reviewer", description: "review findings" }],
+            changes: [{ type: "role-added", label: "QA Reviewer" }],
+            riskLabel: "low"
           },
-          authoringPatch: {
-            type: "commands",
-            source: "nl2mmd",
-            authoring: nextAuthoring,
-            commands: [
-              {
-                type: "add-role",
-                roleId: "qa-reviewer",
-                title: "QA Reviewer",
-                bindingKind: "exec",
-                profileId: "profile.review",
-                x: 380,
-                y: 120
-              },
-              {
-                type: "add-edge",
-                sourceRoleId: "demo-analyst",
-                targetRoleId: "qa-reviewer",
-                eventType: "REVIEW",
-                label: "进入复核"
-              }
-            ]
-          },
-          actions: [{ id: "apply-authoring-patch", enabled: true }],
+          actions: [{ id: "apply-proposal", enabled: true }],
           context: {
             selectedRoleId: this.lastStudioChatBody.selectedRoleId,
             selectedFlowKey: this.lastStudioChatBody.selectedFlowKey,
@@ -1981,7 +1989,7 @@ function createBackend(options = {}) {
           workdir: "/tmp/demo",
           systemPath: "/tmp/demo/system.mmd",
           authoring,
-          canvas: authoringToCanvasDocument(authoring),
+          canvas: authoringToGraphSnapshot(authoring),
           systemSource: "flowchart TD\n%% system.id=viz.review.demo\n%% system.version=1.0.0\n%% law.global=law.minimal.base\nstart[开始] -->|START| r1[Role:demo-analyst]\nr1[Role:demo-analyst] -->|READY| end[结束]\n",
           validation: { ok: true, diagnostics: [], structure: null }
         });
@@ -5147,7 +5155,7 @@ test("visualizer client retries readonly run graph mount until the Graph panel i
   assert.equal(readonlyMount.height, 420);
 });
 
-test("visualizer client sends chat-to-MMD context and applies a validated authoring patch", async () => {
+test("visualizer client sends chat context and applies a validated public proposal", async () => {
   const harness = await createClientHarness({ readinessCanDryRun: true });
   const mountCalls = [];
   harness.window.OGSVisualizerClient.mountStudioX6Bridge = (root, options) => {
@@ -5178,6 +5186,7 @@ test("visualizer client sends chat-to-MMD context and applies a validated author
   assert.equal(harness.backend.lastStudioChatBody.selectedRoleId, "demo-analyst");
   assert.ok(harness.backend.lastStudioChatBody.authoring);
   assert.match(harness.backend.lastStudioChatBody.systemSource, /viz\.review\.demo/);
+  assert.equal(harness.backend.lastProposalApplyBody, null);
   await waitForCondition(() => harness.document.getElementById("studio-chat-apply")?.disabled === false);
 
   const applyButton = harness.document.getElementById("studio-chat-apply");
@@ -5185,6 +5194,7 @@ test("visualizer client sends chat-to-MMD context and applies a validated author
   await applyButton.click();
   await waitForCondition(() => /Chat draft applied/.test(harness.document.getElementById("flash").textContent));
 
+  assert.deepEqual(harness.backend.lastProposalApplyBody, { proposalId: "proposal-studio-chat-test" });
   assert.match(harness.document.getElementById("flash").textContent, /Chat draft applied/);
   assert.ok(latestEditableMount().authoring.roles["qa-reviewer"]);
   assert.equal(latestEditableMount().authoring.flows["2:demo-analyst:REVIEW:qa-reviewer"].label, "进入复核");
@@ -5197,7 +5207,7 @@ test("visualizer client sends chat-to-MMD context and applies a validated author
   assert.match(harness.document.getElementById("workbench-body").textContent, /qa-reviewer/);
 });
 
-test("visualizer client blocks chat-to-MMD apply when preview validation fails", async () => {
+test("visualizer client blocks chat-to-OGS apply when preview validation fails", async () => {
   const harness = await createClientHarness({
     readinessCanDryRun: true,
     studioChatValidationBlocked: true
@@ -5224,11 +5234,11 @@ test("visualizer client blocks chat-to-MMD apply when preview validation fails",
   assert.doesNotMatch(harness.document.getElementById("flash").textContent, /Chat draft applied/);
 });
 
-test("visualizer client surfaces chat-to-MMD dependency errors", async () => {
+test("visualizer client surfaces chat-to-OGS dependency errors", async () => {
   const harness = await createClientHarness({
     readinessCanDryRun: true,
     studioChatError: {
-      message: "Studio Chat to MMD cannot reach the configured OpenAI provider. Check OPENAI_API_KEY or the OpenCode provider apiKey configuration, then retry."
+      message: "Studio Chat to OGS cannot reach the configured OpenAI provider. Check OPENAI_API_KEY or the OpenCode provider apiKey configuration, then retry."
     }
   });
 
@@ -5246,7 +5256,7 @@ test("visualizer client surfaces chat-to-MMD dependency errors", async () => {
   assert.match(harness.document.getElementById("flash").textContent, /OPENAI_API_KEY|OpenCode provider/);
 });
 
-test("visualizer client times out chat-to-MMD requests with an actionable message", async () => {
+test("visualizer client times out chat-to-OGS requests with an actionable message", async () => {
   const deferred = createRejectableDeferred();
   const harness = await createClientHarness({
     readinessCanDryRun: true,
@@ -5268,7 +5278,7 @@ test("visualizer client times out chat-to-MMD requests with an actionable messag
   assert.match(harness.document.getElementById("flash").textContent, /OpenCode provider|OPENAI_API_KEY|network/);
 });
 
-test("visualizer client can close a pending chat-to-MMD request", async () => {
+test("visualizer client can close a pending chat-to-OGS request", async () => {
   const deferred = createDeferred();
   const harness = await createClientHarness({
     readinessCanDryRun: true,
@@ -5298,9 +5308,8 @@ test("visualizer client can close a pending chat-to-MMD request", async () => {
     questions: [],
     assumptions: [],
     warnings: [],
-    previewMermaid: "",
-    validation: { project: { ok: true, diagnostics: [] } },
-    authoringPatch: null,
+    validationStatus: "unavailable",
+    diagnostics: [],
     actions: [],
     context: { referencedRoles: [], unresolvedItems: [] }
   }));

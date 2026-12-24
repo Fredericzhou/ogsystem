@@ -272,6 +272,7 @@ export function diffSystemDesign(args: {
   if (!sameJson(args.current.presentation, args.proposed.presentation)) operations.push({ type: "setPresentation", presentation: args.proposed.presentation });
   return createChangeSet({
     baseRevision: args.current.revision,
+    baseDigest: designDigest(args.current),
     summary: args.summary ?? "Refine the system design",
     operations,
     assumptions: args.assumptions
@@ -288,6 +289,18 @@ export function applyChangeSet(args: {
       diagnostics: [diagnostic("DESIGN_REVISION_CONFLICT", `ChangeSet targets revision ${args.changeSet.baseRevision}, current revision is ${args.design.revision}.`)]
     };
   }
+  if (typeof args.changeSet.baseDigest !== "string" || !args.changeSet.baseDigest.trim()) {
+    return {
+      ok: false,
+      diagnostics: [diagnostic("DESIGN_DIGEST_REQUIRED", "This proposal is missing the current design digest. Generate it again from the current team draft.")]
+    };
+  }
+  if (args.changeSet.baseDigest !== designDigest(args.design)) {
+    return {
+      ok: false,
+      diagnostics: [diagnostic("DESIGN_DIGEST_CONFLICT", "The design changed after this proposal was created. Refresh the design and review the proposal again.")]
+    };
+  }
   const next = clone(args.design);
   try {
     for (const operation of args.changeSet.operations) applyOperation(next, operation);
@@ -301,6 +314,7 @@ export function applyChangeSet(args: {
 
 export function createChangeSet(args: {
   baseRevision: number;
+  baseDigest: string;
   summary: string;
   operations: DesignOperation[];
   assumptions?: ChangeSet["assumptions"];
@@ -308,6 +322,7 @@ export function createChangeSet(args: {
   return {
     id: randomUUID(),
     baseRevision: args.baseRevision,
+    baseDigest: args.baseDigest,
     summary: args.summary,
     assumptions: args.assumptions ?? [],
     operations: args.operations,

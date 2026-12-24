@@ -5280,6 +5280,7 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
     function bindStudioChatControls() {
       attachStudioChatControls({
         getElementById: (id) => document.getElementById(id),
+        querySelectorAll: (selector) => document.querySelectorAll(selector),
         onToggle: () => {
           state.studioChatCollapsed = !state.studioChatCollapsed;
           patchStudioChatPanel();
@@ -5308,8 +5309,14 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
         onApply: () => {
           void applyStudioChatResult();
         },
-        onSaveDraft: () => {
-          void saveStudioAuthoringDraft();
+        onSaveVersion: () => {
+          void saveStudioChatVersion();
+        },
+        onUndo: () => {
+          void undoStudioChatVersion();
+        },
+        onIntentOption: (group, value) => {
+          void submitStudioChatMessage('Select ' + group + ': ' + value);
         }
       });
     }
@@ -7327,6 +7334,10 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
         return;
       }
       state.workbenchSource = payload.systemSource || state.workbenchSource;
+      // apply-canvas persists the generated source on the server. Keep the
+      // local saved baseline aligned so a subsequent debug run is not blocked
+      // as an unsaved edit.
+      state.workbenchDiskSource = state.workbenchSource;
       persistDraftSource(state.workbenchSource !== state.workbenchDiskSource ? state.workbenchSource : "");
       const bridgePayload = await requestAction(\`\${API_PREFIX}/ogs/workspace/studio/bridge\`, {
         systemSource: state.workbenchSource,
@@ -7391,7 +7402,7 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
       if (!state.studioBridge?.authoring) {
         await refreshStudioBridge();
       }
-      await runAction("studio:chat-mmd", async () => {
+      await runAction("studio:team-coach", async () => {
         const requestId = ++state.studioChatRequestId;
         if (state.studioChatAbortController) {
           state.studioChatAbortController.abort();
@@ -7452,75 +7463,44 @@ export function buildClientAppScript(apiPrefix: string, i18n: ClientI18nOptions 
     }
 
     async function applyStudioChatResult() {
-      const patch = state.studioChatResult?.authoringPatch;
-      const changeSet = state.studioChatResult?.changeSet;
-      if (changeSet?.operations?.length && studioChatCanApply(state.studioChatResult)) {
-        await runAction("studio:design-apply", async () => {
-          await requestAction(API_PREFIX + "/ogs/workspace/design/apply", { changeSet });
-          state.workbenchSource = state.studioChatResult?.previewMermaid || state.workbenchSource;
-          state.workbenchDiskSource = state.workbenchSource;
-          state.studioChatDialogOpen = false;
+      const proposalId = state.studioChatResult?.proposalId;
+      if (proposalId) {
+        await runAction("studio:proposal-apply", async () => {
+          const payload = await requestAction(API_PREFIX + "/ogs/workspace/design/proposal/apply", { proposalId });
+          state.studioChatResult = { ...state.studioChatResult, ...payload, proposalId, status: "applied" };
           await refreshStudioBridge();
           renderWorkbench();
           renderProject();
+          patchStudioChatPanel();
           setFlash("success", t("studio.chat.applied", undefined, "Chat design proposal applied."));
         });
         return;
       }
-      if (!patch?.authoring) {
-        setFlash("error", t("studio.chat.noPatch", undefined, "No structured Studio draft is available to apply."));
-        return;
-      }
-      if (!studioChatCanApply(state.studioChatResult)) {
-        setFlash("error", t("studio.chat.applyBlocked", undefined, "Resolve preview validation issues before applying this draft."));
-        return;
-      }
-      if (patch.type === "commands") {
-        if (!state.studioBridge?.authoring) {
-          await refreshStudioBridge();
-        }
-        if (!state.studioBridge?.authoring) {
-          setFlash("error", t("studio.chat.noPatch", undefined, "No structured Studio draft is available to apply."));
-          return;
-        }
-        await applyStudioGraphAuthoringCommand({
-          authoring: patch.authoring,
-          canvas: buildStudioCanvasFromBridge({ authoring: patch.authoring })
-        }, {
-          successMessage: t("studio.chat.applied", undefined, "Chat draft applied to Studio Bridge."),
-          afterApply: () => {
-            state.studioChatDialogOpen = false;
-          }
-        });
-        return;
-      }
-      await runAction("studio:chat-apply", async () => {
-        state.studioGraphHistoryEvent = {
-          id: ++state.studioGraphHistoryEventId,
-          kind: "push-before-replace",
-          label: "Apply Chat to MMD"
-        };
-        renderStudioBridge();
-        state.studioBridge = withStudioAuthoringDisplayMetadata({
-          ...(state.studioBridge || {}),
-          authoring: patch.authoring,
-          canvas: state.studioCanvas,
-          validation: state.studioChatResult?.validation?.project || state.studioBridge?.validation
-        }, patch.authoring);
-        state.studioAuthoringDraftStatus = "unsaved";
-        state.studioCanvas = buildStudioCanvasFromBridge(state.studioBridge);
-        state.workbenchSource = state.studioChatResult?.previewMermaid || state.workbenchSource;
-        state.workbench = {
-          ...(state.workbench || {}),
-          validation: state.studioChatResult?.validation?.project || state.workbench?.validation
-        };
-        state.studioBridgeLoaded = true;
-        state.studioBridgeStale = false;
-        state.studioChatDialogOpen = false;
-        persistDraftSource(state.workbenchSource !== state.workbenchDiskSource ? state.workbenchSource : "");
+      setFlash("error", t("studio.chat.noProposal", undefined, "No public team proposal is available to apply."));
+    }
+
+    async function saveStudioChatVersion() {
+      const proposalId = state.studioChatResult?.proposalId;
+      if (!proposalId) return;
+      await runAction("studio:proposal-accept", async () => {
+        const payload = await requestAction(API_PREFIX + "/ogs/workspace/design/proposal/accept", { proposalId });
+        state.studioChatResult = { ...state.studioChatResult, ...payload, proposalId };
+        patchStudioChatPanel();
+        setFlash("success", t("studio.chat.savedVersion", undefined, "Proposal saved as a stable version."));
+      });
+    }
+
+    async function undoStudioChatVersion() {
+      const proposalId = state.studioChatResult?.proposalId;
+      if (!proposalId || state.studioChatResult?.status !== "applied") return;
+      await runAction("studio:proposal-undo", async () => {
+        const payload = await requestAction(API_PREFIX + "/ogs/workspace/design/proposal/undo", { proposalId });
+        state.studioChatResult = { ...state.studioChatResult, ...payload, proposalId, status: "undone" };
+        await refreshStudioBridge();
         renderWorkbench();
         renderProject();
-        setFlash("success", t("studio.chat.applied", undefined, "Chat draft applied to Studio Bridge."));
+        patchStudioChatPanel();
+        setFlash("success", t("studio.chat.undone", undefined, "A new version was created to undo the proposal."));
       });
     }
 

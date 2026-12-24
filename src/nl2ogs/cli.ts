@@ -1,11 +1,11 @@
 /**
- * @fileoverview Interactive and one-shot CLI for NL2MMD drafting workflow.
- * File Set: nl2mmd-entry
+ * @fileoverview Interactive and one-shot CLI for NL2OGS drafting workflow.
+ * File Set: nl2ogs-entry
  * Responsibilities:
  * - Manage REPL/session lifecycle and user commands.
- * - Run NL2MMD turns, show suggestions, and print validation feedback.
+ * - Run NL2OGS turns, show suggestions, and print validation feedback.
  * Boundaries:
- * - Delegates generation/validation details to NL2MMD service modules.
+ * - Delegates generation/validation details to NL2OGS service modules.
  */
 import { stdin as input, stdout as output } from "node:process";
 import { resolve } from "node:path";
@@ -15,32 +15,32 @@ import { createInterface } from "node:readline/promises";
 
 import { isDirectModelRef } from "../runtime/model-selection.js";
 import {
-  createNl2MmdConversation,
+  createNl2OgsConversation,
   detectSemanticHints,
-  loadNl2MmdContext,
-  runNl2MmdPreflight,
-  runNl2MmdTurn,
+  loadNl2OgsContext,
+  runNl2OgsPreflight,
+  runNl2OgsTurn,
   searchModels,
   searchRoles,
-  validateNl2MmdCandidate
+  validateNl2OgsCandidate
 } from "./index.js";
 import { syncProjectDependencies } from "../runtime/project-lifecycle.js";
-import type { Nl2MmdConversation, Nl2MmdContext, Nl2MmdTurnResult } from "./types.js";
+import type { Nl2OgsConversation, Nl2OgsContext, Nl2OgsTurnResult } from "./types.js";
 
 export function usage(): string {
   return [
     "Usage:",
-    "  ogs nl2mmd [--message <text>] [--model <provider/model>]",
+    "  ogs nl2ogs [--message <text>] [--model <provider/model>]",
     "",
     "Base command:",
     "  direct entrypoint for prompt generation and validation against local roles plus v2 Harness/Backend capability catalog",
     "",
     "Source repository equivalent:",
-    "  pnpm run run:nl2mmd -- [--message <text>] [--model <provider/model>]",
+    "  pnpm run run:nl2ogs -- [--message <text>] [--model <provider/model>]",
     "",
     "Options:",
-    "  --message <text>       One-shot NL2MMD request; omit for interactive mode",
-    "  --model <provider/model>  Authoring model for NL2MMD generation (does not create Runtime bindings)",
+    "  --message <text>       One-shot NL2OGS request; omit for interactive mode",
+    "  --model <provider/model>  Authoring model for NL2OGS generation (does not create Runtime bindings)",
     "  --runtime <file>       Runtime config JSON (optional)",
     "  --laws <file>          Laws JSON (optional)",
     "  --user-profile <file>  User profile JSON for validation (optional)",
@@ -73,7 +73,7 @@ function printSection(title: string, body?: string): void {
   }
 }
 
-function formatRoleSearch(context: Nl2MmdContext, query: string): string {
+function formatRoleSearch(context: Nl2OgsContext, query: string): string {
   const matches = searchRoles(context, query, 8);
   if (matches.length === 0) {
     return "(no role matches)";
@@ -86,7 +86,7 @@ function formatRoleSearch(context: Nl2MmdContext, query: string): string {
     .join("\n");
 }
 
-function formatModelSearch(context: Nl2MmdContext, query: string): string {
+function formatModelSearch(context: Nl2OgsContext, query: string): string {
   const matches = searchModels(context, query, 8);
   if (matches.length === 0) {
     return "(no model matches)";
@@ -107,13 +107,13 @@ function formatSemanticHints(message: string): string {
   return hints.map((item) => `${item.label} | ${item.detail}`).join("\n");
 }
 
-function printSuggestions(context: Nl2MmdContext, message: string): void {
+function printSuggestions(context: Nl2OgsContext, message: string): void {
   printSection("Detected Semantic Hints", formatSemanticHints(message));
   printSection("Role Suggestions", formatRoleSearch(context, message));
   printSection("Model Suggestions", formatModelSearch(context, message));
 }
 
-function printValidation(turn: Nl2MmdTurnResult): void {
+function printValidation(turn: Nl2OgsTurnResult): void {
   if (!turn.validation) {
     return;
   }
@@ -131,7 +131,7 @@ function printValidation(turn: Nl2MmdTurnResult): void {
   }
 }
 
-function printTurn(turn: Nl2MmdTurnResult): void {
+function printTurn(turn: Nl2OgsTurnResult): void {
   printSection("Mode", turn.mode);
   printSection("Summary", turn.summary);
 
@@ -178,7 +178,7 @@ export async function main(): Promise<void> {
   }
 
   const workdir = values["ogs-dir"] ?? process.cwd();
-  const context = await loadNl2MmdContext({
+  const context = await loadNl2OgsContext({
     workdir,
     runtimeConfigPath: values.runtime,
     lawsPath: values.laws
@@ -187,19 +187,19 @@ export async function main(): Promise<void> {
   const initialModelRef = values.model ?? context.defaultModelRef ?? context.modelCatalog[0]?.modelRef;
   if (!initialModelRef || !isDirectModelRef(initialModelRef)) {
     throw new Error(
-      "No usable NL2MMD authoring model ref found. Set --model <provider/model>; Runtime bindings belong in .ogs/execution-bindings.json."
+      "No usable NL2OGS authoring model ref found. Set --model <provider/model>; Runtime bindings belong in .ogs/execution-bindings.json."
     );
   }
   let modelRef = initialModelRef;
   let draftMermaid = "";
-  let lastTurn: Nl2MmdTurnResult | undefined;
-  let conversation: Nl2MmdConversation | undefined;
+  let lastTurn: Nl2OgsTurnResult | undefined;
+  let conversation: Nl2OgsConversation | undefined;
 
-  async function ensureConversation(): Promise<Nl2MmdConversation> {
+  async function ensureConversation(): Promise<Nl2OgsConversation> {
     if (conversation) {
       return conversation;
     }
-    conversation = await createNl2MmdConversation({
+    conversation = await createNl2OgsConversation({
       workdir,
       modelRef,
       runtimeConfigPath: values.runtime,
@@ -218,10 +218,10 @@ export async function main(): Promise<void> {
     modelRef = nextModelRef;
   }
 
-  async function submit(message: string): Promise<Nl2MmdTurnResult> {
+  async function submit(message: string): Promise<Nl2OgsTurnResult> {
     printSuggestions(context, message);
     const activeConversation = await ensureConversation();
-    let turn = await runNl2MmdTurn({
+    let turn = await runNl2OgsTurn({
       conversation: activeConversation,
       input: {
         message,
@@ -247,7 +247,7 @@ export async function main(): Promise<void> {
           ].join("\n")
         );
       }
-      const validation = await validateNl2MmdCandidate({
+      const validation = await validateNl2OgsCandidate({
         mermaid: turn.mermaid,
         context,
         lawsPath: values.laws,
@@ -273,13 +273,13 @@ export async function main(): Promise<void> {
     printSection("Preflight", "checking opencode lifecycle and model subscription...");
     const activeConversation = await ensureConversation();
     try {
-      await runNl2MmdPreflight({
+      await runNl2OgsPreflight({
         conversation: activeConversation
       });
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       throw new Error(
-        `NL2MMD preflight failed: ${detail}\nHint: verify Opencode account/group subscription and model access permissions.`
+        `NL2OGS preflight failed: ${detail}\nHint: verify Opencode account/group subscription and model access permissions.`
       );
     }
     printSection("Preflight", "ok");
@@ -293,7 +293,7 @@ export async function main(): Promise<void> {
       return;
     }
 
-    console.log("OGSystem NL2MMD interactive CLI");
+    console.log("OGSystem NL2OGS interactive CLI");
     console.log(`workdir=${workdir}`);
     console.log(`model=${modelRef}`);
     console.log('Type natural language requirements, or "/help" for commands.');
@@ -301,7 +301,7 @@ export async function main(): Promise<void> {
     const rl = createInterface({ input, output });
     try {
       while (true) {
-        const line = (await rl.question("\nnl2mmd> ")).trim();
+        const line = (await rl.question("\nnl2ogs> ")).trim();
         if (!line) {
           continue;
         }
@@ -353,7 +353,7 @@ export async function main(): Promise<void> {
             printSection("Validation", "no draft Mermaid available");
             continue;
           }
-          const validation = await validateNl2MmdCandidate({
+          const validation = await validateNl2OgsCandidate({
             mermaid: draftMermaid,
             context,
             lawsPath: values.laws,
@@ -388,7 +388,7 @@ export async function main(): Promise<void> {
   }
 }
 
-export function handleNl2MmdCliError(error: unknown): void {
+export function handleNl2OgsCliError(error: unknown): void {
   console.error(error instanceof Error ? error.stack ?? error.message : String(error));
   process.exitCode = 1;
 }
@@ -396,18 +396,18 @@ export function handleNl2MmdCliError(error: unknown): void {
 const isMainModule =
   typeof process.argv[1] === "string" && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 
-export async function runNl2MmdCli(args: string[] = process.argv.slice(2)): Promise<void> {
+export async function runNl2OgsCli(args: string[] = process.argv.slice(2)): Promise<void> {
   const originalArgv = process.argv;
   process.argv = [originalArgv[0] ?? "node", originalArgv[1] ?? "ogs", ...args];
   try {
     await main();
   } catch (error) {
-    handleNl2MmdCliError(error);
+    handleNl2OgsCliError(error);
   } finally {
     process.argv = originalArgv;
   }
 }
 
 if (isMainModule) {
-  void runNl2MmdCli();
+  void runNl2OgsCli();
 }

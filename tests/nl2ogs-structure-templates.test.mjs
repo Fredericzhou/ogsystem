@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  getNl2OgsStructureTemplate,
+  inferNl2OgsStructureTemplate,
+  listNl2OgsStructureTemplates,
+  suggestNl2OgsStructureTemplates
+} from "../dist/nl2ogs/index.js";
+
+test("nl2ogs structure template registry exposes the expected semantic skeletons", () => {
+  const templates = listNl2OgsStructureTemplates();
+  assert.deepStrictEqual(templates.map((template) => template.id), [
+    "linear_flow",
+    "fanout_fanin",
+    "quorum_consultation",
+    "contract_gated_handoff",
+    "error_compensation",
+    "bounded_loop",
+    "human_gate",
+    "mixed_binding"
+  ]);
+
+  const quorum = getNl2OgsStructureTemplate("quorum_consultation");
+  assert.ok(quorum);
+  assert.ok(quorum.requiredMetadataKeys.includes("join.mode.<join-role>"));
+  assert.ok(quorum.requiredSlots.some((slot) => slot.key === "threshold"));
+  assert.ok(quorum.skeleton.some((line) => line.includes("join.min.<join-role>")));
+});
+
+test("nl2ogs structure template suggestions track current OGSystem semantics", () => {
+  const quorum = inferNl2OgsStructureTemplate("请组织多学科会诊，至少两名专家形成共识后再输出");
+  assert.equal(quorum.template.id, "quorum_consultation");
+
+  const fanout = inferNl2OgsStructureTemplate("需要并行派发给多个专家，然后汇总到一个评审节点");
+  assert.equal(fanout.template.id, "fanout_fanin");
+
+  const loop = inferNl2OgsStructureTemplate("请设计一个循环重试直到成功的流程");
+  assert.equal(loop.template.id, "bounded_loop");
+
+  const errorFlow = inferNl2OgsStructureTemplate("失败后要走 ERROR 补偿分支并触发恢复");
+  assert.equal(errorFlow.template.id, "error_compensation");
+
+  const mixedBinding = inferNl2OgsStructureTemplate("一个角色走 model.bind，另一个角色走 exec.bind");
+  assert.equal(mixedBinding.template.id, "mixed_binding");
+
+  const suggestions = suggestNl2OgsStructureTemplates("多学科会诊，至少两名专家形成共识后再输出");
+  assert.equal(suggestions[0].template.id, "quorum_consultation");
+  assert.ok(suggestions[0].score > suggestions[1].score);
+});

@@ -123,7 +123,6 @@ test("packed CLI installs and scaffolds a runnable project with imported local d
   await stat(ogsBinPath);
   await assert.rejects(() => stat(path.resolve(installedPackageDir, "bin", "ogs-doctor.mjs")), /ENOENT/);
   await assert.rejects(() => stat(path.resolve(installedPackageDir, "bin", "ogs-lint-system.mjs")), /ENOENT/);
-  await assert.rejects(() => stat(path.resolve(installedPackageDir, "bin", "ogs-nl2mmd.mjs")), /ENOENT/);
   await assert.rejects(() => stat(path.resolve(installedPackageDir, "bin", "ogs-visualizer.mjs")), /ENOENT/);
   await stat(path.resolve(installedPackageDir, "scripts", "preinstall.cjs"));
   await assert.rejects(() => stat(path.resolve(installedPackageDir, "og-roles", "importers")), /ENOENT/);

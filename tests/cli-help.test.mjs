@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 
 const runtimeCliPath = path.resolve("dist/runtime/cli.js");
-const nl2mmdCliPath = path.resolve("dist/nl2mmd/cli.js");
+const nl2ogsCliPath = path.resolve("dist/nl2ogs/cli.js");
 
 function runNodeCli(cliPath, args, cwd = process.cwd()) {
   return new Promise((resolve, reject) => {
@@ -134,13 +134,13 @@ test("models capabilities prints the v2 read-only Backend directory", async () =
   assert.equal(payload.backends.find((entry) => entry.backendId === "codex").permission.configurable, false);
 });
 
-test("nl2mmd help command highlights base entrypoint and defaults", async () => {
-  const help = await runNodeCli(nl2mmdCliPath, ["--help"]);
+test("nl2ogs help command highlights base entrypoint and defaults", async () => {
+  const help = await runNodeCli(nl2ogsCliPath, ["--help"]);
   assert.strictEqual(help.code, 0);
-  assert.match(help.stdout, /ogs nl2mmd \[--message <text>\] \[--model <provider\/model>\]/);
+  assert.match(help.stdout, /ogs nl2ogs \[--message <text>\] \[--model <provider\/model>\]/);
   assert.match(
     help.stdout,
-    /pnpm run run:nl2mmd -- \[--message <text>\] \[--model <provider\/model>\]/
+    /pnpm run run:nl2ogs -- \[--message <text>\] \[--model <provider\/model>\]/
   );
   assert.match(help.stdout, /Base command:/);
   assert.match(help.stdout, /workdir defaults to the current directory/);

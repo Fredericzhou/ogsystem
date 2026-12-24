@@ -30,7 +30,7 @@ import type {
 } from "./studio-contracts.js";
 import { STUDIO_SYSTEM_START_ROLE_ID } from "./studio-contracts.js";
 import {
-  authoringToCanvasDocument,
+  authoringToGraphSnapshot,
   buildBridgeFlows,
   buildBridgeRoles,
   fallbackGridColumnCount
@@ -40,7 +40,7 @@ export type {
   StudioAuthoringFlow,
   StudioAuthoringRole
 };
-export { authoringToCanvasDocument, buildBridgeFlows, buildBridgeRoles };
+export { authoringToGraphSnapshot, buildBridgeFlows, buildBridgeRoles };
 
 export function authoringToDesign(
   authoring: StudioAuthoringDocument,
@@ -581,7 +581,7 @@ export async function inspectStudioBridgeDraft(args: {
     validation: bridgeValidation,
     authoring,
     authoringDraftStatus,
-    canvas: authoring ? authoringToCanvasDocument(authoring) : null,
+    canvas: authoring ? authoringToGraphSnapshot(authoring) : null,
     modelCatalog: modelCatalog ?? null,
     extracted: authoring
       ? {

@@ -1,6 +1,6 @@
 /**
- * @fileoverview Structure templates for NL2MMD semantic graph generation.
- * File Set: nl2mmd-templates
+ * @fileoverview Structure templates for NL2OGS semantic graph generation.
+ * File Set: nl2ogs-templates
  * Responsibilities:
  * - Describe stable graph skeletons keyed by OGSystem semantic intent.
  * - Provide lightweight template suggestion helpers for future prompt routing.
@@ -8,9 +8,9 @@
  * - Advisory only; does not mutate prompts or execute validation.
  */
 import { detectSemanticHints } from "./semantic-map.js";
-import type { Nl2MmdSemanticHint } from "./types.js";
+import type { Nl2OgsSemanticHint } from "./types.js";
 
-export type Nl2MmdStructureTemplateId =
+export type Nl2OgsStructureTemplateId =
   | "linear_flow"
   | "fanout_fanin"
   | "quorum_consultation"
@@ -20,30 +20,30 @@ export type Nl2MmdStructureTemplateId =
   | "human_gate"
   | "mixed_binding";
 
-export type Nl2MmdStructureSlot = {
+export type Nl2OgsStructureSlot = {
   key: string;
   required: boolean;
   description: string;
   examples: string[];
 };
 
-export type Nl2MmdStructureTemplate = {
-  id: Nl2MmdStructureTemplateId;
+export type Nl2OgsStructureTemplate = {
+  id: Nl2OgsStructureTemplateId;
   title: string;
   summary: string;
   triggerPatterns: RegExp[];
   semanticHintLabels: string[];
   requiredMetadataKeys: string[];
-  requiredSlots: Nl2MmdStructureSlot[];
-  optionalSlots: Nl2MmdStructureSlot[];
+  requiredSlots: Nl2OgsStructureSlot[];
+  optionalSlots: Nl2OgsStructureSlot[];
   skeleton: string[];
 };
 
-export type Nl2MmdStructureTemplateMatch = {
-  template: Nl2MmdStructureTemplate;
+export type Nl2OgsStructureTemplateMatch = {
+  template: Nl2OgsStructureTemplate;
   score: number;
   reasons: string[];
-  hints: Nl2MmdSemanticHint[];
+  hints: Nl2OgsSemanticHint[];
 };
 
 function slot(
@@ -51,7 +51,7 @@ function slot(
   description: string,
   examples: string[],
   required = true
-): Nl2MmdStructureSlot {
+): Nl2OgsStructureSlot {
   return {
     key,
     required,
@@ -60,7 +60,7 @@ function slot(
   };
 }
 
-const TEMPLATES: readonly Nl2MmdStructureTemplate[] = [
+const TEMPLATES: readonly Nl2OgsStructureTemplate[] = [
   {
     id: "linear_flow",
     title: "Linear Flow",
@@ -99,7 +99,7 @@ const TEMPLATES: readonly Nl2MmdStructureTemplate[] = [
       "join.sources.<join-role>"
     ],
     requiredSlots: [
-      slot("split", "Declare a role that activates every statically declared normal downstream branch (no automatic task splitting or physical concurrency promise).", ["role.mode.dispatch=parallel_split"]),
+      slot("split", "Declare a role that starts every statically declared normal downstream branch. Physical overlap is bounded by the runtime concurrency limit.", ["role.mode.dispatch=parallel_split"]),
       slot("branches", "List each normal downstream role as a separate static branch.", ["dispatch -> worker_a", "dispatch -> worker_b"]),
       slot("join", "Declare the merge role and all of its sources.", ["join.mode.review=all_of", "join.sources.review=worker_a,worker_b"])
     ],
@@ -286,15 +286,15 @@ const TEMPLATES: readonly Nl2MmdStructureTemplate[] = [
   }
 ] as const;
 
-const TEMPLATE_BY_ID = new Map<Nl2MmdStructureTemplateId, Nl2MmdStructureTemplate>(
+const TEMPLATE_BY_ID = new Map<Nl2OgsStructureTemplateId, Nl2OgsStructureTemplate>(
   TEMPLATES.map((template) => [template.id, template])
 );
 
 function scoreTemplate(args: {
   message: string;
-  template: Nl2MmdStructureTemplate;
-  hints: Nl2MmdSemanticHint[];
-}): Omit<Nl2MmdStructureTemplateMatch, "template"> {
+  template: Nl2OgsStructureTemplate;
+  hints: Nl2OgsSemanticHint[];
+}): Omit<Nl2OgsStructureTemplateMatch, "template"> {
   const reasons: string[] = [];
   let score = 0;
   for (const pattern of args.template.triggerPatterns) {
@@ -320,17 +320,17 @@ function scoreTemplate(args: {
   };
 }
 
-export function listNl2MmdStructureTemplates(): Nl2MmdStructureTemplate[] {
+export function listNl2OgsStructureTemplates(): Nl2OgsStructureTemplate[] {
   return [...TEMPLATES];
 }
 
-export function getNl2MmdStructureTemplate(
-  id: Nl2MmdStructureTemplateId
-): Nl2MmdStructureTemplate | undefined {
+export function getNl2OgsStructureTemplate(
+  id: Nl2OgsStructureTemplateId
+): Nl2OgsStructureTemplate | undefined {
   return TEMPLATE_BY_ID.get(id);
 }
 
-export function suggestNl2MmdStructureTemplates(message: string): Nl2MmdStructureTemplateMatch[] {
+export function suggestNl2OgsStructureTemplates(message: string): Nl2OgsStructureTemplateMatch[] {
   const hints = detectSemanticHints(message);
   return TEMPLATES.map((template) => ({
     template,
@@ -342,8 +342,8 @@ export function suggestNl2MmdStructureTemplates(message: string): Nl2MmdStructur
   })).sort((left, right) => right.score - left.score || left.template.id.localeCompare(right.template.id));
 }
 
-export function inferNl2MmdStructureTemplate(message: string): Nl2MmdStructureTemplateMatch {
-  return suggestNl2MmdStructureTemplates(message)[0] ?? {
+export function inferNl2OgsStructureTemplate(message: string): Nl2OgsStructureTemplateMatch {
+  return suggestNl2OgsStructureTemplates(message)[0] ?? {
     template: TEMPLATES[0],
     score: 0,
     reasons: ["fallback:empty"],

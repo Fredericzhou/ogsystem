@@ -1,6 +1,6 @@
 /**
- * @fileoverview Local validator for NL2MMD Mermaid candidates against runtime contracts.
- * File Set: nl2mmd-validation
+ * @fileoverview Local validator for NL2OGS Mermaid candidates against runtime contracts.
+ * File Set: nl2ogs-validation
  * Responsibilities:
  * - Parse Mermaid with runtime parser and cross-check role/model/binding consistency.
  * - Return structured errors/warnings and txt-graph preview.
@@ -13,7 +13,7 @@ import { parseSystemFromMermaidSource } from "../runtime/parse-mermaid.js";
 import { loadRolePackage } from "../runtime/role-repo.js";
 import { validateLawsConfig, validateUserProfileConfig } from "../runtime/config.js";
 import { renderTxtGraphFromMermaidSource } from "./txt-graph.js";
-import type { Nl2MmdContext, Nl2MmdValidationResult } from "./types.js";
+import type { Nl2OgsContext, Nl2OgsValidationResult } from "./types.js";
 
 function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
   return (
@@ -26,7 +26,7 @@ function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
 
 async function loadRolePackageForValidation(args: {
   roleId: string;
-  context: Nl2MmdContext;
+  context: Nl2OgsContext;
 }) {
   try {
     return await loadRolePackage({
@@ -68,13 +68,13 @@ function isRuntimeErrorEdgeEvent(event: string): boolean {
   return event === "ERROR" || event.startsWith("ERROR.");
 }
 
-export async function validateNl2MmdCandidate(args: {
+export async function validateNl2OgsCandidate(args: {
   mermaid: string;
-  context: Nl2MmdContext;
+  context: Nl2OgsContext;
   lawsPath?: string;
   profilesPath?: string;
   userProfilePath?: string;
-}): Promise<Nl2MmdValidationResult> {
+}): Promise<Nl2OgsValidationResult> {
   const errors: string[] = [];
   const warnings: string[] = [];
 

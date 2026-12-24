@@ -731,12 +731,12 @@ test("Studio assisted authoring templates and Mermaid drafts produce valid autho
     assert.equal(parseSystemFromMermaidSource(generated).systemId, authoring.system.systemId);
   }
 
-  const nl2mmdDraft = createStudioAuthoringFromMermaidDraft({
+  const nl2ogsDraft = createStudioAuthoringFromMermaidDraft({
     workdir: "/tmp/project",
     systemPath: "/tmp/project/generated.mmd",
     systemSource: source
   });
-  assert.equal(nl2mmdDraft.system.systemId, "test.studio.authoring");
+  assert.equal(nl2ogsDraft.system.systemId, "test.studio.authoring");
 });
 
 test("Studio authoring draft load only suppresses missing draft files", async () => {

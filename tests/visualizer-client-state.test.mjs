@@ -1101,8 +1101,7 @@ test("client project/studio controller binders delegate interactions without own
     "studio-chat-close": new FakeBoundElement(),
     "studio-chat-regenerate": new FakeBoundElement(),
     "studio-chat-refine": new FakeBoundElement(),
-    "studio-chat-apply": new FakeBoundElement(),
-    "studio-chat-save-draft": new FakeBoundElement()
+    "studio-chat-apply": new FakeBoundElement()
   };
   const chatCalls = [];
   bindStudioChatControlsModule({
@@ -1113,8 +1112,7 @@ test("client project/studio controller binders delegate interactions without own
     onClose: () => chatCalls.push("close"),
     onRegenerate: () => chatCalls.push("regenerate"),
     onRefine: () => chatCalls.push("refine"),
-    onApply: () => chatCalls.push("apply"),
-    onSaveDraft: () => chatCalls.push("save-draft")
+    onApply: () => chatCalls.push("apply")
   });
   chatById["studio-chat-toggle"].dispatch("click");
   chatById["studio-chat-input"].dispatch("input", "补充");
@@ -1123,7 +1121,6 @@ test("client project/studio controller binders delegate interactions without own
   chatById["studio-chat-regenerate"].dispatch("click");
   chatById["studio-chat-refine"].dispatch("click");
   chatById["studio-chat-apply"].dispatch("click");
-  chatById["studio-chat-save-draft"].dispatch("click");
   assert.deepEqual(chatCalls, [
     "toggle",
     ["input", "补充"],
@@ -1131,8 +1128,7 @@ test("client project/studio controller binders delegate interactions without own
     "close",
     "regenerate",
     "refine",
-    "apply",
-    "save-draft"
+    "apply"
   ]);
 });
 
@@ -1354,13 +1350,16 @@ test("client run selection helpers keep review fallback and live state determini
 });
 
 test("client Studio chat panel keeps apply gating and display context pure", () => {
-  assert.equal(studioChatModeLabel("ask", t), "needs input");
+  assert.equal(studioChatModeLabel("clarify", t), "needs input");
+  assert.equal(studioChatModeLabel("patch", t), "draft");
   assert.equal(studioChatCanApply(null), false);
-  assert.equal(studioChatCanApply({ authoringPatch: { authoring: {} }, validation: { project: { ok: true } } }), true);
+  assert.equal(studioChatCanApply({ proposalId: "proposal-1", validationStatus: "passed", actions: [{ id: "apply-proposal", enabled: true }] }), true);
+  assert.equal(studioChatCanApply({ proposalId: "proposal-1", validationStatus: "pending", actions: [{ id: "apply-proposal", enabled: true }] }), false);
   assert.equal(
     studioChatCanApply({
-      authoringPatch: { authoring: {} },
-      actions: [{ id: "apply-authoring-patch", enabled: false }]
+      proposalId: "proposal-1",
+      validationStatus: "passed",
+      actions: [{ id: "apply-proposal", enabled: false }]
     }),
     false
   );
@@ -1370,32 +1369,53 @@ test("client Studio chat panel keeps apply gating and display context pure", () 
       studioChatDialogOpen: true,
       studioChatCollapsed: false,
       actionBusy: "",
-      studioChatMessages: [{ role: "user", mode: "ask", text: "生成流程" }],
+      studioChatMessages: [{ role: "user", mode: "clarify", text: "生成流程" }],
       studioChatDraftMessage: "补充中文标签",
       studioChatLastRequest: "生成流程",
       studioBridgeSelectedRoleId: "requirements_analyst",
       studioBridgeSelectedFlowKey: "",
       studioBridge: { authoring: {} },
       studioChatResult: {
-        mode: "final",
+        mode: "review",
         summary: "Ready to apply",
-        previewMermaid: "flowchart TD",
+        uiSummary: {
+          goal: "Build a reviewed research team",
+          roles: ["Researcher collects evidence"],
+          flows: ["Researcher → Reviewer"],
+          permissions: ["Project files: read only"],
+          reviewPoints: ["Human review before release"],
+          changes: ["Added a reviewer"],
+          nextActions: ["Check the team"]
+        },
         questions: ["Use reviewer?"],
         assumptions: ["Stable IDs remain ASCII"],
         warnings: ["Display labels only"],
-        authoringPatch: { authoring: {} },
-        validation: { project: { ok: true, diagnostics: [] } }
+        userView: {
+          intentOptions: [{ group: "交付物", recommended: "管理层简报", alternatives: ["报告"] }],
+          roles: [{ title: "Researcher" }, { title: "Reviewer" }],
+          flows: [{ from: "Researcher", to: "Reviewer", description: "submit findings" }]
+        },
+        proposalId: "proposal-1",
+        validationStatus: "passed",
+        diagnostics: [],
+        actions: [{ id: "apply-proposal", enabled: true }]
       }
     },
     t,
     escapeText
   });
-  assert.match(html, /role requirements_analyst/);
+  assert.match(html, /Context: selected role/);
+  assert.doesNotMatch(html, /requirements_analyst/);
   assert.match(html, /role="region"/);
   assert.doesNotMatch(html, /role="dialog"/);
   assert.doesNotMatch(html, /aria-modal="false"/);
   assert.match(html, /生成流程/);
-  assert.match(html, /flowchart TD/);
+  assert.match(html, /Build a reviewed research team/);
+  assert.match(html, /Researcher collects evidence/);
+  assert.match(html, /Team relationship preview/);
+  assert.match(html, /Researcher.*Reviewer/);
+  assert.match(html, /data-studio-intent-option/);
+  assert.match(html, /管理层简报/);
   assert.match(html, /id="studio-chat-apply"/);
   assert.doesNotMatch(html, /id="studio-chat-apply" disabled/);
 });

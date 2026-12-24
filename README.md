@@ -20,7 +20,7 @@ Implemented scope:
 
 Product boundaries:
 
-- Framework: Runtime, parser/compiler, CLI, and `nl2mmd`.
+- Framework: Runtime, parser/compiler, CLI, and `nl2ogs`.
 - Shared Platform: model/tool discovery, shared defaults, reusable tool/storage metadata, immutable
   dataset snapshots, and shared execution infrastructure including Runtime/Harness adapters.
   TeamVersion owns Harness Templates and selected model references; platform catalogs describe
@@ -45,6 +45,7 @@ Product usage:
 
 - Product Site: `apps/team-site/README.md` — OGS Studio and OGS Projects, shared resource menus,
   task controls, model discovery, and product boundaries.
+- Cross platform operations: `docs/development/cross-platform-operations.md`.
 - Product boundary: `docs/usage/usage-manual.md` — v2 Framework, Platform, Team, Project,
   Task, Run, and Studio/Projects ownership boundaries.
 - Professional workbench: Team Site and v2 Usage Manual — precise graph authoring, debugging,
@@ -199,7 +200,7 @@ pnpm run test:coverage
 Coverage note:
 
 - `pnpm run test:coverage` uses the Node test runner's built-in coverage table against `tests/*.mjs`.
-- When interpreting coverage deltas, prioritize compiled runtime entrypoints under `dist/runtime/*` and `dist/nl2mmd/*`; temporary fixture scripts and generated test helpers are not coverage gates.
+- When interpreting coverage deltas, prioritize compiled runtime entrypoints under `dist/runtime/*` and `dist/nl2ogs/*`; temporary fixture scripts and generated test helpers are not coverage gates.
 
 Package manager policy:
 
@@ -286,7 +287,7 @@ For day-to-day use, start with `docs/usage/usage-manual.md`. It keeps the comman
 Validate a generated run directory against the runtime contract:
 
 ```bash
-node skills/ogsystem-nl-to-mmd/scripts/validate_ogsystem_mmd.mjs \
+node skills/ogsystem-nl-to-ogs/scripts/validate_ogsystem_mermaid.mjs \
   --system examples/target-model-binding-system.mmd \
   --user-profile .ogs/user-profile.json \
   --laws .ogs/laws.json \

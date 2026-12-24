@@ -30,9 +30,24 @@ import {
   loadSystemDesign,
   saveSystemDesign,
   systemDesignPath,
+  applyProposal,
+  defaultProposalWorkspaceId,
+  DEFAULT_PROPOSAL_DRAFT_ID,
+  loadProposal,
+  readProposalUserView,
+  acceptProposal,
+  compareProposalVersions,
+  listProposals,
+  restoreProposalVersion,
+  undoProposal,
+  proposalFingerprint,
+  proposalPermissionFingerprint,
+  proposalModelCapabilityFingerprint,
+  proposalPath,
   type ChangeSet,
   type SystemDesignDocument
 } from "../design/index.js";
+import { NL2OGS_PROMPT_VERSION, toUserAuthoringView } from "../nl2ogs/index.js";
 import {
   rebuildRunsIndex,
   RunRoleIoLookupError,
@@ -118,7 +133,7 @@ import {
 } from "./project-projection.js";
 import { inspectRunGraphVisualization } from "./run-graph-projection.js";
 import {
-  authoringToCanvasDocument,
+  authoringToGraphSnapshot,
   importMermaidToAuthoring,
   inspectStudioBridgeDraft,
   loadStudioAuthoringDraft,
@@ -128,11 +143,11 @@ import {
   type StudioAuthoringDocument
 } from "./studio-authoring.js";
 import {
-  parseStudioChatToMmdRequest,
-  StudioChatToMmdDependencyError,
-  runStudioChatToMmdTurn,
-  type StudioChatToMmdSessionMap
-} from "./studio-chat-to-mmd.js";
+  parseStudioChatToOgsRequest,
+  StudioChatToOgsDependencyError,
+  runStudioChatToOgsTurn,
+  type StudioChatToOgsSessionMap
+} from "./studio-chat-to-ogs.js";
 import { listStudioAuthoringTemplates } from "./studio-templates.js";
 import {
   mapControlActionView,
@@ -223,7 +238,7 @@ type VisualizationServerState = {
   projectCreateRequests: Map<string, ProjectCreateRequestCacheEntry>;
   projectCreateRequestCacheTtlMs: number;
   projectCreateRequestCacheMaxSize: number;
-  studioChatToMmdSessions: StudioChatToMmdSessionMap;
+  studioChatToOgsSessions: StudioChatToOgsSessionMap;
   identityProvider: ControlPlaneIdentityProvider<IncomingMessage>;
   testHooks?: VisualizationServerOptions["testHooks"];
 };
@@ -968,6 +983,10 @@ async function handleApiDesignApply(
   if (!changeSet || typeof changeSet !== "object" || Array.isArray(changeSet)) {
     throw new HttpError(400, "CHANGE_SET_REQUIRED", "changeSet is required.");
   }
+  const changeSetRecord = changeSet as Record<string, unknown>;
+  if (typeof changeSetRecord.baseDigest !== "string" || !changeSetRecord.baseDigest.trim()) {
+    throw new HttpError(409, "CHANGE_SET_DIGEST_REQUIRED", "This proposal is out of date. Generate it again from the current team draft.");
+  }
   const current = await loadSystemDesign(workdir);
   if (!current) {
     throw new HttpError(409, "DESIGN_DOCUMENT_MISSING", "Create or import a design before applying changes.");
@@ -991,6 +1010,257 @@ async function handleApiDesignApply(
     };
   });
   jsonResponse(response, 200, payload);
+}
+
+async function handleApiProposalApply(
+  workdir: string,
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<void> {
+  const body = await readJsonRequest(request);
+  const proposalId = asString(body.proposalId);
+  if (!proposalId) throw new HttpError(400, "PROPOSAL_ID_REQUIRED", "proposalId is required.");
+  const current = await loadSystemDesign(workdir);
+  if (!current) throw new HttpError(409, "DESIGN_DOCUMENT_MISSING", "Create or import a design before applying a proposal.");
+  let manifest;
+  let validationSnapshot: unknown;
+  let userView: Record<string, unknown>;
+  try {
+    manifest = await loadProposal(workdir, proposalId);
+    const validationInput = await readFile(resolve(proposalPath(workdir, proposalId), manifest.validationPath), "utf8");
+    validationSnapshot = JSON.parse(validationInput) as unknown;
+    userView = projectBusinessUserView(await readProposalUserView(workdir, proposalId));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const code = message.startsWith("PROPOSAL_") ? message.split(":", 1)[0] : "PROPOSAL_NOT_FOUND";
+    throw new HttpError(409, code, "The historical version cannot be restored. Review the current draft.");
+  }
+  const workspaceId = defaultProposalWorkspaceId(workdir);
+  const permissionFingerprint = await proposalPermissionFingerprint(workdir);
+  const modelCapabilityFingerprint = await proposalModelCapabilityFingerprint(workdir);
+  const validationInputDigest = proposalFingerprint({
+    baseDigest: designDigest(current),
+    projectValidation: validationSnapshot
+  });
+  let applied;
+  try {
+    applied = await applyProposal({
+      workdir,
+      proposalId,
+      workspaceId,
+      targetDraftId: DEFAULT_PROPOSAL_DRAFT_ID,
+      targetDesignPath: "system.design.json",
+      currentRevision: current.revision,
+      currentDigest: designDigest(current),
+      permissionFingerprint,
+      validationInputDigest,
+      ...(manifest.modelCapabilityFingerprint ? { promptVersion: NL2OGS_PROMPT_VERSION, modelCapabilityFingerprint } : {})
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const code = message.startsWith("PROPOSAL_") ? message.split(":", 1)[0] : "PROPOSAL_APPLY_REJECTED";
+    throw new HttpError(409, code, "The historical version cannot be restored. Review the current draft.");
+  }
+  await invalidateAttachedProjectConfirmation(workdir, "visualizer-proposal-apply");
+  invalidateAllProjectCaches(workdir);
+  jsonResponse(response, 200, {
+    status: "applied",
+    proposalId,
+    userView,
+    summary: "Team proposal applied.",
+    nextActions: ["Review the team graph and role relationships", "Confirm before running the draft"]
+  });
+}
+
+async function handleApiProposalAccept(
+  workdir: string,
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<void> {
+  const body = await readJsonRequest(request);
+  const proposalId = asString(body.proposalId);
+  if (!proposalId) throw new HttpError(400, "PROPOSAL_ID_REQUIRED", "proposalId is required.");
+  try {
+    const manifest = await acceptProposal(workdir, proposalId);
+    jsonResponse(response, 200, {
+      status: "accepted",
+      proposalId,
+      userView: projectBusinessUserView(await readProposalUserView(workdir, proposalId)),
+      summary: "Proposal saved as a stable version.",
+      expiresAt: manifest.expiresAt
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const code = message.startsWith("PROPOSAL_") ? message.split(":", 1)[0] : "PROPOSAL_ACCEPT_REJECTED";
+    throw new HttpError(409, code, "The historical version cannot be restored. Review the current draft.");
+  }
+}
+
+async function handleApiProposalUndo(
+  workdir: string,
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<void> {
+  const body = await readJsonRequest(request);
+  const proposalId = asString(body.proposalId);
+  if (!proposalId) throw new HttpError(400, "PROPOSAL_ID_REQUIRED", "proposalId is required.");
+  try {
+    await undoProposal(workdir, proposalId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const code = message.startsWith("PROPOSAL_") ? message.split(":", 1)[0] : "PROPOSAL_UNDO_REJECTED";
+    throw new HttpError(409, code, "The historical version cannot be restored. Review the current draft.");
+  }
+  invalidateAllProjectCaches(workdir);
+  jsonResponse(response, 200, {
+    status: "undone",
+    proposalId,
+    summary: "Team proposal applied.",
+    nextActions: ["Review the team graph and role relationships", "Confirm before running the draft"]
+  });
+}
+
+async function handleApiProposalRestore(
+  workdir: string,
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<void> {
+  const body = await readJsonRequest(request);
+  const proposalId = asString(body.proposalId);
+  let sourceCommit = asString(body.sourceCommit);
+  try {
+    if (proposalId) {
+      const manifest = await loadProposal(workdir, proposalId);
+      sourceCommit = manifest.stableCommit || manifest.candidateCommit;
+    }
+    if (!sourceCommit) throw new Error("PROPOSAL_SOURCE_REQUIRED");
+    await restoreProposalVersion({ workdir, sourceCommit });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const code = message.startsWith("PROPOSAL_") ? message.split(":", 1)[0] : "PROPOSAL_RESTORE_REJECTED";
+    throw new HttpError(409, code, "The historical version cannot be restored. Review the current draft.");
+  }
+  invalidateAllProjectCaches(workdir);
+  jsonResponse(response, 200, {
+    status: "restored",
+    proposalId,
+    summary: "已从历史方案创建新的团队草案版本"
+  });
+}
+
+async function handleApiProposalCompare(
+  workdir: string,
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<void> {
+  const body = await readJsonRequest(request);
+  const leftProposalId = asString(body.leftProposalId);
+  const rightProposalId = asString(body.rightProposalId);
+  if (!leftProposalId || !rightProposalId) throw new HttpError(400, "PROPOSAL_COMPARE_INPUT_REQUIRED", "leftProposalId and rightProposalId are required.");
+  try {
+    const result = await compareProposalVersions(workdir, leftProposalId, rightProposalId);
+    jsonResponse(response, 200, {
+      changed: result.changed,
+      businessDiff: result.businessDiff,
+      statuses: result.statuses
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const code = message.startsWith("PROPOSAL_") ? message.split(":", 1)[0] : "PROPOSAL_COMPARE_REJECTED";
+    throw new HttpError(404, code, "The requested proposal versions could not be compared.");
+  }
+}
+
+async function handleApiProposalList(workdir: string, response: ServerResponse): Promise<void> {
+  const manifests = await listProposals(workdir);
+  const proposals = await Promise.all(manifests.map(async (manifest) => ({
+    proposalId: manifest.proposalId,
+    status: manifest.status,
+    createdAt: manifest.createdAt,
+    expiresAt: manifest.expiresAt,
+    riskLabel: manifest.riskLabel,
+    validationStatus: manifest.validationStatus,
+    userView: projectBusinessUserView(await readProposalUserView(workdir, manifest.proposalId))
+  })));
+  jsonResponse(response, 200, { proposals });
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+function projectBusinessUserView(value: unknown): Record<string, unknown> {
+  return toUserAuthoringView(value);
+}
+
+function projectUiSummary(value: unknown): Record<string, unknown> | undefined {
+  const source = asRecord(value);
+  if (!source) return undefined;
+  return {
+    goal: typeof source.goal === "string" ? source.goal : "",
+    roles: stringList(source.roles),
+    flows: stringList(source.flows),
+    outputs: stringList(source.outputs),
+    permissions: stringList(source.permissions),
+    reviewPoints: stringList(source.reviewPoints),
+    changes: stringList(source.changes),
+    nextActions: stringList(source.nextActions)
+  };
+}
+
+function projectDiagnostics(value: unknown): Array<Record<string, string>> {
+  const source = asRecord(value);
+  const diagnostics = source && Array.isArray(source.diagnostics) ? source.diagnostics : [];
+  return diagnostics.flatMap((item) => {
+    const diagnostic = asRecord(item);
+    if (!diagnostic) return [];
+    const message = typeof diagnostic.message === "string" ? diagnostic.message : "";
+    if (!message) return [];
+    return [{
+      code: typeof diagnostic.code === "string" ? diagnostic.code : "diagnostic",
+      severity: typeof diagnostic.severity === "string" ? diagnostic.severity : "error",
+      stage: typeof diagnostic.stage === "string" ? diagnostic.stage : "validate",
+      message
+    }];
+  });
+}
+
+export function projectStudioChatResponse(result: Awaited<ReturnType<typeof runStudioChatToOgsTurn>>): Record<string, unknown> {
+  const projectValidation = asRecord(result.validation?.project);
+  const actions = result.actions.map((action) => {
+    const publicActionLabel = action.id === "answer-questions"
+      ? "Provide details"
+      : action.id === "refine"
+        ? "Continue adjusting"
+        : action.label;
+    return {
+      id: action.id,
+      label: publicActionLabel,
+      enabled: action.id === "apply-proposal"
+        ? Boolean(result.proposalId && projectValidation?.ok === true)
+        : action.enabled,
+      ...(action.reason ? { reason: action.reason } : {})
+    };
+  });
+  return {
+    mode: result.mode,
+    sessionId: result.sessionId,
+    summary: result.summary,
+    uiSummary: projectUiSummary(result.uiSummary),
+    questions: result.questions,
+    assumptions: result.assumptions,
+    riskLevel: result.riskLevel,
+    warnings: result.warnings,
+    proposalId: result.proposalId,
+    userView: result.userView ? projectBusinessUserView(result.userView) : undefined,
+    validationStatus: projectValidation?.ok === true ? "passed" : result.proposalId ? "pending" : "unavailable",
+    diagnostics: projectDiagnostics(projectValidation),
+    actions,
+    context: {
+      referencedRoles: Array.isArray(result.context.referencedRoles) ? result.context.referencedRoles.map(() => "团队角色") : [],
+      unresolvedItems: result.context.unresolvedItems
+    }
+  };
 }
 
 async function handleApiDesignImportMermaid(
@@ -1151,13 +1421,13 @@ async function handleApiStudioAuthoringApplyCanvas(
     systemPath: resolve(workdir, "system.mmd"),
     draftPath: saved.draftPath,
     authoring: appliedAuthoring,
-    canvas: authoringToCanvasDocument(appliedAuthoring),
+    canvas: authoringToGraphSnapshot(appliedAuthoring),
     systemSource: saved.generatedMermaid ?? serializeAuthoringToMermaid(appliedAuthoring),
     validation: saved.validation
   });
 }
 
-async function handleApiStudioChatToMmd(
+async function handleApiStudioChatToOgs(
   state: VisualizationServerState,
   request: IncomingMessage,
   response: ServerResponse
@@ -1165,7 +1435,7 @@ async function handleApiStudioChatToMmd(
   const body = await readJsonRequest(request);
   let chatRequest;
   try {
-    chatRequest = parseStudioChatToMmdRequest(body);
+    chatRequest = parseStudioChatToOgsRequest(body);
   } catch (error) {
     if (error instanceof Error && error.message === "CHAT_MESSAGE_REQUIRED") {
       throw new HttpError(400, "CHAT_MESSAGE_REQUIRED", "message is required.");
@@ -1184,16 +1454,17 @@ async function handleApiStudioChatToMmd(
     throw error;
   }
   if (state.testHooks?.studioChat?.forceDependencyFailureMessage) {
-    throw new StudioChatToMmdDependencyError(
+    throw new StudioChatToOgsDependencyError(
       state.testHooks.studioChat.forceDependencyFailureMessage
     );
   }
-  jsonResponse(response, 200, await runStudioChatToMmdTurn({
+  const result = await runStudioChatToOgsTurn({
     workdir: state.workdir,
     request: chatRequest,
-    sessions: state.studioChatToMmdSessions,
+    sessions: state.studioChatToOgsSessions,
     validateSystemSource: validateProjectSystemSource
-  }));
+  });
+  jsonResponse(response, 200, projectStudioChatResponse(result));
 }
 
 async function handleApiStudioTemplates(response: ServerResponse): Promise<void> {
@@ -1733,7 +2004,8 @@ async function writeRunSnapshotManifest(args: {
       manifestRole: "summary-and-consistency-check"
     }
   };
-  await writeFile(resolve(runDir, "snapshot-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  await writeFile(resolve(runDir, "snapshot-manifest.json"), `${JSON.stringify(manifest, null, 2)}
+`, "utf8");
 }
 
 async function handleApiRunStart(
@@ -1819,7 +2091,8 @@ async function handleApiRunStart(
         await rebuildRunsIndex(workdir);
         clearRunsListCache(workdir);
       } catch (error) {
-        process.stderr.write(`[warn] failed to record run start metadata for ${runId}: ${error instanceof Error ? error.message : String(error)}\n`);
+        process.stderr.write(`[warn] failed to record run start metadata for ${runId}: ${error instanceof Error ? error.message : String(error)}
+`);
       } finally {
         initialized = true;
         resolveRunReady?.();
@@ -1838,7 +2111,8 @@ async function handleApiRunStart(
       resolveRunReady?.();
     }
     await rebuildRunsIndex(workdir).catch((error) => {
-      process.stderr.write(`[warn] failed to refresh run index for ${runId}: ${error instanceof Error ? error.message : String(error)}\n`);
+      process.stderr.write(`[warn] failed to refresh run index for ${runId}: ${error instanceof Error ? error.message : String(error)}
+`);
     });
     clearRunsListCache(workdir);
   });
@@ -1979,7 +2253,8 @@ async function handleApiRunResume(
           await emitSessionEvent(workdir, session.sessionId, { type: "turn.resumed", turnId: turn.turnId, runId, status: turn.status });
         }
       } catch (error) {
-        process.stderr.write(`[warn] failed to record resume metadata for ${runId}: ${error instanceof Error ? error.message : String(error)}\n`);
+        process.stderr.write(`[warn] failed to record resume metadata for ${runId}: ${error instanceof Error ? error.message : String(error)}
+`);
       } finally {
         initialized = true;
         resolveRunReady?.();
@@ -1998,7 +2273,8 @@ async function handleApiRunResume(
       resolveRunReady?.();
     }
     await rebuildRunsIndex(workdir).catch((error) => {
-      process.stderr.write(`[warn] failed to refresh run index for resumed run ${runId}: ${error instanceof Error ? error.message : String(error)}\n`);
+      process.stderr.write(`[warn] failed to refresh run index for resumed run ${runId}: ${error instanceof Error ? error.message : String(error)}
+`);
     });
     clearRunsListCache(workdir);
     if (result) {
@@ -2011,7 +2287,8 @@ async function handleApiRunResume(
       }
     }
   }).catch((error) => {
-    process.stderr.write(`[warn] failed to finalize resumed run ${runId}: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(`[warn] failed to finalize resumed run ${runId}: ${error instanceof Error ? error.message : String(error)}
+`);
   });
   await Promise.race([runReady, completion]);
   if (!initialized && executionError) {
@@ -2190,12 +2467,12 @@ function normalizeError(error: unknown): HttpError {
   if (error instanceof RunRoleIoLookupError) {
     return new HttpError(500, "ROLE_IO_LOOKUP_FAILED", message);
   }
-  if (error instanceof StudioChatToMmdDependencyError) {
+  if (error instanceof StudioChatToOgsDependencyError) {
     return new HttpError(
       503,
-      "STUDIO_CHAT_NL2MMD_UNAVAILABLE",
-      message,
-      error.details
+      "STUDIO_CHAT_NL2OGS_UNAVAILABLE",
+      "团队教练暂时无法生成方案，请稍后重试。",
+      { ...error.details, technicalMessage: message }
     );
   }
   if (
@@ -2237,6 +2514,12 @@ const EXACT_API_ROUTE_HANDLERS = new Map<string, ExactApiRouteHandler>([
   ["GET project/design/context", async ({ state, response }) => handleApiDesignContext(state.workdir, response)],
   ["POST project/design/validate", async ({ state, request, response }) => handleApiDesignValidate(state.workdir, request, response)],
   ["POST project/design/apply", async ({ state, request, response }) => handleApiDesignApply(state.workdir, request, response)],
+  ["POST project/design/proposal/apply", async ({ state, request, response }) => handleApiProposalApply(state.workdir, request, response)],
+  ["POST project/design/proposal/accept", async ({ state, request, response }) => handleApiProposalAccept(state.workdir, request, response)],
+  ["POST project/design/proposal/undo", async ({ state, request, response }) => handleApiProposalUndo(state.workdir, request, response)],
+  ["POST project/design/proposal/restore", async ({ state, request, response }) => handleApiProposalRestore(state.workdir, request, response)],
+  ["POST project/design/proposal/compare", async ({ state, request, response }) => handleApiProposalCompare(state.workdir, request, response)],
+  ["GET project/design/proposals", async ({ state, response }) => handleApiProposalList(state.workdir, response)],
   ["POST project/design/import/mermaid", async ({ state, request, response }) => handleApiDesignImportMermaid(state.workdir, request, response)],
   ["POST project/design/export/mermaid", async ({ request, response }) => handleApiDesignExportMermaid(request, response)],
   ["GET project/system", async ({ state, response }) => handleApiProjectSystem(state.workdir, response)],
@@ -2254,7 +2537,7 @@ const EXACT_API_ROUTE_HANDLERS = new Map<string, ExactApiRouteHandler>([
   ["POST project/studio/authoring/import-mmd", async ({ state, request, response }) => handleApiStudioAuthoringImportMmd(state.workdir, request, response)],
   ["POST project/studio/authoring/generate-mmd", async ({ state, request, response }) => handleApiStudioAuthoringGenerateMmd(state.workdir, request, response)],
   ["POST project/studio/authoring/apply-canvas", async ({ state, request, response }) => handleApiStudioAuthoringApplyCanvas(state.workdir, request, response)],
-  ["POST project/studio/chat", async ({ state, request, response }) => handleApiStudioChatToMmd(state, request, response)],
+  ["POST project/studio/chat", async ({ state, request, response }) => handleApiStudioChatToOgs(state, request, response)],
   ["GET project/studio/templates", async ({ response }) => handleApiStudioTemplates(response)],
   ["GET project/config", async ({ state, response }) => handleApiProjectConfig(state.workdir, response)],
   ["POST project/profiles", async () => handleApiLegacyExecutionConfigRejected()],
@@ -2518,7 +2801,7 @@ async function handleSessionRoutes(
     const fromHeader = Number(request.headers["last-event-id"] ?? "0");
     let cursor = Number.isFinite(fromHeader) && fromHeader >= 0 ? fromHeader + 1 : Math.max(0, Number(url.searchParams.get("after") ?? "0") || 0);
     response.writeHead(200, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", connection: "keep-alive" });
-    response.write("retry: 2000\n");
+    response.write("retry: 2000\n\n");
     let active = true;
     const push = async () => {
       const raw = await readFile(resolve(state.workdir, ".ogs", "sessions", sessionId, "events.ndjson"), "utf8").catch(() => "");
@@ -2527,7 +2810,11 @@ async function handleSessionRoutes(
         const event = JSON.parse(line) as Record<string, unknown>;
         const id = typeof event.id === "number" ? event.id : -1;
         if (id < cursor) continue;
-        response.write(`id: ${id}\nevent: event\ndata: ${JSON.stringify(event)}\n\n`);
+        response.write(`id: ${id}
+event: event
+data: ${JSON.stringify(event)}
+
+`);
         cursor = id + 1;
       }
     };
@@ -2715,6 +3002,17 @@ async function handleVisualizationRequest(
     return;
   }
   if (
+    segments.length === 6 &&
+    segments[2] === "project" &&
+    segments[3] === "design" &&
+    segments[4] === "proposal" &&
+    segments[5] === "apply" &&
+    method === "POST"
+  ) {
+    await handleApiProposalApply(state.workdir, request, response);
+    return;
+  }
+  if (
     segments.length === 5 &&
     segments[2] === "project" &&
     segments[3] === "models" &&
@@ -2794,7 +3092,7 @@ async function handleVisualizationRequest(
     segments[4] === "chat" &&
     method === "POST"
   ) {
-    await handleApiStudioChatToMmd(state, request, response);
+    await handleApiStudioChatToOgs(state, request, response);
     return;
   }
   if (
@@ -2963,7 +3261,7 @@ async function handleVisualizationRequest(
       "cache-control": "no-cache, no-transform",
       connection: "keep-alive"
     });
-    response.write("retry: 2000\n");
+    response.write("retry: 2000\n\n");
     recordSseConnectionOpened(runId);
 
     let active = true;
@@ -3082,7 +3380,7 @@ export async function startVisualizationServer(args: VisualizationServerOptions)
       args.projectCreateRequestCacheMaxSize,
       DEFAULT_PROJECT_CREATE_REQUEST_CACHE_MAX_SIZE
     ),
-    studioChatToMmdSessions: new Map(),
+    studioChatToOgsSessions: new Map(),
     identityProvider: args.identityProvider ?? createLocalControlPlaneIdentityProvider<IncomingMessage>(),
     testHooks: args.testHooks
   };

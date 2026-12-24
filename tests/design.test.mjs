@@ -5,6 +5,7 @@ import {
   applyChangeSet,
   createChangeSet,
   createEmptySystemDesign,
+  designDigest,
   designToSystemDefinition,
   diffSystemDesign,
   exportDesignToMermaid,
@@ -64,6 +65,7 @@ test("ChangeSet application is revisioned and rejects stale proposals", () => {
   const design = baseDesign();
   const changeSet = createChangeSet({
     baseRevision: 0,
+    baseDigest: designDigest(design),
     summary: "Add a reviewer",
     operations: [{
       type: "addSeat",
@@ -79,6 +81,35 @@ test("ChangeSet application is revisioned and rejects stale proposals", () => {
   const stale = applyChangeSet({ design: applied.design, changeSet });
   assert.equal(stale.ok, false);
   assert.equal(stale.diagnostics[0].code, "DESIGN_REVISION_CONFLICT");
+});
+
+test("ChangeSet application rejects same-revision content changes by digest", () => {
+  const design = baseDesign();
+  const changeSet = createChangeSet({
+    baseRevision: design.revision,
+    baseDigest: "digest-from-before-edit",
+    summary: "Add a reviewer",
+    operations: []
+  });
+  const result = applyChangeSet({ design, changeSet });
+  assert.equal(result.ok, false);
+  assert.equal(result.diagnostics[0].code, "DESIGN_DIGEST_CONFLICT");
+});
+
+test("ChangeSet application rejects proposals without a digest", () => {
+  const design = baseDesign();
+  const result = applyChangeSet({
+    design,
+    changeSet: {
+      id: "missing-digest",
+      baseRevision: design.revision,
+      summary: "Missing digest",
+      assumptions: [],
+      operations: []
+    }
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.diagnostics[0].code, "DESIGN_DIGEST_REQUIRED");
 });
 
 test("Design validation rejects unsupported graph references", () => {
@@ -130,6 +161,7 @@ test("setBindings rejects an inconsistent design instead of applying it", () => 
     design,
     changeSet: createChangeSet({
       baseRevision: 0,
+      baseDigest: designDigest(design),
       summary: "Replace bindings index",
       operations: [{ type: "setBindings", bindings: {} }]
     })
@@ -254,6 +286,7 @@ test("seat operations keep the top-level bindings index synchronized", () => {
     design,
     changeSet: createChangeSet({
       baseRevision: 0,
+      baseDigest: designDigest(design),
       summary: "Add bound seat",
       operations: [{
         type: "addSeat",
@@ -268,6 +301,7 @@ test("seat operations keep the top-level bindings index synchronized", () => {
     design: added.design,
     changeSet: createChangeSet({
       baseRevision: 1,
+      baseDigest: designDigest(added.design),
       summary: "Remove bound seat",
       operations: [{ type: "deleteSeat", seatId: "worker" }]
     })

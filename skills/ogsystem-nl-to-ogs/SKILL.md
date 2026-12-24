@@ -1,19 +1,19 @@
 ---
-name: ogsystem-nl-to-mmd
-description: Convert natural-language requirements into runnable OGSystem Mermaid graphs for the current single graph runtime. Use when the user wants dialogue-driven MMD generation, role-repo-aware authoring with @roleId mentions, txt structure previews, or prompt/skill instructions that keep generation inside the repository's supported Mermaid subset.
+name: ogsystem-nl-to-ogs
+description: Convert natural-language requirements into reviewable OGSystem team drafts through NL2OGS. Use when the user wants dialogue-driven team authoring, business intent clarification, role-repo-aware design, graph previews, or prompt/skill instructions that keep generation inside the repository's supported runtime contract.
 ---
 
-# OGSystem NL To MMD
+# OGSystem NL To OGS
 
-Generate Mermaid for the current OGSystem graph runtime, not a hypothetical future DSL.
+Generate a reviewable OGSystem team design for the current graph runtime. Mermaid is a derived preview/export format; `system.design.json` is the canonical runtime input.
 
 Target outcome:
 
-- runnable on the current parser/runtime
-- compatible with `src/runtime/parse-mermaid.ts`
+- runnable on the current parser/runtime after deterministic compilation
+- represented by the current `system.design.json` contract
 - validated against the local role repo, model selection/catalog, and optional law/profile config
 - generated through dialogue confirmation when requirements are incomplete
-- accompanied by a plain `txt` structure preview during drafting
+- accompanied by a business preview and a plain structure preview during drafting
 
 ## What This Skill Must Do
 
@@ -27,9 +27,9 @@ Target outcome:
    - whether parallel split / join / loop are actually needed
 2. Resolve `@roleId` mentions against `og-roles/roles/<roleId>/`.
 3. If key information is missing, ask up to 3 concrete confirmation questions.
-4. Once enough information exists, generate Mermaid strictly inside the supported subset.
-5. Produce a plain text structure view for human confirmation.
-6. Run the validator before treating the graph as final.
+4. Once enough information exists, generate a Draft candidate; derive Mermaid only as a preview/export.
+5. Produce a business view and a plain text structure view for human confirmation.
+6. Run deterministic validation before presenting an applicable Proposal. Never modify a published TeamVersion in place.
 
 ## Supported Dictionary
 
@@ -46,8 +46,8 @@ Allowed:
 
 Allowed explicit structural roles:
 
-- `start[开始]`
-- `end[结束]`
+- `start[寮€濮媇`
+- `end[缁撴潫]`
 
 They are special control roles, not business roles. Every entry and terminal connection is a standard Flow.
 
@@ -69,10 +69,10 @@ Allowed pattern:
 
 Allowed executable edge forms:
 
-- `start[开始] -->|START| roleNode[Role:roleId]`
+- `start[寮€濮媇 -->|START| roleNode[Role:roleId]`
 - Start connections define the candidate entry roles. Dispatch is configured as all candidates or a fixed random N within the candidate count.
 - `roleNodeA[Role:roleA] -->|EVENT| roleNodeB[Role:roleB]`
-- `roleNode[Role:roleId] -->|EVENT| end[结束]`
+- `roleNode[Role:roleId] -->|EVENT| end[缁撴潫]`
 - Only distinct business roles directly connected to End count toward End aggregation.
 
 ### Metadata Keys
@@ -315,9 +315,9 @@ Check all of these:
 - Mermaid starts with `flowchart TD` or `flowchart LR`
 - required metadata exists
 - metadata keys stay inside the allow-list
-- Every candidate entry role has an explicit `start[开始] -->|START| Role` Flow.
+- Every candidate entry role has an explicit `start[寮€濮媇 -->|START| Role` Flow.
 - Start Flow events are all `START`.
-- End quorum is bounded by the number of distinct roles directly connected to `end[结束]`.
+- End quorum is bounded by the number of distinct roles directly connected to `end[缁撴潫]`.
 - each edge has a non-empty event label
 - each role id is non-reserved
 - role/node mapping stays 1:1
@@ -339,13 +339,13 @@ Check all of these:
 Use the bundled validator after generation:
 
 ```bash
-node skills/ogsystem-nl-to-mmd/scripts/validate_ogsystem_mmd.mjs --system <file.mmd>
+node skills/ogsystem-nl-to-ogs/scripts/validate_ogsystem_mermaid.mjs --system <file.mmd>
 ```
 
 Useful extended form:
 
 ```bash
-node skills/ogsystem-nl-to-mmd/scripts/validate_ogsystem_mmd.mjs \
+node skills/ogsystem-nl-to-ogs/scripts/validate_ogsystem_mermaid.mjs \
   --system <file.mmd> \
   --laws .ogs/laws.json \
   --user-profile .ogs/user-profile.json
@@ -365,7 +365,7 @@ The validator checks:
 Read these in order when needed:
 
 - `src/runtime/parse-mermaid.ts`
-- `src/nl2mmd/*.ts`
+- `src/nl2ogs/*.ts`
 - `docs/usage-manual.md`
 - `docs/DECISIONS.md`
 - `docs/archive/history/mermaid-dsl-v0.1.md`
@@ -373,3 +373,5 @@ Read these in order when needed:
 - `og-models/models/*`
 
 If docs conflict with parser truth, follow parser truth.
+
+

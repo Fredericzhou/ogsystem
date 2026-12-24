@@ -1,6 +1,6 @@
 /**
- * @fileoverview NL2MMD catalog/context loader from local OGSystem project metadata.
- * File Set: nl2mmd-context
+ * @fileoverview NL2OGS catalog/context loader from local OGSystem project metadata.
+ * File Set: nl2ogs-context
  * Responsibilities:
  * - Load runtime/law/role/model metadata into one prompt-ready context.
  * - Resolve role mentions and expose supported DSL dictionary.
@@ -25,8 +25,8 @@ import { isDirectModelRef } from "../runtime/model-selection.js";
 import { loadExecutionBindingsV2 } from "../runtime/contract-v2-loader.js";
 import { loadRolePackage } from "../runtime/role-repo.js";
 import { designDigest, loadSystemDesign } from "../design/index.js";
-import { logNl2MmdDebug } from "./logger.js";
-import type { Nl2MmdContext, Nl2MmdRoleMention, Nl2MmdSupportedDictionary } from "./types.js";
+import { logNl2OgsDebug } from "./logger.js";
+import type { Nl2OgsContext, Nl2OgsRoleMention, Nl2OgsSupportedDictionary } from "./types.js";
 
 function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
   return (
@@ -126,7 +126,7 @@ function getOutputEvents(schema: unknown): string[] {
     : [];
 }
 
-export function getSupportedNl2MmdDictionary(): Nl2MmdSupportedDictionary {
+export function getSupportedNl2OgsDictionary(): Nl2OgsSupportedDictionary {
   return {
     flowcharts: ["flowchart TD", "flowchart LR"],
     boundaryTokens: ["start[开始]", "end[结束]"],
@@ -180,7 +180,7 @@ function splitModelRef(modelRef: string): { provider: string; model: string } {
   };
 }
 
-function gatherSelectionModelRefs(context: Nl2MmdContext["modelSelection"]): string[] {
+function gatherSelectionModelRefs(context: Nl2OgsContext["modelSelection"]): string[] {
   if (!context) {
     return [];
   }
@@ -190,11 +190,11 @@ function gatherSelectionModelRefs(context: Nl2MmdContext["modelSelection"]): str
   ].filter((value): value is string => isDirectModelRef(value));
 }
 
-export async function loadNl2MmdContext(args: {
+export async function loadNl2OgsContext(args: {
   workdir: string;
   runtimeConfigPath?: string;
   lawsPath?: string;
-}): Promise<Nl2MmdContext> {
+}): Promise<Nl2OgsContext> {
   const startedAt = Date.now();
   const runtimePath = args.runtimeConfigPath ?? resolve(args.workdir, ".ogs", "runtime.json");
   const runtimeConfigSource = await readJsonFileIfExists(runtimePath);
@@ -207,7 +207,7 @@ export async function loadNl2MmdContext(args: {
   const templateRoleRootDir = resolveTemplateRoleRootDir();
   const modelCatalogPath = resolve(args.workdir, ".ogs", "model-catalog.json");
   const rawModelCatalog = await loadModelCatalog(modelCatalogPath);
-  // NL2MMD may display available provider models, but Runtime bindings are
+  // NL2OGS may display available provider models, but Runtime bindings are
   // sourced only from the v2 Harness document. Keep this projection in memory
   // so generation never creates or reads the retired model-selection asset.
   const executionBindings = await loadExecutionBindingsV2(resolve(args.workdir, ".ogs", "execution-bindings.json")).catch(() => undefined);
@@ -354,9 +354,9 @@ export async function loadNl2MmdContext(args: {
     defaultMaxOutputBytes,
     lawIds,
     designContext,
-    supportedDictionary: getSupportedNl2MmdDictionary()
+    supportedDictionary: getSupportedNl2OgsDictionary()
   };
-  logNl2MmdDebug("context.loaded", {
+  logNl2OgsDebug("context.loaded", {
     workdir: args.workdir,
     runtimePath,
     runtimeConfigSource: runtimeConfigSource !== undefined ? "file" : "default",
@@ -378,7 +378,7 @@ export function extractRoleMentions(text: string): string[] {
   return Array.from(new Set(matches.map((item) => item.slice(1))));
 }
 
-export function resolveRoleMentions(text: string, context: Nl2MmdContext): Nl2MmdRoleMention[] {
+export function resolveRoleMentions(text: string, context: Nl2OgsContext): Nl2OgsRoleMention[] {
   const known = new Set(context.roleCatalog.map((item) => item.roleId));
   return extractRoleMentions(text).map((roleId) => ({
     mention: `@${roleId}`,

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Human-readable txt-graph renderer derived from Mermaid source.
- * File Set: nl2mmd-observability
+ * File Set: nl2ogs-observability
  * Responsibilities:
  * - Parse role/boundary edges from Mermaid.
  * - Render compact role/binding/connection summary text.

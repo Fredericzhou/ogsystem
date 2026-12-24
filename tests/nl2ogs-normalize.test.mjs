@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  loadNl2MmdContext,
-  normalizeNl2MmdMermaid,
-  stabilizeNl2MmdMermaidForRuntime,
-  validateNl2MmdCandidate
-} from "../dist/nl2mmd/index.js";
+  loadNl2OgsContext,
+  normalizeNl2OgsMermaid,
+  stabilizeNl2OgsMermaidForRuntime,
+  validateNl2OgsCandidate
+} from "../dist/nl2ogs/index.js";
 import { parseSystemFromMermaidSource } from "../dist/runtime/parse-mermaid.js";
 
-test("normalizeNl2MmdMermaid converts standalone declarations and bare endpoints", () => {
+test("normalizeNl2OgsMermaid converts standalone declarations and bare endpoints", () => {
   const source = `flowchart TD
 %% system.id=ogsystem.debate.loop
 %% system.version=1
@@ -37,7 +37,7 @@ debate-judge -->|READY| debate-summary
 debate-summary -->|READY| end[结束]
 `;
 
-  const normalized = normalizeNl2MmdMermaid(source);
+  const normalized = normalizeNl2OgsMermaid(source);
   const normalizedLines = normalized.split("\n");
   assert.ok(normalized.includes("start[开始] -->|START| debate-moderator[Role:debate-moderator]"));
   assert.ok(normalized.includes("%% handoff.mode=transition"));
@@ -60,7 +60,7 @@ debate-summary -->|READY| end[结束]
   ]);
 });
 
-test("normalizeNl2MmdMermaid strips markdown fences and canonicalizes explicit boundary names", () => {
+test("normalizeNl2OgsMermaid strips markdown fences and canonicalizes explicit boundary names", () => {
   const source = `\`\`\`mermaid
 flowchart TD
 %% system.id=test.normalize.alias
@@ -72,7 +72,7 @@ analyst -->|READY| end
 \`\`\`
 `;
 
-  const normalized = normalizeNl2MmdMermaid(source);
+  const normalized = normalizeNl2OgsMermaid(source);
   assert.ok(!normalized.includes("```"));
   assert.ok(normalized.includes("start[开始] -->|START| analyst[Role:analyst]"));
   assert.ok(normalized.includes("analyst[Role:analyst] -->|READY| end[结束]"));
@@ -82,8 +82,8 @@ analyst -->|READY| end
   assert.deepEqual(parsed.roleIds, ["analyst"]);
 });
 
-test("normalizeNl2MmdMermaid does not translate removed input/output boundary aliases", () => {
-  const normalized = normalizeNl2MmdMermaid(`flowchart TD
+test("normalizeNl2OgsMermaid does not translate removed input/output boundary aliases", () => {
+  const normalized = normalizeNl2OgsMermaid(`flowchart TD
 input -->|START| analyst[Role:analyst]
 analyst[Role:analyst] -->|READY| output`);
   assert.match(normalized, /input -->\|START\|/);
@@ -91,7 +91,7 @@ analyst[Role:analyst] -->|READY| output`);
   assert.throws(() => parseSystemFromMermaidSource(normalized), /Invalid node token|Unsupported system node/);
 });
 
-test("stabilizeNl2MmdMermaidForRuntime fixes missing metadata and passes validation", async () => {
+test("stabilizeNl2OgsMermaidForRuntime fixes missing metadata and passes validation", async () => {
   const source = `flowchart TD
 start[开始] -->|START| debate-moderator[Role:debate-moderator]
 debate-moderator[Role:debate-moderator] -->|READY| debate-minimalist[Role:debate-minimalist]
@@ -102,8 +102,8 @@ debate-judge[Role:debate-judge] -->|NEEDS_REWORK| debate-moderator[Role:debate-m
 debate-judge[Role:debate-judge] -->|READY| end[结束]
 flowchart TD
 `;
-  const context = await loadNl2MmdContext({ workdir: process.cwd() });
-  const stabilized = stabilizeNl2MmdMermaidForRuntime({
+  const context = await loadNl2OgsContext({ workdir: process.cwd() });
+  const stabilized = stabilizeNl2OgsMermaidForRuntime({
     mermaid: source,
     context
   });
@@ -112,20 +112,20 @@ flowchart TD
     .map((line) => line.trim())
     .filter((line) => line === "flowchart TD" || line === "flowchart LR");
   assert.equal(flowchartHeaders.length, 1);
-  assert.ok(stabilized.includes("%% system.id=ogsystem.nl2mmd.autofix"));
+  assert.ok(stabilized.includes("%% system.id=ogsystem.nl2ogs.autofix"));
   assert.ok(stabilized.includes("start[开始] -->|START|"));
   assert.ok(!stabilized.includes("%% model.bind."));
 
-  const validation = await validateNl2MmdCandidate({
+  const validation = await validateNl2OgsCandidate({
     mermaid: stabilized,
     context
   });
   assert.equal(validation.status, "ok", validation.errors.join("\n"));
 });
 
-test("stabilizeNl2MmdMermaidForRuntime relocates misplaced join metadata to the actual merge node", async () => {
+test("stabilizeNl2OgsMermaidForRuntime relocates misplaced join metadata to the actual merge node", async () => {
   const source = `flowchart TD
-%% system.id=ogsystem.nl2mmd.autofix
+%% system.id=ogsystem.nl2ogs.autofix
 %% system.version=1
 %% law.global=law.minimal.base
 %% role.mode.debate-moderator=parallel_split
@@ -141,8 +141,8 @@ debate-judge[Role:debate-judge] -->|NEEDS_REWORK| debate-moderator[Role:debate-m
 debate-judge[Role:debate-judge] -->|READY| debate-summary[Role:debate-summary]
 debate-summary[Role:debate-summary] -->|READY| end[结束]
 `;
-  const context = await loadNl2MmdContext({ workdir: process.cwd() });
-  const stabilized = stabilizeNl2MmdMermaidForRuntime({
+  const context = await loadNl2OgsContext({ workdir: process.cwd() });
+  const stabilized = stabilizeNl2OgsMermaidForRuntime({
     mermaid: source,
     context
   });
@@ -153,7 +153,7 @@ debate-summary[Role:debate-summary] -->|READY| end[结束]
   );
   assert.ok(stabilized.includes("%% join.sources.debate-judge=debate-minimalist,debate-alignmentist"));
 
-  const validation = await validateNl2MmdCandidate({
+  const validation = await validateNl2OgsCandidate({
     mermaid: stabilized,
     context
   });

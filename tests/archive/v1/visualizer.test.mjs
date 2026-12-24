@@ -25,14 +25,14 @@ import {
   readJsonRequestBody,
   readRequestBodyText
 } from "../dist/visualizer/request-body.js";
-import { parseStudioChatToMmdRequest } from "../dist/visualizer/studio-chat-to-mmd.js";
+import { parseStudioChatToOgsRequest } from "../dist/visualizer/studio-chat-to-ogs.js";
 import { authoringToCanvasDocument } from "../dist/visualizer/studio-authoring.js";
 import { exportTeamPackage, loadTeamPackage, saveProjectSystemSource } from "../dist/visualizer/project-projection.js";
 import { loadRunRuntimeEventsIncremental } from "../dist/visualizer/run-query-service.js";
 import { materializeCaseTeam } from "../apps/team-site/demo-runner.mjs";
 
 test("studio chat request parsing keeps trimmed identifiers and ignores non-record validation payloads", () => {
-  const parsed = parseStudioChatToMmdRequest({
+  const parsed = parseStudioChatToOgsRequest({
     message: "  refine the graph  ",
     sessionId: "  session-1  ",
     selectedRoleId: "  analyst  ",
@@ -2348,8 +2348,8 @@ test("visualizer server maps Studio chat dependency failures to explicit API err
     });
     assert.equal(response.status, 503);
     const payload = await response.json();
-    assert.equal(payload.error.code, "STUDIO_CHAT_NL2MMD_UNAVAILABLE");
-    assert.match(payload.error.message, /OPENAI_API_KEY|OpenCode provider/);
+    assert.equal(payload.error.code, "STUDIO_CHAT_NL2OGS_UNAVAILABLE");
+    assert.match(payload.error.message, /团队教练暂时无法生成方案/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

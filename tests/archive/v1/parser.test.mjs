@@ -9,7 +9,7 @@ import {
   parseSystemFromMermaidSource
 } from "../dist/runtime/parse-mermaid.js";
 import { createExecutionPlan } from "../dist/runtime/execution-plan.js";
-import { validateNl2MmdCandidate } from "../dist/nl2mmd/index.js";
+import { validateNl2OgsCandidate } from "../dist/nl2ogs/index.js";
 import { latestRoleContract } from "../tests-support/role-fixture.mjs";
 
 const validSource = `flowchart TD
@@ -628,8 +628,8 @@ worker[Role:worker] -->|ERROR.| end[结束]
   });
 }
 
-test("nl2mmd validator ignores ERROR* edges when checking role output event enum", async () => {
-  const tempRoot = await mkdtemp(path.join(tmpdir(), "ogsystem-nl2mmd-error-flow-"));
+test("nl2ogs validator ignores ERROR* edges when checking role output event enum", async () => {
+  const tempRoot = await mkdtemp(path.join(tmpdir(), "ogsystem-nl2ogs-error-flow-"));
   const roleRootDir = path.join(tempRoot, "roles");
   const modelRootDir = path.join(tempRoot, "models");
   await mkdir(roleRootDir, { recursive: true });
@@ -695,7 +695,7 @@ test("nl2mmd validator ignores ERROR* edges when checking role output event enum
   await writeRolePackage("compensate", ["RECOVERED"]);
 
   const mermaid = `flowchart TD
-%% system.id=test.nl2mmd.error.edge
+%% system.id=test.nl2ogs.error.edge
 %% system.version=0.1.0
 %% law.global=law.test
 start[开始] -->|START| worker[Role:worker]
@@ -704,7 +704,7 @@ worker[Role:worker] -->|ERROR.TOOL_EXECUTION_TIMEOUT| compensate[Role:compensate
 compensate[Role:compensate] -->|RECOVERED| end[结束]
 `;
 
-  const validation = await validateNl2MmdCandidate({
+  const validation = await validateNl2OgsCandidate({
     mermaid,
     context: {
       workdir: tempRoot,

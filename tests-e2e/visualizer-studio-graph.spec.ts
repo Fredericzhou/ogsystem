@@ -569,6 +569,19 @@ test("Studio Bridge renders and edits through the real graph workspace", async (
     await newFlowEditor.locator("[data-flow-config-delete]").click();
     await expect.poll(() => page.locator("#studio-graph-root .x6-edge").count()).toBe(edgeCountBeforeConnect);
 
+    let appliedProposalAuthoring: any = null;
+    let appliedProposalCanvas: any = null;
+    await page.route("**/api/v1/ogs/workspace/studio/bridge", async (route) => {
+      if (!appliedProposalAuthoring || route.request().method() !== "POST") {
+        await route.fallback();
+        return;
+      }
+      const response = await route.fetch();
+      const body = await response.json();
+      body.authoring = appliedProposalAuthoring;
+      body.canvas = appliedProposalCanvas || body.canvas;
+      await route.fulfill({ response, json: body });
+    });
     await page.route("**/api/v2/ogs/workspace/studio/chat", async (route) => {
       const request = route.request();
       if (request.method() !== "POST") {
@@ -577,6 +590,23 @@ test("Studio Bridge renders and edits through the real graph workspace", async (
       }
       const body = request.postDataJSON();
       const nextAuthoring = cloneJson(body.authoring);
+      appliedProposalAuthoring = nextAuthoring;
+      appliedProposalCanvas = {
+        version: 1,
+        nodes: [
+          { id: "demo-analyst", roleId: "demo-analyst", x: 120, y: 120, width: 180, height: 84 },
+          { id: "qa-reviewer", roleId: "qa-reviewer", x: 380, y: 120, width: 180, height: 84 }
+        ],
+        edges: [{
+          id: "2:demo-analyst:REVIEW:qa-reviewer",
+          source: "demo-analyst",
+          target: "qa-reviewer",
+          label: "进入复核",
+          eventType: "REVIEW",
+          runtimeOnlyErrorFlow: false,
+          participatesInJoin: false
+        }]
+      };
       delete nextAuthoring.roles?.["new-role"];
       delete nextAuthoring.layout?.nodes?.["new-role"];
       nextAuthoring.flows = Object.fromEntries(Object.entries(nextAuthoring.flows || {})
@@ -619,46 +649,45 @@ test("Studio Bridge renders and edits through the real graph workspace", async (
           questions: [],
           assumptions: [],
           warnings: [],
-          previewMermaid: [
-            "flowchart TD",
-            "%% system.id=viz.studio.graph",
-            "%% system.version=1.0.0",
-            "%% law.global=law.minimal.base",
-            "start[开始] -->|START| analyst[Role:demo-analyst]",
-            "analyst[Role:demo-analyst] -->|REVIEW| reviewer[Role:qa-reviewer]",
-            "reviewer[Role:qa-reviewer] -->|READY| end[结束]",
-            ""
-          ].join("\n"),
-          validation: { project: { ok: true, diagnostics: [] } },
-          authoringPatch: {
-            type: "replace-authoring",
-            source: "nl2mmd",
-            authoring: nextAuthoring,
-            canvas: {
-              version: 1,
-              nodes: [
-                { id: "demo-analyst", roleId: "demo-analyst", x: 120, y: 120, width: 180, height: 84 },
-                { id: "qa-reviewer", roleId: "qa-reviewer", x: 380, y: 120, width: 180, height: 84 }
-              ],
-              edges: [
-                {
-                  id: "2:demo-analyst:REVIEW:qa-reviewer",
-                  source: "demo-analyst",
-                  target: "qa-reviewer",
-                  label: "进入复核",
-                  eventType: "REVIEW",
-                  runtimeOnlyErrorFlow: false,
-                  participatesInJoin: false
-                }
-              ]
-            }
+          proposalId: "proposal-browser",
+          validationStatus: "passed",
+          diagnostics: [],
+          userView: {
+            goal: "Add a QA reviewer",
+            roles: [{ title: "QA Reviewer" }],
+            flows: [{ from: "Researcher", to: "QA Reviewer", description: "review findings" }],
+            changes: ["Added QA reviewer"],
+            riskLabel: "low"
           },
-          actions: [{ id: "apply-authoring-patch", enabled: true }],
+          actions: [{ id: "apply-proposal", enabled: true }],
           context: {
             selectedRoleId: body.selectedRoleId,
             selectedFlowKey: body.selectedFlowKey,
             referencedRoles: ["qa-reviewer"],
             unresolvedItems: []
+          }
+        })
+      });
+    });
+
+    await page.route("**/api/v1/ogs/workspace/design/proposal/apply", async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.fallback();
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "applied",
+          proposalId: "proposal-browser",
+          validationStatus: "passed",
+          userView: {
+            goal: "Add a QA reviewer",
+            roles: [{ title: "QA Reviewer" }],
+            flows: [{ from: "Researcher", to: "QA Reviewer", description: "review findings" }],
+            changes: ["Added QA reviewer"],
+            riskLabel: "low"
           }
         })
       });

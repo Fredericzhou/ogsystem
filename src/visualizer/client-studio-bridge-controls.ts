@@ -59,6 +59,7 @@ export function bindStudioBridgeControls(args: {
 
 export function bindStudioChatControls(args: {
   getElementById: (id: string) => ElementLike | null | undefined;
+  querySelectorAll?: (selector: string) => Iterable<ElementLike> | ArrayLike<ElementLike>;
   onToggle: () => void;
   onInput: (value: string) => void;
   onSend: () => void;
@@ -66,7 +67,9 @@ export function bindStudioChatControls(args: {
   onRegenerate: () => void;
   onRefine: () => void;
   onApply: () => void;
-  onSaveDraft: () => void;
+  onSaveVersion?: () => void;
+  onUndo?: () => void;
+  onIntentOption?: (group: string, value: string) => void;
 }): void {
   args.getElementById("studio-chat-toggle")?.addEventListener?.("click", () => {
     args.onToggle();
@@ -89,7 +92,17 @@ export function bindStudioChatControls(args: {
   args.getElementById("studio-chat-apply")?.addEventListener?.("click", () => {
     args.onApply();
   });
-  args.getElementById("studio-chat-save-draft")?.addEventListener?.("click", () => {
-    args.onSaveDraft();
+  args.getElementById("studio-chat-save-version")?.addEventListener?.("click", () => {
+    args.onSaveVersion?.();
   });
+  args.getElementById("studio-chat-undo")?.addEventListener?.("click", () => {
+    args.onUndo?.();
+  });
+  if (args.querySelectorAll) {
+    for (const option of Array.from(args.querySelectorAll("[data-studio-intent-option]") as ArrayLike<ElementLike>)) {
+      option.addEventListener?.("click", () => {
+        args.onIntentOption?.(option.getAttribute?.("data-intent-group") || "", option.getAttribute?.("data-intent-value") || "");
+      });
+    }
+  }
 }
