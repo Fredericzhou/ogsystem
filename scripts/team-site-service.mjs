@@ -1,9 +1,10 @@
 import { execFileSync, spawn } from "node:child_process";
-import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { closeSync, openSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { closeSync, openSync, readFileSync } from "node:fs";
 import { constants } from "node:fs";
 import { homedir, networkInterfaces, platform } from "node:os";
-import { dirname, join, posix, resolve } from "node:path";
+import { basename, dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const SERVICE_LABEL = "com.ogsystem.team-site";
@@ -131,6 +132,17 @@ function serviceEnvironment({ host, port }) {
   };
 }
 
+async function writeServiceState(value) {
+  const temporaryPath = `${serviceStatePath}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+    await rename(temporaryPath, serviceStatePath);
+  } catch (error) {
+    await rm(temporaryPath, { force: true }).catch(() => undefined);
+    throw error;
+  }
+}
+
 async function installPortableService({ host, port }) {
   await mkdir(logRoot, { recursive: true });
   await mkdir(process.env.OGS_SITE_PROJECTS_DIR || join(homedir(), ".ogsystem", "projects"), { recursive: true });
@@ -147,7 +159,15 @@ async function installPortableService({ host, port }) {
   closeSync(stdout);
   closeSync(stderr);
   child.unref();
-  await writeFile(serviceStatePath, JSON.stringify({ pid: child.pid, host, port: Number(port) }, null, 2), "utf8");
+  await writeServiceState({
+    pid: child.pid,
+    host,
+    port: Number(port),
+    startedAt: new Date().toISOString(),
+    command: nodePath,
+    marker: join(appRoot, "server.mjs"),
+    cwd: appRoot
+  });
   try {
     await waitForReady({ port });
   } catch (error) {
@@ -172,6 +192,45 @@ function processIsAlive(pid) {
     return true;
   } catch (error) {
     return error?.code === "EPERM";
+  }
+}
+
+function readProcessCommandLine(pid) {
+  if (!pid || !processIsAlive(pid)) return "";
+  if (platform() === "win32") {
+    try {
+      return execFileSync("powershell.exe", [
+        "-NoProfile", "-NonInteractive", "-Command",
+        `(Get-CimInstance Win32_Process -Filter \"ProcessId = ${Number(pid)}\").CommandLine`
+      ], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return "";
+    }
+  }
+  try {
+    return readFileSync(`/proc/${Number(pid)}/cmdline`, "utf8").replaceAll("\0", " ").trim();
+  } catch {
+    try {
+      return execFileSync("ps", ["-p", String(pid), "-o", "command="], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    } catch {
+      return "";
+    }
+  }
+}
+
+function assertManagedProcess(state) {
+  if (!processIsAlive(state.pid)) return;
+  if (typeof state?.command !== "string" || typeof state?.marker !== "string" || !state.command || !state.marker) {
+    throw new Error("Refusing to stop a live PID because the Team Site state file has no process identity metadata. Verify the process and remove the stale state file before retrying.");
+  }
+  const commandLine = readProcessCommandLine(state.pid);
+  const expectedCommand = basename(state.command).toLowerCase();
+  const expectedMarker = resolve(state.marker).replaceAll("\\", "/").toLowerCase();
+  const normalizedCommandLine = commandLine.replaceAll("\\", "/").toLowerCase();
+  if (!commandLine
+    || !normalizedCommandLine.includes(expectedCommand)
+    || !normalizedCommandLine.includes(expectedMarker)) {
+    throw new Error("Refusing to stop a PID that is no longer the managed Team Site process.");
   }
 }
 
@@ -209,6 +268,7 @@ async function stopPortableService() {
   } catch (error) {
     if (error?.cause?.code !== "ECONNREFUSED") throw error;
   }
+  assertManagedProcess(state);
   terminatePortableProcess(state.pid);
   for (let attempt = 0; attempt < 50; attempt += 1) {
     if (!processIsAlive(state.pid)) break;

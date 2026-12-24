@@ -54,7 +54,9 @@ try {
     }
   }
 
-  $env:HOST = "0.0.0.0"
+  # Keep Team Site private to this host. Tailscale Serve is the only published
+  # entry point, so the application port is not exposed directly on the LAN.
+  $env:HOST = "127.0.0.1"
   $env:PORT = "4174"
   $env:OGS_VIS_URL = "http://127.0.0.1:4177"
   $env:OGS_VIS_WORKDIR = $frameworkWorkdir
@@ -79,19 +81,17 @@ try {
 
   $serveLog = Join-Path $logDir "tailscale-serve.log"
   $serveErrorLog = Join-Path $logDir "tailscale-serve.err.log"
-  # Keep the Tailnet entry plain HTTP. Direct IP access remains available on
-  # the service port below, while this host-based entry avoids exposing HTTPS
-  # when the caller explicitly requested HTTP-only access.
-  $serveProcess = Start-Process -FilePath $tailscale -ArgumentList @("serve", "--bg", "--http=80", "http://127.0.0.1:4174") -WindowStyle Hidden -PassThru -RedirectStandardOutput $serveLog -RedirectStandardError $serveErrorLog
+  # Tailscale Serve provides the HTTPS tailnet entry and forwards to the
+  # loopback-only Team Site listener.
+  $serveProcess = Start-Process -FilePath $tailscale -ArgumentList @("serve", "--bg", "http://127.0.0.1:4174") -WindowStyle Hidden -PassThru -RedirectStandardOutput $serveLog -RedirectStandardError $serveErrorLog
   $serveCompleted = $serveProcess.WaitForExit(10000)
   if (-not $serveCompleted) { Stop-Process -Id $serveProcess.Id -Force -ErrorAction SilentlyContinue }
   $serveStatus = (& $tailscale serve status 2>$null | Out-String)
   $serveConfigured = ($serveCompleted -and $serveProcess.ExitCode -eq 0) -or ($serveStatus -match "proxy http://127\.0\.0\.1:4174")
-  Write-Output "Team site: http://${tailnetIp}:4174/"
   if ($serveConfigured) {
-    Write-Output "Tailnet HTTP entry: http://${tailnetHost}/"
+    Write-Output "Tailnet HTTPS entry: https://${tailnetHost}/"
   } else {
-    Write-Warning "Team Site is running locally at http://127.0.0.1:4174/. Enable Tailscale Serve in the admin console to publish http://${tailnetHost}/."
+    Write-Warning "Team Site is running locally at http://127.0.0.1:4174/. Enable Tailscale Serve in the admin console to publish https://${tailnetHost}/."
     if (Test-Path $serveErrorLog) { Get-Content $serveErrorLog }
     if (Test-Path $serveLog) { Get-Content $serveLog }
   }
