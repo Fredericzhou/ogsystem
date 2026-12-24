@@ -68,7 +68,7 @@ ogs run review list <run-id>
 `ogs doctor` checks local readiness, `ogs models discover|sync` refreshes the local backend/model
 catalog, and `ogs serve` manages interactive Sessions. `ogs vis` starts the read-mostly run
 visualizer. `ogs run start --visualize` is the temporary visualizer mode for one run. For a source
-checkout, contributor-only helpers are `pnpm run run:doctor`, `pnpm run run:nl2mmd`, and
+checkout, contributor-only helpers are `pnpm run run:doctor`, `pnpm run run:nl2ogs`, and
 `pnpm run lint:system`; installed operators should use the `ogs` commands above.
 
 The `dsh` backend connects to DeepSeek Harness through its ACP stdio profile and uses the model and
@@ -90,4 +90,4 @@ For production evidence execute the semantic scenarios and representative collab
 `v2-validation-and-acceptance.md`. A dry-run graph preview does not count as evidence of a completed
 collaboration outcome.
 
-Historical v1 operating instructions are archived at `docs/usage/archive/usage-manual-v1.md`.
+历史 V1 操作说明已移除，当前使用方式以本文为准。

@@ -45,7 +45,8 @@ references and rejection fixtures; v2 does not migrate, dual-write, or compatibi
 
 ## Reference / Research
 
-- [Runtime and NL2MMD file sets](file-sets.md): ownership boundaries, direct import exceptions, shared contracts, build output, and test ownership.
+- [Cross Platform Operations](cross-platform-operations.md): active single host portability and network boundary guidance.
+- [Runtime and NL2OGS file sets](file-sets.md): ownership boundaries, direct import exceptions, shared contracts, build output, and test ownership.
 - [Source commenting style](commenting-style.md): low-noise rules for invariants, recovery context, boundaries, and generated source.
 - [Bilingual extended state-machine reference](extended-state-machine-and-dag-bilingual.md): mathematical, socio-technical, DAG, and AI execution model.
 - [Framework comparison](framework-comparison.md): capability-boundary comparison; not an OGS contract.

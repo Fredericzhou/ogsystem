@@ -1,6 +1,6 @@
 # Source Commenting Style
 
-This is the source-commenting guide for `src/runtime/*`, `src/nl2mmd/*`, and
+This is the source-commenting guide for `src/runtime/*`, `src/nl2ogs/*`, and
 `src/visualizer/*`. It describes the current low-noise style; it does not require a formatter,
 comment-count target, or broad rewrite of existing files.
 
@@ -28,7 +28,7 @@ not enforce.
 
 For a source module with meaningful ownership or boundary decisions, put a short overview before
 the imports. Existing files use `@fileoverview`, `File Set`, `Responsibilities`, and `Boundaries`
-fields, for example [`src/nl2mmd/catalog.ts`](../../src/nl2mmd/catalog.ts:1) and
+fields, for example [`src/nl2ogs/catalog.ts`](../../src/nl2ogs/catalog.ts:1) and
 [`src/runtime/runtime-support.ts`](../../src/runtime/runtime-support.ts:1). Keep this overview
 stable and architectural; do not turn it into a changelog.
 
@@ -55,8 +55,8 @@ Examples of useful context in the current source:
   [`src/runtime/graph-runner.ts`](../../src/runtime/graph-runner.ts:648).
 - The resume lock documents its single-machine advisory-lock trade-off in
   [`src/runtime/run-artifacts.ts`](../../src/runtime/run-artifacts.ts:273).
-- NL2MMD normalization explains why a conservative loop budget is injected for generated cycles
-  in [`src/nl2mmd/normalize-mermaid.ts`](../../src/nl2mmd/normalize-mermaid.ts:528).
+- NL2OGS normalization explains why a conservative loop budget is injected for generated cycles
+  in [`src/nl2ogs/normalize-mermaid.ts`](../../src/nl2ogs/normalize-mermaid.ts:528).
 
 Short same-line comments are allowed for a local exception, such as tolerating a partially
 written final log line. They should still state the reason, as in
@@ -123,7 +123,7 @@ rotated file. Explain the fallback or the tolerated failure at the actual catch/
 ## Generated And Bundled Source
 
 - Edit TypeScript source under `src/`; do not hand-edit compiled files under `dist/`.
-- `tsc` emits the runtime and NL2MMD module tree into `dist/`. `bin/ogs.mjs` and the Node tests
+- `tsc` emits the runtime and NL2OGS module tree into `dist/`. `bin/ogs.mjs` and the Node tests
   consume those compiled entrypoints after a build.
 - `esbuild` bundles the Studio client, and `scripts/build-visualizer-client.mjs` emits the
   generated visualizer asset. The generated asset explicitly says not to edit it by hand.

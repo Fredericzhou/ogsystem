@@ -35,6 +35,7 @@ create a parallel Role, Semantic IR, or Harness model.
 - [Constitution, design principles, and rules](development/ogsystem-constitution-v2.md)
 - [Product introduction and core concepts](usage/usage-manual.md)
 - [Team Site guide](../apps/team-site/README.md)
+- [Cross Platform Operations](development/cross-platform-operations.md): active single host portability and network boundary guidance.
 - [Usage manual](usage/usage-manual.md)
 - [Start/End and terminal aggregation](usage/multi-entry-and-terminal-output.md)
 - [Ebook](usage/ogsystem-ebook.md)
@@ -68,7 +69,7 @@ create a parallel Role, Semantic IR, or Harness model.
 
 ### Reference / Research
 
-- [Runtime and NL2MMD file sets](development/file-sets.md): ownership boundaries and build/test review map.
+- [Runtime and NL2OGS file sets](development/file-sets.md): ownership boundaries and build/test review map.
 - [Source commenting style](development/commenting-style.md): low-noise source documentation rules.
 - [Extended state machine and social collaboration (bilingual)](development/extended-state-machine-and-dag-bilingual.md)
 - [Framework comparison](development/framework-comparison.md)

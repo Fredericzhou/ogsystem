@@ -65,7 +65,7 @@ Open-Core 分层架构旨在同时满足**学术严谨可复现（Academic Repro
 - [ ] **严禁整目录公开**：`src/visualizer/` 包含大量高价值商业协作与 Studio 编排能力，严禁整目录直接打包发布。
 - [ ] **明确公开与私有接口边界**：
   - **公开开源部分（Read-Only Inspector）**：仅开放纯只读审计投影（`timeline-projector.ts`、`ops-summary-projection.ts`、`run-query-service.ts`、基础 Mermaid/X6 只读拓扑渲染）；
-  - **私有保留部分（Studio Authoring & Control）**：Studio 拖拽式图谱编排（`studio-authoring.ts`）、自然语言转图（`studio-chat-to-mmd.ts`）、图命令与状态修改（`studio-graph-commands.ts`）、企业级团队资产导出控制必须剥离并保留在私有层。
+  - **私有保留部分（Studio Authoring & Control）**：Studio 拖拽式图谱编排（`studio-authoring.ts`）、自然语言转图（`studio-chat-to-ogs.ts`）、图命令与状态修改（`studio-graph-commands.ts`）、企业级团队资产导出控制必须剥离并保留在私有层。
 
 ### Gate 3: Clean-Room 隔离复现验证 (Clean-Room Isolated Replication)
 - [ ] **独立隔离环境验证**：
