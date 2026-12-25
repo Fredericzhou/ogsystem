@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createServer as createHttpServer } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -13,10 +14,10 @@ import { createRuntimeTeamConfirmation } from "../infrastructure/runtime-team-co
 
 const appRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-async function startServer(projectsRoot) {
+async function startServer(projectsRoot, extraEnv = {}) {
   const server = spawn(process.execPath, ["server.mjs"], {
     cwd: appRoot,
-    env: { ...process.env, PORT: "0", OGS_SITE_PROJECTS_DIR: projectsRoot, OGS_PLATFORM_CONFIG_DIR: projectsRoot, OGS_DEMO_BACKEND: "codex" },
+    env: { ...process.env, PORT: "0", OGS_SITE_PROJECTS_DIR: projectsRoot, OGS_PLATFORM_CONFIG_DIR: projectsRoot, OGS_DEMO_BACKEND: "codex", ...extraEnv },
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"]
   });
@@ -161,6 +162,7 @@ test("Team Coach keeps one conversation, renders business choices, and applies i
     assert.match(await page.locator("#team-assistant-preview").innerText(), /本轮变更/);
     assert.match(await page.locator("#team-assistant-preview").innerText(), /客户洞察报告/);
     assert.equal(await page.locator(".assistant-intent-option").count(), 1);
+    assert.equal(await page.locator(".assistant-alternative-option").count(), 1);
     await page.locator("#team-assistant-input").fill("再增加一个事实核查角色");
     await page.locator("#team-assistant-send").click();
     await page.locator("#team-assistant-apply").waitFor();
@@ -173,6 +175,78 @@ test("Team Coach keeps one conversation, renders business choices, and applies i
     await browser?.close();
     server.kill();
     await once(server, "exit").catch(() => undefined);
+    await rm(projectsRoot, { recursive: true, force: true });
+  }
+});
+
+test("Team Coach application crosses the Team Site to Visualizer bridge and promotes the working session", async () => {
+  const projectsRoot = await mkdtemp(join(tmpdir(), "ogs-site-team-coach-bridge-"));
+  const visualizerCalls = [];
+  const visualizerServer = createHttpServer(async (request, response) => {
+    const url = new URL(request.url || "/", "http://127.0.0.1");
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    visualizerCalls.push({ method: request.method, pathname: url.pathname, body: body ? JSON.parse(body) : undefined });
+    response.setHeader("content-type", "application/json");
+    if (url.pathname.endsWith("/studio/chat")) {
+      response.end(JSON.stringify({
+        mode: "patch",
+        sessionId: "bridge-session-1",
+        summary: "已准备客户调研团队方案。",
+        questions: [],
+        riskLevel: "low",
+        proposalId: "bridge-proposal-1",
+        validationStatus: "passed",
+        userView: {
+          goal: "整理访谈并输出审核后的洞察报告",
+          intentOptions: [],
+          roles: [{ title: "客户研究员" }],
+          flows: [],
+          outputs: ["客户洞察报告"],
+          permissionsSummary: ["读取项目材料"],
+          reviewPoints: ["最终报告需要人工审核"],
+          changes: [{ type: "added", summary: "新增客户研究员" }],
+          riskLabel: "low"
+        },
+        actions: [{ id: "apply-proposal", enabled: true }]
+      }));
+      return;
+    }
+    if (url.pathname.endsWith("/proposal/apply")) {
+      response.end(JSON.stringify({ status: "applied", proposalId: "bridge-proposal-1" }));
+      return;
+    }
+    response.statusCode = 404;
+    response.end(JSON.stringify({ error: "not found" }));
+  });
+  await new Promise((resolveListen) => visualizerServer.listen(0, "127.0.0.1", resolveListen));
+  const visualizerPort = visualizerServer.address().port;
+  const { server, url } = await startServer(projectsRoot, { OGS_VIS_URL: `http://127.0.0.1:${visualizerPort}` });
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const teamResponse = await page.request.post(`${url}/api/v2/team-factory`, { data: { overview: "建立一个客户调研团队", locale: "zh-CN" } });
+    const team = await teamResponse.json();
+    assert.equal(teamResponse.ok(), true, `goal-only team setup failed: ${JSON.stringify(team)}`);
+    await page.goto(`${url}/studio/teams/${encodeURIComponent(team.projectId)}/design?teamCoach=1`, { waitUntil: "networkidle" });
+    await page.locator("#team-assistant-input").fill("增加一个报告审核角色");
+    await page.locator("#team-assistant-send").click();
+    await page.locator("#team-assistant-apply").waitFor();
+    await page.locator("#team-assistant-apply").click();
+    await page.getByText("已应用到团队草案。", { exact: true }).waitFor();
+    const metadataResponse = await page.request.get(`${url}/api/v2/team-versions/${team.projectId}`);
+    const metadata = await metadataResponse.json();
+    assert.equal(metadata.source, "team-factory");
+    assert.equal(metadata.teamAuthoringState, "ready");
+    assert.equal(metadata.overview, "整理访谈并输出审核后的洞察报告");
+    assert.ok(visualizerCalls.some((item) => item.pathname.endsWith("/studio/chat")));
+    assert.ok(visualizerCalls.some((item) => item.pathname.endsWith("/proposal/apply")));
+  } finally {
+    await browser?.close();
+    server.kill();
+    await once(server, "exit").catch(() => undefined);
+    await new Promise((resolveClose) => visualizerServer.close(resolveClose));
     await rm(projectsRoot, { recursive: true, force: true });
   }
 });
