@@ -108,3 +108,71 @@ test("project creation stays one step from a selected team and recovers without 
     await rm(projectsRoot, { recursive: true, force: true });
   }
 });
+
+test("Team Coach keeps one conversation, renders business choices, and applies inside the same panel", async () => {
+  const projectsRoot = await mkdtemp(join(tmpdir(), "ogs-site-team-coach-ux-"));
+  const { server, url } = await startServer(projectsRoot);
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const teamResponse = await page.request.post(`${url}/api/v2/team-factory`, { data: { overview: "建立一个客户调研团队", locale: "zh-CN" } });
+    const team = await teamResponse.json();
+    assert.equal(teamResponse.ok(), true, `goal-only team setup failed: ${JSON.stringify(team)}`);
+    assert.equal(team.name, "建立一个客户调研团队");
+    const requests = [];
+    await page.route(`**/api/v2/team-versions/${team.projectId}/chat`, async (route) => {
+      const body = route.request().postDataJSON();
+      requests.push(body);
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          mode: "patch",
+          sessionId: "team-coach-session-1",
+          summary: "已整理客户调研流程。",
+          questions: [],
+          riskLevel: "low",
+          proposalId: "proposal-1",
+          validationStatus: "passed",
+          userView: {
+            goal: "把访谈整理成经过审核的洞察报告",
+            intentOptions: [{ recommended: "需要报告审核", alternatives: ["快速草稿"], impact: "增加最终审核步骤" }],
+            roles: [{ title: "客户研究员" }, { title: "报告审核员", reviewRequired: true }],
+            flows: [{ from: "客户研究员", to: "报告审核员", description: "提交研究结果" }],
+            outputs: ["客户洞察报告"],
+            permissionsSummary: ["读取项目材料"],
+            reviewPoints: ["最终报告需要人工审核"],
+            changes: [{ type: "added", summary: "新增报告审核员" }],
+            riskLabel: "low"
+          },
+          actions: [{ id: "apply-proposal", enabled: true }]
+        })
+      });
+    });
+    await page.route(`**/api/v2/team-versions/${team.projectId}/chat/apply`, async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "applied" }) });
+    });
+    await page.goto(`${url}/studio/teams/${encodeURIComponent(team.projectId)}/design`, { waitUntil: "networkidle" });
+    await page.locator('[data-studio-graph-action="chat-generate"]').click();
+    await page.locator("#team-assistant-input").fill("增加一个报告审核角色");
+    await page.locator("#team-assistant-send").click();
+    await page.locator("#team-assistant-apply").waitFor();
+    assert.match(await page.locator("#team-assistant-preview").innerText(), /本轮变更/);
+    assert.match(await page.locator("#team-assistant-preview").innerText(), /客户洞察报告/);
+    assert.equal(await page.locator(".assistant-intent-option").count(), 1);
+    await page.locator("#team-assistant-input").fill("再增加一个事实核查角色");
+    await page.locator("#team-assistant-send").click();
+    await page.locator("#team-assistant-apply").waitFor();
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].sessionId, undefined);
+    assert.equal(requests[1].sessionId, "team-coach-session-1");
+    await page.locator("#team-assistant-apply").click();
+    await page.getByText("已应用到团队草案。", { exact: true }).waitFor();
+  } finally {
+    await browser?.close();
+    server.kill();
+    await once(server, "exit").catch(() => undefined);
+    await rm(projectsRoot, { recursive: true, force: true });
+  }
+});
