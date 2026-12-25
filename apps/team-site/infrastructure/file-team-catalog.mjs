@@ -32,6 +32,7 @@ function normalizeTeamMeta(meta, projectId) {
     createdAt: meta?.createdAt || new Date().toISOString(),
     updatedAt: meta?.updatedAt || new Date().toISOString(),
     source: meta?.source || "created",
+    ...(meta?.teamAuthoringState ? { teamAuthoringState: meta.teamAuthoringState } : {}),
     teamId: teamId || undefined,
     teamRootId: teamRootId || undefined,
     teamVersionId: teamVersionId || (teamId ? projectId : undefined),
@@ -96,6 +97,7 @@ export function createFileTeamCatalog({ projectsRoot = resolve(process.env.OGS_S
         throw new Error("TEAM_VERSION_ID_INVALID: stored TeamVersion identity does not match its workspace.");
       }
       const team = normalizeTeamMeta(meta, entry.name);
+      if (team.teamAuthoringState === "working") continue;
       const teamVersionId = team.teamVersionId || team.projectId;
       if (teamVersionIds.has(teamVersionId)) throw new Error("TEAM_VERSION_ID_INVALID: duplicate TeamVersion identity in catalog.");
       teamVersionIds.add(teamVersionId);

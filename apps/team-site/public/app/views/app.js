@@ -597,7 +597,7 @@ async function renderNewProject() {
   const root = $("#new-project-view");
   const english = state.locale === "en";
   const t = (en, zh) => english ? en : zh;
-  root.innerHTML = `<section class="page-heading new-team-heading"><div><a class="detail-back" href="/teams" data-route="/teams">← ${t("Team repository", "团队仓库")}</a><div class="eyebrow">Team Studio · ${t("Create", "创建")}</div><h1>${t("Describe the team’s goal", "先说清团队要完成什么")}</h1><p>${t("The assistant will turn your goal into a design that you can review and refine.", "提交目标后，团队教练会先整理你的意图，再通过对话完善职责、协作关系和交付结果。")}</p></div></section><section class="project-builder new-team-builder"><form id="new-project-form" class="project-form"><div class="new-team-form-heading"><span class="section-kicker">${t("Team design", "团队设计")}</span><h2>${t("What should this team accomplish?", "你希望团队完成什么？")}</h2><p>${t("Start with the goal. Refine the name, roles, and workflow in the design workspace.", "从目标开始，创建后可在设计工作区调整名称、角色和协作结构。")}</p></div><label>${t("Team name", "团队名称")}<input name="name" required maxlength="120" autocomplete="organization" placeholder="${t("For example: Product research team", "例如：产品研究团队")}"></label><label>${t("Team goal", "团队目标")}<textarea name="overview" required maxlength="4000" rows="6" placeholder="${t("For example: compare competitor research and produce evidence-based recommendations; researchers collect sources, analysts compare findings, and a lead reviews the result.", "例如：目标是分析竞品资料并提出行动建议；研究员负责资料整理，分析员负责比较，负责人汇总并审核；流程为收集材料、独立分析、汇总审核；输入包括竞品文档，输出为带依据的建议清单。")}"></textarea><small class="field-hint">${esc(copy[state.locale].targetHint)}</small></label><div class="new-team-form-footer"><p class="form-hint">${t("After creation, refine roles, workflow, and output requirements with the assistant.", "创建后可继续用自然语言调整角色、流程和输出要求。")}</p><div class="form-actions"><button class="primary-button" type="submit">${t("Create team", "创建团队")} <span aria-hidden="true">→</span></button></div></div><p class="form-status" id="new-project-status" role="status" aria-live="polite"></p></form></section>`;
+  root.innerHTML = `<section class="page-heading new-team-heading"><div><a class="detail-back" href="/teams" data-route="/teams">← ${t("Team repository", "团队仓库")}</a><div class="eyebrow">Team Studio · ${t("Team Coach", "团队教练")}</div><h1>${t("Describe the team’s goal", "先说清团队要完成什么")}</h1><p>${t("Start with one sentence. Team Coach will ask only what it needs and build the design with you.", "只要说一句目标。团队教练会在对话中补充必要信息，并和你一起完善团队设计。")}</p></div></section><section class="project-builder new-team-builder"><form id="new-project-form" class="project-form"><div class="new-team-form-heading"><span class="section-kicker">${t("Team Coach", "团队教练")}</span><h2>${t("What should this team accomplish?", "你希望团队完成什么？")}</h2><p>${t("You can refine the name, roles, workflow, and outputs in the same conversation. The team name will be suggested automatically.", "名称、角色、流程和交付物都可以在同一段对话中调整，团队名称会由系统根据目标自动建议。")}</p></div><label>${t("Your goal", "团队目标")}<textarea name="overview" required maxlength="4000" rows="7" autofocus placeholder="${t("For example: build a customer research team that turns interviews into a reviewed insight report.", "例如：建立一个客户调研团队，把访谈整理成经过审核的洞察报告。")}"></textarea><small class="field-hint">${esc(copy[state.locale].targetHint)}</small></label><div class="new-team-form-footer"><p class="form-hint">${t("You will review the generated design before it becomes a usable team.", "生成的团队设计会先展示给你确认，确认后才进入团队草案。")}</p><div class="form-actions"><button class="primary-button" type="submit">${t("Start with Team Coach", "开始和团队教练对话")} <span aria-hidden="true">→</span></button></div></div><p class="form-status" id="new-project-status" role="status" aria-live="polite"></p></form></section>`;
   const studioCreateBack = root.querySelector(".new-team-heading .detail-back");
   const createIntro = root.querySelector(".new-team-heading p");
   if (createIntro) createIntro.textContent = t("Describe the goal, then refine the team design until it is ready for use.", "描述团队目标，再完善设计，直到团队可以稳定协作。");
@@ -609,7 +609,7 @@ async function renderNewProject() {
     studioCreateBack.textContent = state.locale === "en" ? "Back to OGS Studio" : "返回 OGS Studio";
   }
   const createDraftButton = root.querySelector("#new-project-form button[type=submit]");
-  if (createDraftButton) createDraftButton.textContent = t("Create team", "创建团队");
+  if (createDraftButton) createDraftButton.textContent = t("Start with Team Coach", "开始和团队教练对话");
   const newProjectForm = $("#new-project-form");
   bindDirtyForm(newProjectForm, () => setDirty("new-project-form"));
   newProjectForm.addEventListener("submit", async (event) => {
@@ -619,10 +619,10 @@ async function renderNewProject() {
     const submit = newProjectForm.querySelector('button[type="submit"]');
     const originalLabel = submit.textContent;
     submit.disabled = true;
-    submit.textContent = state.locale === "en" ? "Creating team…" : "正在创建团队…";
-    status.textContent = state.locale === "en" ? "Creating team…" : "正在创建团队…";
+    submit.textContent = state.locale === "en" ? "Opening Team Coach…" : "正在打开团队教练…";
+    status.textContent = state.locale === "en" ? "Opening Team Coach…" : "正在打开团队教练…";
     try {
-      const response = await pageFetch("/api/v2/team-factory", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: form.get("name"), overview: form.get("overview"), locale: state.locale }) });
+      const response = await pageFetch("/api/v2/team-factory", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ overview: form.get("overview"), locale: state.locale }) });
       const project = await response.json();
       if (!response.ok) throw new Error(project.error || "项目创建失败");
       clearDirty("new-project-form");
@@ -644,8 +644,10 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
   const root = $("#team-assistant");
   if (!root) return;
   let latestDesign;
+  const sessionStorageKey = `ogs.team-coach.session.${projectId}`;
+  let sessionId = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(sessionStorageKey) || undefined : undefined;
   let sending = false;
-  root.innerHTML = `<p class="panel-intro">团队目标已预填。发送后先生成结构预览，确认后才应用到草案。</p><div class="assistant-history" id="team-assistant-history"><div class="assistant-message"><strong>当前目标</strong><span>${esc(project.overview || "还没有填写团队目标")}</span></div><div class="assistant-message"><strong>可以这样说</strong><span>增加一个事实核查角色，并让最终结论都附上来源。</span></div></div><div class="assistant-choices"><button type="button" class="builder-choice" data-assistant-choice="按顺序接力完成任务，并在最后增加人工审核"><strong>增加审核</strong><span>在最终输出前检查质量</span></button><button type="button" class="builder-choice" data-assistant-choice="减少角色，优先保证运行速度和成本"><strong>减少角色</strong><span>让流程更短、更容易运行</span></button><button type="button" class="builder-choice" data-assistant-choice="为每个关键结论增加来源引用要求"><strong>增加来源</strong><span>让结果更容易核查</span></button></div><label class="assistant-input-label"><span>团队目标或调整要求</span><textarea id="team-assistant-input" rows="3" maxlength="4000" placeholder="例如：让研究员先分析，再让审核员检查事实依据">${esc(project.overview || "")}</textarea></label><div class="form-actions"><button class="primary-button" type="button" id="team-assistant-send">生成结构预览</button></div><p class="form-status" id="team-assistant-status" role="status" aria-live="polite"></p><div id="team-assistant-preview"></div>`;
+  root.innerHTML = `<p class="panel-intro">团队教练会在这一个对话框里帮你完善团队。每轮调整都会先生成预览，确认后才应用到团队草案。</p><div class="assistant-history" id="team-assistant-history"><div class="assistant-message"><strong>当前目标</strong><span>${esc(project.overview || "还没有填写团队目标")}</span></div><div class="assistant-message"><strong>你可以继续说</strong><span>例如：增加一个事实核查角色，让最终结论都附上来源。</span></div></div><label class="assistant-input-label"><span>告诉团队教练下一步怎么调整</span><textarea id="team-assistant-input" rows="3" maxlength="4000" placeholder="例如：让研究员先分析，再让审核员检查事实依据">${esc(project.overview || "")}</textarea></label><div class="form-actions"><button class="primary-button" type="button" id="team-assistant-send">继续完善团队</button></div><p class="form-status" id="team-assistant-status" role="status" aria-live="polite"></p><div id="team-assistant-preview"></div>`;
   const assistantIntro = root.querySelector(".panel-intro");
   if (assistantIntro) assistantIntro.textContent = "团队目标已预填。发送后先生成结构预览，确认后才应用到团队设计。";
   try {
@@ -670,16 +672,25 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
     addMessage("你", text, "user");
     status.textContent = "正在分析团队结构并生成预览…";
     try {
-      const response = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, systemSource: latestDesign?.systemSource, authoring: latestDesign?.authoring }) });
+      const response = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: text, sessionId, systemSource: latestDesign?.systemSource, authoring: latestDesign?.authoring }) });
       const payload = await response.json();
       const responseError = typeof payload.error === "string"
         ? payload.error
         : payload.error?.message || payload.error?.code || "团队教练暂时不可用";
       if (!response.ok) throw new Error(responseError);
+      sessionId = payload.sessionId || sessionId;
+      if (sessionId && typeof sessionStorage !== "undefined") sessionStorage.setItem(sessionStorageKey, sessionId);
       addMessage("团队教练", payload.summary || payload.questions?.join("\n") || "已生成下一步建议。");
       const preview = $("#team-assistant-preview");
       const questions = (payload.questions || []).map((question) => `<button type="button" class="assistant-question" data-assistant-choice="${esc(question)}">${esc(question)}</button>`).join("");
       const userView = payload.userView && typeof payload.userView === "object" ? payload.userView : {};
+      const intentOptions = Array.isArray(userView.intentOptions) ? userView.intentOptions.map((option) => {
+        const recommended = typeof option?.recommended === "string" ? option.recommended : "";
+        const alternatives = Array.isArray(option?.alternatives) ? option.alternatives.filter(Boolean).join("、") : "";
+        const impact = typeof option?.impact === "string" ? option.impact : "";
+        if (!recommended) return "";
+        return `<button type="button" class="builder-choice assistant-intent-option" data-assistant-choice="${esc(recommended)}"><strong>${esc(recommended)}</strong>${alternatives ? `<span>可选：${esc(alternatives)}</span>` : ""}${impact ? `<small>${esc(impact)}</small>` : ""}</button>`;
+      }).join("") : "";
       const proposalReady = Boolean(
         payload.proposalId &&
         payload.validationStatus === "passed" &&
@@ -689,13 +700,35 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
       const flowPreview = Array.isArray(userView.flows)
         ? userView.flows.map((flow) => `${flow?.from || "上游角色"} → ${flow?.to || "下游角色"}${flow?.description ? `：${flow.description}` : ""}`).filter(Boolean)
         : [];
-      const modeLabel = payload.mode === "draft" ? (state.locale === "en" ? "In design" : "设计中") : payload.mode || (state.locale === "en" ? "In design" : "设计中");
-      preview.innerHTML = `<div class="assistant-preview"><div class="preview-list"><div><strong>当前状态</strong><span>${esc(modeLabel)}</span></div><div><strong>待确认问题</strong><span>${payload.unresolvedItems?.length || 0}</span></div></div>${userView.goal ? `<p class="form-hint">目标：${esc(userView.goal)}</p>` : ""}${rolePreview.length ? `<p class="form-hint">角色：${esc(rolePreview.join("、"))}</p>` : ""}${flowPreview.length ? `<p class="form-hint">流程：${esc(flowPreview.join("；"))}</p>` : ""}${payload.assumptions?.length ? `<p class="form-hint">假设：${esc(payload.assumptions.join("；"))}</p>` : ""}${questions ? `<div class="assistant-question-list">${questions}</div>` : ""}${proposalReady ? '<div class="form-actions"><button type="button" class="primary-button" id="team-assistant-open-studio">在 Studio 中检查并应用</button></div>' : ""}</div>`;
+      const modeLabels = { clarify: state.locale === "en" ? "Need a detail" : "需要补充", draft: state.locale === "en" ? "Preview ready" : "已生成预览", patch: state.locale === "en" ? "Waiting for confirmation" : "等待确认", review: state.locale === "en" ? "Needs a check" : "需要检查" };
+      const modeLabel = modeLabels[payload.mode] || (state.locale === "en" ? "In progress" : "进行中");
+      const outputPreview = Array.isArray(userView.outputs) ? userView.outputs.filter(Boolean).map((item) => `<li>${esc(item)}</li>`).join("") : "";
+      const permissionPreview = Array.isArray(userView.permissionsSummary) ? userView.permissionsSummary.filter(Boolean).map((item) => `<li>${esc(item)}</li>`).join("") : "";
+      const reviewPreview = Array.isArray(userView.reviewPoints) ? userView.reviewPoints.filter(Boolean).map((item) => `<li>${esc(item)}</li>`).join("") : "";
+      const changePreview = Array.isArray(userView.changes) ? userView.changes.map((change) => change?.summary || change?.description).filter(Boolean).map((item) => `<li>${esc(item)}</li>`).join("") : "";
+      const riskLabels = { low: state.locale === "en" ? "Low risk" : "低风险", medium: state.locale === "en" ? "Needs a check" : "需要检查", high: state.locale === "en" ? "High risk" : "高风险" };
+      preview.innerHTML = `<div class="assistant-preview"><div class="preview-list"><div><strong>当前状态</strong><span>${esc(modeLabel)}</span></div><div><strong>风险</strong><span>${esc(riskLabels[userView.riskLabel] || riskLabels[payload.riskLevel] || riskLabels.low)}</span></div><div><strong>待确认问题</strong><span>${payload.questions?.length || 0}</span></div></div>${userView.goal ? `<p class="form-hint">目标：${esc(userView.goal)}</p>` : ""}${rolePreview.length ? `<p class="form-hint">角色：${esc(rolePreview.join("、"))}</p>` : ""}${flowPreview.length ? `<p class="form-hint">流程：${esc(flowPreview.join("；"))}</p>` : ""}${outputPreview ? `<div class="assistant-preview-section"><strong>交付物</strong><ul>${outputPreview}</ul></div>` : ""}${permissionPreview ? `<div class="assistant-preview-section"><strong>权限与协作</strong><ul>${permissionPreview}</ul></div>` : ""}${reviewPreview ? `<div class="assistant-preview-section"><strong>审核点</strong><ul>${reviewPreview}</ul></div>` : ""}${changePreview ? `<div class="assistant-preview-section"><strong>本轮变更</strong><ul>${changePreview}</ul></div>` : ""}${payload.assumptions?.length ? `<p class="form-hint">假设：${esc(payload.assumptions.join("；"))}</p>` : ""}${intentOptions ? `<div class="assistant-choice-list">${intentOptions}</div>` : ""}${questions ? `<div class="assistant-question-list">${questions}</div>` : ""}${proposalReady ? '<div class="form-actions"><button type="button" class="primary-button" id="team-assistant-apply">应用到团队草案</button></div>' : ""}</div>`;
       preview.querySelectorAll("[data-assistant-choice]").forEach((button) => button.addEventListener("click", () => send(button.dataset.assistantChoice)));
-      $("#team-assistant-open-studio")?.addEventListener("click", () => {
-        navigate(withCurrentSearch(`/studio/teams/${encodeURIComponent(projectId)}/design`));
+      $("#team-assistant-apply")?.addEventListener("click", async () => {
+        const applyButton = $("#team-assistant-apply");
+        if (!payload.proposalId || applyButton?.disabled) return;
+        applyButton.disabled = true;
+        status.textContent = "正在应用到团队草案…";
+        try {
+          const applyResponse = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/chat/apply`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ proposalId: payload.proposalId, sessionId }) });
+          const applied = await applyResponse.json();
+          if (!applyResponse.ok) throw new Error(applied.error || "应用团队草案失败");
+          addMessage("团队教练", "已应用到团队草案。你还可以继续提出调整，我会基于当前团队继续完善。", "assistant");
+          status.textContent = "已应用到团队草案。";
+          const refreshed = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/design`);
+          if (refreshed.ok) latestDesign = await refreshed.json();
+          preview.querySelector("#team-assistant-apply")?.remove();
+        } catch (error) {
+          if (!isAbort(error)) status.textContent = error.message || "应用团队草案失败";
+          if (applyButton?.isConnected) applyButton.disabled = false;
+        }
       });
-      status.textContent = proposalReady ? "预览已生成，请在 Studio 中检查后应用。" : "请回答团队教练的问题，继续完善团队。";
+      status.textContent = proposalReady ? "预览已生成，确认后即可应用到团队草案。" : "请回答团队教练的问题，继续完善团队。";
     } catch (error) { if (isAbort(error)) return;
       status.innerHTML = teamStudioErrorMarkup(error.message || "团队教练暂时不可用");
     } finally {
@@ -704,7 +737,6 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
     }
   };
   $("#team-assistant-send")?.addEventListener("click", () => send($("#team-assistant-input").value));
-  $$("#team-assistant [data-assistant-choice]").forEach((button) => button.addEventListener("click", () => send(button.dataset.assistantChoice)));
 }
 function teamVersionMeta(team) {
   const status = team.teamVersionStatus || "draft";

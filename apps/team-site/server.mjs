@@ -487,7 +487,8 @@ const teamStudioUseCases = createTeamStudioUseCases({
   visualizer,
   readPlatformSettings: platformUseCases.readPlatformSettings,
   getPlatformDiscovery: platformUseCases.getPlatformDiscovery,
-  resolveTeamStudioModel
+  resolveTeamStudioModel,
+  projectStore: { getProject, saveProjectMetadata }
 });
 const teamVersionLifecycle = createFileTeamVersionLifecycle({ getTeamVersion: getProject, listProjects, removeProjectData });
 const teamVersionLifecycleUseCases = createTeamVersionLifecycleUseCases({
@@ -770,6 +771,7 @@ const server = createServer(async (request, response) => {
       ...studioSimulationUseCases,
       ...teamVersionSaveUseCases,
       chatTeamAssistant: teamStudioUseCases.chat,
+      applyTeamAssistantProposal: teamStudioUseCases.applyProposal,
       getTeamVersion: teamVersionSaveUseCases.getTeamVersionForSave,
       getTeamDesign: teamVersionSaveUseCases.getTeamDesignForSave,
       archiveTeamVersion: teamVersionLifecycleUseCases.archiveTeamVersion,

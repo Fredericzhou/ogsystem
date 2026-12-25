@@ -98,6 +98,16 @@ export async function handleTeamRoutes({ request, response, url, readBody, sendJ
     }
     return true;
   }
+  const chatApplyMatch = url.pathname.match(/^\/api\/v2\/team-versions\/([a-z0-9-]+)\/chat\/apply$/);
+  if (chatApplyMatch && request.method === "POST") {
+    try {
+      const upstream = await useCases.applyTeamAssistantProposal(chatApplyMatch[1], await readBody(request, 256 * 1024));
+      sendJson(response, upstream.status, upstream.body);
+    } catch (error) {
+      sendJson(response, 502, { error: `TEAM_ASSISTANT_APPLY_UNAVAILABLE: ${error instanceof Error ? error.message : "Request failed."}` });
+    }
+    return true;
+  }
   const teamVersionMatch = url.pathname.match(/^\/api\/v2\/team-versions\/([a-z0-9-]+)(?:\/(design(?:\/validate)?|train|archive|edit))?$/);
   if (teamVersionMatch && request.method === "GET" && !teamVersionMatch[2]) {
     try {

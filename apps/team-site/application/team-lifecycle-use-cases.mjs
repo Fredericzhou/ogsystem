@@ -1,3 +1,12 @@
+function generatedTeamName(overview, locale = "zh-CN") {
+  const text = String(overview || "").replace(/\s+/g, " ").trim();
+  const firstSentence = text.split(/[。！？!?\n]/, 1)[0].trim();
+  if (!firstSentence) return locale === "en" ? "New Team" : "新团队";
+  const compact = firstSentence.slice(0, 44);
+  if (/team|团队|小组/i.test(compact)) return compact;
+  return locale === "en" ? `${compact} Team` : `${compact}团队`;
+}
+
 export function createTeamLifecycleUseCases({
   projectStore,
   packageStore,
@@ -333,13 +342,15 @@ export function createTeamLifecycleUseCases({
       }));
     },
     async createTeamDraft({ name, overview = "", locale = "zh-CN" } = {}) {
-      const normalizedName = String(name || "").trim().slice(0, 120);
-      if (!normalizedName) throw new Error("TEAM_NAME_REQUIRED: enter a name for the Team draft.");
+      const normalizedOverview = String(overview || "").trim().slice(0, 4000);
+      if (!normalizedOverview) throw new Error("TEAM_GOAL_REQUIRED: describe what the team should accomplish.");
+      const normalizedName = String(name || "").trim().slice(0, 120) || generatedTeamName(normalizedOverview, locale);
       const project = await projectStore.createProject({
         name: normalizedName,
-        overview: String(overview || "").trim().slice(0, 4000),
+        overview: normalizedOverview,
         templateId: "empty",
-        source: "team-factory",
+        source: "team-coach-working",
+        teamAuthoringState: "working",
         locale: locale === "en" ? "en" : "zh-CN"
       });
       await initializeV2DraftAssets(project, locale === "en" ? "en" : "zh-CN");
