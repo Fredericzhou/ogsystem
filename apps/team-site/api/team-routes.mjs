@@ -1,4 +1,5 @@
 export async function handleTeamRoutes({ request, response, url, readBody, sendJson, errorStatus, publicProject, useCases }) {
+  const teamCoachErrorStatus = (error) => String(error?.message || "").startsWith("TEAM_VERSION_IMMUTABLE") ? 409 : 502;
   const batchCancelMatch = url.pathname.match(/^\/api\/v2\/team-versions\/([a-z0-9-]+)\/training-baselines\/batches\/([a-z0-9-]+)\/cancel$/);
   if (batchCancelMatch && request.method === "POST") {
     try {
@@ -94,7 +95,7 @@ export async function handleTeamRoutes({ request, response, url, readBody, sendJ
       const upstream = await useCases.chatTeamAssistant(chatMatch[1], await readBody(request, 4 * 1024 * 1024));
       sendJson(response, upstream.status, upstream.body);
     } catch (error) {
-      sendJson(response, 502, { error: `TEAM_ASSISTANT_UNAVAILABLE: ${error instanceof Error ? error.message : "Request failed."}` });
+      sendJson(response, teamCoachErrorStatus(error), { error: error instanceof Error ? error.message : "Request failed." });
     }
     return true;
   }
@@ -104,7 +105,7 @@ export async function handleTeamRoutes({ request, response, url, readBody, sendJ
       const upstream = await useCases.applyTeamAssistantProposal(chatApplyMatch[1], await readBody(request, 256 * 1024));
       sendJson(response, upstream.status, upstream.body);
     } catch (error) {
-      sendJson(response, 502, { error: `TEAM_ASSISTANT_APPLY_UNAVAILABLE: ${error instanceof Error ? error.message : "Request failed."}` });
+      sendJson(response, teamCoachErrorStatus(error), { error: error instanceof Error ? error.message : "Request failed." });
     }
     return true;
   }

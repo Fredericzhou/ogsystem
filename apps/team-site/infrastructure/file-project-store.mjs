@@ -91,6 +91,7 @@ function normalizeMeta(meta, projectId) {
     createdAt: meta?.createdAt || new Date().toISOString(),
     updatedAt: meta?.updatedAt || new Date().toISOString(),
     source: meta?.source || "created",
+    ...(meta?.teamAuthoringState ? { teamAuthoringState: meta.teamAuthoringState } : {}),
     teamId: teamId || undefined,
     teamRootId: teamRootId || undefined,
     teamVersionId: meta?.teamVersionId || (teamId ? projectId : undefined),
@@ -215,7 +216,7 @@ export async function listProjects() {
   return projects.sort((left, right) => String(right.updatedAt).localeCompare(String(left.updatedAt)));
 }
 
-async function createProjectAt(workdir, { projectId, name, overview, templateId = "empty", caseId, source = "created", teamId, teamRootId, teamVersionId, teamName, teamVersionNumber = 1, parentTeamVersionId, workspaceDir }) {
+async function createProjectAt(workdir, { projectId, name, overview, templateId = "empty", caseId, source = "created", teamAuthoringState, teamId, teamRootId, teamVersionId, teamName, teamVersionNumber = 1, parentTeamVersionId, workspaceDir }) {
   const normalizedName = String(name || "New team").trim().slice(0, 120) || "New team";
   const resolvedTeamName = String(teamName || normalizedName).trim().slice(0, 120) || normalizedName;
   const isTeamAsset = source !== "collaboration-project" && source !== "workspace";
@@ -241,6 +242,7 @@ async function createProjectAt(workdir, { projectId, name, overview, templateId 
       updatedAt: now,
       ogsProjectId: projectId,
       source,
+      ...(teamAuthoringState ? { teamAuthoringState } : {}),
       ...(isTeamAsset ? { teamRootId: teamRootId || teamId || projectId } : {}),
       ...(caseId ? { caseId } : {})
       ,...(resolvedWorkspaceDir ? { workspaceDir: resolvedWorkspaceDir } : {})
@@ -258,7 +260,7 @@ async function createProjectAt(workdir, { projectId, name, overview, templateId 
   return { projectId, workdir };
 }
 
-export async function createProject({ name, overview, templateId = "empty", caseId, source = "created", locale = "zh-CN", teamId, teamName, teamVersionNumber = 1, parentTeamVersionId, workspaceDir }) {
+export async function createProject({ name, overview, templateId = "empty", caseId, source = "created", locale = "zh-CN", teamAuthoringState, teamId, teamName, teamVersionNumber = 1, parentTeamVersionId, workspaceDir }) {
   await mkdir(projectsRoot, { recursive: true });
   const projectId = slug(name) + "-" + randomUUID().slice(0, 8);
   const normalizedName = String(name || "New team").trim().slice(0, 120) || "New team";
@@ -269,7 +271,7 @@ export async function createProject({ name, overview, templateId = "empty", case
   const create = async () => {
     activeProjectCreations.add(stagingWorkdir);
     try {
-      await createProjectAt(stagingWorkdir, { projectId, name: normalizedName, overview, templateId, caseId, source, teamId, teamName, teamVersionNumber, parentTeamVersionId, workspaceDir });
+      await createProjectAt(stagingWorkdir, { projectId, name: normalizedName, overview, templateId, caseId, source, teamAuthoringState, teamId, teamName, teamVersionNumber, parentTeamVersionId, workspaceDir });
       await rename(stagingWorkdir, workdir);
       return readProject(projectId);
     } catch (error) {

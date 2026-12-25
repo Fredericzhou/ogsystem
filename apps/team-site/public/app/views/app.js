@@ -627,7 +627,7 @@ async function renderNewProject() {
       if (!response.ok) throw new Error(project.error || "项目创建失败");
       clearDirty("new-project-form");
       state.projectId = project.projectId;
-      navigate("/studio/teams/" + encodeURIComponent(project.projectId) + "/design");
+      navigate("/studio/teams/" + encodeURIComponent(project.projectId) + "/design?teamCoach=1");
     } catch (error) { if (isAbort(error)) return;
       status.textContent = error.message || t("Team creation failed.", "团队创建失败。");
     } finally {
@@ -643,9 +643,14 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
   if (pageRequest && !isCurrentRequest(pageRequest)) return;
   const root = $("#team-assistant");
   if (!root) return;
+  if (project?.teamVersionStatus && project.teamVersionStatus !== "draft") {
+    root.innerHTML = `<div class="assistant-preview"><strong>这个团队版本已经练成</strong><p class="form-hint">已练成版本保持不变。请先创建一个新的编辑版本，再继续使用团队教练调整。</p></div>`;
+    return;
+  }
   let latestDesign;
   const sessionStorageKey = `ogs.team-coach.session.${projectId}`;
   let sessionId = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(sessionStorageKey) || undefined : undefined;
+  let requestedTeamName = String(project?.name || project?.teamName || "").trim();
   let sending = false;
   root.innerHTML = `<p class="panel-intro">团队教练会在这一个对话框里帮你完善团队。每轮调整都会先生成预览，确认后才应用到团队草案。</p><div class="assistant-history" id="team-assistant-history"><div class="assistant-message"><strong>当前目标</strong><span>${esc(project.overview || "还没有填写团队目标")}</span></div><div class="assistant-message"><strong>你可以继续说</strong><span>例如：增加一个事实核查角色，让最终结论都附上来源。</span></div></div><label class="assistant-input-label"><span>告诉团队教练下一步怎么调整</span><textarea id="team-assistant-input" rows="3" maxlength="4000" placeholder="例如：让研究员先分析，再让审核员检查事实依据">${esc(project.overview || "")}</textarea></label><div class="form-actions"><button class="primary-button" type="button" id="team-assistant-send">继续完善团队</button></div><p class="form-status" id="team-assistant-status" role="status" aria-live="polite"></p><div id="team-assistant-preview"></div>`;
   const assistantIntro = root.querySelector(".panel-intro");
@@ -669,6 +674,8 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
     sending = true;
     if (sendButton) sendButton.disabled = true;
     input.value = text;
+    const nameChange = text.match(/(?:改名为|名称改为|团队名(?:称)?改为|把团队(?:名称)?叫做|rename(?: the team)? to)\s*[“「"]?([^”」"\n]+)[”」"]?/i)?.[1]?.trim();
+    if (nameChange) requestedTeamName = nameChange.slice(0, 120);
     addMessage("你", text, "user");
     status.textContent = "正在分析团队结构并生成预览…";
     try {
@@ -686,10 +693,11 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
       const userView = payload.userView && typeof payload.userView === "object" ? payload.userView : {};
       const intentOptions = Array.isArray(userView.intentOptions) ? userView.intentOptions.map((option) => {
         const recommended = typeof option?.recommended === "string" ? option.recommended : "";
-        const alternatives = Array.isArray(option?.alternatives) ? option.alternatives.filter(Boolean).join("、") : "";
+        const alternatives = Array.isArray(option?.alternatives) ? option.alternatives.filter(Boolean) : [];
         const impact = typeof option?.impact === "string" ? option.impact : "";
         if (!recommended) return "";
-        return `<button type="button" class="builder-choice assistant-intent-option" data-assistant-choice="${esc(recommended)}"><strong>${esc(recommended)}</strong>${alternatives ? `<span>可选：${esc(alternatives)}</span>` : ""}${impact ? `<small>${esc(impact)}</small>` : ""}</button>`;
+        const alternativeButtons = alternatives.map((alternative) => `<button type="button" class="assistant-alternative-option" data-assistant-choice="${esc(alternative)}">${esc(alternative)}</button>`).join("");
+        return `<div class="assistant-intent-group"><button type="button" class="builder-choice assistant-intent-option" data-assistant-choice="${esc(recommended)}"><strong>${esc(recommended)}</strong>${impact ? `<small>${esc(impact)}</small>` : ""}</button>${alternativeButtons ? `<div class="assistant-alternative-list"><span>其他选择</span>${alternativeButtons}</div>` : ""}</div>`;
       }).join("") : "";
       const proposalReady = Boolean(
         payload.proposalId &&
@@ -715,7 +723,7 @@ async function renderTeamAssistant(projectId, project, pageRequest = state.activ
         applyButton.disabled = true;
         status.textContent = "正在应用到团队草案…";
         try {
-          const applyResponse = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/chat/apply`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ proposalId: payload.proposalId, sessionId }) });
+          const applyResponse = await pageFetch(`/api/v2/team-versions/${encodeURIComponent(projectId)}/chat/apply`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ proposalId: payload.proposalId, sessionId, ...(requestedTeamName ? { name: requestedTeamName } : {}), ...(userView.goal ? { overview: userView.goal } : {}) }) });
           const applied = await applyResponse.json();
           if (!applyResponse.ok) throw new Error(applied.error || "应用团队草案失败");
           addMessage("团队教练", "已应用到团队草案。你还可以继续提出调整，我会基于当前团队继续完善。", "assistant");
@@ -7378,6 +7386,7 @@ async function renderProjectDraft(projectId, pageRequest = state.activeRequest) 
       if (tab === "run") $("#team-simulation-input")?.focus();
       else $("#team-assistant-input")?.focus();
     };
+    if (new URLSearchParams(location.search).get("teamCoach") === "1") queueMicrotask(() => state.teamStudioDialog("assistant"));
     root.querySelector("[data-team-build-close]")?.addEventListener("click", () => {
       buildPanel?.classList.remove("is-open");
       buildPanel?.setAttribute("aria-hidden", "true");
